@@ -1,0 +1,536 @@
+#!/usr/bin/env python3
+"""
+tools/gen_characters.py
+Executar via Blender Headless:
+  blender -b --python-exit-code 1 -P tools/gen_characters.py -- --preset all --out assets/models/characters
+"""
+import argparse
+import importlib
+import math
+import os
+import sys
+import bpy
+import bmesh
+from mathutils import Euler, Vector
+
+
+HUMAN_PRESETS = {
+    "clara_lopez":       {"gender": 0.0, "height": 0.44, "muscle": 0.35, "weight": 0.34, "skin": (0.76, 0.58, 0.48, 1.0), "skin_mhmat": "young_caucasian_female.mhmat", "hair_asset": "elvs_that_80s_babe_hair.mhclo", "hair_tint": [0.42, 0.16, 0.72], "cloth": (0.55, 0.10, 0.16, 1.0), "hair": (0.08, 0.05, 0.06, 1.0), "coat": True,  "backpack": True,  "oni_mask": False},
+    "dimitri_guerra":    {"gender": 1.0, "height": 0.72, "muscle": 0.74, "weight": 0.58, "skin": (0.72, 0.54, 0.44, 1.0), "cloth": (0.18, 0.28, 0.14, 1.0), "hair": (0.20, 0.14, 0.10, 1.0), "coat": True,  "backpack": True,  "oni_mask": False},
+    "mamba_black":       {"gender": 1.0, "height": 0.58, "muscle": 0.54, "weight": 0.38, "skin": (0.24, 0.15, 0.10, 1.0), "race_dict": {"african": 1.0, "asian": 0.0, "caucasian": 0.0}, "cloth": (0.10, 0.10, 0.14, 1.0), "hair": (0.04, 0.04, 0.05, 1.0), "coat": True,  "backpack": True,  "oni_mask": False},
+    "luiz_nero":         {"gender": 1.0, "height": 0.56, "muscle": 0.46, "weight": 0.42, "skin": (0.74, 0.58, 0.48, 1.0), "cloth": (0.14, 0.18, 0.28, 1.0), "hair": (0.09, 0.07, 0.06, 1.0), "coat": True,  "backpack": True,  "oni_mask": False},
+    "lucrecia_vasquez":  {"gender": 0.0, "height": 0.48, "muscle": 0.36, "weight": 0.36, "skin": (0.70, 0.52, 0.44, 1.0), "cloth": (0.22, 0.08, 0.18, 1.0), "hair": (0.06, 0.05, 0.07, 1.0), "coat": True,  "backpack": False, "oni_mask": False},
+    "raimundo_silva":    {"gender": 1.0, "height": 0.24, "muscle": 0.28, "weight": 0.30, "skin": (0.58, 0.40, 0.30, 1.0), "cloth": (0.22, 0.26, 0.32, 1.0), "hair": (0.07, 0.06, 0.06, 1.0), "coat": False, "backpack": True,  "oni_mask": False},
+    "sylvie_lenoir":     {"gender": 0.0, "height": 0.52, "muscle": 0.42, "weight": 0.36, "skin": (0.80, 0.64, 0.56, 1.0), "cloth": (0.10, 0.32, 0.42, 1.0), "hair": (0.34, 0.22, 0.12, 1.0), "coat": True,  "backpack": True,  "oni_mask": False},
+    "samir_vasconcelos": {"gender": 1.0, "height": 0.68, "muscle": 0.70, "weight": 0.52, "skin": (0.52, 0.36, 0.26, 1.0), "cloth": (0.28, 0.24, 0.16, 1.0), "hair": (0.06, 0.05, 0.05, 1.0), "coat": False, "backpack": True,  "oni_mask": False},
+    "kitsune_999":       {"gender": 0.0, "height": 0.48, "muscle": 0.48, "weight": 0.32, "skin": (0.74, 0.58, 0.50, 1.0), "cloth": (0.08, 0.08, 0.11, 1.0), "hair": (0.05, 0.05, 0.07, 1.0), "coat": False, "backpack": True,  "oni_mask": True},
+    "npc_vigia":         {"gender": 1.0, "height": 0.62, "muscle": 0.65, "weight": 0.58, "skin": (0.68, 0.52, 0.42, 1.0), "cloth": (0.10, 0.16, 0.30, 1.0), "hair": (0.12, 0.10, 0.09, 1.0), "coat": False, "backpack": False, "oni_mask": False},
+    "npc_guarda":        {"gender": 1.0, "height": 0.66, "muscle": 0.68, "weight": 0.54, "skin": (0.64, 0.48, 0.38, 1.0), "cloth": (0.14, 0.26, 0.16, 1.0), "hair": (0.10, 0.09, 0.08, 1.0), "coat": True,  "backpack": True,  "oni_mask": False},
+    "npc_ermitao":       {"gender": 1.0, "height": 0.50, "muscle": 0.38, "weight": 0.38, "skin": (0.60, 0.44, 0.36, 1.0), "cloth": (0.28, 0.22, 0.17, 1.0), "hair": (0.58, 0.56, 0.54, 1.0), "coat": True,  "backpack": True,  "oni_mask": False},
+}
+
+CREATURE_PRESETS = {
+    "ent_vampiro_colonial": {"color": (0.22, 0.06, 0.10, 1.0), "scale": 1.12, "quadruped": False},
+    "ent_lobisomem":        {"color": (0.14, 0.11, 0.10, 1.0), "scale": 1.32, "quadruped": False},
+    "ent_chupacabra":       {"color": (0.20, 0.26, 0.16, 1.0), "scale": 0.86, "quadruped": False},
+    "ent_fantasma":         {"color": (0.45, 0.72, 0.78, 1.0), "scale": 1.05, "quadruped": False},
+    "ent_homem_anfibio":    {"color": (0.10, 0.32, 0.26, 1.0), "scale": 1.15, "quadruped": False},
+    "fauna_jacare_mutante": {"color": (0.14, 0.24, 0.12, 1.0), "scale": 1.25, "quadruped": True},
+    "fauna_onca":           {"color": (0.62, 0.44, 0.16, 1.0), "scale": 0.85, "quadruped": True},
+    "fauna_cao":            {"color": (0.24, 0.18, 0.14, 1.0), "scale": 0.65, "quadruped": True},
+}
+
+
+def parse_args() -> argparse.Namespace:
+    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--preset", type=str, default="all")
+    parser.add_argument("--out", type=str, default="assets/models/characters")
+    return parser.parse_args(argv)
+
+
+def clear_scene() -> None:
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+
+
+def dynamic_import_mpfb(module_tail: str, class_name: str):
+    try:
+        import addon_utils
+        for ext in ("bl_ext.blender_org.mpfb", "bl_ext.user_default.mpfb", "mpfb"):
+            try:
+                addon_utils.enable(ext, default_set=False, persistent=False)
+            except Exception:
+                pass
+    except Exception:
+        pass
+    for mod_name in list(sys.modules.keys()):
+        if mod_name.endswith(module_tail) or module_tail in mod_name:
+            mod = sys.modules[mod_name]
+            if hasattr(mod, class_name):
+                return getattr(mod, class_name)
+    for prefix in ("bl_ext.blender_org.mpfb.", "bl_ext.user_default.mpfb.", "mpfb."):
+        try:
+            mod = importlib.import_module(prefix + module_tail)
+            if hasattr(mod, class_name):
+                return getattr(mod, class_name)
+        except Exception:
+            continue
+    return None
+
+
+def make_mat(name: str, color: tuple[float, float, float, float], roughness: float = 0.72) -> bpy.types.Material:
+    mat = bpy.data.materials.new(name=name)
+    if not mat.use_nodes:
+        mat.use_nodes = True
+    bsdf = next(n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+    bsdf.inputs["Base Color"].default_value = color
+    bsdf.inputs["Roughness"].default_value = roughness
+    if "Specular IOR Level" in bsdf.inputs:
+        bsdf.inputs["Specular IOR Level"].default_value = 0.25
+    return mat
+
+
+def attach_accessories(arm_obj: bpy.types.Object, cfg: dict, is_mpfb: bool) -> None:
+    spine_bone = next((b.name for b in arm_obj.data.bones if "spine" in b.name.lower()), None)
+    head_bone = next((b.name for b in arm_obj.data.bones if "head" in b.name.lower()), None)
+
+    if spine_bone and cfg.get("backpack"):
+        mesh = bpy.data.meshes.new("BackpackMesh")
+        pack = bpy.data.objects.new("BackpackProp", mesh)
+        bpy.context.collection.objects.link(pack)
+        pack.data.materials.append(make_mat("M_PackDark", (0.09, 0.07, 0.06, 1.0), 0.8))
+        bm = bmesh.new()
+        ret = bmesh.ops.create_cube(bm, size=1.0)
+        for v in ret["verts"]:
+            v.co.x *= 0.22
+            v.co.y *= 0.13
+            v.co.z *= 0.26
+            v.co += Vector((0.0, 0.16 if is_mpfb else -0.16, 1.12))
+        bmesh.ops.bevel(bm, geom=list(bm.edges), offset=0.03, segments=2, affect="EDGES")
+        bm.to_mesh(mesh)
+        bm.free()
+        vg = pack.vertex_groups.new(name=spine_bone)
+        vg.add(list(range(len(pack.data.vertices))), 1.0, "REPLACE")
+        pack.parent = arm_obj
+        pack.modifiers.new("Armature", "ARMATURE").object = arm_obj
+
+    if head_bone and cfg.get("oni_mask"):
+        mesh_m = bpy.data.meshes.new("OniMaskMesh")
+        mask = bpy.data.objects.new("OniHanyaMask", mesh_m)
+        bpy.context.collection.objects.link(mask)
+        mask.data.materials.append(make_mat("M_OniWhite", (0.86, 0.82, 0.78, 1.0), 0.45))
+        mask.data.materials.append(make_mat("M_OniCrimson", (0.76, 0.08, 0.14, 1.0), 0.45))
+        bm = bmesh.new()
+        ret = bmesh.ops.create_cube(bm, size=1.0)
+        for v in ret["verts"]:
+            v.co.x *= 0.19
+            v.co.y *= 0.06
+            v.co.z *= 0.22
+            v.co += Vector((0.0, -0.11 if is_mpfb else 0.11, 1.59))
+        for f in bm.faces:
+            f.material_index = 0
+        for sx in (-0.06, 0.06):
+            horn = bmesh.ops.create_cone(bm, cap_ends=True, segments=6, radius1=0.022, radius2=0.004, depth=0.11)
+            for v in horn["verts"]:
+                v.co += Vector((sx, -0.10 if is_mpfb else 0.10, 1.72))
+            for f in set(f for v in horn["verts"] for f in v.link_faces):
+                f.material_index = 1
+        bm.to_mesh(mesh_m)
+        bm.free()
+        vg = mask.vertex_groups.new(name=head_bone)
+        vg.add(list(range(len(mask.data.vertices))), 1.0, "REPLACE")
+        mask.parent = arm_obj
+        mask.modifiers.new("Armature", "ARMATURE").object = arm_obj
+
+
+def try_build_mpfb2_human(name: str, cfg: dict) -> bpy.types.Object | None:
+    HumanService = dynamic_import_mpfb("mpfb.services.humanservice", "HumanService")
+    if HumanService is None:
+        return None
+    try:
+        # MPFB atual exige o sub-dicionario "race" (Spike 01.0/S0.2): partir do default oficial.
+        TargetService = dynamic_import_mpfb("mpfb.services.targetservice", "TargetService")
+        macro = TargetService.get_default_macro_info_dict() if TargetService is not None else {
+            "gender": 0.5, "age": 0.45, "muscle": 0.5, "weight": 0.5, "height": 0.5,
+            "proportions": 0.50, "race": {"african": 0.0, "asian": 0.0, "caucasian": 1.0},
+        }
+        macro.update({
+            "gender": cfg["gender"],
+            "age": 0.45,
+            "muscle": cfg["muscle"],
+            "weight": cfg["weight"],
+            "height": cfg["height"],
+            "proportions": 0.50,
+        })
+        macro["race"] = cfg.get("race_dict", {"african": 0.0, "asian": 0.0, "caucasian": 1.0})
+        # detailed_helpers/extra_vertex_groups=True SAO OBRIGATORIOS: False exclui os grupos joint-*
+        # e o rig cai nas posicoes-padrao pequenas do JSON (pivos a ~0.35x -> toda rotacao estica; Spike 01.0).
+        basemesh = HumanService.create_human(mask_helpers=True, detailed_helpers=True, extra_vertex_groups=True, scale=0.1, macro_detail_dict=macro)
+        arm_obj = HumanService.add_builtin_rig(basemesh, "game_engine", import_weights=True)
+
+        # Roupas/cabelo dos asset packs (CC0/CC-BY) — Spike 01.0/S0.2 provou a API:
+        # HumanService.add_mhclo_asset(find_asset_absolute_path("<nome>.mhclo", subdir), basemesh, asset_type=...)
+        AssetService = dynamic_import_mpfb("mpfb.services.assetservice", "AssetService")
+        # Pele do pack (GAMEENGINE exporta limpo) antes das roupas, se o preset declarar skin_mhmat.
+        _skin_mhmat = cfg.get("skin_mhmat")
+        if _skin_mhmat and AssetService is not None:
+            try:
+                _skin_pth = AssetService.find_asset_absolute_path(_skin_mhmat, asset_subdir="skins")
+                if _skin_pth:
+                    HumanService.set_character_skin(_skin_pth, basemesh, skin_type="GAMEENGINE")
+            except Exception as _exc:
+                print(f"[AVISO SKIN] {_skin_mhmat}: {_exc}")
+        _outfit = cfg.get("outfit") or (
+            [("female_casualsuit01.mhclo", "clothes", "Clothes"), ("shoes01.mhclo", "clothes", "Clothes"), (cfg.get("hair_asset", "long01.mhclo"), "hair", "Hair"), ("eyebrow005.mhclo", "eyebrows", "Eyebrows"), ("eyelashes01.mhclo", "eyelashes", "Eyelashes")]
+            if cfg["gender"] == 0.0 else
+            [("male_casualsuit01.mhclo", "clothes", "Clothes"), ("shoes01.mhclo", "clothes", "Clothes"), (cfg.get("hair_asset", "short01.mhclo"), "hair", "Hair"), ("eyebrow005.mhclo", "eyebrows", "Eyebrows"), ("eyelashes01.mhclo", "eyelashes", "Eyelashes")]
+        )
+        if AssetService is not None:
+            for _frag, _subdir, _atype in _outfit:
+                try:
+                    _pth = AssetService.find_asset_absolute_path(_frag, asset_subdir=_subdir)
+                    if _pth:
+                        HumanService.add_mhclo_asset(_pth, basemesh, asset_type=_atype, subdiv_levels=1, material_type="MAKESKIN")
+                except Exception as _exc:
+                    print(f"[AVISO ROUPA] {_frag}: {_exc}")
+
+        # Tingimento do cabelo sobre a textura do asset (preserva luzes; Spike 01.0/S0.3)
+        _tint = cfg.get("hair_tint")
+        _hair_frag = (cfg.get("hair_asset") or "").replace(".mhclo", "")
+        if _tint and _hair_frag:
+            _hair_ob = next((o for o in bpy.data.objects if _hair_frag in o.name), None)
+            if _hair_ob is not None:
+                try:
+                    import numpy as _np
+
+                    for _mat in _hair_ob.data.materials:
+                        if _mat is None or not _mat.node_tree:
+                            continue
+                        for _node in _mat.node_tree.nodes:
+                            if _node.type == "TEX_IMAGE" and _node.image is not None:
+                                _src = _node.image
+                                _w, _h = _src.size
+                                _arr = _np.empty(len(_src.pixels), dtype=_np.float32)
+                                _src.pixels.foreach_get(_arr)
+                                _arr = _arr.reshape(_h, _w, 4)
+                                _arr[:, :, :3] = _np.clip(_arr[:, :, :3] * _np.array(_tint, dtype=_np.float32), 0.0, 1.0)
+                                _new = bpy.data.images.new("HairTint", _w, _h, alpha=True)
+                                _new.pixels.foreach_set(_arr.ravel())
+                                _new.filepath_raw = os.path.join(os.path.dirname(bpy.path.abspath(_src.filepath)), _hair_frag + "_tint.png")
+                                _new.file_format = "PNG"
+                                _new.save()
+                                _node.image = _new
+                                break
+                except Exception as _exc:
+                    print(f"[AVISO HAIR TINT] {_exc}")
+
+        # Assar as morphs (shape keys do macro) na base ANTES de decimar: limpar as chaves
+        # revertia a malha ao basis generico e dessincronizava ossos/pivos (Spike 01.0: fator ~0.88).
+        for _ob in list(bpy.data.objects):
+            if _ob.type == "MESH" and _ob.data.shape_keys and len(_ob.data.shape_keys.key_blocks) > 1:
+                _dg = bpy.context.evaluated_depsgraph_get()
+                _ob.data = bpy.data.meshes.new_from_object(_ob.evaluated_get(_dg), depsgraph=_dg)
+        # Orcamento Iris Xe: o corpo MPFB sai com ~37k polys -> ratio 0.20 mira <=8k (0.28 deu 10.352 tris no spike).
+        for _ob in [o for o in bpy.data.objects if o.type == "MESH"]:
+            if "eyebrow" in _ob.name or "eyelashes" in _ob.name or "hair" in _ob.name:
+                continue  # Spike S0.3: decimar malhas finas afunda sobrancelha/cabelo na cabeca
+            try:
+                _dec = _ob.modifiers.new("Decimate_IrisXe", "DECIMATE")
+                _dec.ratio = 0.20 if _ob == basemesh else 0.35
+                bpy.context.view_layer.objects.active = _ob
+                _ob.select_set(True)
+                bpy.ops.object.modifier_apply(modifier=_dec.name)
+                _ob.select_set(False)
+            except Exception as _exc:
+                print(f"[AVISO DECIMATE] {_ob.name}: {_exc}")
+
+        # Pele chapada do preset so quando NAO ha skin_mhmat (GAMEENGINE ja aplicou a textura do pack).
+        if not cfg.get("skin_mhmat"):
+            _skin_mat = make_mat(f"M_{name}_Skin", cfg["skin"])
+            if len(basemesh.data.materials) == 0:
+                basemesh.data.materials.append(_skin_mat)
+            else:
+                basemesh.data.materials[0] = _skin_mat
+        attach_accessories(arm_obj, cfg, is_mpfb=True)
+        print(f"[MPFB2 NOIR OK] {name} ({len(basemesh.data.polygons)} polys)")
+        return arm_obj
+    except Exception as exc:
+        print(f"[AVISO MPFB2] Fallback orgânico para {name} ({exc})")
+        clear_scene()
+        return None
+
+
+def build_organic_sculpt_human(name: str, cfg: dict) -> bpy.types.Object:
+    arm_data = bpy.data.armatures.new("HumanoidRig")
+    arm_obj = bpy.data.objects.new("Armature", arm_data)
+    bpy.context.collection.objects.link(arm_obj)
+    bpy.context.view_layer.objects.active = arm_obj
+    bpy.ops.object.mode_set(mode="EDIT")
+    eb = arm_data.edit_bones
+    s = 0.90 + cfg["height"] * 0.16
+    bones_def = {
+        "Hips":       (None, (0, 0, 0.90), (0, 0, 1.05)),
+        "Spine":      ("Hips", (0, 0, 1.05), (0, 0, 1.46)),
+        "Head":       ("Spine", (0, 0, 1.48), (0, 0, 1.74)),
+        "UpperArm_L": ("Spine", (-0.21, 0, 1.42), (-0.24, 0, 1.13)),
+        "LowerArm_L": ("UpperArm_L", (-0.24, 0, 1.13), (-0.24, 0, 0.85)),
+        "UpperArm_R": ("Spine", (0.21, 0, 1.42), (0.24, 0, 1.13)),
+        "LowerArm_R": ("UpperArm_R", (0.24, 0, 1.13), (0.24, 0, 0.85)),
+        "Thigh_L":    ("Hips", (-0.10, 0, 0.90), (-0.10, 0, 0.48)),
+        "Shin_L":     ("Thigh_L", (-0.10, 0, 0.48), (-0.10, 0, 0.04)),
+        "Thigh_R":    ("Hips", (0.10, 0, 0.90), (0.10, 0, 0.48)),
+        "Shin_R":     ("Thigh_R", (0.10, 0, 0.48), (0.10, 0, 0.04)),
+    }
+    created = {}
+    for bn, (par, h, t) in bones_def.items():
+        b = eb.new(bn)
+        b.head, b.tail = Vector(h) * s, Vector(t) * s
+        if par:
+            b.parent = created[par]
+        created[bn] = b
+    bpy.ops.object.mode_set(mode="OBJECT")
+
+    mesh = bpy.data.meshes.new(f"{name}_Mesh")
+    obj = bpy.data.objects.new(f"{name}_Body", mesh)
+    bpy.context.collection.objects.link(obj)
+    obj.data.materials.append(make_mat(f"M_{name}_Cloth", cfg["cloth"]))
+    obj.data.materials.append(make_mat(f"M_{name}_Skin", cfg["skin"]))
+    obj.data.materials.append(make_mat(f"M_{name}_Hair", cfg["hair"]))
+
+    bm = bmesh.new()
+    vert_to_bone: list[tuple[int, str]] = []
+    parts = [
+        ("Hips",       (0, 0, 0.94),      (0.15, 0.11, 0.11), 0, False),
+        ("Spine",      (0, 0, 1.26),      (0.18, 0.12, 0.22), 0, False),
+        ("Head",       (0, 0, 1.60),      (0.105, 0.115, 0.13), 1, True),
+        ("Head",       (0, 0.02, 1.66),   (0.115, 0.125, 0.09), 2, True),
+        ("UpperArm_L", (-0.22, 0, 1.27),  (0.055, 0.055, 0.15), 0, False),
+        ("LowerArm_L", (-0.24, 0, 0.99),  (0.045, 0.045, 0.14), 1, False),
+        ("UpperArm_R", (0.22, 0, 1.27),   (0.055, 0.055, 0.15), 0, False),
+        ("LowerArm_R", (0.24, 0, 0.99),   (0.045, 0.045, 0.14), 1, False),
+        ("Thigh_L",    (-0.10, 0, 0.69),  (0.072, 0.075, 0.21), 0, False),
+        ("Shin_L",     (-0.10, 0, 0.26),  (0.055, 0.060, 0.22), 0, False),
+        ("Thigh_R",    (0.10, 0, 0.69),   (0.072, 0.075, 0.21), 0, False),
+        ("Shin_R",     (0.10, 0, 0.26),   (0.055, 0.060, 0.22), 0, False),
+    ]
+    if cfg.get("coat"):
+        parts.append(("Hips", (0, 0, 0.78), (0.19, 0.14, 0.18), 0, False))
+
+    for bn, c, rad, mat_idx, is_sph in parts:
+        before = len(bm.verts)
+        ret = bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1.0) if is_sph else bmesh.ops.create_cone(bm, cap_ends=True, segments=10, radius1=0.85, radius2=1.0, depth=2.0)
+        for v in ret["verts"]:
+            v.co.x = (v.co.x * rad[0] + c[0]) * s
+            v.co.y = (v.co.y * rad[1] + c[1]) * s
+            v.co.z = (v.co.z * rad[2] + c[2]) * s
+        for f in set(f for v in ret["verts"] for f in v.link_faces):
+            f.material_index = mat_idx
+            f.smooth = True
+        bm.verts.ensure_lookup_table()
+        for idx in range(before, len(bm.verts)):
+            vert_to_bone.append((idx, bn))
+
+    bm.to_mesh(mesh)
+    bm.free()
+    for b in arm_obj.data.bones:
+        obj.vertex_groups.new(name=b.name)
+    for v_idx, bn in vert_to_bone:
+        obj.vertex_groups[bn].add([v_idx], 1.0, "REPLACE")
+    obj.parent = arm_obj
+    obj.modifiers.new("Armature", "ARMATURE").object = arm_obj
+    attach_accessories(arm_obj, cfg, is_mpfb=False)
+    print(f"[FALLBACK ORGÂNICO] {name} gerado")
+    return arm_obj
+
+
+def build_creature_metaball(name: str, cfg: dict) -> bpy.types.Object:
+    s = cfg["scale"]
+    mball = bpy.data.metaballs.new(f"{name}_MB")
+    mball.resolution = 0.08 * s
+    mb_obj = bpy.data.objects.new(f"{name}_MBObj", mball)
+    bpy.context.collection.objects.link(mb_obj)
+
+    if cfg["quadruped"]:
+        pts = [
+            ((0, -0.35, 0.55), 0.24), ((0, 0.0, 0.58), 0.26), ((0, 0.45, 0.65), 0.22),
+            ((0, 0.72, 0.72), 0.17), ((-0.18, 0.35, 0.28), 0.11), ((0.18, 0.35, 0.28), 0.11),
+            ((-0.18, -0.35, 0.28), 0.11), ((0.18, -0.35, 0.28), 0.11),
+        ]
+    else:
+        pts = [
+            ((0, 0, 0.95), 0.20), ((0, -0.05, 1.32), 0.26), ((0, -0.14, 1.68), 0.16),
+            ((-0.26, -0.08, 1.35), 0.10), ((0.26, -0.08, 1.35), 0.10),
+            ((-0.14, 0.02, 0.55), 0.11), ((0.14, 0.02, 0.55), 0.11),
+        ]
+    for co, r in pts:
+        el = mball.elements.new()
+        el.co, el.radius = Vector(co) * s, r * s
+
+    bpy.context.view_layer.objects.active = mb_obj
+    mb_obj.select_set(True)
+    bpy.ops.object.convert(target="MESH")
+    mesh_obj = bpy.context.active_object
+    mesh_obj.name = f"{name}_Mesh"
+    mesh_obj.data.materials.append(make_mat(f"M_{name}", cfg["color"], 0.62))
+
+    arm_data = bpy.data.armatures.new("CreatureRig")
+    arm_obj = bpy.data.objects.new("Armature", arm_data)
+    bpy.context.collection.objects.link(arm_obj)
+    bpy.context.view_layer.objects.active = arm_obj
+    bpy.ops.object.mode_set(mode="EDIT")
+    root = arm_data.edit_bones.new("Hips")
+    root.head, root.tail = (0, 0, 0.6 * s), (0, 0, 1.0 * s)
+    spine = arm_data.edit_bones.new("Spine")
+    spine.head, spine.tail = (0, 0, 1.0 * s), (0, 0, 1.5 * s)
+    spine.parent = root
+    bpy.ops.object.mode_set(mode="OBJECT")
+
+    vg = mesh_obj.vertex_groups.new(name="Hips")
+    vg.add(list(range(len(mesh_obj.data.vertices))), 1.0, "REPLACE")
+    mesh_obj.parent = arm_obj
+    mesh_obj.modifiers.new("Armature", "ARMATURE").object = arm_obj
+    print(f"[METABALL CREATURE OK] {name}")
+    return arm_obj
+
+
+def resolve_bone(arm_obj: bpy.types.Object, candidates: tuple[str, ...]) -> str | None:
+    names = {b.name.lower(): b.name for b in arm_obj.pose.bones}
+    for c in candidates:
+        if c.lower() in names:
+            return names[c.lower()]
+    return None
+
+
+def bake_animations(arm_obj: bpy.types.Object) -> None:
+    bpy.context.view_layer.objects.active = arm_obj
+    bpy.ops.object.mode_set(mode="POSE")
+    for pb in arm_obj.pose.bones:
+        pb.rotation_mode = "XYZ"
+
+    b_hips = resolve_bone(arm_obj, ("Hips", "pelvis", "root"))
+    b_spine = resolve_bone(arm_obj, ("Spine", "spine_01", "spine_02"))
+    b_arm_l = resolve_bone(arm_obj, ("UpperArm_L", "upperarm_l"))
+    b_arm_r = resolve_bone(arm_obj, ("UpperArm_R", "upperarm_r"))
+    b_larm_r = resolve_bone(arm_obj, ("LowerArm_R", "lowerarm_r"))
+    b_thigh_l = resolve_bone(arm_obj, ("Thigh_L", "thigh_l"))
+    b_thigh_r = resolve_bone(arm_obj, ("Thigh_R", "thigh_r"))
+    b_shin_l = resolve_bone(arm_obj, ("Shin_L", "calf_l"))
+    b_shin_r = resolve_bone(arm_obj, ("Shin_R", "calf_r"))
+
+    def make_action(act_name: str, fn, length: int) -> None:
+        act = bpy.data.actions.new(act_name)
+        arm_obj.animation_data_create()
+        arm_obj.animation_data.action = act
+        for f in range(1, length + 2):
+            t = (f - 1) / float(length)
+            rot_map, hz = fn(t)
+            for pb in arm_obj.pose.bones:
+                pb.rotation_euler = Euler((0.0, 0.0, 0.0), "XYZ")
+                if pb.name == b_hips:
+                    pb.location = (0.0, 0.0, hz)
+                    pb.keyframe_insert(data_path="location", frame=f)
+                if pb.name in rot_map:
+                    rx, ry, rz = rot_map[pb.name]
+                    pb.rotation_euler = Euler((math.radians(rx), math.radians(ry), math.radians(rz)), "XYZ")
+                pb.keyframe_insert(data_path="rotation_euler", frame=f)
+        track = arm_obj.animation_data.nla_tracks.new()
+        track.name = act_name
+        track.strips.new(act_name, 1, act)
+        arm_obj.animation_data.action = None
+
+    def put(m: dict, bn: str | None, rot: tuple[float, float, float]) -> None:
+        if bn:
+            m[bn] = rot
+
+    def idle_fn(t: float):
+        m = {}
+        put(m, b_spine, (math.sin(t * 2 * math.pi) * 2.5, 0, 0))
+        return m, 0.0
+
+    def walk_fn(t: float):
+        m, s, c = {}, math.sin(t * 2 * math.pi), math.cos(t * 2 * math.pi)
+        put(m, b_thigh_l, (s * 30.0, 0, 0)); put(m, b_thigh_r, (-s * 30.0, 0, 0))
+        put(m, b_shin_l, (max(0.0, -c) * 26.0, 0, 0)); put(m, b_shin_r, (max(0.0, c) * 26.0, 0, 0))
+        put(m, b_arm_l, (-s * 20.0, 0, 0)); put(m, b_arm_r, (s * 20.0, 0, 0))
+        return m, abs(s) * 0.03
+
+    def run_fn(t: float):
+        m, s, c = {}, math.sin(t * 2 * math.pi), math.cos(t * 2 * math.pi)
+        put(m, b_spine, (15.0, 0, 0))
+        put(m, b_thigh_l, (s * 48.0, 0, 0)); put(m, b_thigh_r, (-s * 48.0, 0, 0))
+        put(m, b_shin_l, (max(0.0, -c) * 45.0, 0, 0)); put(m, b_shin_r, (max(0.0, c) * 45.0, 0, 0))
+        put(m, b_arm_l, (-s * 38.0, 0, 0)); put(m, b_arm_r, (s * 38.0, 0, 0))
+        return m, abs(s) * 0.06
+
+    def crouch_fn(t: float):
+        m = {}
+        put(m, b_spine, (22.0, 0, 0))
+        put(m, b_thigh_l, (-52.0, 0, 0)); put(m, b_shin_l, (62.0, 0, 0))
+        put(m, b_thigh_r, (-52.0, 0, 0)); put(m, b_shin_r, (62.0, 0, 0))
+        return m, -0.26
+
+    def aim_fn(t: float):
+        m = {}
+        put(m, b_arm_r, (-78.0, 0, 0)); put(m, b_larm_r, (-16.0, 0, 0))
+        return m, 0.0
+
+    def limp_fn(t: float):
+        m, s = {}, math.sin(t * 2 * math.pi)
+        put(m, b_spine, (9.0, 0, s * 7.5))
+        put(m, b_thigh_l, (s * 14.0, 0, 0)); put(m, b_thigh_r, (-s * 26.0, 0, 0))
+        return m, -0.05 + s * 0.04
+
+    def attack_fn(t: float):
+        m, s = {}, math.sin(t * math.pi)
+        put(m, b_spine, (-15.0 + s * 35.0, 0, 0))
+        put(m, b_arm_l, (-s * 95.0, 0, 0)); put(m, b_arm_r, (-s * 95.0, 0, 0))
+        return m, s * 0.05
+
+    for act_name, fn, frames in (
+        ("Idle", idle_fn, 24), ("Walk", walk_fn, 24), ("Run", run_fn, 16),
+        ("Crouch", crouch_fn, 12), ("Aim_Flashlight", aim_fn, 12),
+        ("Inspect", aim_fn, 12), ("Injured_Limp", limp_fn, 24), ("Attack", attack_fn, 12),
+    ):
+        make_action(act_name, fn, frames)
+    bpy.ops.object.mode_set(mode="OBJECT")
+
+
+def export_fbx(out_path: str) -> None:
+    """Personagens/criaturas exportam em FBX: o GLB deste rig sai com binding deformado
+    no reimport (provado no Spike 01.0 — ver PATCH-UPDATE [SPIKE-01.0]/FBX); o FBX nao.
+    Cenarios/kits estaticos continuam GLB pelos seus proprios exportadores."""
+    os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
+    bpy.ops.export_scene.fbx(
+        filepath=os.path.abspath(out_path), use_selection=False, apply_unit_scale=True,
+        bake_space_transform=True, object_types={"ARMATURE", "MESH"},
+        use_mesh_modifiers=True, add_leaf_bones=False, armature_nodetype="NULL",
+        mesh_smooth_type="FACE", use_tspace=True, primary_bone_axis="Y", secondary_bone_axis="X",
+        bake_anim=True, bake_anim_use_nla_strips=True, bake_anim_use_all_bones=True,
+        bake_anim_step=1, path_mode="COPY",
+    )
+    print(f"[CHAR FBX OK] {out_path}")
+
+
+export_glb = export_fbx  # compat: scripts antigos do Sprint-01 chamavam export_glb
+
+
+def main() -> None:
+    args = parse_args()
+    all_keys = list(HUMAN_PRESETS.keys()) + list(CREATURE_PRESETS.keys())
+    targets = all_keys if args.preset == "all" else [args.preset]
+    for key in targets:
+        clear_scene()
+        if key in HUMAN_PRESETS:
+            arm_obj = try_build_mpfb2_human(key, HUMAN_PRESETS[key])
+            if arm_obj is None:
+                arm_obj = build_organic_sculpt_human(key, HUMAN_PRESETS[key])
+        elif key in CREATURE_PRESETS:
+            arm_obj = build_creature_metaball(key, CREATURE_PRESETS[key])
+        else:
+            raise ValueError(f"Preset desconhecido: {key}")
+        bake_animations(arm_obj)
+        export_fbx(os.path.join(args.out, f"{key}.fbx"))
+
+
+if __name__ == "__main__":
+    main()

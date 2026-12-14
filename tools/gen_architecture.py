@@ -1,0 +1,426 @@
+#!/usr/bin/env python3
+"""
+tools/gen_architecture.py
+Executar via Blender Headless:
+  blender -b --python-exit-code 1 -P tools/gen_architecture.py -- --kit all --out assets/models/kits --tex assets/textures
+"""
+import argparse
+import math
+import os
+import sys
+import bpy
+import bmesh
+
+
+def parse_args() -> argparse.Namespace:
+    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--kit", type=str, default="all", choices=["all", "cidade_osasco", "casarao_morro", "ferrovia", "galeria_catacumba", "usina_atlantica"])
+    parser.add_argument("--out", type=str, default="assets/models/kits")
+    parser.add_argument("--tex", type=str, default="assets/textures")
+    return parser.parse_args(argv)
+
+
+def reset_scene() -> None:
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+
+
+def make_mat_factory(
+    name: str,
+    color: tuple[float, float, float, float],
+    roughness: float,
+    metallic: float,
+    tex_dir: str = "",
+    tex_prefix: str = "",
+    emission: tuple[float, float, float, float] | None = None,
+    emission_strength: float = 0.0,
+):
+    def _create() -> bpy.types.Material:
+        mat = bpy.data.materials.new(name=name)
+        if not mat.use_nodes:
+            mat.use_nodes = True
+        nt = mat.node_tree
+        bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
+        bsdf.inputs["Base Color"].default_value = color
+        bsdf.inputs["Roughness"].default_value = roughness
+        bsdf.inputs["Metallic"].default_value = metallic
+        if "Specular IOR Level" in bsdf.inputs:
+            bsdf.inputs["Specular IOR Level"].default_value = 0.30
+        if emission is not None and "Emission Color" in bsdf.inputs:
+            bsdf.inputs["Emission Color"].default_value = emission
+            if "Emission Strength" in bsdf.inputs:
+                bsdf.inputs["Emission Strength"].default_value = emission_strength
+
+        if tex_prefix and tex_dir:
+            for suffix, slot, non_col in (
+                ("_albedo.png", "Base Color", False),
+                ("_roughness.png", "Roughness", True),
+                ("_normal.png", "Normal", True),
+            ):
+                p = os.path.abspath(os.path.join(tex_dir, tex_prefix + suffix))
+                if not os.path.exists(p):
+                    continue
+                tex = nt.nodes.new("ShaderNodeTexImage")
+                tex.image = bpy.data.images.load(p)
+                if non_col:
+                    tex.image.colorspace_settings.name = "Non-Color"
+                if slot == "Normal":
+                    nn = nt.nodes.new("ShaderNodeNormalMap")
+                    nn.inputs["Strength"].default_value = 0.9
+                    nt.links.new(tex.outputs["Color"], nn.inputs["Color"])
+                    nt.links.new(nn.outputs["Normal"], bsdf.inputs["Normal"])
+                else:
+                    nt.links.new(tex.outputs["Color"], bsdf.inputs[slot])
+        return mat
+    return _create
+
+
+def add_box(bm: bmesh.types.BMesh, center: tuple[float, float, float], size: tuple[float, float, float], mat_idx: int = 0) -> None:
+    ret = bmesh.ops.create_cube(bm, size=1.0)
+    verts = ret["verts"]
+    for v in verts:
+        v.co.x = v.co.x * size[0] + center[0]
+        v.co.y = v.co.y * size[1] + center[1]
+        v.co.z = v.co.z * size[2] + center[2]
+    for f in set(f for v in verts for f in v.link_faces):
+        f.material_index = mat_idx
+
+
+def add_gable_roof(bm: bmesh.types.BMesh, width: float, depth: float, z_base: float, height: float, mat_idx: int = 1) -> None:
+    hw, hd = width * 0.5, depth * 0.5
+    v1, v2 = bm.verts.new((-hw, -hd, z_base)), bm.verts.new((hw, -hd, z_base))
+    v3, v4 = bm.verts.new((hw, hd, z_base)), bm.verts.new((-hw, hd, z_base))
+    r1, r2 = bm.verts.new((0.0, -hd, z_base + height)), bm.verts.new((0.0, hd, z_base + height))
+    for verts in ((v1, v2, r1), (v3, v4, r2), (v1, r1, r2, v4), (v2, v3, r2, r1), (v1, v4, v3, v2)):
+        f = bm.faces.new(verts)
+        f.material_index = mat_idx
+
+
+def build_and_export(name: str, mat_factories: list, builder_fn, filepath: str) -> None:
+    reset_scene()
+    mesh = bpy.data.meshes.new(name)
+    obj = bpy.data.objects.new(name, mesh)
+    bpy.context.collection.objects.link(obj)
+    for mf in mat_factories:
+        obj.data.materials.append(mf())
+    bm = bmesh.new()
+    builder_fn(bm)
+    bm.normal_update()
+    bm.to_mesh(mesh)
+    bm.free()
+
+    bpy.context.view_layer.objects.active = obj
+    obj.select_set(True)
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.uv.smart_project(angle_limit=math.radians(66.0), island_margin=0.02)
+    bpy.ops.object.mode_set(mode="OBJECT")
+
+    os.makedirs(os.path.dirname(os.path.abspath(filepath)), exist_ok=True)
+    bpy.ops.export_scene.gltf(filepath=os.path.abspath(filepath), export_format="GLB", use_selection=True, export_apply=True)
+    print(f"[ARCH GLB OK] {filepath}")
+
+
+def build_cidade_osasco(out_dir: str, tex_dir: str) -> None:
+    m_wall = make_mat_factory("M_Osasco", (0.18, 0.19, 0.24, 1.0), 0.72, 0.0, tex_dir, "osasco_neon_wall")
+    m_brick = make_mat_factory("M_Brick", (0.38, 0.18, 0.16, 1.0), 0.85, 0.0, tex_dir, "brick_railway")
+    m_iron = make_mat_factory("M_Iron", (0.14, 0.14, 0.16, 1.0), 0.50, 0.8, tex_dir, "rusted_iron")
+    m_cyan = make_mat_factory("M_NeonCyan", (0.05, 0.95, 0.92, 1.0), 0.15, 0.0, emission=(0.05, 0.95, 0.92, 1.0), emission_strength=3.0)
+    m_mag = make_mat_factory("M_NeonMag", (0.96, 0.12, 0.58, 1.0), 0.15, 0.0, emission=(0.96, 0.12, 0.58, 1.0), emission_strength=2.8)
+    m_amber = make_mat_factory("M_Amber", (1.0, 0.70, 0.25, 1.0), 0.20, 0.0, emission=(1.0, 0.70, 0.25, 1.0), emission_strength=2.0)
+
+    def hotel(bm: bmesh.types.BMesh) -> None:
+        add_box(bm, (0, 0, 0.25), (11.2, 8.8, 0.5), 2)
+        add_box(bm, (0, 0.2, 3.4), (10.6, 7.8, 5.8), 0)
+        add_box(bm, (0, 0.2, 6.45), (11.0, 8.2, 0.35), 2)
+        add_box(bm, (0, -3.9, 2.85), (4.2, 1.2, 0.22), 2)
+        add_box(bm, (0, -4.52, 2.85), (4.0, 0.08, 0.16), 3)
+        add_box(bm, (0, -3.72, 1.5), (1.5, 0.15, 2.4), 2)
+        add_box(bm, (-3.1, -3.75, 4.4), (0.55, 0.18, 2.2), 4)
+        for z_l in (1.9, 4.4):
+            for wx in (-3.2, -1.6, 1.6, 3.2):
+                add_box(bm, (wx, -3.72, z_l), (1.05, 0.14, 1.15), 2)
+                add_box(bm, (wx, -3.76, z_l), (0.85, 0.06, 0.95), 5)
+    build_and_export("osasco_hotel_neon", [m_wall, m_brick, m_iron, m_cyan, m_mag, m_amber], hotel, os.path.join(out_dir, "cidade_osasco", "osasco_hotel_neon.glb"))
+
+    def shop(bm: bmesh.types.BMesh) -> None:
+        add_box(bm, (0, 0, 0.2), (8.2, 6.8, 0.4), 2)
+        add_box(bm, (0, 0.2, 2.2), (7.8, 6.0, 3.6), 0)
+        add_box(bm, (0, 0.2, 4.1), (8.2, 6.4, 0.28), 2)
+        add_box(bm, (0, -2.85, 1.55), (4.4, 0.12, 1.9), 3)
+        add_box(bm, (0, -2.92, 3.25), (3.8, 0.16, 0.45), 4)
+    build_and_export("osasco_shop_neon", [m_wall, m_brick, m_iron, m_cyan, m_mag], shop, os.path.join(out_dir, "cidade_osasco", "osasco_shop_neon.glb"))
+
+    def house(bm: bmesh.types.BMesh) -> None:
+        add_box(bm, (0, 0, 0.25), (7.4, 7.6, 0.5), 2)
+        add_box(bm, (0, 0.4, 2.1), (6.6, 5.4, 3.2), 1)
+        add_gable_roof(bm, 7.6, 6.4, 3.7, 1.7, 2)
+        add_box(bm, (0, -2.85, 0.45), (6.8, 1.6, 0.18), 1)
+        add_box(bm, (0, -2.32, 1.6), (1.1, 0.12, 2.2), 2)
+        for wx in (-2.0, 2.0):
+            add_box(bm, (wx, -2.34, 2.0), (0.95, 0.10, 0.95), 5)
+    build_and_export("house_paranapiacaba", [m_wall, m_brick, m_iron, m_cyan, m_mag, m_amber], house, os.path.join(out_dir, "cidade_osasco", "house_paranapiacaba.glb"))
+
+    def lamp(bm: bmesh.types.BMesh) -> None:
+        add_box(bm, (0, 0, 0.2), (0.4, 0.4, 0.4), 0)
+        add_box(bm, (0, 0, 2.4), (0.14, 0.14, 4.4), 0)
+        add_box(bm, (0, 0.5, 4.5), (0.10, 1.0, 0.10), 0)
+        add_box(bm, (0, 0.9, 4.35), (0.30, 0.45, 0.16), 1)
+    build_and_export("streetlamp_neon", [m_iron, m_cyan], lamp, os.path.join(out_dir, "cidade_osasco", "streetlamp_neon.glb"))
+
+    def fence(bm: bmesh.types.BMesh) -> None:
+        for x in (-1.8, -0.6, 0.6, 1.8):
+            add_box(bm, (x, 0, 0.8), (0.12, 0.12, 1.6), 0)
+        add_box(bm, (0, 0, 0.5), (4.0, 0.08, 0.12), 0)
+        add_box(bm, (0, 0, 1.25), (4.0, 0.08, 0.12), 0)
+    build_and_export("fence_4m", [m_iron], fence, os.path.join(out_dir, "cidade_osasco", "fence_4m.glb"))
+
+
+def build_casarao_morro(out_dir: str, tex_dir: str) -> None:
+    m_plaster = make_mat_factory("M_Plaster", (0.34, 0.28, 0.26, 1.0), 0.88, 0.0, tex_dir, "gothic_plaster")
+    m_wood = make_mat_factory("M_Wood", (0.24, 0.16, 0.11, 1.0), 0.85, 0.0, tex_dir, "wood_rotten")
+    m_iron = make_mat_factory("M_Iron", (0.20, 0.14, 0.12, 1.0), 0.55, 0.75, tex_dir, "rusted_iron")
+    m_bone = make_mat_factory("M_Bone", (0.72, 0.68, 0.58, 1.0), 0.75, 0.0)
+    m_spark = make_mat_factory("M_Spark", (1.0, 0.45, 0.10, 1.0), 0.2, 0.0, emission=(1.0, 0.45, 0.10, 1.0), emission_strength=3.0)
+
+    def mansion(bm: bmesh.types.BMesh) -> None:
+        add_box(bm, (0, 0, -0.15), (12.4, 12.4, 0.3), 1)
+        add_box(bm, (-6.0, 0, 2.2), (0.35, 12.0, 4.4), 0)
+        add_box(bm, (6.0, 0, 2.2), (0.35, 12.0, 4.4), 0)
+        add_box(bm, (0, 6.0, 2.2), (12.4, 0.35, 4.4), 0)
+        add_box(bm, (-3.6, -6.0, 2.2), (5.0, 0.35, 4.4), 0)
+        add_box(bm, (3.6, -6.0, 2.2), (5.0, 0.35, 4.4), 0)
+        add_box(bm, (0.0, -6.0, 3.65), (2.4, 0.35, 1.5), 0)
+        add_box(bm, (-1.8, 1.5, 2.2), (0.25, 8.5, 4.4), 1)
+        add_box(bm, (2.2, 2.2, 2.2), (7.6, 0.25, 4.4), 1)
+        add_gable_roof(bm, 13.0, 13.0, 4.4, 3.2, 2)
+        for cx in (-4.8, -1.8, 1.8, 4.8):
+            add_box(bm, (cx, -7.4, 2.0), (0.24, 0.24, 4.0), 1)
+        add_box(bm, (0, -6.8, 4.15), (12.4, 2.0, 0.25), 2)
+    build_and_export("mansion_morro_velho", [m_plaster, m_wood, m_iron], mansion, os.path.join(out_dir, "casarao_morro", "mansion_morro_velho.glb"))
+
+    def painting(bm: bmesh.types.BMesh) -> None:
+        add_box(bm, (0, 0, 0), (1.3, 0.08, 1.6), 1)
+        add_box(bm, (0, -0.05, 0), (1.05, 0.03, 1.35), 0)
+    build_and_export("mansion_hidden_painting", [m_plaster, m_wood], painting, os.path.join(out_dir, "casarao_morro", "mansion_hidden_painting.glb"))
+
+    def knife(bm: bmesh.types.BMesh) -> None:
+        add_box(bm, (0, 0, 0.08), (0.04, 0.14, 0.04), 1)
+        add_box(bm, (0, 0.16, 0.08), (0.02, 0.22, 0.05), 2)
+    build_and_export("mansion_crime_knife", [m_plaster, m_wood, m_iron], knife, os.path.join(out_dir, "casarao_morro", "mansion_crime_knife.glb"))
+
+    def skeleton(bm: bmesh.types.BMesh) -> None:
+        add_box(bm, (0, 0, 0.12), (0.35, 0.55, 0.18), 0)
+        bmesh.ops.create_icosphere(bm, subdivisions=1, radius=0.14)
+        add_box(bm, (-0.12, -0.55, 0.06), (0.08, 0.65, 0.08), 0)
+        add_box(bm, (0.12, -0.55, 0.06), (0.08, 0.65, 0.08), 0)
+    build_and_export("mansion_skeleton_prop", [m_bone], skeleton, os.path.join(out_dir, "casarao_morro", "mansion_skeleton_prop.glb"))
+
+    def fuse_fire(bm: bmesh.types.BMesh) -> None:
+        add_box(bm, (0, 0, 1.3), (0.65, 0.18, 0.85), 0)
+        add_box(bm, (0, -0.10, 1.15), (0.35, 0.06, 0.35), 1)
+    build_and_export("mansion_fuse_spark", [m_iron, m_spark], fuse_fire, os.path.join(out_dir, "casarao_morro", "mansion_fuse_spark.glb"))
+
+
+def build_ferrovia(out_dir: str, tex_dir: str) -> None:
+    m_brick = make_mat_factory("M_Brick", (0.4, 0.2, 0.16, 1.0), 0.85, 0.0, tex_dir, "brick_railway")
+    m_iron = make_mat_factory("M_Iron", (0.20, 0.15, 0.13, 1.0), 0.52, 0.8, tex_dir, "rusted_iron")
+    m_wood = make_mat_factory("M_Wood", (0.25, 0.18, 0.12, 1.0), 0.85, 0.0, tex_dir, "wood_rotten")
+    m_headlight = make_mat_factory("M_Headlight", (1.0, 0.82, 0.45, 1.0), 0.15, 0.0, emission=(1.0, 0.82, 0.45, 1.0), emission_strength=1.5)
+
+    def station(bm: bmesh.types.BMesh) -> None:
+        add_box(bm, (0, 0, 0.4), (8.0, 5.2, 0.8), 0)
+        for px in (-3.5, 0.0, 3.5):
+            add_box(bm, (px, -2.1, 2.4), (0.22, 0.22, 3.2), 1)
+            add_box(bm, (px, 2.1, 2.4), (0.22, 0.22, 3.2), 1)
+            add_box(bm, (px, 0.0, 3.9), (0.16, 4.4, 0.18), 1)
+        add_gable_roof(bm, 8.4, 5.8, 4.0, 1.4, 2)
+    build_and_export("station_canopy_8m", [m_brick, m_iron, m_wood], station, os.path.join(out_dir, "ferrovia", "station_canopy_8m.glb"))
+
+    def overpass(bm: bmesh.types.BMesh) -> None:
+        add_box(bm, (-4.6, 0, 2.3), (0.4, 2.2, 4.6), 0)
+        add_box(bm, (4.6, 0, 2.3), (0.4, 2.2, 4.6), 0)
+        add_box(bm, (0, 0, 4.5), (9.6, 2.2, 0.25), 0)
+        add_box(bm, (0, -1.05, 5.15), (9.6, 0.08, 1.1), 0)
+        add_box(bm, (0, 1.05, 5.15), (9.6, 0.08, 1.1), 0)
+    build_and_export("overpass_bridge", [m_iron], overpass, os.path.join(out_dir, "ferrovia", "overpass_bridge.glb"))
+
+    def rail(bm: bmesh.types.BMesh) -> None:
+        add_box(bm, (-0.72, 0, 0.1), (0.10, 4.0, 0.16), 0)
+        add_box(bm, (0.72, 0, 0.1), (0.10, 4.0, 0.16), 0)
+        for y in (-1.5, -0.75, 0.0, 0.75, 1.5):
+            add_box(bm, (0, y, 0.04), (2.2, 0.24, 0.08), 1)
+    build_and_export("rail_track_4m", [m_iron, m_wood], rail, os.path.join(out_dir, "ferrovia", "rail_track_4m.glb"))
+
+    def wagon(bm: bmesh.types.BMesh) -> None:
+        add_box(bm, (0, 0, 0.55), (2.9, 8.0, 0.22), 0)
+        add_box(bm, (0, 0, 1.95), (2.75, 7.6, 2.6), 1)
+        add_gable_roof(bm, 2.95, 7.8, 3.25, 0.45, 0)
+        add_box(bm, (-1.42, 0, 1.9), (0.10, 2.1, 2.3), 0)
+        add_box(bm, (1.42, 0, 1.9), (0.10, 2.1, 2.3), 0)
+        for wy in (-3.0, -1.8, 1.8, 3.0):
+            add_box(bm, (-0.85, wy, 0.25), (0.18, 0.7, 0.5), 0)
+            add_box(bm, (0.85, wy, 0.25), (0.18, 0.7, 0.5), 0)
+    build_and_export("cargo_wagon_sealed", [m_iron, m_wood], wagon, os.path.join(out_dir, "ferrovia", "cargo_wagon_sealed.glb"))
+
+    def locomotive(bm: bmesh.types.BMesh) -> None:
+        add_box(bm, (0, 0, 0.65), (2.8, 9.2, 0.35), 0)
+        ret = bmesh.ops.create_cone(bm, cap_ends=True, segments=16, radius1=1.05, radius2=1.05, depth=5.2)
+        for v in ret["verts"]:
+            v.co.y, v.co.z = v.co.z + 1.2, v.co.y + 2.0
+        add_box(bm, (0, -2.8, 2.3), (2.7, 2.8, 2.9), 0)
+        add_box(bm, (0, -2.8, 3.85), (2.95, 3.1, 0.22), 1)
+        add_box(bm, (0, 3.1, 3.25), (0.45, 0.45, 1.2), 0)
+        add_box(bm, (0, 4.7, 0.45), (2.2, 0.65, 0.55), 0)
+        add_box(bm, (0, 3.9, 2.65), (0.38, 0.16, 0.38), 2)
+        for wy in (-3.2, -1.0, 1.2, 3.1):
+            add_box(bm, (-0.95, wy, 0.35), (0.20, 0.85, 0.7), 0)
+            add_box(bm, (0.95, wy, 0.35), (0.20, 0.85, 0.7), 0)
+    build_and_export("locomotive_abandoned", [m_iron, m_wood, m_headlight], locomotive, os.path.join(out_dir, "ferrovia", "locomotive_abandoned.glb"))
+
+    def boiler(bm: bmesh.types.BMesh) -> None:
+        ret = bmesh.ops.create_cone(bm, cap_ends=True, segments=14, radius1=1.1, radius2=1.1, depth=3.2)
+        for v in ret["verts"]:
+            v.co.y, v.co.z = v.co.z, v.co.y + 1.4
+        add_box(bm, (0, 0, 0.3), (2.4, 3.4, 0.6), 0)
+        add_box(bm, (0, 1.1, 3.2), (0.45, 0.45, 2.4), 0)
+    build_and_export("engine_boiler_prop", [m_iron], boiler, os.path.join(out_dir, "ferrovia", "engine_boiler_prop.glb"))
+
+    def warehouse(bm: bmesh.types.BMesh) -> None:
+        add_box(bm, (0, 0, -0.1), (8.0, 8.0, 0.2), 0)
+        add_box(bm, (-3.85, 0, 2.2), (0.3, 8.0, 4.4), 0)
+        add_box(bm, (3.85, 0, 2.2), (0.3, 8.0, 4.4), 0)
+        add_box(bm, (0, 3.85, 2.2), (8.0, 0.3, 4.4), 0)
+        add_gable_roof(bm, 8.4, 8.4, 4.4, 1.5, 1)
+    build_and_export("warehouse_8x8", [m_brick, m_iron], warehouse, os.path.join(out_dir, "ferrovia", "warehouse_8x8.glb"))
+
+
+def build_galeria_catacumba(out_dir: str, tex_dir: str) -> None:
+    m_conc = make_mat_factory("M_Concrete", (0.30, 0.32, 0.31, 1.0), 0.88, 0.0, tex_dir, "concrete_mold")
+    m_iron = make_mat_factory("M_Iron", (0.22, 0.15, 0.12, 1.0), 0.55, 0.78, tex_dir, "rusted_iron")
+    m_gothic = make_mat_factory("M_Gothic", (0.28, 0.23, 0.22, 1.0), 0.90, 0.0, tex_dir, "gothic_plaster")
+
+    def tunnel(bm: bmesh.types.BMesh) -> None:
+        add_box(bm, (0, 0, -0.15), (4.0, 4.0, 0.3), 0)
+        add_box(bm, (-1.85, 0, 1.75), (0.3, 4.0, 3.5), 0)
+        add_box(bm, (1.85, 0, 1.75), (0.3, 4.0, 3.5), 0)
+        add_box(bm, (0, 0, 3.55), (4.0, 4.0, 0.3), 0)
+        for ry in (-1.4, 0.0, 1.4):
+            add_box(bm, (-1.65, ry, 1.75), (0.14, 0.22, 3.2), 0)
+            add_box(bm, (1.65, ry, 1.75), (0.14, 0.22, 3.2), 0)
+            add_box(bm, (0, ry, 3.35), (3.4, 0.22, 0.18), 0)
+        add_box(bm, (-1.58, 0, 2.65), (0.14, 4.0, 0.14), 1)
+    build_and_export("tunnel_straight_4x4", [m_conc, m_iron], tunnel, os.path.join(out_dir, "galeria_catacumba", "tunnel_straight_4x4.glb"))
+
+    def channel(bm: bmesh.types.BMesh) -> None:
+        add_box(bm, (0, 0, -0.55), (4.0, 4.0, 0.2), 0)
+        add_box(bm, (-1.45, 0, 0.15), (1.1, 4.0, 0.8), 0)
+        add_box(bm, (1.45, 0, 0.15), (1.1, 4.0, 0.8), 0)
+        add_box(bm, (-1.45, 0, 0.58), (1.05, 4.0, 0.06), 1)
+        add_box(bm, (1.45, 0, 0.58), (1.05, 4.0, 0.06), 1)
+    build_and_export("fluvial_channel_4x4", [m_conc, m_iron], channel, os.path.join(out_dir, "galeria_catacumba", "fluvial_channel_4x4.glb"))
+
+    def valve(bm: bmesh.types.BMesh) -> None:
+        add_box(bm, (0, 0, 0.6), (0.24, 0.24, 1.2), 0)
+        add_box(bm, (0, 0, 1.22), (0.65, 0.08, 0.08), 0)
+        add_box(bm, (0, 0, 1.22), (0.08, 0.65, 0.08), 0)
+    build_and_export("valve_pillar", [m_iron], valve, os.path.join(out_dir, "galeria_catacumba", "valve_pillar.glb"))
+
+    def catacomb(bm: bmesh.types.BMesh) -> None:
+        add_box(bm, (0, 1.88, 1.75), (4.0, 0.24, 3.5), 0)
+        for x in (-1.3, 0.0, 1.3):
+            add_box(bm, (x - 0.58, 1.55, 1.75), (0.16, 0.45, 3.4), 0)
+            for z in (0.65, 1.60, 2.55):
+                add_box(bm, (x, 1.55, z), (1.05, 0.45, 0.14), 0)
+                add_box(bm, (x, 1.62, z + 0.28), (0.85, 0.08, 0.22), 1)
+    build_and_export("catacomb_niche_wall_4x4", [m_gothic, m_iron], catacomb, os.path.join(out_dir, "galeria_catacumba", "catacomb_niche_wall_4x4.glb"))
+
+    def sarcophagus(bm: bmesh.types.BMesh) -> None:
+        add_box(bm, (0, 0, 0.18), (1.7, 2.8, 0.36), 0)
+        add_box(bm, (0, 0, 0.62), (1.2, 2.3, 0.56), 0)
+        add_box(bm, (0.18, 0.08, 0.96), (1.28, 2.38, 0.18), 1)
+    build_and_export("vampire_sarcophagus", [m_gothic, m_iron], sarcophagus, os.path.join(out_dir, "galeria_catacumba", "vampire_sarcophagus.glb"))
+
+
+def build_usina_atlantica(out_dir: str, tex_dir: str) -> None:
+    m_lab = make_mat_factory("M_Lab", (0.52, 0.60, 0.60, 1.0), 0.38, 0.0, tex_dir, "lab_tile")
+    m_iron = make_mat_factory("M_Iron", (0.20, 0.16, 0.14, 1.0), 0.48, 0.82, tex_dir, "rusted_iron")
+    m_conc = make_mat_factory("M_Conc", (0.28, 0.30, 0.29, 1.0), 0.9, 0.0, tex_dir, "concrete_mold")
+    m_cyan = make_mat_factory("M_SciFiGlow", (0.08, 0.92, 0.72, 1.0), 0.15, 0.0, emission=(0.08, 0.92, 0.72, 1.0), emission_strength=2.2)
+    m_crt = make_mat_factory("M_CRTScreen", (0.15, 0.95, 0.32, 1.0), 0.15, 0.0, emission=(0.15, 0.95, 0.32, 1.0), emission_strength=2.4)
+
+    def lab_corr(bm: bmesh.types.BMesh) -> None:
+        add_box(bm, (0, 0, -0.1), (4.0, 4.0, 0.2), 0)
+        add_box(bm, (-1.9, 0, 1.75), (0.2, 4.0, 3.5), 0)
+        add_box(bm, (1.9, 0, 1.75), (0.2, 4.0, 3.5), 0)
+        add_box(bm, (0, 0, 3.5), (4.0, 4.0, 0.2), 0)
+        add_box(bm, (0, 0, 3.25), (0.8, 4.0, 0.3), 1)
+        add_box(bm, (0, 0, 3.08), (0.6, 1.4, 0.06), 2)
+    build_and_export("lab_corridor_4x4", [m_lab, m_iron, m_cyan], lab_corr, os.path.join(out_dir, "usina_atlantica", "lab_corridor_4x4.glb"))
+
+    def cage(bm: bmesh.types.BMesh) -> None:
+        add_box(bm, (0, 0, 0.05), (2.4, 2.4, 0.1), 0)
+        add_box(bm, (0, 0, 2.35), (2.4, 2.4, 0.1), 0)
+        for x in (-1.05, -0.52, 0.0, 0.52, 1.05):
+            add_box(bm, (x, 1.05, 1.2), (0.06, 0.06, 2.2), 0)
+        for y in (-0.52, 0.0, 0.52):
+            add_box(bm, (-1.05, y, 1.2), (0.06, 0.06, 2.2), 0)
+            add_box(bm, (1.05, y, 1.2), (0.06, 0.06, 2.2), 0)
+    build_and_export("bio_cage_broken", [m_iron], cage, os.path.join(out_dir, "usina_atlantica", "bio_cage_broken.glb"))
+
+    def tank(bm: bmesh.types.BMesh) -> None:
+        add_box(bm, (0, 0, 0.2), (1.3, 1.3, 0.4), 0)
+        add_box(bm, (0, 0, 2.5), (1.3, 1.3, 0.35), 0)
+        ret = bmesh.ops.create_cone(bm, cap_ends=True, segments=14, radius1=0.52, radius2=0.52, depth=1.95)
+        for v in ret["verts"]:
+            v.co.z += 1.38
+        for f in set(f for v in ret["verts"] for f in v.link_faces):
+            f.material_index = 1
+    build_and_export("containment_tank", [m_iron, m_cyan], tank, os.path.join(out_dir, "usina_atlantica", "containment_tank.glb"))
+
+    def turbine(bm: bmesh.types.BMesh) -> None:
+        add_box(bm, (0, 0, 0.25), (3.4, 3.4, 0.5), 0)
+        ret = bmesh.ops.create_cone(bm, cap_ends=True, segments=16, radius1=1.35, radius2=1.35, depth=2.6)
+        for v in ret["verts"]:
+            v.co.z += 1.7
+    build_and_export("hydro_turbine_prop", [m_iron], turbine, os.path.join(out_dir, "usina_atlantica", "hydro_turbine_prop.glb"))
+
+    def retro_pc(bm: bmesh.types.BMesh) -> None:
+        add_box(bm, (0, 0, 0.4), (1.4, 0.8, 0.8), 1)
+        add_box(bm, (-0.15, 0.05, 1.05), (0.55, 0.52, 0.50), 0)
+        add_box(bm, (-0.15, -0.22, 1.07), (0.42, 0.03, 0.34), 2)
+        add_box(bm, (0.42, 0.05, 0.98), (0.24, 0.48, 0.38), 1)
+    build_and_export("retro_computer_terminal", [m_conc, m_iron, m_crt], retro_pc, os.path.join(out_dir, "usina_atlantica", "retro_computer_terminal.glb"))
+
+    def vault(bm: bmesh.types.BMesh) -> None:
+        add_box(bm, (0, 0, 1.15), (1.8, 1.5, 2.3), 0)
+        add_box(bm, (0, -0.78, 1.15), (1.35, 0.14, 1.9), 0)
+        add_box(bm, (0, -0.88, 1.15), (0.48, 0.08, 0.08), 1)
+        add_box(bm, (0, -0.88, 1.15), (0.08, 0.08, 0.48), 1)
+    build_and_export("armored_vault_safe", [m_iron, m_cyan], vault, os.path.join(out_dir, "usina_atlantica", "armored_vault_safe.glb"))
+
+    def prison_door(bm: bmesh.types.BMesh) -> None:
+        add_box(bm, (-1.1, 0, 1.2), (0.14, 0.14, 2.4), 0)
+        add_box(bm, (1.1, 0, 1.2), (0.14, 0.14, 2.4), 0)
+        add_box(bm, (0, 0, 2.35), (2.3, 0.14, 0.14), 0)
+        for bx in (-0.75, -0.45, -0.15, 0.15, 0.45, 0.75):
+            add_box(bm, (bx, 0, 1.2), (0.05, 0.05, 2.2), 0)
+    build_and_export("prison_cell_door", [m_iron], prison_door, os.path.join(out_dir, "usina_atlantica", "prison_cell_door.glb"))
+
+
+def main() -> None:
+    args = parse_args()
+    builders = {
+        "cidade_osasco": lambda: build_cidade_osasco(args.out, args.tex),
+        "casarao_morro": lambda: build_casarao_morro(args.out, args.tex),
+        "ferrovia": lambda: build_ferrovia(args.out, args.tex),
+        "galeria_catacumba": lambda: build_galeria_catacumba(args.out, args.tex),
+        "usina_atlantica": lambda: build_usina_atlantica(args.out, args.tex),
+    }
+    targets = builders.keys() if args.kit == "all" else [args.kit]
+    for k in targets:
+        builders[k]()
+
+
+if __name__ == "__main__":
+    main()

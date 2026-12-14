@@ -13,3 +13,16 @@
 # Sistema
 Thumbs.db
 .DS_Store
+
+# Sprint 01 Passo 1.2 (merge sem apagar as regras acima)
+*.tmp
+*.log
+export_presets.cfg
+builds/
+*.blend
+*.blend2
+__pycache__/
+*.pyc
+.venv/
+Desktop.ini
+.env
