@@ -1,0 +1,26 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "instructions": [".opencode/godot-rules.md"],
+  "mcp": {
+    "servers": {
+      "godot-mcp": {
+        "type": "local",
+        "command": ["godot-editor-mcp"],
+        "cwd": "C:\\DEV\\GITHUB\\UUH-TAPERA",
+        "pool": true,
+        "disabled": false,
+        "protocol": "2026-07-28",
+        "timeout": {
+          "startup": 45000
+        },
+        "environment": {
+          "GODOT_MCP_PROJECT_DIR": "C:\\DEV\\GITHUB\\UUH-TAPERA"
+        }
+      },
+      "github": {
+        "type": "remote",
+        "url": "https://api.githubcopilot.com/mcp/"
+      }
+    }
+  }
+}

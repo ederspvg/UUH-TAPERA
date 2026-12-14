@@ -1,0 +1,15 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+
+# Exportações/builds (nunca versionar binários de build)
+/build/
+/exports/
+
+# Temporários de auditoria/spikes (prints do visual_audit, renders de conferência)
+/temp_assets/
+*.blend1
+
+# Sistema
+Thumbs.db
+.DS_Store
