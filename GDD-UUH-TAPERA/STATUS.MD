@@ -14,7 +14,7 @@
 
 * **Versão Alvo:** `v1.0` (`UUH-TAPERA` — Arquitetura Cartoon Noir Real)
 * **Sprint Ativo:** `Sprint 01 — Fundação, Plugins & Oficina Cartoon Noir` (`sprints/SPRINT-01.MD`)
-* **Sub-tarefa Atual:** `01.1 — Criar .gitignore, estrutura res://, project.godot (gl_compatibility), instalar GUT + Terrain3D, extrair tools/*.py e shaders`
+* **Sub-tarefa Atual:** `01.3 — Gerar 12 humanos MPFB2 + 8 criaturas + 15 .ogg base e rodar --import (verificar System Assets Pack do MPFB nesta máquina antes do batch; ver CEREBRO/STATUS_SESSAO.md)`
 * **Status Geral:** `PRONTO PARA INICIAR SPRINT 01 NO NOVO REPOSITÓRIO UUH-TAPERA`
 * **Último Commit no GitHub:** `Nenhum ainda (repositório oficial: https://github.com/ederspvg/UUH-TAPERA.git)`
 * **Status Portão A (GUT):** `Aguardando Sprint 01`
@@ -32,8 +32,8 @@
 ## 2. CHECKLIST ATÔMICO DOS SPRINTS (`UUH-TAPERA`)
 
 ### Sprint 01 — Fundação, Plugins & Oficina Cartoon Noir (`sprints/SPRINT-01.MD`)
-* [ ] `01.1` Criar `.gitignore`, diretórios `res://`, `project.godot` (`gl_compatibility` + Input Map), instalar `GUT` + `Terrain3D v1.1.0+`, validar `MPFB2` + `Sapling`, extrair `tools/*.py` de `FERRAMENTAS.MD` e salvar os 4 shaders
-* [ ] `01.2` Gerar 10 texturas Noir (`gen_textures.py`), 5 terrenos (`gen_terrain.py`), 4 floras (`gen_flora.py`) e 5 kits arquitetônicos (`gen_architecture.py`: `cidade_osasco`, `casarao_morro`, `ferrovia`, `galeria_catacumba`, `usina_atlantica`)
+* [x] `01.1` Criar `.gitignore`, diretórios `res://`, `project.godot` (`gl_compatibility` + Input Map), instalar `GUT` + `Terrain3D v1.1.0+`, validar `MPFB2` + `Sapling`, extrair `tools/*.py` de `FERRAMENTAS.MD` e salvar os 4 shaders
+* [x] `01.2` Gerar 10 texturas Noir (`gen_textures.py`), 5 terrenos (`gen_terrain.py`), 4 floras (`gen_flora.py`) e 5 kits arquitetônicos (`gen_architecture.py`: `cidade_osasco`, `casarao_morro`, `ferrovia`, `galeria_catacumba`, `usina_atlantica`)
 * [ ] `01.3` Gerar 12 humanos `MPFB2` (`<= 8k` tris, incl. máscara Raposa/Oni/Hannya de `kitsune_999`) + 8 criaturas *Metaballs* (`gen_characters.py`) + 15 `.ogg` base (`gen_audio.py`; +7 cues no Adendo C09.3) e rodar `--import`
 * [ ] `01.4` Instalar `tests/visual_audit.gd`, criar `AssetShowcase.tscn` + `test_sprint01_assets_v2.gd`, validar Portão A & B, Commit Inicial & Push (`v1.01.0`)
 
@@ -91,6 +91,8 @@
 
 > **Documentação concluída (não altera o Sprint ativo da §1):** [x] catálogo TR-01…TR-30 detalhado com 127 sub-tramas · [x] `ADAPTACAO-CASOS.MD` (70 casos, não-implementação) · [x] `GDD.MD` §7 com 156 linhas de troféus · [x] sistemas canônicos (§3.3 ranks/trio, §3.4 matriz 32, §4.4 máscaras, §4.5 humor, §6.1 Lua Cheia/amnésia). A implementação abaixo entra **dentro** dos sprints (adendos C02/C03), sem renumerar 01–09.
 
+> **Mapa espacial revisado (V8, 2026-12-14):** `mapa-level-design-tapera.json` revisto (Passo G) + leitura humana em `MAPA-REVISAO-V8.MD` — redistribuição de POIs (nó NW novo), Ramal espalhado (Casas de Máquinas/núcleos de alojamento), rede viária, hidrografia e grafo subterrâneo. Âncoras TR-01 preservadas (Alojamento nº8 em (41,25), Casa nº7 em 44..49/38..44). Registro: `CEREBRO/UPDATE.MD [UPD-004]`.
+
 ### Spikes pré-Sprint 01 — `01.0` em `sprints/SPRINT-01.MD` (executar **antes** de `01.1`)
 * [x] `S0.1` PATH do Blender 5.3 (`blender --version` + `godot --version` 4.8 conferidos em ambiente renovado)
 * [x] `S0.2` MPFB2 no Blender 5.3: extensão + pack-base CC0 instalados; **Clara vestida gerada headless** (casualsuit/sapatos/cabelo via `add_mhclo_asset`, API com `race` adaptada, GLB exportado e render conferido — pele/rosto pintados ficam no `S0.3`; showcase formal no Godot fica p/ `01.4`)
@@ -143,12 +145,12 @@
 
 | Categoria | Gerador | Status | Destino |
 | :--- | :--- | :---: | :--- |
-| Texturas Noir `512x512` (`10 presets`) | `tools/gen_textures.py` | `[ ] Pendente` | `res://assets/textures/` |
-| Terrenos 16-bit + Splat + Meta (`5 zonas`) | `tools/gen_terrain.py` | `[ ] Pendente` | `res://assets/terrain/` |
-| Flora Mata Atlântica (`Sapling`/Orgânico) | `tools/gen_flora.py` | `[ ] Pendente` | `res://assets/models/flora/` |
-| Arquitetura Real (`5 kits` base + módulos de POI do Adendo §10.1) | `tools/gen_architecture.py` | `[ ] Pendente` | `res://assets/models/kits/` |
+| Texturas Noir `512x512` (`10 presets`) | `tools/gen_textures.py` | `[x] Gerado 2026-12-14 (30 PNG; validação visual do Mestre pendente)` | `res://assets/textures/` |
+| Terrenos 16-bit + Splat + Meta (`5 zonas`) | `tools/gen_terrain.py` | `[x] Gerado 2026-12-14 (15 arquivos; z01_data do spike preservado)` | `res://assets/terrain/` |
+| Flora Mata Atlântica (`Sapling`/Orgânico) | `tools/gen_flora.py` | `[x] Gerado 2026-12-14 (4 GLB; árvores via Sapling real)` | `res://assets/models/flora/` |
+| Arquitetura Real (`5 kits` base + módulos de POI do Adendo §10.1) | `tools/gen_architecture.py` | `[x] Gerado 2026-12-14 (29 GLB 5/5/7/5/7)` | `res://assets/models/kits/` |
 | Humanos (`MPFB2` `<= 8k`) + Criaturas (`Metaballs`) | `tools/gen_characters.py` | `[ ] Pendente` | `res://assets/models/characters/` |
-| Shaders `gl_compatibility` (`4 shaders`) | `FERRAMENTAS.MD` Seção 8 | `[ ] Pendente` | `res://assets/shaders/` |
+| Shaders `gl_compatibility` (`4 shaders`) | `FERRAMENTAS.MD` Seção 8 | `[x] Salvos na 01.1 (2026-12-14; probe de carga 4/4 OK)` | `res://assets/shaders/` |
 | Trilhas & SFX Matemáticos (`15 .ogg` base + 7 cues de trilha = 22) | `tools/gen_audio.py` (Adendo §10.3 p/ as +7) | `[ ] Pendente` | `res://assets/audio/` |
 
 ---
@@ -171,3 +173,4 @@
 | Data/Hora | Sprint/Tarefa | Resumo do Que Foi Feito | Próximo Passo Deixado |
 | :--- | :--- | :--- | :--- |
 | `2026-12-09` | `Setup Inicial UUH-TAPERA` | Novo repositório `UUH-TAPERA` criado com `GEMINI.md`, `SKILL.md`, `LORE.MD`, `GDD.MD`, `FERRAMENTAS.MD` (Cartoon Noir), `PLANO-DE-TESTE.MD`, `ESCOPO-GAME.MD` e `STATUS.MD`. | Executar `Sprint 01 — 01.1` (`sprints/SPRINT-01.MD`). |
+| `2026-12-14` | `Sprint 01 — 01.1+01.2 (CG999, nova máquina)` | Ambiente regularizado (Godot 4.8, Blender 5.3 no PATH, uv/Krita/GIMP/Audacity); `01.1` completa (tools/shaders/Input Map/MPFB2+Sapling habilitados); `01.2` completa (30 texturas, 15 terrenos, 4 flora Sapling, 29 kits; GUT smoke 2/2). Detalhe canônico: `CEREBRO/STATUS_SESSAO.md` + `CEREBRO/UPDATE.MD`. | Validação visual do Mestre Éder sobre os artefatos da `01.2`; depois `01.3` (verificar System Assets Pack do MPFB antes do batch). |

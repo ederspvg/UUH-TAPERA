@@ -1,8 +1,8 @@
 {
   "projeto": "Urbex Underground Hunters: As Ruínas de Tapera (UUH)",
   "documento": "Mapa de Level Design — Tapera",
-  "versao_base_md": "V7",
-  "passo_concluido": "Passo F",
+  "versao_base_md": "V8",
+  "passo_concluido": "Passo G",
   "arquitetura_espacial": {
     "grade_global": {
       "colunas_x": 100,
@@ -148,7 +148,7 @@
       {
         "id": "COM_SW_MERCADO_EMPORIO",
         "nome": "Mercado & Empório Tapera",
-        "coordenada": [15, 53, 0],
+        "coordenada": [14, 52, 0],
         "setor": "SETOR_SW",
         "catalogo": [
           {
@@ -181,12 +181,14 @@
             "unidade": "unidade",
             "efeito": "Sinalização/visibilidade de emergência."
           }
-        ]
+        ],
+        "tags_v8": ["comercio", "seguro_comercial", "superficie"],
+        "acesso_v8": "seguro"
       },
       {
         "id": "COM_SW_FERRAGENS_SOBREVIVENCIA",
         "nome": "Ferragens & Sobrevivência Serra Azul",
-        "coordenada": [16, 53, 0],
+        "coordenada": [18, 53, 0],
         "setor": "SETOR_SW",
         "catalogo": [
           {
@@ -244,12 +246,14 @@
               }
             ]
           }
-        ]
+        ],
+        "tags_v8": ["comercio", "seguro_comercial", "superficie"],
+        "acesso_v8": "seguro"
       },
       {
         "id": "COM_SW_FARMACIA_CENTRAL",
         "nome": "Farmácia Central",
-        "coordenada": [17, 53, 0],
+        "coordenada": [21, 53, 0],
         "setor": "SETOR_SW",
         "catalogo": [
           {
@@ -264,12 +268,14 @@
             "unidade": "unidade",
             "efeito": "Contém continuamente a Ansiedade, ocupando uma mão enquanto empunhada."
           }
-        ]
+        ],
+        "tags_v8": ["comercio", "seguro_comercial", "superficie"],
+        "acesso_v8": "seguro"
       },
       {
         "id": "COM_SW_ELETRONICOS_AUDIO_FOTO",
         "nome": "Eletrônicos, Áudio & Fotografia",
-        "coordenada": [18, 53, 0],
+        "coordenada": [26, 54, 0],
         "setor": "SETOR_SW",
         "catalogo": [
           {
@@ -284,7 +290,9 @@
             "unidade": "unidade",
             "efeito": "Reduz impacto de sons tensos e sussurros de Paranoia, diminuindo percepção auditiva de passos próximos."
           }
-        ]
+        ],
+        "tags_v8": ["comercio", "seguro_comercial", "superficie"],
+        "acesso_v8": "seguro"
       },
       {
         "id": "COM_SW_LANHOUSE_CYBERTAPERA",
@@ -298,22 +306,26 @@
             "unidade": "sessão",
             "efeito": "Uso de PC local para acessar o Fórum UUH, ler relatos e postar troféus."
           }
-        ]
+        ],
+        "tags_v8": ["comercio", "seguro_comercial", "superficie"],
+        "acesso_v8": "seguro"
       },
       {
         "id": "COM_SW_ANTIGUIDADES_PENHORES",
         "nome": "Loja de Antiguidades & Penhores",
-        "coordenada": [16, 55, 0],
+        "coordenada": [29, 52, 0],
         "setor": "SETOR_SW",
         "catalogo_base": "Relíquias e peças antigas avaliadas/negociadas no local.",
-        "desbloqueio_especial_trilha": "Pode liberar para compra itens raros ligados a investigações, como a Máscara de Anúbis (bônus para Samir Vasconcelos na sub-trama do Zé do Capricho)."
+        "desbloqueio_especial_trilha": "Pode liberar para compra itens raros ligados a investigações, como a Máscara de Anúbis (bônus para Samir Vasconcelos na sub-trama do Zé do Capricho).",
+        "tags_v8": ["comercio", "seguro_comercial", "superficie"],
+        "acesso_v8": "seguro"
       },
       {
         "id": "COM_SW_BARES_BOTECOS",
         "nome": "Bares & Botecos Tradicionais",
         "coordenadas": [
-          [17, 55, 0],
-          [18, 55, 0]
+          [19, 56, 0],
+          [20, 56, 0]
         ],
         "setor": "SETOR_SW",
         "servicos": [
@@ -323,7 +335,115 @@
             "preco_max_brl": 50,
             "efeito": "Fofocas locais, informações de moradores/ex-ferroviários, espionagem de conversas e suborno/intimação de NPCs."
           }
-        ]
+        ],
+        "tags_v8": ["comercio", "seguro_comercial", "superficie"],
+        "acesso_v8": "seguro"
+      },
+      {
+        "id": "COM_NW_PADARIA_CAFE_PARQUE",
+        "nome": "Padaria & Café do Parque Norte",
+        "coordenada": [21, 19, 0],
+        "setor": "SETOR_NW",
+        "catalogo": [
+          {
+            "item": "Café Coado / Café da Manhã",
+            "preco_brl": 6,
+            "unidade": "unidade",
+            "efeito": "Pausa calma, foco leve; ponto de escuta de moradores no horário da manhã."
+          },
+          {
+            "item": "Lanche de Padaria (pão de queijo/coxinha)",
+            "preco_brl": 12,
+            "unidade": "unidade",
+            "efeito": "Recupera fome com custo baixo para trilhas curtas ao Parque/Casarão."
+          },
+          {
+            "item": "Marmita de Trilha",
+            "preco_brl": 18,
+            "unidade": "unidade",
+            "efeito": "Alimento para expedições longas ao Casarão e à encosta norte."
+          }
+        ],
+        "tags_v8": ["comercio", "seguro_comercial", "superficie", "no_noroeste"],
+        "acesso_v8": "seguro"
+      },
+      {
+        "id": "COM_NW_OFICINA_AUTOMOTIVA",
+        "nome": "Oficina Automotiva Avenida Norte",
+        "coordenada": [28, 13, 0],
+        "setor": "SETOR_NW",
+        "catalogo": [
+          {
+            "item": "Kit Reparo de Pneu (bicicleta/moto)",
+            "preco_brl": 25,
+            "unidade": "unidade",
+            "efeito": "Reparo emergencial de rodas em expedições urbanas."
+          },
+          {
+            "item": "Óleo Lubrificante Multiuso",
+            "preco_brl": 20,
+            "unidade": "unidade",
+            "efeito": "Manutenção de equipamentos, dobradiças e mecanismos."
+          },
+          {
+            "item": "Serviço: Revisão de Veículo Circular",
+            "preco_brl": 90,
+            "unidade": "serviço",
+            "efeito": "Manutenção de motos/carros de NPCs e táxis circulares; gancho futuro de veículo do jogador (pós-demo)."
+          }
+        ],
+        "tags_v8": ["comercio", "seguro_comercial", "superficie", "no_noroeste", "veiculos"],
+        "acesso_v8": "seguro"
+      },
+      {
+        "id": "COM_SW_LAVANDERIA",
+        "nome": "Lavanderia Self-Service 24h Tapera",
+        "coordenada": [27, 57, 0],
+        "setor": "SETOR_SW",
+        "catalogo": [
+          {
+            "item": "Ciclo de Lavagem Completo",
+            "preco_brl": 15,
+            "unidade": "serviço",
+            "efeito": "Limpa roupas/equipamentos (sujeira, fuligem, odores); reduz exposição social em áreas vigiadas."
+          },
+          {
+            "item": "Ciclo Expresso Noturno",
+            "preco_brl": 22,
+            "unidade": "serviço",
+            "efeito": "Lavagem rápida madrugada adentro, sem fechar — ponto de espera discreto."
+          }
+        ],
+        "tags_v8": ["comercio", "seguro_comercial", "superficie", "servicos_24h"],
+        "acesso_v8": "seguro"
+      },
+      {
+        "id": "COM_SW_LOJA_CARROS_USADOS",
+        "nome": "Loja de Carros Usados Rodovia Tapera",
+        "coordenada": [29, 62, 0],
+        "setor": "SETOR_SW",
+        "catalogo": [
+          {
+            "item": "Carro Popular Usado (vitrine)",
+            "preco_brl": 18000,
+            "unidade": "unidade",
+            "efeito": "Vitrine/test-drive de NPC; posse de veículo dirigível = pós-demo (fora do escopo atual)."
+          },
+          {
+            "item": "Moto Usada Utilitária",
+            "preco_brl": 6500,
+            "unidade": "unidade",
+            "efeito": "Vitrine de NPC e referência de preços; veículo do jogador = pós-demo."
+          },
+          {
+            "item": "Peças Usadas (lote)",
+            "preco_brl": 120,
+            "unidade": "unidade",
+            "efeito": "Peças de reposição para bicicletas/motos e artesanato mecânico."
+          }
+        ],
+        "tags_v8": ["comercio", "seguro_comercial", "superficie", "veiculos"],
+        "acesso_v8": "seguro"
       }
     ],
     "hospedagens_e_alugueis": [
@@ -334,7 +454,9 @@
         "setor": "SETOR_SW",
         "preco_brl": 40,
         "periodo": "noite",
-        "beneficios_e_dinamica": "Quarto compartilhado e econômico; avança ciclo dia/noite e fase da lua, com menor privacidade (bom para ouvir boatos de outros exploradores)."
+        "beneficios_e_dinamica": "Quarto compartilhado e econômico; avança ciclo dia/noite e fase da lua, com menor privacidade (bom para ouvir boatos de outros exploradores).",
+        "tags_v8": ["hospedagem", "seguro", "descanso", "refugio_pago", "superficie"],
+        "acesso_v8": "seguro"
       },
       {
         "id": "HSP_SW_POUSADA_ESTACAO_VELHA",
@@ -343,7 +465,9 @@
         "setor": "SETOR_SW",
         "preco_brl": 75,
         "periodo": "noite",
-        "beneficios_e_dinamica": "Quarto individual discreto próximo ao Ramal Ferroviário; avança ciclo dia/noite e fase da lua."
+        "beneficios_e_dinamica": "Quarto individual discreto próximo ao Ramal Ferroviário; avança ciclo dia/noite e fase da lua.",
+        "tags_v8": ["hospedagem", "seguro", "descanso", "refugio_pago", "superficie"],
+        "acesso_v8": "seguro"
       },
       {
         "id": "HSP_SW_SUITE_EXECUTIVA_PC",
@@ -352,7 +476,9 @@
         "setor": "SETOR_SW",
         "preco_brl": 90,
         "periodo": "noite",
-        "beneficios_e_dinamica": "Descanso seguro com acesso a PC/internet no quarto/lobby para gerenciar postagens e troféus no Fórum UUH; avança ciclo dia/noite e fase da lua."
+        "beneficios_e_dinamica": "Descanso seguro com acesso a PC/internet no quarto/lobby para gerenciar postagens e troféus no Fórum UUH; avança ciclo dia/noite e fase da lua.",
+        "tags_v8": ["hospedagem", "seguro", "descanso", "refugio_pago", "superficie"],
+        "acesso_v8": "seguro"
       },
       {
         "id": "HSP_SW_KITNET_APARTAMENTO",
@@ -361,7 +487,9 @@
         "setor": "SETOR_SW",
         "preco_brl": 320,
         "periodo": "semana",
-        "beneficios_e_dinamica": "Base fixa na cidade com maior conforto e espaço de armazenamento de itens entre expedições."
+        "beneficios_e_dinamica": "Base fixa na cidade com maior conforto e espaço de armazenamento de itens entre expedições.",
+        "tags_v8": ["hospedagem", "seguro", "descanso", "refugio_pago", "superficie"],
+        "acesso_v8": "seguro"
       },
       {
         "id": "HSP_SW_CASA_PERIFERIA",
@@ -370,7 +498,9 @@
         "setor": "SETOR_SW",
         "preco_brl": 480,
         "periodo": "semana",
-        "beneficios_e_dinamica": "Moradia discreta na borda da cidade para saídas rápidas rumo ao Ramal ou à Serra do Mar."
+        "beneficios_e_dinamica": "Moradia discreta na borda da cidade para saídas rápidas rumo ao Ramal ou à Serra do Mar.",
+        "tags_v8": ["hospedagem", "seguro", "descanso", "refugio_pago", "superficie"],
+        "acesso_v8": "seguro"
       },
       {
         "id": "HSP_NW_APOIO_NORTE",
@@ -379,7 +509,13 @@
         "y_range": [5, 14],
         "z": 0,
         "setor": "SETOR_NW",
-        "status": "Zona [HSP] complementar na grade; detalhamento específico de lotes e tarifas reservado."
+        "status": "Detalhado na revisão V8 (antes: zona [HSP] sem lote/tarifa).",
+        "tags_v8": ["hospedagem", "seguro", "descanso", "refugio_pago", "superficie"],
+        "acesso_v8": "seguro",
+        "coordenada": [16, 10, 0],
+        "preco_brl": 60,
+        "periodo": "noite",
+        "beneficios_e_dinamica": "Ponto de apoio simples do Centro Histórico (beliches, armários e chuveiro): alternativa econômica às hospedagens do SW para quem opera no NW (Biblioteca, Cemitério, Casarão); avança ciclo dia/noite e fase da lua com privacidade média."
       }
     ]
   },
@@ -403,11 +539,29 @@
           }
         ],
         "npcs": [
-          {"papel": "Atendente do Guichê", "regime": "Fixo", "notas": null},
-          {"papel": "Jornaleiro", "regime": "Fixo", "notas": "Mapa básico e jornais"},
-          {"papel": "Taxista / Motorista Circular", "regime": "Rotativo", "notas": "Fofocas iniciais"},
-          {"papel": "Viajantes / Outros Exploradores", "regime": "Rotativo", "notas": "Boatos do Fórum UUH"}
-        ]
+          {
+            "papel": "Atendente do Guichê",
+            "regime": "Fixo",
+            "notas": null
+          },
+          {
+            "papel": "Jornaleiro",
+            "regime": "Fixo",
+            "notas": "Mapa básico e jornais"
+          },
+          {
+            "papel": "Taxista / Motorista Circular",
+            "regime": "Rotativo",
+            "notas": "Fofocas iniciais"
+          },
+          {
+            "papel": "Viajantes / Outros Exploradores",
+            "regime": "Rotativo",
+            "notas": "Boatos do Fórum UUH"
+          }
+        ],
+        "tags_v8": ["transporte", "seguro", "spawn", "superficie"],
+        "acesso_v8": "seguro"
       },
       {
         "id": "LOC_SW_SHOPPING",
@@ -427,25 +581,56 @@
           }
         ],
         "npcs": [
-          {"papel": "Seguranças do Shopping", "regime": "Fixo/Ronda", "notas": null},
-          {"papel": "Grupo de Idosos no Estacionamento", "regime": "Fixo/Diurno", "notas": "Gatilho de fofocas urbanas e do Zé do Capricho"},
-          {"papel": "Lojistas / Frequentadores", "regime": "Rotativo", "notas": null}
-        ]
+          {
+            "papel": "Seguranças do Shopping",
+            "regime": "Fixo/Ronda",
+            "notas": null
+          },
+          {
+            "papel": "Grupo de Idosos no Estacionamento",
+            "regime": "Fixo/Diurno",
+            "notas": "Gatilho de fofocas urbanas e do Zé do Capricho"
+          },
+          {
+            "papel": "Lojistas / Frequentadores",
+            "regime": "Rotativo",
+            "notas": null
+          }
+        ],
+        "tags_v8": ["comercio", "seguro_comercial", "lazer", "superficie"],
+        "acesso_v8": "seguro"
       },
       {
         "id": "LOC_SW_BARES",
         "nome": "Bares & Botecos Tradicionais",
         "setor": "SETOR_SW",
-        "nucleos_principais": [[17, 55, 0], [18, 55, 0]],
+        "nucleos_principais": [
+          [17, 55, 0],
+          [18, 55, 0]
+        ],
         "malha_comercial_x_range": [14, 29],
         "malha_comercial_y_range": [50, 64],
         "z": 0,
         "funcao": "Pontos vespertinos e noturnos de moradores, antigos ferroviários e notívagos para fofocas, espionagem (E), suborno ou intimidação.",
         "npcs": [
-          {"papel": "Barman / Proprietário", "regime": "Fixo", "notas": null},
-          {"papel": "Ex-Ferroviários e Moradores Antigos", "regime": "Fixo/Vespertino-Noturno", "notas": null},
-          {"papel": "Frequentadores Noturnos / Informantes", "regime": "Rotativo", "notas": null}
-        ]
+          {
+            "papel": "Barman / Proprietário",
+            "regime": "Fixo",
+            "notas": null
+          },
+          {
+            "papel": "Ex-Ferroviários e Moradores Antigos",
+            "regime": "Fixo/Vespertino-Noturno",
+            "notas": null
+          },
+          {
+            "papel": "Frequentadores Noturnos / Informantes",
+            "regime": "Rotativo",
+            "notas": null
+          }
+        ],
+        "tags_v8": ["comercio_noturno", "seguro_condicional", "superficie"],
+        "acesso_v8": "seguro_condicional"
       },
       {
         "id": "LOC_SW_LANHOUSE",
@@ -461,9 +646,20 @@
         "z": 0,
         "funcao": "Acesso local a computadores para navegar no Fórum UUH, ler relatos e gerenciar postagens/troféus.",
         "npcs": [
-          {"papel": "Operador / Atendente da Lan House", "regime": "Fixo", "notas": null},
-          {"papel": "Usuários / Exploradores Locais", "regime": "Rotativo", "notas": null}
-        ]
+          {
+            "papel": "Operador / Atendente da Lan House",
+            "regime": "Fixo",
+            "notas": null
+          },
+          {
+            "papel": "Usuários / Exploradores Locais",
+            "regime": "Rotativo",
+            "notas": null
+          }
+        ],
+        "coordenada": [15, 55, 0],
+        "tags_v8": ["acesso_forum", "seguro_comercial", "superficie"],
+        "acesso_v8": "seguro"
       },
       {
         "id": "LOC_NW_BIBLIOTECA",
@@ -476,9 +672,19 @@
         "dimensao_metros": "200 m x 150 m",
         "funcao": "Acervo de jornais antigos, mapas topográficos históricos da ferrovia e da Serra do Mar/Usina Atlântica, registros civis/cartoriais e computadores públicos.",
         "npcs": [
-          {"papel": "Bibliotecária-Chefe", "regime": "Fixo", "notas": "Acesso ao arquivo morto mediante conversa, suborno ou favor"},
-          {"papel": "Pesquisadores / Moradores", "regime": "Rotativo", "notas": null}
-        ]
+          {
+            "papel": "Bibliotecária-Chefe",
+            "regime": "Fixo",
+            "notas": "Acesso ao arquivo morto mediante conversa, suborno ou favor"
+          },
+          {
+            "papel": "Pesquisadores / Moradores",
+            "regime": "Rotativo",
+            "notas": null
+          }
+        ],
+        "tags_v8": ["civico", "seguro", "lore", "superficie"],
+        "acesso_v8": "seguro"
       },
       {
         "id": "LOC_SW_PARQUE_SUL",
@@ -491,8 +697,34 @@
         "dimensao_metros": "500 m x 350 m",
         "funcao": "Praça arborizada com coreto, bancos, andarilhos/observadores de rua e fluxo urbano.",
         "npcs": [
-          {"papel": "Andarilhos / Observadores de Rua", "regime": "Rotativo", "notas": null},
-          {"papel": "Pedestres / Moradores", "regime": "Rotativo", "notas": null}
+          {
+            "papel": "Andarilhos / Observadores de Rua",
+            "regime": "Rotativo",
+            "notas": null
+          },
+          {
+            "papel": "Pedestres / Moradores",
+            "regime": "Rotativo",
+            "notas": null
+          }
+        ],
+        "tags_v8": ["publico", "natureza_urbana", "superficie"],
+        "acesso_v8": "seguro",
+        "sublocais_v8": [
+          {
+            "id": "SUB_PARQUE_SUL_RELOGIO_MATRIZ",
+            "nome": "Relógio da Matriz (Praça da Matriz)",
+            "coordenada": [24, 69, 0],
+            "tags_v8": ["marco", "publico"],
+            "funcao": "Marco da praça (POI C04.2): torre-relógio parada, ponto de encontro e referência de orientação; fofocas diurnas nos bancos."
+          },
+          {
+            "id": "SUB_PARQUE_SUL_QUADRA",
+            "nome": "Quadra e Vestiários do Parque Sul",
+            "coordenada": [21, 68, 0],
+            "tags_v8": ["publico", "esporte"],
+            "funcao": "Quadra poliesportiva municipal e vestiários abertos de dia; à noite, abrigo precário vigiado informalmente."
+          }
         ]
       },
       {
@@ -506,8 +738,42 @@
         "dimensao_metros": "500 m x 500 m",
         "funcao": "Área verde urbana com lago e trilhas, iluminada de dia e sombria à noite, em transição para a encosta norte e a área do Casarão.",
         "npcs": [
-          {"papel": "Zelador / Guarda do Parque", "regime": "Diurno/Rotativo", "notas": null},
-          {"papel": "Caminhantes / Figuras Discretas", "regime": "Rotativo", "notas": null}
+          {
+            "papel": "Zelador / Guarda do Parque",
+            "regime": "Diurno/Rotativo",
+            "notas": null
+          },
+          {
+            "papel": "Caminhantes / Figuras Discretas",
+            "regime": "Rotativo",
+            "notas": null
+          }
+        ],
+        "tags_v8": ["publico", "natureza_urbana", "superficie"],
+        "acesso_v8": "condicional",
+        "sublocais_v8": [
+          {
+            "id": "SUB_PARQUE_NORTE_LAGO",
+            "nome": "Lago do Parque Norte",
+            "x_range": [24, 27],
+            "y_range": [18, 20],
+            "tags_v8": ["agua", "natureza_urbana", "pesca"],
+            "funcao": "Lago urbano alimentado por nascente da encosta (formaliza o 'lago' já citado na função do parque): pesca, contemplação e margem de travessia para o Casarão."
+          },
+          {
+            "id": "SUB_PARQUE_NORTE_CORETO",
+            "nome": "Coreto do Bosque Norte",
+            "coordenada": [23, 22, 0],
+            "tags_v8": ["publico", "npc_conversa"],
+            "funcao": "Coreto com bancos: ponto de conversa de moradores/andarilhos e de descanso diurno."
+          },
+          {
+            "id": "SUB_PARQUE_NORTE_CASA_ZELADOR",
+            "nome": "Casa do Zelador do Parque Norte (abandonada)",
+            "coordenada": [20, 16, 0],
+            "tags_v8": ["abandonado", "refugio_condicional", "urbex_leve"],
+            "funcao": "Casa funcional desativada na borda oeste do parque: invasível, abrigo precário fora do horário do parque."
+          }
         ]
       },
       {
@@ -521,15 +787,85 @@
         "dimensao_metros": "500 m x 500 m",
         "funcao": "Terreno murado com igreja gótica, jazigos numerados (incluindo Cova nº 337), mausoléus góticos (incluindo Cova/Cripta nº 09), casa do coveiro e portões fechados à noite.",
         "vigilancia_e_npcs": [
-          {"papel": "Coveiro", "regime": "Fixo/Diurno", "notas": null},
-          {"papel": "Zeladores e Vigias da Igreja", "regime": "Fixo/Ronda Diurna e Noturna", "notas": "Exige discrição de dia e torna escavações/abertura de criptas de alto risco à noite"}
+          {
+            "papel": "Coveiro",
+            "regime": "Fixo/Diurno",
+            "notas": null
+          },
+          {
+            "papel": "Zeladores e Vigias da Igreja",
+            "regime": "Fixo/Ronda Diurna e Noturna",
+            "notas": "Exige discrição de dia e torna escavações/abertura de criptas de alto risco à noite"
+          }
         ],
         "conexoes_subterraneas": [
           {
             "camadas_z": [-1, -2],
             "descricao": "Criptas profundas interligadas a galerias antigas."
           }
-        ]
+        ],
+        "tags_v8": ["publico", "urbex_noturno", "perigo", "superficie"],
+        "acesso_v8": "condicional"
+      },
+      {
+        "id": "LOC_NW_PREFEITURA",
+        "nome": "Prefeitura de Tapera & Praça Cívica",
+        "setor": "SETOR_NW",
+        "x_range": [21, 24],
+        "y_range": [11, 14],
+        "z": 0,
+        "dimensao_celulas": "4 x 4",
+        "dimensao_metros": "200 m x 200 m",
+        "funcao": "Sede municipal no Centro Histórico: atendimento ao cidadão, cartório e serviços, guarda municipal diurna e mural de avisos (eco físico do Fórum). Documentos civis ligam-se ao acervo da Biblioteca sobre ferrovia/Usina.",
+        "npcs": [
+          {
+            "papel": "Atendentes da Prefeitura",
+            "regime": "Fixo/Diurno",
+            "notas": "Informações civis e lore da cidade"
+          },
+          {
+            "papel": "Guarda Municipal",
+            "regime": "Fixo/Diurno",
+            "notas": "Patrulha da praça cívica"
+          },
+          {
+            "papel": "Munícipes na Praça Cívica",
+            "regime": "Rotativo",
+            "notas": "Fofocas do Centro Histórico"
+          }
+        ],
+        "conexoes_subterraneas": [
+          {
+            "origem": [22, 13, 0],
+            "destino": [22, 13, -1],
+            "tipo": "Bueiro da praça cívica para a galeria pluvial -1 (nó AC_PREFEITURA do grafo V8)"
+          }
+        ],
+        "tags_v8": ["civico", "seguro", "superficie", "ancora_noroeste"],
+        "acesso_v8": "seguro"
+      },
+      {
+        "id": "LOC_NW_ESCOLA",
+        "nome": "Escola Municipal Centro Histórico",
+        "setor": "SETOR_NW",
+        "x_range": [19, 20],
+        "y_range": [12, 13],
+        "z": 0,
+        "dimensao_celulas": "2 x 2",
+        "dimensao_metros": "100 m x 100 m",
+        "funcao": "Escola municipal (POI C04.2): funcionamento diurno com pátio e biblioteca infantil ligada à Biblioteca Pública; à noite, prédio fechado e pátio investigável. Contraste vivo/ruína com o Cemitério vizinho.",
+        "tags_v8": ["publico", "seguro_diurno", "superficie"],
+        "acesso_v8": "seguro_diurno"
+      },
+      {
+        "id": "LOC_SW_FLIPERAMA",
+        "nome": "Fliperama Retro do Shopping Tapera",
+        "setor": "SETOR_SW",
+        "coordenada": [22, 57, 0],
+        "z": 0,
+        "funcao": "Sub-local do Shopping Tapera (dentro de x20..25, y55..59): fliperamas e mesas de bilhar retrô, ponto noturno de jovens exploradores e boatos de fórum; microeconomia de fichas como item colecionável.",
+        "tags_v8": ["lazer", "seguro_comercial", "superficie", "sublocal_shopping"],
+        "acesso_v8": "seguro"
       }
     ],
     "exploraveis_cidade_e_periferia": [
@@ -548,7 +884,9 @@
             "rota": "Porão (Z = -1) com porta de ferro trancada -> Bunker secreto (Z = -2) no terreno do casarão -> Bueiro de acesso conectado diretamente à Rede de Esgotos de Tapera (Z = -2)."
           }
         ],
-        "npcs_e_presencas": "Sem moradores fixos regulares; sujeito a invasores ocasionais, andarilhos de passagem ou manifestações/ameaças ambientais conforme a investigação."
+        "npcs_e_presencas": "Sem moradores fixos regulares; sujeito a invasores ocasionais, andarilhos de passagem ou manifestações/ameaças ambientais conforme a investigação.",
+        "tags_v8": ["abandonado", "urbex", "perigo_psicologico", "superficie"],
+        "acesso_v8": "abandonado"
       },
       {
         "id": "LOC_LESTE_RAMAL",
@@ -568,7 +906,23 @@
             "z": 0,
             "transicao_setores": "Entre SETOR_NW e SETOR_SW",
             "estrutura_e_funcao": "Prédio histórico da estação, bilheteria abandonada, relógio de parede parado, salas administrativas e plataformas cobertas por estrutura metálica/madeira deteriorada com névoa constante.",
-            "riscos_e_dinamica": "Assoalho/cobertura instável em trechos, sombras profundas e possibilidade de ronda de vigias perto dos acessos da cidade."
+            "riscos_e_dinamica": "Assoalho/cobertura instável em trechos, sombras profundas e possibilidade de ronda de vigias perto dos acessos da cidade.",
+            "sublocais_v8": [
+              {
+                "id": "SUB_ESTACAO_MUSEU_FERROVIARIO",
+                "nome": "Museu Ferroviário da Estação Velha",
+                "coordenada": [42, 48, 0],
+                "tags_v8": ["museu", "publico_diurno", "seguro"],
+                "funcao": "Memorial ferroviário mantido na estação (de dia): acervo de locomotivas, mapas do Ramal e relógio parado como peça. Não confundir com as estações seladas subterrâneas de TR-28 (grafo V8, Z=-1/-2)."
+              },
+              {
+                "id": "SUB_ESTACAO_RELOGIO",
+                "nome": "Relógio Parado da Estação",
+                "coordenada": [43, 50, 0],
+                "tags_v8": ["marco"],
+                "funcao": "Relógio de parede parado da bilheteria abandonada — epopeia visual do declínio (TR-09)."
+              }
+            ]
           },
           {
             "id": "FER_PATIO_MANOBRAS",
@@ -582,39 +936,136 @@
           },
           {
             "id": "FER_CASAS_MAQUINAS_OFICINAS",
-            "nome": "Casas de Máquinas (nº 1 a nº 7) & Oficinas",
+            "nome": "Casas de Máquinas nº 1 a nº 7 & Oficinas (espalhadas no Ramal)",
             "x_range": [44, 49],
-            "y_range": [22, 44],
+            "y_range": [2, 93],
             "z": 0,
-            "setor": "SETOR_NW",
-            "detalhes": [
+            "disposicao_v8": "Revisão V8: as 7 casas ficam **alinhadas ao longo de todo o Ramal** (N–S), espaçadas ~500–800 m entre si, para dar ritmo à travessia e pontos de manutenção/refúgio. Numeração histórica preservada: a nº7 (TR-01) continua em y38..44 com oficina/cofre intactos.",
+            "casas_de_maquinas_v8": [
               {
-                "subparte": "Casas de Máquinas nº 1 a nº 6",
+                "id": "FER_CM1",
+                "nome": "Casa de Máquinas nº 1 (extremo norte selado)",
                 "x_range": [44, 48],
-                "y_range": [22, 37],
-                "descricao": "Galpões de caldeiras, guindastes, fossos de inspeção, peças pesadas, tubulações de vapor/óleo e bancadas desgastadas."
+                "y_range": [2, 5],
+                "setor": "SETOR_NW",
+                "descricao_v8": "Galpão-oficina de locomotivas: fossos de inspeção, guindastes de contrapeso, caldeiras e tubulações de vapor/óleo, tornos e bancadas — as 'engrenagens motorizadas' que mantinham as composições do Ramal circulando pela serra. Modelo mais isolado, a ~800 m do Casarão: cobertura parcialmente cedida, ponto avancado de furtividade no acesso norte."
               },
               {
-                "subparte": "Casa de Máquina nº 7 & Oficina do Incidente do Zé do Capricho",
+                "id": "FER_CM2",
+                "nome": "Casa de Máquinas nº 2",
+                "x_range": [44, 48],
+                "y_range": [10, 13],
+                "setor": "SETOR_NW",
+                "descricao_v8": "Galpão-oficina de locomotivas: fossos de inspeção, guindastes de contrapeso, caldeiras e tubulações de vapor/óleo, tornos e bancadas — as 'engrenagens motorizadas' que mantinham as composições do Ramal circulando pela serra. Atendia o núcleo de alojamentos nº1–3 e as oficinas de via do trecho norte."
+              },
+              {
+                "id": "FER_CM3",
+                "nome": "Casa de Máquinas nº 3",
+                "x_range": [44, 48],
+                "y_range": [20, 23],
+                "setor": "SETOR_NW",
+                "descricao_v8": "Galpão-oficina de locomotivas: fossos de inspeção, guindastes de contrapeso, caldeiras e tubulações de vapor/óleo, tornos e bancadas — as 'engrenagens motorizadas' que mantinham as composições do Ramal circulando pela serra. Próxima ao núcleo nº7–9 (moradia do zelador Zé): rota de trabalho diária do zelador antes do incidente."
+              },
+              {
+                "id": "FER_CM4",
+                "nome": "Casa de Máquinas nº 4 (sul do pátio)",
+                "x_range": [44, 48],
+                "y_range": [66, 69],
+                "setor": "SETOR_SW",
+                "descricao_v8": "Galpão-oficina de locomotivas: fossos de inspeção, guindastes de contrapeso, caldeiras e tubulações de vapor/óleo, tornos e bancadas — as 'engrenagens motorizadas' que mantinham as composições do Ramal circulando pela serra. Fechando o pátio de manobras pelo sul; dormentes e trilhos de reserva ao redor."
+              },
+              {
+                "id": "FER_CM5",
+                "nome": "Casa de Máquinas nº 5",
+                "x_range": [44, 48],
+                "y_range": [78, 81],
+                "setor": "SETOR_SW",
+                "descricao_v8": "Galpão-oficina de locomotivas: fossos de inspeção, guindastes de contrapeso, caldeiras e tubulações de vapor/óleo, tornos e bancadas — as 'engrenagens motorizadas' que mantinham as composições do Ramal circulando pela serra. Isolada no trecho sul rumo à mata/Usina; caixa d'água e telhas de amianto quebradas."
+              },
+              {
+                "id": "FER_CM6",
+                "nome": "Casa de Máquinas nº 6 (ponta sul selada)",
+                "x_range": [44, 48],
+                "y_range": [90, 93],
+                "setor": "SETOR_SW",
+                "descricao_v8": "Galpão-oficina de locomotivas: fossos de inspeção, guindastes de contrapeso, caldeiras e tubulações de vapor/óleo, tornos e bancadas — as 'engrenagens motorizadas' que mantinham as composições do Ramal circulando pela serra. A mais degradada e distante: acesso coberto por mata, fosso inundado permanente; candidato a estação selada TR-28 de superfície."
+              },
+              {
+                "id": "FER_CM7",
+                "nome": "Casa de Máquina nº 7 & Oficina do Incidente do Zé do Capricho",
                 "x_range": [44, 49],
                 "y_range": [38, 44],
-                "descricao": "Núcleo central da investigação do Zé do Capricho, composto pela oficina onde ocorreu o incêndio/explosão de caixas suspeitas durante a manutenção de peça/motor de locomotiva e pela Casa de Máquina nº 7, cujo porão (Z = -1) abriga o cofre visado na trilha investigativa."
+                "z": 0,
+                "descricao_v8": "Núcleo central da investigação do Zé do Capricho, composto pela oficina onde ocorreu o incêndio/explosão de caixas suspeitas durante a manutenção de peça/motor de locomotiva e pela Casa de Máquina nº 7, cujo porão (Z = -1) abriga o cofre visado na trilha investigativa. (Preservada na V8: porão Z=-1 com o cofre, ver grafo subterrâneo.)"
               }
-            ]
+            ],
+            "tags_v8": ["urbex", "vigiado", "ferrovia", "superficie"],
+            "acesso_v8": "vigiado"
           },
           {
             "id": "FER_VILA_ALOJAMENTOS",
-            "nome": "Vila de Alojamentos Ferroviários (nº 1 a nº 12)",
-            "x_range": [40, 43],
-            "y_range": [14, 37],
+            "nome": "Núcleos de Alojamentos Ferroviários nº 1 a nº 12 (espalhados)",
+            "x_range": [40, 42],
+            "y_range": [8, 73],
             "z": 0,
             "setor": "SETOR_NW",
-            "estrutura_e_funcao": "Fileiras de casas/quartos operários numerados de Alojamento nº 1 a nº 12 com quintais invadidos pelo mato, varandas estreitas e cômodos desgastados.",
-            "destaque_investigativo": {
-              "local": "Alojamento nº 8",
-              "coordenada": [41, 25, 0],
-              "descricao": "Quarto/moradia associada ao antigo zelador Zé do Capricho, identificável por detalhes comentados por NPCs/pistas e contendo um nicho secreto em móvel/cama onde guardava seu diário cifrado (com página faltando)."
-            }
+            "estrutura_e_funcao": "12 quartos operários redistribuídos em 4 núcleos de 3 (V8): como os turnos duravam dias na serra, havia onde dormir em vários pontos do trajeto. Quintais invadidos pelo mato, varandas estreitas, cômodos desgastados.",
+            "nucleos_alojamento_v8": [
+              {
+                "id": "FER_ALOJ_N1",
+                "nome": "Núcleo de Alojamentos nº 1–3 (norte)",
+                "unidades": [1, 2, 3],
+                "x_range": [40, 42],
+                "y_range": [8, 11],
+                "setor": "SETOR_NW",
+                "funcao_v8": "Quartos operários do trecho norte para turnos longos (beliches, armários metálicos, refeitório precário partilhado). Destaque: Alojamento nº 3 — nicho sobre a janela com a Máscara de Raposa (flag C06.3).",
+                "tags_v8": ["alojamento_operario", "refugio_condicional", "urbex_vigiado"],
+                "acesso_v8": "condicional"
+              },
+              {
+                "id": "FER_ALOJ_N2",
+                "nome": "Núcleo de Alojamentos nº 4–6",
+                "unidades": [4, 5, 6],
+                "x_range": [40, 42],
+                "y_range": [17, 20],
+                "setor": "SETOR_NW",
+                "funcao_v8": "Segundo núcleo dormitório, junto da Casa nº3 e da Torre de Vigia do Ramal (TR-10).",
+                "tags_v8": ["alojamento_operario", "refugio_condicional", "urbex_vigiado"],
+                "acesso_v8": "condicional"
+              },
+              {
+                "id": "FER_ALOJ_N3",
+                "nome": "Núcleo de Alojamentos nº 7–9 (zelador)",
+                "unidades": [7, 8, 9],
+                "x_range": [40, 42],
+                "y_range": [23, 26],
+                "setor": "SETOR_NW",
+                "funcao_v8": "Núcleo do zelador Zé do Capricho, a ~650 m da oficina da Casa nº7 (rota diária de trabalho).",
+                "destaque_investigativo": {
+                  "local": "Alojamento nº 8",
+                  "coordenada": [41, 25, 0],
+                  "descricao": "Quarto/moradia associada ao antigo zelador Zé do Capricho, identificável por detalhes comentados por NPCs/pistas e contendo um nicho secreto em móvel/cama onde guardava seu diário cifrado (com página faltando)."
+                },
+                "tags_v8": [
+                  "alojamento_operario",
+                  "refugio_condicional",
+                  "urbex_vigiado",
+                  "trilha_TR01"
+                ],
+                "acesso_v8": "condicional"
+              },
+              {
+                "id": "FER_ALOJ_N4",
+                "nome": "Núcleo de Alojamentos nº 10–12 (sul)",
+                "unidades": [10, 11, 12],
+                "x_range": [40, 42],
+                "y_range": [70, 73],
+                "setor": "SETOR_SW",
+                "funcao_v8": "Último núcleo dormitório antes do trecho sul profundo (Casas nº5–6 e Fábrica Desativada): dormir aqui encurta a travessia noturna rumo à Usina.",
+                "tags_v8": ["alojamento_operario", "refugio_condicional", "urbex_vigiado"],
+                "acesso_v8": "condicional"
+              }
+            ]
           },
           {
             "id": "FER_ARMAZENS_TORRES",
@@ -622,16 +1073,54 @@
             "z": 0,
             "trecho_norte": {
               "x_range": [40, 49],
-              "y_ranges": [[0, 13], [38, 45]],
+              "y_ranges": [
+                [0, 13],
+                [38, 45]
+              ],
               "setor": "SETOR_NW",
               "descricao": "Torres de água, galpões de carga, desvios antigos e acesso marginal próximo à encosta norte/Casarão."
             },
             "trecho_sul": {
               "x_range": [40, 49],
-              "y_ranges": [[46, 49], [70, 99]],
+              "y_ranges": [
+                [46, 49],
+                [70, 99]
+              ],
               "setores": ["SETOR_NW", "SETOR_SW"],
               "descricao": "Armazéns de suprimentos, depósitos de dormentes/trilhos, caixas d'água e extensão sul rumo à mata/encosta."
             }
+          },
+          {
+            "id": "FER_GALPAO_SINDICATO",
+            "nome": "Galpão do Sindicato Ferro & Aço (TR-09)",
+            "x_range": [46, 49],
+            "y_range": [56, 59],
+            "z": 0,
+            "setor": "SETOR_SW",
+            "estrutura_e_funcao_v8": "Galpão de peças/desmanche junto ao pátio norte: carcaças com plaquetas raspadas, escritório com livro-caixa (TR-09). Túnel de desmanche desce ao Z=-1 (nó CAM_GALPAO_SINDICATO do grafo V8).",
+            "tags_v8": ["urbex", "vigiado", "faccao_sindicato"],
+            "acesso_v8": "vigiado"
+          },
+          {
+            "id": "FER_FABRICA_DESATIVADA",
+            "nome": "Fábrica Desativada do Ramal Sul",
+            "x_range": [44, 49],
+            "y_range": [82, 87],
+            "z": 0,
+            "setor": "SETOR_SW",
+            "estrutura_e_funcao_v8": "Complexo fabril desativado (peças e materiais ferroviários, depois carga sigilosa da Usina): chaminé, galpão de caldeiras, pátio de sucata e galeria de fumaça ao Z=-1. Urbex pesado no trecho sul, entre a Casa nº5 e a ponta selada.",
+            "tags_v8": ["abandonado", "urbex", "perigo", "ferrovia"],
+            "acesso_v8": "abandonado"
+          },
+          {
+            "id": "FER_TORRE_VIGIA_RAMAL",
+            "nome": "Torre de Vigia do Ramal (TR-10)",
+            "coordenada": [43, 18, 0],
+            "z": 0,
+            "setor": "SETOR_NW",
+            "estrutura_e_funcao_v8": "Torre de vigia junto ao núcleo de alojamentos nº4–6: cabine elevada, livro de turno e o 'espectro do vigia' (TR-10). Par ferroviário da Torre da Usina (Z05).",
+            "tags_v8": ["urbex", "marco", "perigo_psicologico"],
+            "acesso_v8": "condicional"
           }
         ],
         "vigilancia_ameacas_e_conexoes": {
@@ -640,9 +1129,61 @@
           "conexoes_subterraneas": {
             "camadas_z": [-1, -2],
             "descricao": "Túneis subterrâneos de escoamento de água sob trilhos, pátios e oficinas, ligando-se a oeste à Rede de Esgotos de Tapera (Z = -2) e a leste a galerias pluviais/fluviais rumo às Catacumbas e à Usina Atlântica.",
-            "pontos_descida": [[45, 41, 0], [46, 62, 0]]
+            "pontos_descida": [
+              [45, 41, 0],
+              [46, 62, 0],
+              [46, 4, 0],
+              [46, 79, 0],
+              [46, 84, 0],
+              [47, 57, 0],
+              [42, 48, 0]
+            ]
           }
-        }
+        },
+        "tags_v8": ["urbex", "vigiado", "ferrovia", "superficie"],
+        "acesso_v8": "vigiado"
+      },
+      {
+        "id": "LOC_SW_DRIVEIN",
+        "nome": "Drive-In Desativado da Periferia Sul",
+        "setor": "SETOR_SW",
+        "x_range": [30, 33],
+        "y_range": [66, 69],
+        "z": 0,
+        "funcao": "Cinema drive-in abandonado (POI C04.2 e TR do inventário sem dono): tela rasgada, tambor industrial lacrado no sanitário (risco químico — fotografar, não abrir) e cabine de projeção explorável.",
+        "tags_v8": ["abandonado", "urbex", "superficie"],
+        "acesso_v8": "abandonado"
+      },
+      {
+        "id": "LOC_SW_CASA_CONFISCADA",
+        "nome": "Casa Confiscada da Periferia",
+        "setor": "SETOR_SW",
+        "coordenada": [8, 62, 0],
+        "z": 0,
+        "funcao": "Residência apreendida pelos Coletes (POI C04.2) na periferia oeste: lacres oficiais na porta, interior vasculhado e revirado — invasível com risco de vigilância; arquivos da apreensão ligam-se à Prefeitura/Biblioteca.",
+        "tags_v8": ["abandonado", "urbex", "vigiado", "superficie"],
+        "acesso_v8": "condicional"
+      },
+      {
+        "id": "LOC_NW_CASA_SOLARENGO",
+        "nome": "Casa Solarengo Abandonada do Bosque Norte",
+        "setor": "SETOR_NW",
+        "x_range": [18, 19],
+        "y_range": [20, 23],
+        "z": 0,
+        "funcao": "Antiga casa de veraneio do engenheiro-chefe do Ramal, encostada no Parque Norte: menor e mais doméstica que o Casarão do Morro (Z02) — refúgio precário, sótão com cartas da família Ferro & Aço e vista para o lago. Não duplicar o desafio do Z02: é abrigo/investigação leve.",
+        "tags_v8": ["abandonado", "urbex_leve", "refugio_condicional", "superficie"],
+        "acesso_v8": "condicional"
+      },
+      {
+        "id": "LOC_SW_GALPAO_PERIFERIA",
+        "nome": "Galpão Abandonado da Periferia Sul",
+        "setor": "SETOR_SW",
+        "coordenada": [31, 71, 0],
+        "z": 0,
+        "funcao": "Galpão logístico esvaziado entre o Drive-In e o Lago do Parque Sul: ponto de encontro de ermitões, estoque esquecido e ligação de drenagem ao -1 (overflow do lago).",
+        "tags_v8": ["abandonado", "urbex", "refugio_condicional", "superficie"],
+        "acesso_v8": "condicional"
       }
     ],
     "zona_serra_do_mar_camada_0": {
@@ -666,21 +1207,76 @@
             "setor": "SETOR_NE",
             "x_range": [55, 68],
             "y_range": [8, 26],
-            "descricao": "Trilha sinuosa por mata fechada e clareiras úmidas ligando a encosta ao platô das Catacumbas."
+            "descricao": "Trilha sinuosa por mata fechada e clareiras úmidas ligando a encosta ao platô das Catacumbas.",
+            "tags_v8": ["natural", "trilha"],
+            "acesso_v8": "natural",
+            "sublocais_v8": [
+              {
+                "id": "SUB_TRILHA_NORTE_CLAREIRA",
+                "nome": "Clareira da Névoa (camping)",
+                "coordenada": [61, 18, 0],
+                "tags_v8": ["camping", "natural", "refugio_precario"],
+                "funcao": "Clareira úmida de camping junto à Cabana de Caça Norte, fora da linha de visada da trilha."
+              },
+              {
+                "id": "SUB_TRILHA_NORTE_CORREGO",
+                "nome": "Travessia do Córrego da Névoa",
+                "coordenada": [57, 12, 0],
+                "tags_v8": ["hidrografia", "travessia"],
+                "funcao": "Vau do córrego da névoa: travessia molhada com risco de escorregão; marca o limite praticável da trilha norte."
+              }
+            ]
           },
           {
             "nome": "Trilha Leste / Mirante & Crista",
             "setor": "SETOR_NE",
             "x_range": [78, 88],
             "y_range": [18, 42],
-            "descricao": "Rota elevada por platôs rochosos com pontos de ancoragem para corda/gancho e visão sobre o vale."
+            "descricao": "Rota elevada por platôs rochosos com pontos de ancoragem para corda/gancho e visão sobre o vale.",
+            "tags_v8": ["natural", "trilha"],
+            "acesso_v8": "natural",
+            "sublocais_v8": [
+              {
+                "id": "SUB_TRILHA_LESTE_MIRANTE",
+                "nome": "Mirante da Crista (camping panorâmico)",
+                "coordenada": [83, 30, 0],
+                "tags_v8": ["camping", "mirante", "natural"],
+                "funcao": "Platô de observação sobre o vale, ao lado do Bunker Isolado NE: acampamento de risco (vento/neblina) com vista privilegiada."
+              },
+              {
+                "id": "SUB_TRILHA_LESTE_PONTO_CORDA",
+                "nome": "Ponto de Ancoragem da Crista",
+                "coordenada": [86, 36, 0],
+                "tags_v8": ["travessia", "vertical"],
+                "funcao": "Ancoragem natural para corda/gancho na descida da crista."
+              }
+            ]
           },
           {
             "nome": "Trilha Sul / Garganta da Represa",
             "setor": "SETOR_SE",
             "x_range": [53, 66],
             "y_range": [62, 78],
-            "descricao": "Caminho de mata e leito rochoso acompanhando o curso d'água e a encosta até a área da represa e da Usina Atlântica."
+            "descricao": "Caminho de mata e leito rochoso acompanhando o curso d'água e a encosta até a área da represa e da Usina Atlântica.",
+            "tags_v8": ["natural", "trilha"],
+            "acesso_v8": "natural",
+            "sublocais_v8": [
+              {
+                "id": "SUB_TRILHA_SUL_CLAREIRA",
+                "nome": "Clareira da Garganta (camping)",
+                "coordenada": [60, 74, 0],
+                "tags_v8": ["camping", "natural", "refugio_precario"],
+                "funcao": "Clareira de leito rochoso junto à Cabana/Posto Sul e à represa: último acampamento antes da Usina."
+              },
+              {
+                "id": "SUB_TRILHA_SUL_LAGOA",
+                "nome": "Lagoa da Garganta",
+                "x_range": [64, 66],
+                "y_range": [69, 71],
+                "tags_v8": ["agua", "natural", "pesca"],
+                "funcao": "Lagoa natural de montanha alimentada pelo córrego da garganta; pesca e travessia molhada."
+              }
+            ]
           }
         ],
         "cabanas_e_bunkers_isolados": [
@@ -688,28 +1284,38 @@
             "nome": "Cabana de Caça Norte",
             "coordenada": [62, 19, 0],
             "setor": "SETOR_NE",
-            "descricao": "Abrigo rústico de madeira com fogão a lenha, rastros antigos e anotações de caçadores/mateiros; oferece descanso precário (com risco ambiental/noturno) e pistas sobre rotas da mata."
+            "descricao": "Abrigo rústico de madeira com fogão a lenha, rastros antigos e anotações de caçadores/mateiros; oferece descanso precário (com risco ambiental/noturno) e pistas sobre rotas da mata.",
+            "tags_v8": ["refugio", "superficie"],
+            "acesso_v8": "condicional"
           },
           {
             "nome": "Bunker Isolado NE",
             "coordenada": [84, 27, 0],
             "setor": "SETOR_NE",
-            "descricao": "Estrutura de concreto camuflada por vegetação e musgo em platô afastado; porta emperrada/trancada, registros antigos e acesso a duto/galeria subterrânea (Z = -1)."
+            "descricao": "Estrutura de concreto camuflada por vegetação e musgo em platô afastado; porta emperrada/trancada, registros antigos e acesso a duto/galeria subterrânea (Z = -1).",
+            "tags_v8": ["refugio", "superficie"],
+            "acesso_v8": "condicional"
           },
           {
             "nome": "Cabana / Posto Avançado Sul",
             "coordenada": [58, 73, 0],
             "setor": "SETOR_SE",
-            "descricao": "Refúgio isolado na encosta sul com equipamentos desgastados e visão de vigilância sobre os acessos à represa/usina."
+            "descricao": "Refúgio isolado na encosta sul com equipamentos desgastados e visão de vigilância sobre os acessos à represa/usina.",
+            "tags_v8": ["refugio", "superficie"],
+            "acesso_v8": "condicional"
           },
           {
             "nome": "Bunker da Encosta SE",
             "coordenada": [63, 81, 0],
             "setor": "SETOR_SE",
-            "descricao": "Posto fortificado parcial na mata sul com ferrugem, cabos cortados e ligação técnica à rede da barragem/usina."
+            "descricao": "Posto fortificado parcial na mata sul com ferrugem, cabos cortados e ligação técnica à rede da barragem/usina.",
+            "tags_v8": ["refugio", "superficie"],
+            "acesso_v8": "condicional"
           }
         ],
-        "ameacas": "Animais selvagens e predadores da mata, terreno escorregadio/lamacento, neblina densa que reduz visibilidade e orientação, armadilhas/perigos naturais e presenças anômalas em áreas isoladas ou noturnas."
+        "ameacas": "Animais selvagens e predadores da mata, terreno escorregadio/lamacento, neblina densa que reduz visibilidade e orientação, armadilhas/perigos naturais e presenças anômalas em áreas isoladas ou noturnas.",
+        "tags_v8": ["natural", "selvagem", "superficie"],
+        "acesso_v8": "natural"
       },
       "catacumbas_superficie": {
         "id": "LOC_NE_CATACUMBAS",
@@ -732,7 +1338,9 @@
             "destinos_z": [-1, -2],
             "descricao": "Acesso lateral entre raízes e lajes deslocadas, exigindo exploração/ferramenta e conectando-se a galerias secundárias (Z = -1 / Z = -2)."
           }
-        ]
+        ],
+        "tags_v8": ["urbex", "perigo", "superficie"],
+        "acesso_v8": "abandonado"
       },
       "usina_atlantica_superficie": {
         "id": "LOC_SE_USINA",
@@ -757,11 +1365,19 @@
           },
           {
             "nome": "Portaria, Guaritas & Perímetro Restrito",
-            "x_ranges": [[65, 68], [83, 89]],
-            "y_ranges": [[74, 78], [70, 84]],
+            "x_ranges": [
+              [65, 68],
+              [83, 89]
+            ],
+            "y_ranges": [
+              [74, 78],
+              [70, 84]
+            ],
             "descricao": "Cercas, guaritas deterioradas, rotas de patrulha/vigilância e pontos de infiltração pela mata ou drenagem."
           }
-        ]
+        ],
+        "tags_v8": ["urbex", "restrito", "perigo", "superficie"],
+        "acesso_v8": "abandonado"
       }
     }
   },
@@ -775,8 +1391,22 @@
           "z_range": [-2, -1],
           "x_range": [5, 45],
           "y_range": [5, 85],
-          "pontos_acesso_conhecidos": [[13, 52, -1], [25, 59, -1]],
-          "descricao": "Malha de túneis de tijolo e concreto sob ruas, praças e avenidas, com trechos inundados, vapores/mofo, bifurcacoes labirínticas e pontos de subida/descida em bueiros urbanos. Serve como rota clandestina de travessia entre Tapera Sul (Setor SW), Centro/Norte (Setor NW), Bunker do Casarão e túneis de escoamento do Ramal Ferroviário."
+          "pontos_acesso_conhecidos": [
+            [13, 52, -1],
+            [25, 59, -1],
+            [21, 53, -1],
+            [22, 13, -1],
+            [24, 70, -1],
+            [43, 50, -1],
+            [16, 10, -1],
+            [24, 9, -1],
+            [42, 48, -1]
+          ],
+          "descricao": "Malha de túneis de tijolo e concreto sob ruas, praças e avenidas, com trechos inundados, vapores/mofo, bifurcacoes labirínticas e pontos de subida/descida em bueiros urbanos. Serve como rota clandestina de travessia entre Tapera Sul (Setor SW), Centro/Norte (Setor NW), Bunker do Casarão e túneis de escoamento do Ramal Ferroviário.",
+          "camadas_detalhadas_v8": {
+            "-1_pluvial": "Galerias pluviais labirínticas sob a Av. Central, Parque Sul e o Ramal: trechos secos visitáveis, junções e câmaras de manutenção; acessos por bueiros e docas (ver pontos_acesso_conhecidos).",
+            "-2_esgoto": "Rede de esgoto profunda sob o eixo SW–NW e o Ramal: inundação parcial, gás/mofo (máscara/filtro), ligação ao Bunker do Casarão e aos túneis de escoamento do Ramal."
+          }
         },
         {
           "nome": "Porão da Casa de Máquina nº 7 & Cofre",
@@ -817,7 +1447,15 @@
           "z_range": [-2, -1],
           "x_range": [40, 52],
           "y_range": [5, 85],
-          "pontos_descida_z0": [[45, 41, 0], [46, 62, 0]],
+          "pontos_descida_z0": [
+            [45, 41, 0],
+            [46, 62, 0],
+            [46, 4, 0],
+            [46, 79, 0],
+            [46, 84, 0],
+            [47, 57, 0],
+            [42, 48, 0]
+          ],
           "descricao": "Galerias de drenagem e escoamento de água sob trilhos, pátios e oficinas. Ligam-se a Oeste à Rede de Esgotos de Tapera (Z = -2) e a Leste a dutos pluviais/fluviais na encosta da Serra do Mar que alcançam os níveis inferiores das Catacumbas e as galerias de captação da Usina Atlântica."
         }
       ]
@@ -877,16 +1515,659 @@
       "Rede de Esgotos (Z = -2) <-> Bunker do Casarão (Z = -2) <-> Porão do Casarão (Z = -1) -> Casarão Abandonado (32..37, 02..07, 0)",
       "Rede de Esgotos (Z = -2) <-> Túneis de Escoamento do Ramal (Z = -1 / -2) <-> Porão da Casa de Máquina nº 7 (Z = -1) <-> Superfície do Ramal (45, 41, 0) e (46, 62, 0)",
       "Túneis do Ramal / Encosta (Z = -2) <-> Catacumbas (Z = -1 a -13) <-> Usina Atlântica (Z = -1 a -42)"
+    ],
+    "rede_subterranea_grafo_v8": {
+      "descricao": "Grafo macro de nós/arestas da revisão V8 (detalhe fino de corredores fica para a geração procedural dos Sprints 07/08). Z=-1: galerias pluviais/drenagem (labirinto visitável). Z=-2: esgoto profundo (gás/mofo). Catacumbas/Usina ligam-se pelos estratos profundos.",
+      "nos": [
+        {
+          "id": "AC_RODOVIARIA",
+          "nome": "Bueiro da Rodoviária",
+          "z": -1,
+          "coordenada": [13, 52, -1],
+          "tipo": "acesso"
+        },
+        {
+          "id": "AC_SHOPPING",
+          "nome": "Doca/Galeria do Shopping",
+          "z": -1,
+          "coordenada": [25, 59, -1],
+          "tipo": "acesso"
+        },
+        {
+          "id": "AC_AV_CENTRAL",
+          "nome": "Bueiro da Av. Central",
+          "z": -1,
+          "coordenada": [21, 53, -1],
+          "tipo": "acesso"
+        },
+        {
+          "id": "AC_PREFEITURA",
+          "nome": "Bueiro da Praça Cívica",
+          "z": -1,
+          "coordenada": [22, 13, -1],
+          "tipo": "acesso"
+        },
+        {
+          "id": "AC_PARQUE_SUL",
+          "nome": "Bueiro do Parque Sul (overflow do lago)",
+          "z": -1,
+          "coordenada": [24, 70, -1],
+          "tipo": "acesso"
+        },
+        {
+          "id": "AC_ESTACAO",
+          "nome": "Acesso da Estação Velha/Museu",
+          "z": -1,
+          "coordenada": [42, 48, -1],
+          "tipo": "acesso"
+        },
+        {
+          "id": "AC_CEMITERIO",
+          "nome": "Escadaria das Criptas do Cemitério",
+          "z": -1,
+          "coordenada": [24, 5, -1],
+          "tipo": "acesso"
+        },
+        {
+          "id": "JUN_ESGOTO_SUL",
+          "nome": "Junção Sul (SW comercial)",
+          "z": -2,
+          "coordenada": [20, 55, -2],
+          "tipo": "juncao",
+          "notas": "Bifurcações labirínticas, trechos inundados."
+        },
+        {
+          "id": "JUN_ESGOTO_NORTE",
+          "nome": "Junção Norte (Centro Histórico)",
+          "z": -2,
+          "coordenada": [20, 20, -2],
+          "tipo": "juncao",
+          "notas": "Liga Cemitério, Casarão e espinha SW."
+        },
+        {
+          "id": "JUN_PLUVIAL_RAMAL",
+          "nome": "Junção Pluvial do Ramal (pátio)",
+          "z": -1,
+          "coordenada": [46, 62, -1],
+          "tipo": "juncao"
+        },
+        {
+          "id": "CAM_BUNKER_CASARAO",
+          "nome": "Bunker Secreto do Casarão",
+          "z": -2,
+          "coordenada": [34, 4, -2],
+          "tipo": "camara",
+          "notas": "Chave TR-01; câmara fortificada."
+        },
+        {
+          "id": "CAM_PORAO_CM7",
+          "nome": "Porão da Casa de Máquina nº7 & Cofre",
+          "z": -1,
+          "coordenada": [46, 41, -1],
+          "tipo": "camara",
+          "notas": "Cofre serra-337 (TR-01)."
+        },
+        {
+          "id": "CAM_CRIPTAS_CEMITERIO",
+          "nome": "Criptas Profundas do Cemitério (Cova 09/337)",
+          "z_range": [-2, -1],
+          "coordenada": [24, 5, -1],
+          "tipo": "camara"
+        },
+        {
+          "id": "CAM_GALPAO_SINDICATO",
+          "nome": "Túnel de Desmanche do Galpão do Sindicato",
+          "z": -1,
+          "coordenada": [47, 57, -1],
+          "tipo": "camara",
+          "notas": "TR-09: carcaças e plaquetas raspadas."
+        },
+        {
+          "id": "CAM_FABRICA_GALERIA",
+          "nome": "Galeria de Fumaça da Fábrica Desativada",
+          "z": -1,
+          "coordenada": [46, 84, -1],
+          "tipo": "camara"
+        },
+        {
+          "id": "EST_SELADA_PLATAFORMA",
+          "nome": "Estação Selada — Plataforma Fantasma (TR-28)",
+          "z": -1,
+          "coordenada": [44, 30, -1],
+          "tipo": "estacao_selada"
+        },
+        {
+          "id": "EST_SELADA_POCO",
+          "nome": "Estação Selada — Poço do Elevador (TR-28)",
+          "z": -2,
+          "coordenada": [45, 58, -2],
+          "tipo": "estacao_selada"
+        },
+        {
+          "id": "EST_SELADA_COFRE",
+          "nome": "Estação-Cofre Selada (TR-28)",
+          "z": -2,
+          "coordenada": [42, 48, -2],
+          "tipo": "estacao_selada",
+          "notas": "Abaixo do Museu: de dia museu, de noite nível selado (TR-28)."
+        },
+        {
+          "id": "CAM_BUNKER_NE",
+          "nome": "Duto do Bunker Isolado NE",
+          "z": -1,
+          "coordenada": [84, 27, -1],
+          "tipo": "camara"
+        },
+        {
+          "id": "CAM_BUNKER_ENCOSTA_SE",
+          "nome": "Ligação Técnica do Bunker da Encosta SE",
+          "z_range": [-12, -1],
+          "coordenada": [63, 81, -1],
+          "tipo": "camara"
+        },
+        {
+          "id": "CAT_SUPERIOR",
+          "nome": "Catacumbas — Estrato Superior",
+          "z_range": [-5, -1],
+          "coordenada": [73, 8, -1],
+          "tipo": "estrato"
+        },
+        {
+          "id": "CAT_MEDIO",
+          "nome": "Catacumbas — Estrato Médio Labiríntico",
+          "z_range": [-10, -6],
+          "coordenada": [74, 9, -8],
+          "tipo": "estrato"
+        },
+        {
+          "id": "CAT_PROFUNDO",
+          "nome": "Catacumbas — Estrato Profundo",
+          "z_range": [-13, -11],
+          "coordenada": [74, 10, -12],
+          "tipo": "estrato"
+        },
+        {
+          "id": "USI_TECNICO",
+          "nome": "Usina — Subníveis Técnicos/Hidráulicos",
+          "z_range": [-12, -1],
+          "coordenada": [76, 74, -6],
+          "tipo": "estrato"
+        },
+        {
+          "id": "USI_DITADURA",
+          "nome": "Usina — Instalações da Ditadura",
+          "z_range": [-28, -13],
+          "coordenada": [76, 74, -20],
+          "tipo": "estrato"
+        },
+        {
+          "id": "USI_PROFUNDO",
+          "nome": "Usina — Setores Profundos Selados",
+          "z_range": [-42, -29],
+          "coordenada": [76, 74, -35],
+          "tipo": "estrato"
+        }
+      ],
+      "arestas": [
+        {
+          "de": "AC_RODOVIARIA",
+          "para": "JUN_ESGOTO_SUL",
+          "z": [-1, -2],
+          "tipo": "pluvial/esgoto"
+        },
+        {
+          "de": "AC_SHOPPING",
+          "para": "JUN_ESGOTO_SUL",
+          "z": [-1, -2],
+          "tipo": "pluvial"
+        },
+        {
+          "de": "AC_AV_CENTRAL",
+          "para": "JUN_ESGOTO_SUL",
+          "z": -1,
+          "tipo": "pluvial"
+        },
+        {
+          "de": "AC_PARQUE_SUL",
+          "para": "JUN_ESGOTO_SUL",
+          "z": -1,
+          "tipo": "pluvial_overflow_lago"
+        },
+        {
+          "de": "JUN_ESGOTO_SUL",
+          "para": "JUN_ESGOTO_NORTE",
+          "z": -2,
+          "tipo": "espinha_esgoto_SW-NW"
+        },
+        {
+          "de": "AC_PREFEITURA",
+          "para": "JUN_ESGOTO_NORTE",
+          "z": -1,
+          "tipo": "pluvial"
+        },
+        {
+          "de": "JUN_ESGOTO_NORTE",
+          "para": "CAM_BUNKER_CASARAO",
+          "z": -2,
+          "tipo": "secreto"
+        },
+        {
+          "de": "AC_CEMITERIO",
+          "para": "CAM_CRIPTAS_CEMITERIO",
+          "z": [-1, -2],
+          "tipo": "criptas"
+        },
+        {
+          "de": "CAM_CRIPTAS_CEMITERIO",
+          "para": "JUN_ESGOTO_NORTE",
+          "z": -2,
+          "tipo": "ramal_antigo"
+        },
+        {
+          "de": "AC_ESTACAO",
+          "para": "JUN_PLUVIAL_RAMAL",
+          "z": -1,
+          "tipo": "drenagem_ramal"
+        },
+        {
+          "de": "JUN_PLUVIAL_RAMAL",
+          "para": "CAM_PORAO_CM7",
+          "z": -1,
+          "tipo": "manutencao"
+        },
+        {
+          "de": "JUN_PLUVIAL_RAMAL",
+          "para": "CAM_GALPAO_SINDICATO",
+          "z": -1,
+          "tipo": "desmanche_TR09"
+        },
+        {
+          "de": "JUN_PLUVIAL_RAMAL",
+          "para": "EST_SELADA_POCO",
+          "z": -2,
+          "tipo": "selado_TR28"
+        },
+        {
+          "de": "AC_ESTACAO",
+          "para": "EST_SELADA_COFRE",
+          "z": -2,
+          "tipo": "selado_noturno_TR28"
+        },
+        {
+          "de": "JUN_PLUVIAL_RAMAL",
+          "para": "EST_SELADA_PLATAFORMA",
+          "z": -1,
+          "tipo": "selado_TR28"
+        },
+        {
+          "de": "JUN_PLUVIAL_RAMAL",
+          "para": "CAM_FABRICA_GALERIA",
+          "z": -1,
+          "tipo": "drenagem_sul"
+        },
+        {
+          "de": "JUN_PLUVIAL_RAMAL",
+          "para": "CAT_SUPERIOR",
+          "z": [-2, -1],
+          "tipo": "dutos_encosta"
+        },
+        {
+          "de": "CAT_SUPERIOR",
+          "para": "CAT_MEDIO",
+          "z": [-10, -6],
+          "tipo": "vertical"
+        },
+        {
+          "de": "CAT_MEDIO",
+          "para": "CAT_PROFUNDO",
+          "z": [-13, -11],
+          "tipo": "vertical"
+        },
+        {
+          "de": "CAT_PROFUNDO",
+          "para": "USI_PROFUNDO",
+          "z": [-42, -13],
+          "tipo": "ligacao_extrema"
+        },
+        {
+          "de": "CAM_BUNKER_ENCOSTA_SE",
+          "para": "USI_TECNICO",
+          "z": [-12, -1],
+          "tipo": "tecnica_barragem"
+        },
+        {
+          "de": "USI_TECNICO",
+          "para": "USI_DITADURA",
+          "z": [-28, -13],
+          "tipo": "vertical_selado"
+        },
+        {
+          "de": "USI_DITADURA",
+          "para": "USI_PROFUNDO",
+          "z": [-42, -29],
+          "tipo": "vertical_selado"
+        },
+        {
+          "de": "CAM_BUNKER_NE",
+          "para": "CAT_SUPERIOR",
+          "z": -1,
+          "tipo": "duto_plato"
+        }
+      ]
+    }
+  },
+  "revisao_v8": {
+    "data": "2026-12-14",
+    "autor": "CG999 (Cyber-Goblin-999) a pedido do Mestre Éder",
+    "base": "V7 (mapa-level-design-tapera.json + mapa-level-design-tapera-V7.MD.docx)",
+    "documento_legivel": "GDD-UUH-TAPERA/MAPA-REVISAO-V8.MD",
+    "principios": [
+      "Manter o hub comercial SW (spawn Rodoviária) e criar nó urbano secundário no NW (Centro Histórico/Parque Norte) em vez de espalhar comércio uniformemente.",
+      "Espalhar Casas de Máquinas e núcleos de Alojamentos ao longo de todo o Ramal (operários dormiam em vários pontos do trajeto); numeração histórica preservada na Casa nº7 (TR-01).",
+      "Micro-POIs baratos (bueiros, paradas, becos, clareiras) para preencher vazios urbanos e de mata antes de prédios novos.",
+      "Ruas, hidrografia e grafo subterrâneo como camadas de dados próprias — o JSON continua fonte canônica; visualizações (ex.: HTML do Gemini/AI Studio) são derivadas.",
+      "Todo POI de superfície ganha tags_v8/acesso_v8 (seguro, vigiado, abandonado/urbex, natural) para filtros de mapa e gameplay."
     ]
   },
+  "rede_viaria_camada_0": {
+    "descricao": "Camada viária da V8: vias como waypoints em células (x,y) da grade 100x100. Traçado macro definitivo de malha fina (lotes/sarjetas) é do Sprint 04 (Z01).",
+    "vias": [
+      {
+        "id": "VIA_AV_CENTRAL",
+        "nome": "Av. Central Tapera",
+        "tipo": "avenida_EW",
+        "percurso_celulas": [
+          [10, 52],
+          [18, 53],
+          [29, 53],
+          [38, 53],
+          [44, 51]
+        ],
+        "funcao": "Espinha comercial SW: Rodoviária → malha de lojas → approach da Estação. Rota do circular (táxi/ônibus)."
+      },
+      {
+        "id": "VIA_AV_RAMAL",
+        "nome": "Av. do Ramal (servidão oeste)",
+        "tipo": "avenida_NS",
+        "percurso_celulas": [
+          [40, 2],
+          [41, 25],
+          [42, 48],
+          [43, 62],
+          [41, 85],
+          [41, 97]
+        ],
+        "funcao": "Via de serviço paralela à ferrovia por todo o corredor: acesso às Casas de Máquinas e núcleos de alojamento espalhados."
+      },
+      {
+        "id": "VIA_CENTRO_HISTORICO",
+        "nome": "Rua do Centro Histórico",
+        "tipo": "rua_EW",
+        "percurso_celulas": [
+          [14, 14],
+          [19, 13],
+          [24, 14],
+          [29, 13]
+        ],
+        "funcao": "Liga Apoio Norte, Escola, Prefeitura e Biblioteca; contorna o Cemitério pelo sul."
+      },
+      {
+        "id": "VIA_RUA_CEMITERIO_CASARAO",
+        "nome": "Estrada do Cemitério ao Casarão",
+        "tipo": "estrada_NS",
+        "percurso_celulas": [
+          [24, 9],
+          [24, 14],
+          [28, 7],
+          [33, 4]
+        ],
+        "funcao": "Subida íngreme do cemitério ao Casarão do Morro Velho (Z02), com mirante informal."
+      },
+      {
+        "id": "VIA_AV_PARQUE_NORTE",
+        "nome": "Av. do Parque Norte",
+        "tipo": "avenida_EW",
+        "percurso_celulas": [
+          [15, 16],
+          [21, 19],
+          [29, 20],
+          [38, 18],
+          [44, 14]
+        ],
+        "funcao": "Biblioteca → Padaria do Parque → Parque Norte/Lago → encosta e Casa nº2."
+      },
+      {
+        "id": "VIA_PERIMETRAL_SUL",
+        "nome": "Perimetral Sul",
+        "tipo": "estrada_EW",
+        "percurso_celulas": [
+          [14, 64],
+          [24, 70],
+          [31, 68],
+          [38, 72],
+          [44, 78]
+        ],
+        "funcao": "Liga malha comercial ao Parque Sul/lago, Drive-In, Galpão da Periferia e ao acesso sul do Ramal (Casa nº5, Fábrica)."
+      },
+      {
+        "id": "VIA_ESTRADA_USINA",
+        "nome": "Estrada da Usina (via Ponte do Ramal)",
+        "tipo": "estrada_EW",
+        "percurso_celulas": [
+          [44, 53],
+          [51, 53],
+          [58, 73],
+          [65, 80]
+        ],
+        "funcao": "Da Estação cruza o Rio Tapera pela Ponte do Ramal, segue a Trilha Sul/Cabana Sul e alcança a represa/Usina."
+      }
+    ],
+    "pontes": [
+      {
+        "id": "PONTE_DO_RAMAL",
+        "nome": "Ponte do Ramal sobre o Rio Tapera",
+        "coordenada": [51, 53, 0],
+        "funcao": "Travessia da Av. Central/Estrada da Usina sobre o rio, junto à Estação Velha."
+      },
+      {
+        "id": "PONTE_PERIMETRAL_SUL",
+        "nome": "Ponte da Perimetral Sul",
+        "coordenada": [52, 72, 0],
+        "funcao": "Travessia sul sobre o rio, entre o Lago do Parque Sul (a oeste, via tributário) e a Trilha Sul."
+      },
+      {
+        "id": "PONTE_FERROVIARIA_RIO",
+        "nome": "Passagem do Rio sob o Ramal (ponte ferroviária)",
+        "coordenada": [45, 81, 0],
+        "funcao": "O rio cruza a linha férrea ao sul (vão/ponte baixa): marco visual e ponto de escoamento ao -1."
+      }
+    ],
+    "pontos_de_onibus": [
+      {
+        "id": "PARADA_RODOVIARIA",
+        "coordenada": [12, 51, 0]
+      },
+      {
+        "id": "PARADA_SHOPPING",
+        "coordenada": [23, 54, 0]
+      },
+      {
+        "id": "PARADA_AV_CENTRAL",
+        "coordenada": [21, 53, 0]
+      },
+      {
+        "id": "PARADA_PREFEITURA",
+        "coordenada": [22, 12, 0]
+      },
+      {
+        "id": "PARADA_PARQUE_NORTE",
+        "coordenada": [21, 19, 0]
+      },
+      {
+        "id": "PARADA_ESTACAO",
+        "coordenada": [42, 49, 0]
+      },
+      {
+        "id": "PARADA_CEMITERIO",
+        "coordenada": [24, 9, 0]
+      }
+    ],
+    "rota_circular": "Rodoviária → Av. Central (paradas Shopping/Av. Central) → Estação → retorno; ramal diurno Rodoviária → Centro Histórico (Prefeitura/Biblioteca) → Parque Norte → Cemitério. Opera com NPCs 'Taxista/Motorista Circular' e 'Viajantes' já previstos.",
+    "becos_e_refugios_urbanos_v8": [
+      {
+        "id": "BECO_LAVANDERIA",
+        "nome": "Beco da Lavanderia",
+        "coordenada": [27, 58, 0],
+        "funcao": "Beco de fundos da malha comercial: refúgio noturno precário, gatos e caçambas."
+      },
+      {
+        "id": "BECO_RODOVIARIA_BASTIDORES",
+        "nome": "Bastidores da Rodoviária",
+        "coordenada": [11, 53, 0],
+        "funcao": "Área de serviço atrás das plataformas: esconderijo inicial e fofocas de viajantes."
+      },
+      {
+        "id": "ESCADARIA_CEMITERIO_PARQUE",
+        "nome": "Escadaria Cemitério→Parque Norte",
+        "coordenada": [23, 12, 0],
+        "funcao": "Ligação pedonal sul do cemitério ao Centro Histórico; rota de fuga furtiva."
+      },
+      {
+        "id": "VARANDA_CASA_CONFISCADA",
+        "nome": "Varanda da Casa Confiscada",
+        "coordenada": [8, 62, 0],
+        "funcao": "Ver POI Casa Confiscada: refúgio condicional com vigilância dos Coletes."
+      }
+    ]
+  },
+  "hidrografia_camada_0": {
+    "descricao": "Camada hidrográfica da V8 em células (waypoints). A escultura física no relevo (heightmap/splat) entra na implementação dos Sprints 04–08 (gen_terrain é procedural base; água via murky_water.gdshader).",
+    "rio_principal": {
+      "id": "RIO_TAPERA",
+      "nome": "Rio Tapera (principal)",
+      "percurso_celulas": [
+        [54, 2],
+        [53, 20],
+        [52, 40],
+        [52, 53],
+        [53, 70],
+        [50, 78],
+        [45, 81],
+        [30, 80],
+        [15, 78],
+        [2, 76]
+      ],
+      "funcao": "Nasce nas nascentes da encosta norte (x~54), desce o vale entre Ramal (oeste) e encosta (leste), cruza a ferrovia ao sul (Ponte Ferroviária) e vira para oeste rumo à saída do mapa. É a espinha hídrica visível no relevo (calha baixa) — no spike Z01 o verde do colormap marca essa calha, não água."
+    },
+    "tributarios": [
+      {
+        "id": "CORREGO_NEVOA",
+        "nome": "Córrego da Névoa",
+        "percurso_celulas": [
+          [62, 10],
+          [57, 12],
+          [53, 18]
+        ],
+        "desagua_em": "RIO_TAPERA",
+        "funcao": "Alimenta a Travessia da Trilha Norte."
+      },
+      {
+        "id": "CORREGO_CASARAO_LAGO_NORTE",
+        "nome": "Córrego do Casarão → Lago do Parque Norte",
+        "percurso_celulas": [
+          [36, 6],
+          [29, 12],
+          [25, 19]
+        ],
+        "desagua_em": "Lago do Parque Norte (transborda p/ galeria pluvial -1)",
+        "funcao": "Drena a colina do Casarão/Cemitério; overflow alimenta o -1 na junção norte."
+      },
+      {
+        "id": "CORREGO_PARQUE_SUL",
+        "nome": "Tributário do Parque Sul",
+        "percurso_celulas": [
+          [50, 79],
+          [38, 76],
+          [30, 73],
+          [26, 72]
+        ],
+        "desagua_em": "Lago do Parque Sul → RIO_TAPERA",
+        "funcao": "Ramifica do rio até o lago urbano sul; overflow p/ AC_PARQUE_SUL."
+      },
+      {
+        "id": "CORREGO_GARGANTA_USINA",
+        "nome": "Córrego da Garganta / Vertedouro da Represa",
+        "percurso_celulas": [
+          [80, 72],
+          [72, 71],
+          [65, 70],
+          [53, 74]
+        ],
+        "desagua_em": "RIO_TAPERA",
+        "funcao": "Saída da represa da Usina e drenagem da Lagoa da Garganta; vazão controlada pelas comportas (Z05)."
+      }
+    ],
+    "lagos": [
+      {
+        "id": "LAGO_PARQUE_NORTE",
+        "nome": "Lago do Parque Norte",
+        "x_range": [24, 27],
+        "y_range": [18, 20],
+        "tipo": "lago_urbano"
+      },
+      {
+        "id": "LAGO_PARQUE_SUL",
+        "nome": "Lago do Parque Sul (Praça da Matriz)",
+        "x_range": [24, 27],
+        "y_range": [71, 73],
+        "tipo": "lago_urbano"
+      },
+      {
+        "id": "LAGOA_GARGANTA",
+        "nome": "Lagoa da Garganta",
+        "x_range": [64, 66],
+        "y_range": [69, 71],
+        "tipo": "lagoa_natural_serra"
+      }
+    ],
+    "represa": "Represa/Barragem da Usina Atlântica (SETOR_SE, x74..86, y65..72 — ver setor_z0 da Usina): reservatório principal e vertedouro do Córrego da Garganta."
+  },
   "checklist_construcao": [
-    {"etapa": "Grade global 100 x 100 (50 m x 50 m por célula) e 4 setores de 50 x 50 (NW, SW, NE, SE)", "concluido": true},
-    {"etapa": "Macro-blocos iniciais na Camada 0 (Cidade Oeste, Ramal Ferroviário a Leste, Serra do Mar a Leste do Ramal)", "concluido": true},
-    {"etapa": "Passo A: Lojas (com catálogo e preços) e Hospedagens/Aluguéis (com preços e benefícios)", "concluido": true},
-    {"etapa": "Passo B: Espaços Públicos, Locais de Interesse e NPCs fixos/rotativos", "concluido": true},
-    {"etapa": "Passo C: Malha interna do Ramal Ferroviário Serra Atlântica", "concluido": true},
-    {"etapa": "Passo D: Pontos de interesse da Serra do Mar, Catacumbas e Usina Atlântica na Camada 0", "concluido": true},
-    {"etapa": "Passo E: Camadas Subterrâneas (Z = -1 a -42) e conexões labirínticas", "concluido": true},
-    {"etapa": "Passo F: Gerar arquivo estrutural mapa-level-design-tapera.json sincronizado", "concluido": true}
+    {
+      "etapa": "Grade global 100 x 100 (50 m x 50 m por célula) e 4 setores de 50 x 50 (NW, SW, NE, SE)",
+      "concluido": true
+    },
+    {
+      "etapa": "Macro-blocos iniciais na Camada 0 (Cidade Oeste, Ramal Ferroviário a Leste, Serra do Mar a Leste do Ramal)",
+      "concluido": true
+    },
+    {
+      "etapa": "Passo A: Lojas (com catálogo e preços) e Hospedagens/Aluguéis (com preços e benefícios)",
+      "concluido": true
+    },
+    {
+      "etapa": "Passo B: Espaços Públicos, Locais de Interesse e NPCs fixos/rotativos",
+      "concluido": true
+    },
+    {
+      "etapa": "Passo C: Malha interna do Ramal Ferroviário Serra Atlântica",
+      "concluido": true
+    },
+    {
+      "etapa": "Passo D: Pontos de interesse da Serra do Mar, Catacumbas e Usina Atlântica na Camada 0",
+      "concluido": true
+    },
+    {
+      "etapa": "Passo E: Camadas Subterrâneas (Z = -1 a -42) e conexões labirínticas",
+      "concluido": true
+    },
+    {
+      "etapa": "Passo F: Gerar arquivo estrutural mapa-level-design-tapera.json sincronizado",
+      "concluido": true
+    },
+    {
+      "etapa": "Passo G (V8, CG999): redistribuição de POIs, âncoras novas, Ramal espalhado, rede viária, hidrografia e grafo subterrâneo",
+      "concluido": true
+    }
   ]
 }

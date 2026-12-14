@@ -16,7 +16,7 @@
 | `GDD.MD` | Regras de jogo, Fórum UUH, Proibição 1–9, RPG Social e Lua Cheia | Ao implementar mecânicas e UI |
 | `LORE.MD` | Cronologia (Colonial + Ditadura + Presente), 5 locais e 9 personagens | Ao criar diálogos, Fórum UUH e documentos |
 | `TRILHAS.MD` | **Catálogo canônico TR-01…TR-30**: template de trilha investigativa, estágios/sub-tramas, matriz de ameaças por território, dependências entre trilhas | Ao implementar qualquer pista, documento, troféu, ghost, facção ou POI de investigação (ler **só** o `TR-xx` ativo) |
-| `mapa-level-design-tapera.json` (+ `.docx` V7) | **Banco espacial canônico**: grade 100×100, setores NW/SW/NE/SE, camadas Z, IDs/coordenadas, lojas/hospedagens/NPCs, conexões labirínticas | Ao construir zonas/POIs — citar sempre o ID do mapa; o `.json` prevalece sobre o `.docx` em divergência |
+| `mapa-level-design-tapera.json` (canônico, rev. **V8/Passo G** — leitura humana em `MAPA-REVISAO-V8.MD`; `.docx` V7 é snapshot histórico) | **Banco espacial canônico**: grade 100×100, setores NW/SW/NE/SE, camadas Z, IDs/coordenadas, lojas/hospedagens/NPCs, conexões labirínticas | Ao construir zonas/POIs — citar sempre o ID do mapa; o `.json` prevalece sobre o `.docx` em divergência |
 | `ADAPTACAO-CASOS.MD` | Auditoria CASO→TR da base de casos — **NÃO-IMPLEMENTAÇÃO** (só autoria/Mestre) | **Nunca** na implementação; só ao autorar/aprovar trilha nova |
 | `base-dados-urbex-gamedev.md` | Biblioteca de inspiração forense (70 casos) — **NÃO-IMPLEMENTAÇÃO** | **Nunca** por padrão; só autoria de trilhas, via `ADAPTACAO-CASOS.MD` |
 | `FERRAMENTAS.MD` | Pipeline Blender/Python/DSP/Shaders (**Cartoon Noir** + Neon + Tropical) | Ao gerar/atualizar qualquer asset |
