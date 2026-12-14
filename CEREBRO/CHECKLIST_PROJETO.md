@@ -6,21 +6,21 @@
 
 ## Épico 0 — Fundação, Arquitetura & Ferramentas FLOSS
 * [x] `0.0` Bootstrap `AMBIENTE-GAME-DEV.MD` Seção 0 Caso B nesta máquina: auditoria de ferramentas, `AGENTS.md`, `CEREBRO/` completa, `.opencode/skills/` (1+6), `.opencode/agents/` (3), `.opencode/commands/` (3), `.opencode/plugins/cg999-guard.js` e merge seguro em `opencode.json` (MCPs Godot/Blender desativados, CLI leve) — 2026-12-14, commit/push aprovados pelo Mestre Éder
-* [~] `0.1` Validar ambiente local, `.gitignore` e estrutura de projeto na Engine (Godot 4) — auditoria feita; **pendências:** Godot instalado é `4.7.2.stable` vs. `project.godot` `4.8`; Blender `5.3.0` instalado mas **fora do PATH**; Krita/GIMP/Audacity/`uv`/`uvx` ausentes. `.gitignore`/`project.godot`/GUT/Terrain3D já existem no repo (01.1 parcial)
+* [x] `0.1` Validar ambiente local, `.gitignore` e estrutura de projeto na Engine (Godot 4) — **concluída nesta máquina 2026-12-14:** Godot `4.8.stable` via winget (`godot.exe` hardlink; fallback `4.7.2` preservado), Blender `5.3.0` no PATH de usuário, `uv/uvx 0.13.15`, Krita `5.3.5`, GIMP `3.2.4` (já instalado, PATH adicionado), Audacity `4.0.2`; import headless + GUT smoke verdes (ver S0.5). MPFB2/Sapling no Blender são escopo da `01.1`, não desta tarefa
 * [~] `0.2` Documentar Especificação Técnica de Arte em `CEREBRO/SPECS_ARTE.md` — esqueleto criado; falta paleta hex, iluminação/pós e orçamentos aprovados pelo Mestre Éder
 * [ ] `0.3` Modelar Core Loop e Teoria dos Jogos em `CEREBRO/DESIGN_TEORIA_JOGOS.md` — esqueleto criado; faltam matrizes de payoff, faucets/sinks e verificação anti-dominância
 * [ ] `0.4` Definir Análise de Mercado & Plataformas em `CEREBRO/MERCADO_DEPLOY.md` — esqueleto criado; faltam gênero/preço/plataformas/lojas
 
 ## Spikes pré-Sprint 01 (01.0 — antes de 01.1, GDD STATUS §2A)
-* [~] `S0.1` PATH do Blender 5.3 + `godot --version` conferidos — **[x] na máquina original; nesta máquina [~]:** `blender` fora do PATH e Godot `4.7.2` (não `4.8`)
+* [x] `S0.1` PATH do Blender 5.3 + `godot --version` conferidos — **[x] na máquina original e revalidado nesta máquina 2026-12-14:** `blender --version` → `Blender 5.3.0` via PATH de usuário; `godot --version` → `4.8.stable.official.6b1d9928d`
 * [x] `S0.2` MPFB2 no Blender 5.3: Clara vestida gerada headless (máquina original; evidência: `assets/models/characters/clara_lopez.fbx`)
 * [ ] `S0.3` Pele/rosto pintados — **parcial** (skin, cabelo roxo e binding FBX feitos; sobrancelhas/pintura facial/animação pendentes — detalhe em `GDD-UUH-TAPERA/STATUS.MD`)
 * [x] `S0.4` Terrain3D v1.1.0 + terreno Z01 em `gl_compatibility` com FPS medido (máquina original; evidência: `assets/terrain/z01_data/` 9 regiões)
-* [x] `S0.5` GUT smoke test verde headless (máquina original; evidência: `tests/test_spike_smoke.gd`, `.gutconfig.json`)
+* [x] `S0.5` GUT smoke test verde headless (máquina original; evidência: `tests/test_spike_smoke.gd`, `.gutconfig.json`) — **revalidado nesta máquina 2026-12-14 (Godot 4.8.0/GUT 9.7.1): 2/2 testes, 3 asserts, exit 0, 0,389 s**
 * [ ] `S0.6` Áudio: gerar banco em `temp_assets/audio_spike/`, escutar 3 loops e registrar gate Via A/B
 
 ## Sprint 01 — Fundação, Plugins & Oficina Cartoon Noir (`GDD-UUH-TAPERA/sprints/SPRINT-01.MD`)
-* [~] `01.1` Criar `.gitignore`, diretórios `res://`, `project.godot` (`gl_compatibility` + Input Map), instalar `GUT` + `Terrain3D v1.1.0+`, validar `MPFB2` + `Sapling`, extrair `tools/*.py` de `FERRAMENTAS.MD` e salvar os 4 shaders — **parcial:** `.gitignore`/`project.godot`/GUT/Terrain3D existem; **faltam** `tools/*.py`, `assets/shaders/` (4 shaders), `assets/textures/`, `data/`, `scripts/`, `scenes/tests/`, `tests/unit|integration/` e validação MPFB2/Sapling nesta máquina
+* [~] `01.1` Criar `.gitignore`, diretórios `res://`, `project.godot` (`gl_compatibility` + Input Map), instalar `GUT` + `Terrain3D v1.1.0+`, validar `MPFB2` + `Sapling`, extrair `tools/*.py` de `FERRAMENTAS.MD` e salvar os 4 shaders — **parcial:** `.gitignore`/`project.godot`/GUT/Terrain3D existem; **faltam** `tools/*.py`, `assets/shaders/` (4 shaders), `assets/textures/`, `data/`, `scripts/`, `scenes/tests/`, `tests/unit|integration/` e validação MPFB2/Sapling nesta máquina (**probe Blender headless 2026-12-14: `BLENDER_EXTS_PROBE: []` — instalar ambos**)
 * [ ] `01.2` Gerar 10 texturas Noir, 5 terrenos, 4 floras e 5 kits arquitetônicos
 * [ ] `01.3` Gerar 12 humanos `MPFB2` + 8 criaturas + 15 `.ogg` base e rodar `--import` (só a Clara do spike S0.2 existe)
 * [ ] `01.4` Instalar `tests/visual_audit.gd`, criar `AssetShowcase.tscn` + `test_sprint01_assets_v2.gd`, validar Portão A & B, Commit Inicial & Push (`v1.01.0`)
