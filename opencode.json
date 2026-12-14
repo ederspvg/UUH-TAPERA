@@ -1,25 +1,47 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "instructions": [".opencode/godot-rules.md"],
+  "instructions": [
+    ".opencode/godot-rules.md",
+    "AMBIENTE-GAME-DEV.MD",
+    "CEREBRO/STATUS_SESSAO.md",
+    "CEREBRO/REPO_GITHUB.md"
+  ],
+  "permissions": [
+    {
+      "action": "shell",
+      "resource": "git push *",
+      "effect": "ask"
+    }
+  ],
   "mcp": {
     "servers": {
       "godot-mcp": {
         "type": "local",
         "command": ["godot-editor-mcp"],
-        "cwd": "C:\\DEV\\GITHUB\\UUH-TAPERA",
+        "cwd": "D:\\EDER\\DEV\\PROJETOS_GITHUB\\UUH-TAPERA",
         "pool": true,
-        "disabled": false,
+        "disabled": true,
         "protocol": "2026-07-28",
         "timeout": {
           "startup": 45000
         },
         "environment": {
-          "GODOT_MCP_PROJECT_DIR": "C:\\DEV\\GITHUB\\UUH-TAPERA"
+          "GODOT_MCP_PROJECT_DIR": "D:\\EDER\\DEV\\PROJETOS_GITHUB\\UUH-TAPERA"
         }
       },
       "github": {
         "type": "remote",
         "url": "https://api.githubcopilot.com/mcp/"
+      },
+      "blender": {
+        "type": "local",
+        "command": ["uvx", "blender-mcp"],
+        "disabled": true
+      },
+      "godot": {
+        "type": "local",
+        "command": ["npx", "-y", "@keeveeg/godot-mcp"],
+        "disabled": true
       }
     }
   }

@@ -1,0 +1,83 @@
+# CHECKLIST_PROJETO.md — Esteira SCRUM Completa
+
+> Legenda: `[x]` Concluída e Testada | `[~]` Em Andamento | `[ ]` Pendente
+> Fonte dos Sprints 01–09 e adendos: `GDD-UUH-TAPERA/STATUS.MD` §2/§2A + `GDD-UUH-TAPERA/sprints/SPRINT-01.MD` … `SPRINT-09.MD`.
+> **Atenção (2026-12-14):** marcações `[x]` herdadas (S0.2/S0.4/S0.5) foram validadas na **máquina original**, com evidência commitada (Clara FBX, terreno Z01, GUT smoke). **Não foram revalidadas nesta máquina** — revalidação é pré-requisito antes de fechar qualquer sprint aqui.
+
+## Épico 0 — Fundação, Arquitetura & Ferramentas FLOSS
+* [x] `0.0` Bootstrap `AMBIENTE-GAME-DEV.MD` Seção 0 Caso B nesta máquina: auditoria de ferramentas, `AGENTS.md`, `CEREBRO/` completa, `.opencode/skills/` (1+6), `.opencode/agents/` (3), `.opencode/commands/` (3), `.opencode/plugins/cg999-guard.js` e merge seguro em `opencode.json` (MCPs Godot/Blender desativados, CLI leve) — 2026-12-14, commit/push aprovados pelo Mestre Éder
+* [~] `0.1` Validar ambiente local, `.gitignore` e estrutura de projeto na Engine (Godot 4) — auditoria feita; **pendências:** Godot instalado é `4.7.2.stable` vs. `project.godot` `4.8`; Blender `5.3.0` instalado mas **fora do PATH**; Krita/GIMP/Audacity/`uv`/`uvx` ausentes. `.gitignore`/`project.godot`/GUT/Terrain3D já existem no repo (01.1 parcial)
+* [~] `0.2` Documentar Especificação Técnica de Arte em `CEREBRO/SPECS_ARTE.md` — esqueleto criado; falta paleta hex, iluminação/pós e orçamentos aprovados pelo Mestre Éder
+* [ ] `0.3` Modelar Core Loop e Teoria dos Jogos em `CEREBRO/DESIGN_TEORIA_JOGOS.md` — esqueleto criado; faltam matrizes de payoff, faucets/sinks e verificação anti-dominância
+* [ ] `0.4` Definir Análise de Mercado & Plataformas em `CEREBRO/MERCADO_DEPLOY.md` — esqueleto criado; faltam gênero/preço/plataformas/lojas
+
+## Spikes pré-Sprint 01 (01.0 — antes de 01.1, GDD STATUS §2A)
+* [~] `S0.1` PATH do Blender 5.3 + `godot --version` conferidos — **[x] na máquina original; nesta máquina [~]:** `blender` fora do PATH e Godot `4.7.2` (não `4.8`)
+* [x] `S0.2` MPFB2 no Blender 5.3: Clara vestida gerada headless (máquina original; evidência: `assets/models/characters/clara_lopez.fbx`)
+* [ ] `S0.3` Pele/rosto pintados — **parcial** (skin, cabelo roxo e binding FBX feitos; sobrancelhas/pintura facial/animação pendentes — detalhe em `GDD-UUH-TAPERA/STATUS.MD`)
+* [x] `S0.4` Terrain3D v1.1.0 + terreno Z01 em `gl_compatibility` com FPS medido (máquina original; evidência: `assets/terrain/z01_data/` 9 regiões)
+* [x] `S0.5` GUT smoke test verde headless (máquina original; evidência: `tests/test_spike_smoke.gd`, `.gutconfig.json`)
+* [ ] `S0.6` Áudio: gerar banco em `temp_assets/audio_spike/`, escutar 3 loops e registrar gate Via A/B
+
+## Sprint 01 — Fundação, Plugins & Oficina Cartoon Noir (`GDD-UUH-TAPERA/sprints/SPRINT-01.MD`)
+* [~] `01.1` Criar `.gitignore`, diretórios `res://`, `project.godot` (`gl_compatibility` + Input Map), instalar `GUT` + `Terrain3D v1.1.0+`, validar `MPFB2` + `Sapling`, extrair `tools/*.py` de `FERRAMENTAS.MD` e salvar os 4 shaders — **parcial:** `.gitignore`/`project.godot`/GUT/Terrain3D existem; **faltam** `tools/*.py`, `assets/shaders/` (4 shaders), `assets/textures/`, `data/`, `scripts/`, `scenes/tests/`, `tests/unit|integration/` e validação MPFB2/Sapling nesta máquina
+* [ ] `01.2` Gerar 10 texturas Noir, 5 terrenos, 4 floras e 5 kits arquitetônicos
+* [ ] `01.3` Gerar 12 humanos `MPFB2` + 8 criaturas + 15 `.ogg` base e rodar `--import` (só a Clara do spike S0.2 existe)
+* [ ] `01.4` Instalar `tests/visual_audit.gd`, criar `AssetShowcase.tscn` + `test_sprint01_assets_v2.gd`, validar Portão A & B, Commit Inicial & Push (`v1.01.0`)
+
+## Sprint 02 — Core Base & `Player.gd` Definitivo
+* [ ] `02.1` Implementar `EventBus.gd`, `SettingsManager.gd`, `StateMachine.gd` + `State.gd` e os 4 estados (`Idle`, `Walk`, `Sprint`, `Crouch`)
+* [ ] `02.2` Implementar `Player.gd` & `Player.tscn` (câmera 360° OTS, 1ª pessoa, lanterna, fisiologia HP/Estamina/Fome/Sede/Sangramento/Tosse)
+* [ ] `02.3` Conectar `AnimationPlayer` real dos `.glb`/`.fbx` com `LOOP_LINEAR`
+* [ ] `02.4` Validar em `PlayerPlayground.tscn` (Portão A + B) + Commit & Push (`v1.02.0`)
+
+## Sprint 03 — Sistemas UUH, 9 Personagens, Fórum & Proibição 1–9
+* [ ] `03.1` Criar Resources e os 9 perfis `.tres` (`clara_lopez` a `kitsune_999`)
+* [ ] `03.2` Implementar `TimeCycleManager.gd` (Lua Cheia), `SaveSystem.gd` e `ZoneRouter.gd`
+* [ ] `03.3` Implementar `ProhibitionSystem.gd` (1–9) e `ForumSmartphoneUI`
+* [ ] `03.4` Implementar `CharacterSelectUI.tscn` + validar Portão A & B + Commit & Push (`v1.03.0`)
+
+## Sprint 04 — `Z01_CidadeTapera` Real: Hub Osasco Cyberpunk Neon
+* [ ] `04.1` Implementar `TerrainLoader.gd` e `FloraScatter.gd`
+* [ ] `04.2` Construir `Z01_CidadeTapera.tscn`
+* [ ] `04.3` Implementar `HubNPC.gd` + `HubOverlayUI.gd` (RPG Social)
+* [ ] `04.4` Validar Portão A & B + Commit & Push (`v1.04.0`)
+
+## Sprint 05 — `Z02_CasaraoMorroVelho` Real: Desafio Inicial
+* [ ] `05.1` Construir `Z02_CasaraoMorroVelho.tscn` sobre terreno `z02_morro_velho`
+* [ ] `05.2` Implementar pisos podres, incêndio apagável e `SocialDisposition`
+* [ ] `05.3` Implementar Troféu Noturno das 3 Fotos + pista rumo à Ferrovia
+* [ ] `05.4` Validar Portão A & B + Commit & Push (`v1.05.0`)
+
+## Sprint 06 — `Z03_EstacaoFerroviaria` Real: Paranapiacaba + Osasco
+* [ ] `06.1` Construir `Z03_EstacaoFerroviaria.tscn` (locomotiva, vagões, galpões)
+* [ ] `06.2` Implementar Casas de Máquinas + puzzle elétrico/comportas
+* [ ] `06.3` Integrar Vigias Noturnos e Cães Ferais
+* [ ] `06.4` Validar Portão A & B + Commit & Push (`v1.06.0`)
+
+## Sprint 07 — `Z04_Catacumbas` Real: Galerias Fluviais & Criptas
+* [ ] `07.1` Construir Z04 (`DungeonGraphGenerator`, `murky_water.gdshader`, válvulas)
+* [ ] `07.2` Implementar bolsões de gás/mofo e criptas em profundidade crescente
+* [ ] `07.3` Construir Cripta do Vampiro Colonial + túneis à Usina Atlântica
+* [ ] `07.4` Validar Portão A & B + Commit & Push (`v1.07.0`)
+
+## Sprint 08 — `Z05_UsinaAtlantica` Real & Bestiário Completo
+* [ ] `08.1` Construir Z05 (barragem/turbinas + subníveis sci-fi/ditadura)
+* [ ] `08.2` Implementar `ThreatDirector.gd` completo + Proibição Nível 9
+* [ ] `08.3` Implementar Bestiário Completo (6 arquétipos de Fantasma, etc.)
+* [ ] `08.4` Validar Portão A & B + Commit & Push (`v1.08.0`)
+
+## Sprint 09 — Polimento Cartoon Noir, Áudio 3D, HUD & Release `v1.0.0`
+* [ ] `09.1` Aplicar acabamento Cartoon Noir e polir `MainMenu`, HUD e `PlayerHUD`
+* [ ] `09.2` Integrar `AudioDirector.gd` com os 22 `.ogg` + `OptionsMenuUI`
+* [ ] `09.3` Regressão total Portão A + B nas 5 zonas (`>= 45 FPS` na Intel Iris Xe)
+* [ ] `09.4` Limpar temporários, consolidar `PATCH-UPDATE.MD`, Commit Final & Tag `v1.0.0`
+
+## Adendos Lote B/C — Trilhas TR-01…TR-30 & Sistemas V13 (detalhe atômico em `GDD-UUH-TAPERA/STATUS.MD` §2A)
+* [ ] `C02` Sprint 02: humor/doença, verbos de investigação, portas por habilidade, forma bestial do Dimitri, arquitetura de trio
+* [ ] `C03` Sprint 03: 32 habilidades, ranks/estrelas, trio por personagem, especiais, Fórum pós-troféu
+* [ ] `C04–C09` Zonas/HUD/Áudio: economia Z01, POIs de trilha Z01–Z05, bandas de profundidade Z04, estratos Z05, HUD de humor/rank, Diário de trilhas, +7 cues de áudio (total 22 `.ogg`)
+* [ ] `C09.5` Regressão de cadeias TR-01/TR-02 ponta a ponta (Clara × Raimundo), cobertura dos 155 troféus e FPS com trio
+
+## Sprints de Produção (regra de fechamento)
+* *(Cada Sprint termina obrigatoriamente com Testes Automatizados (Portão A) + Inspeção Visual/Gameplay (Portão B) + Registro em `CEREBRO/UPDATE.MD` (e no `PATCH-UPDATE.MD` do GDD quando aplicável) + Atualização deste Checklist e do `GDD-UUH-TAPERA/STATUS.MD` + Aprovação do Mestre Éder para Push no GitHub.)*

@@ -1,0 +1,1 @@
+Finalize o marco atual: atualize CEREBRO/CHECKLIST_PROJETO.md, CEREBRO/STATUS_SESSAO.md (última feita + próxima tarefa), verifique git status garantindo que AMBIENTE-GAME-DEV.MD, AGENTS.md, .opencode/ e CEREBRO/ estejam incluídos, faça o commit local e peça minha aprovação explícita para o git push.
