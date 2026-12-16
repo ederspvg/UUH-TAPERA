@@ -1106,7 +1106,7 @@ from mathutils import Euler, Vector
 
 HUMAN_PRESETS = {
     "clara_lopez":       {"gender": 0.0, "height": 0.44, "muscle": 0.35, "weight": 0.34, "skin": (0.76, 0.58, 0.48, 1.0), "skin_mhmat": "young_caucasian_female.mhmat", "hair_asset": "elvs_that_80s_babe_hair.mhclo", "hair_tint": [0.42, 0.16, 0.72], "cloth": (0.55, 0.10, 0.16, 1.0), "hair": (0.08, 0.05, 0.06, 1.0), "coat": True,  "backpack": True,  "oni_mask": False},
-    "dimitri_guerra":    {"gender": 1.0, "height": 0.72, "muscle": 0.74, "weight": 0.58, "skin": (0.72, 0.54, 0.44, 1.0), "cloth": (0.18, 0.28, 0.14, 1.0), "hair": (0.20, 0.14, 0.10, 1.0), "coat": True,  "backpack": True,  "oni_mask": False},
+    "dimitri_guerra":    {"gender": 1.0, "height": 0.72, "muscle": 0.88, "weight": 0.62, "skin": (0.72, 0.54, 0.44, 1.0), "skin_mhmat": "young_caucasian_male.mhmat", "hair_asset": "long01.mhclo", "hair_tint": [0.42, 0.34, 0.30], "cloth": (0.13, 0.08, 0.09, 1.0), "cloth_tint": [0.55, 0.25, 0.30], "hair": (0.08, 0.06, 0.05, 1.0), "coat": True,  "backpack": False,  "oni_mask": False, "decimate_body": 0.16, "decimate_cloth": 0.25},
     "mamba_black":       {"gender": 1.0, "height": 0.58, "muscle": 0.54, "weight": 0.38, "skin": (0.24, 0.15, 0.10, 1.0), "race_dict": {"african": 1.0, "asian": 0.0, "caucasian": 0.0}, "cloth": (0.10, 0.10, 0.14, 1.0), "hair": (0.04, 0.04, 0.05, 1.0), "coat": True,  "backpack": True,  "oni_mask": False},
     "luiz_nero":         {"gender": 1.0, "height": 0.56, "muscle": 0.46, "weight": 0.42, "skin": (0.74, 0.58, 0.48, 1.0), "cloth": (0.14, 0.18, 0.28, 1.0), "hair": (0.09, 0.07, 0.06, 1.0), "coat": True,  "backpack": True,  "oni_mask": False},
     "lucrecia_vasquez":  {"gender": 0.0, "height": 0.48, "muscle": 0.36, "weight": 0.36, "skin": (0.70, 0.52, 0.44, 1.0), "cloth": (0.22, 0.08, 0.18, 1.0), "hair": (0.06, 0.05, 0.07, 1.0), "coat": True,  "backpack": False, "oni_mask": False},
@@ -1314,6 +1314,39 @@ def try_build_mpfb2_human(name: str, cfg: dict) -> bpy.types.Object | None:
                 except Exception as _exc:
                     print(f"[AVISO HAIR TINT] {_exc}")
 
+        # Tint da roupa do pack (multiplicativo sobre o diffuse sRGB; ficha do Dimitri = vinho/preto)
+        _cloth_tint = cfg.get("cloth_tint")
+        if _cloth_tint:
+            try:
+                import numpy as _np2
+
+                for _ob in bpy.data.objects:
+                    _mats = _ob.data.materials if _ob.type == "MESH" else []
+                    _hay = (_ob.name + " " + " ".join(m.name if m else "" for m in _mats)).lower()
+                    if "casualsuit" not in _hay:
+                        continue
+                    for _mat in _mats:
+                        if _mat is None or not _mat.node_tree:
+                            continue
+                        for _node in _mat.node_tree.nodes:
+                            if _node.type == "TEX_IMAGE" and _node.image is not None and _node.image.colorspace_settings.name == "sRGB":
+                                _src2 = _node.image
+                                _w2, _h2 = _src2.size
+                                _arr2 = _np2.empty(len(_src2.pixels), dtype=_np2.float32)
+                                _src2.pixels.foreach_get(_arr2)
+                                _arr2 = _arr2.reshape(_h2, _w2, 4)
+                                _arr2[:, :, :3] = _np2.clip(_arr2[:, :, :3] * _np2.array(_cloth_tint, dtype=_np2.float32), 0.0, 1.0)
+                                _new2 = bpy.data.images.new("ClothTint", _w2, _h2, alpha=True)
+                                _new2.pixels.foreach_set(_arr2.ravel())
+                                _base2 = os.path.splitext(os.path.basename(_src2.filepath))[0] if _src2.filepath else "cloth"
+                                _new2.filepath_raw = os.path.join(os.path.dirname(bpy.path.abspath(_src2.filepath)), _base2 + "_dtint.png")
+                                _new2.file_format = "PNG"
+                                _new2.save()
+                                _node.image = _new2
+                                break
+            except Exception as _exc2:
+                print(f"[AVISO CLOTH TINT] {_exc2}")
+
         # Assar as morphs (shape keys do macro) na base ANTES de decimar: limpar as chaves
         # revertia a malha ao basis generico e dessincronizava ossos/pivos (Spike 01.0: fator ~0.88).
         for _ob in list(bpy.data.objects):
@@ -1326,7 +1359,7 @@ def try_build_mpfb2_human(name: str, cfg: dict) -> bpy.types.Object | None:
                 continue  # Spike S0.3: decimar malhas finas afunda sobrancelha/cabelo na cabeca
             try:
                 _dec = _ob.modifiers.new("Decimate_IrisXe", "DECIMATE")
-                _dec.ratio = 0.20 if _ob == basemesh else 0.35
+                _dec.ratio = cfg.get("decimate_body", 0.20) if _ob == basemesh else cfg.get("decimate_cloth", 0.35)
                 bpy.context.view_layer.objects.active = _ob
                 _ob.select_set(True)
                 bpy.ops.object.modifier_apply(modifier=_dec.name)
