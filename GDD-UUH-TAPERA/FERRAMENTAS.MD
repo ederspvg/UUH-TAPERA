@@ -1085,6 +1085,8 @@ if __name__ == "__main__":
 
 Gera os **9 personagens jogáveis** (incluindo pele afro/estilo punk do *Mamba_Black*, *Raimundo* adolescente menor/ágil e **máscara Raposa/Oni/Hannya da `kitsune_999`**), mais **3 NPCs humanos** (`vigia`, `guarda`, `ermitao`) e **8 criaturas orgânicas via Metaballs** (**Vampiro Colonial**, **Lobisomem**, **Chupa-Cabra**, **Fantasma**, **Homem-Anfíbio**, **Jacaré Mutante**, **Onça** e **Cão Feral**), mantendo proporções humanas maduras (`proportions = 0.50`, zero caricatura cômica!) e `<= 8.000` triângulos via *Decimate*.
 
+> **Diretriz oficial de personagens (2026-12-16 — `CEREBRO/SPECS_ARTE.md`):** estilo **3D semi-realista Graphic Novel/Noir** (referência → dossiê textual → seleção exaustiva de assets → ajustes paramétricos → textura 2D painterly → shader `uuh_noir_*`). **Aproximação, nunca cópia:** sem deformação cartoon radical de cabeça/olhos/membros; sem textura fotorrealista de pele; `Roughness` alto (0.7–0.95) em pele/tecidos. Personagens *skinned* exportam **FBX** (binding provado no Spike S0.3; GLB deformava); kits/props, GLB.
+
 > **Requisito do Spike `01.0`/S0.2–S0.3 (decisão do Mestre — sem roupa, sem demo):** o código atual usa cores chapadas e o flag `coat` **não invoca roupa** (só mochila/máscara em `attach_accessories`). Antes do batch dos 12 humanos, o spike deve provar **1 heroína vestida + rosto pintado** (roupas/cabelo dos asset packs CC0/CC-BY do MPFB2 via serviço de roupas, ou GUI do Blender p/ gerar e exportar pelo mesmo script; textura de pele/roupa/rosto sobre o UV estendendo o `apply_noir_european_ink` da §2 com presets `skin_*`/`cloth_*`). Se o MPFB falhar no Blender 5.3, vale a árvore de Plano B: **Quaternius CC0** (corpos/animação) → **builder paramétrico próprio** com conchas de roupa — o fallback orgânico atual (cones/icosferas) é só blockout interno, nunca personagem final. Registrar o resultado e prints em `PATCH-UPDATE.MD`.
 
 ```python
@@ -1956,7 +1958,14 @@ if __name__ == "__main__":
 
 ## 8. PACOTE DE SHADERS GODOT 4.8 (`gl_compatibility` — CARTOON NOIR)
 
-### 8.1. `assets/shaders/toon_comic_noir.gdshader` (Preto Absoluto + Bandas *Wolf Among Us* + Rim Neon/Tropical)
+### 8.0. DIRETRIZ ATUAL (2026-12-16) — Par canônico `uuh_noir_*` (semi-realista Graphic Novel)
+> Substitui a tentativa cartoon exagerada (diretriz completa: `CEREBRO/SPECS_ARTE.md`). Os shaders 8.1/8.2 abaixo ficam como legado dos kits/cenas já montados; personagens novos usam o par novo.
+
+* `assets/shaders/uuh_noir_toon.gdshader` — Half-Lambert/Toon + Rim (`diffuse_toon`/`specular_toon`, `gl_compatibility`): uniforms `albedo_texture`, `roughness_texture` (`hint_roughness_r`), `normal_texture`, `albedo_tint`, `shadow_color/threshold/smoothness` (**`shadow_smoothness` 0.10–0.18**), `rim_color/intensity/threshold/smoothness`, `roughness_multiplier`, `specular_intensity`.
+* `assets/shaders/uuh_noir_outline.gdshader` — inverted hull (`cull_front`, `unshaded`), uniform `outline_width` (**0.0015–0.004** conforme a escala; default do arquivo `0.0025`), ligado como **`next_pass`** do `ShaderMaterial` principal.
+* Aplicação em lote: `scripts/apply_uuh_noir_material.gd` (@tool — anexar à cena, exports `shadow_smoothness`/`shadow_threshold`/`rim_intensity`/`outline_width`, botão "Aplicar UUH Noir"; varre `MeshInstance3D`, copia albedo/roughness/normal/tint dos `StandardMaterial3D` originais e aplica via `set_surface_override_material`).
+
+### 8.1. `assets/shaders/toon_comic_noir.gdshader` (Preto Absoluto + Bandas *Wolf Among Us* + Rim Neon/Tropical) — legado
 ```glsl
 shader_type spatial;
 render_mode cull_back, depth_draw_opaque;

@@ -1,7 +1,7 @@
 # GDD.MD — Game Design Document: *Urbex Underground Hunters — As Ruínas de Tapera*
 
 > **Status do Documento:** Oficial (`UUH-TAPERA` v1.0)  
-> **Documentos Complementares:** `LORE.MD` (História & 9 Personagens), `FERRAMENTAS.MD` (Pipeline Cartoon Noir/MPFB2/Áudio), `ESCOPO-GAME.MD` (Sprints), `PLANO-DE-TESTE.MD` (Portão A + B).
+> **Documentos Complementares:** `LORE.MD` (História & 9 Personagens), `FERRAMENTAS.MD` (Pipeline Semi-realista/MPFB2/Áudio), `ESCOPO-GAME.MD` (Sprints), `PLANO-DE-TESTE.MD` (Portão A + B).
 
 ---
 
@@ -10,8 +10,8 @@
 * **Título:** *Urbex Underground Hunters — As Ruínas de Tapera* (**UUH**)
 * **Gênero:** Exploração Urbana (Urbex) 3D em Terceira Pessoa (*Over-the-Shoulder*), Mistério Investigativo, Sobrevivência Sistêmica e Horror com pitadas *Sci-Fi*.
 * **Plataforma Alvo:** PC (Windows & Linux nativo em Godot 4.8 `gl_compatibility`, otimizado para Intel Iris Xe).
-* **Direção de Arte Definitiva ("Cartoon Noir + Cyberpunk Urbano + Gótico Tropical"):**
-  * **Personagens 3D:** Estilo cartoon com traço europeu e animação noir (*The Wolf Among Us*, *Bloodstained*, *Gotham City* e traço europeu ...), usando modelos MPFB2 estilizados com texturas 2D hachuradas, shader *cel-shading* com sombras em **preto absoluto** e contorno nanquim (*Inverted-Hull*).
+* **Direção de Arte Definitiva ("3D Semi-Realista Graphic Novel / Noir Estilizado + Cyberpunk Urbano + Gótico Tropical" — diretriz oficial 2026-12-16 em `CEREBRO/SPECS_ARTE.md`, substitui a tentativa cartoon exagerada):**
+  * **Personagens 3D:** Morfologia humana sólida (MPFB2) com superfícies pintadas à mão — linhas de nanquim e luz/sombra esculpidas **na textura 2D** (*The Wolf Among Us*), leitura *painterly* sem poros fotorrealistas (*Arcane*) e biotipos/postura de silhueta forte (*Tekken/KoF*). Fluxo: referência → dossiê textual → seleção de assets/parâmetros no MPFB2 → higienização/UV no Blender → textura 2D (Krita/GIMP/automação) → shader Godot (`uuh_noir_toon` + `uuh_noir_outline` via `next_pass`). **Princípio da aproximação:** o modelo é uma aproximação controlada da referência, nunca cópia pixel-a-pixel; sem deformação cartoon de cabeça/olhos/membros e sem textura fotorrealista de pele.
   * **Cenários 3D:** Mescla de arquitetura realista-estilizada com texturas que remetem à ilustração 2D. Zonas urbanas seguras (`Z01` inspirada em **Osasco-SP**) possuem estética contemporânea/cyberpunk com **cores neon** vibrantes contrastando no preto profundo; zonas de ruína e mata (`Z02`–`Z05`, **Paranapiacaba** e **Usina Atlântica**) usam neblina densa e **cores tropicais sombrias**.
 
 ### Os 4 Pilares de Design

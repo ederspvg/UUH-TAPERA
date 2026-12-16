@@ -31,8 +31,8 @@ godot --path . -s res://tests/visual_audit.gd -- --scene=<caminho_da_cena>
 ```
 
 #### Checklist Obrigatório do Portão B (5/5 obrigatórios)
-1. **[ ] Estética Cartoon Noir Real:** Cenário com relevo/arquitetura detalhada, sombras profundas em preto absoluto, neblina espessa, neon urbano em `Z01` ou gótico tropical em `Z02`–`Z05` (zero plano vazio).
-2. **[ ] Personagens *Wolf Among Us / Gotham*:** Proporções humanas maduras via MPFB2/escultura orgânica + contorno fino de nanquim (`0.008`), pés apoiados no chão (zero cubos Minecraft!).
+1. **[ ] Estética Semi-realista Graphic Novel:** Cenário com relevo/arquitetura detalhada, sombras profundas esculpidas na textura (albedo hachurado) + shader `uuh_noir` (`shadow_smoothness` 0.10–0.18), neblina espessa, neon urbano em `Z01` ou gótico tropical em `Z02`–`Z05` (zero plano vazio).
+2. **[ ] Personagens *Wolf Among Us / Arcane* (aproximação):** Morfologia humana sólida via MPFB2 + textura painterly com *ink lines* (sem poros fotorrealistas; `Roughness` alto em pele/tecidos) + contorno `uuh_noir_outline` (`outline_width` 0.0015–0.004), pés apoiados no chão (zero cubos Minecraft!). Comparação com a referência é por **silhueta/paleta/textura** — divergências menores de corte/detalhe são aceitas por desenho (aproximação controlada, nunca clone pixel-a-pixel; diretriz em `CEREBRO/SPECS_ARTE.md`).
 3. **[ ] Animação em Movimento:** `AnimationPlayer.is_playing() == true` alternando entre `Idle`, `Walk`, `Run`, `Crouch` e `Injured_Limp`.
 4. **[ ] Câmera 360° & Captura Resiliente:** Rotação 360° fluida por mouse capturado, arraste ou `Q`/`E`, permitindo girar para trás e retornar pelo mesmo caminho.
 5. **[ ] Performance ("Hogwarts"):** Taxa medida `>= 45 FPS` em `1280x720` (`gl_compatibility`) e zero erros críticos no console da Godot.

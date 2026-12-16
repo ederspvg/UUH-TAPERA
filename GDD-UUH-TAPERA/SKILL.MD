@@ -57,9 +57,10 @@ Trabalhe como um engenheiro cirúrgico em ambiente com orçamento limitado de co
    * **NUNCA** guarde referências diretas a `Material`, `Image`, `Mesh` ou `Object` antes de chamar `bpy.ops.wm.read_factory_settings(use_empty=True)`. Instancie materiais via função fábrica (`_create()`) executada *depois* do reset.
    * No Blender 5.x+, use `if not mat.use_nodes: mat.use_nodes = True`.
    * No `ShaderNodeBsdfPrincipled`, verifique `if "Specular IOR Level" in bsdf.inputs:`.
-4. **Direção de Arte Cartoon Noir + Orçamento Intel Iris Xe:**
-   * Humanos do **MPFB2** devem usar proporções estilizadas (*The Wolf Among Us*, *Bloodstained*, *Gotham City* e *traço de desenho estilo europeu*) e passar por modificador **`DECIMATE`** automático para manter **`<= 8.000` triângulos** por modelo.
-   * Texturas procedurais são revestidas com quantização de paleta, sombras profundas e hachuras 2D (`cross-hatching`) em no máximo **`512x512`** (`1024x1024` apenas para heightmaps/splats de terreno).
+4. **Direção de Arte Semi-realista Graphic Novel (Noir) + Orçamento Intel Iris Xe (diretriz oficial 2026-12-16 — `CEREBRO/SPECS_ARTE.md`):**
+   * Fluxo referência → dossiê textual → seleção exaustiva de assets MPFB2 → ajustes paramétricos: **aproximação controlada, nunca cópia**; NÃO deformar radicalmente cabeça/olhos/membros para cartoon exagerado; morfologia sólida (*The Wolf Among Us* com ink na textura + *Arcane* painterly + biotipos *Tekken/KoF*).
+   * **`DECIMATE`** automático com meta de **≤ 10.000 triângulos totais** por modelo (medir na engine, incluindo cabelo/roupas fora do Decimate).
+   * Texturas painterly com quantização de paleta, sombras esculpidas e hachuras/ink lines 2D — **sem poros fotorrealistas**; `Roughness` 0.7–0.95 em pele/tecidos (baixo só em metal/couro/olhos/úmido); no máximo **`512x512`** (`1024x1024` apenas para heightmaps/splats de terreno e peças-herói).
    * Árvores do **Sapling Tree Gen** (ou fallback ramificado) devem ser otimizadas para `MultiMeshInstance3D`.
 5. **Padrão de Esqueleto & Animações:**
    * Todos os `.glb` humanos e de criaturas devem conter ações nomeadas `Idle`, `Walk`, `Run`, `Crouch`, `Aim_Flashlight`, `Inspect`, `Injured_Limp` (e `Attack` / `Stunned` / `Patrol` para ameaças).
@@ -75,11 +76,10 @@ Trabalhe como um engenheiro cirúrgico em ambiente com orçamento limitado de co
 
 ## 4. ENGENHARIA GODOT 4.8 (`gl_compatibility`, CARTOON NOIR, TERRAIN3D & CÂMERA)
 
-### 4.1. Estética Cartoon Noir + Cyberpunk Urbano + Gótico Tropical
+### 4.1. Estética Semi-realista Graphic Novel/Noir + Cyberpunk Urbano + Gótico Tropical
 1. **Renderer:** `rendering/renderer/rendering_method="gl_compatibility"` (OpenGL 3.3).
 2. **Materiais & Shaders nos Personagens e Cenários:**
-   * Aplique `assets/shaders/toon_comic_noir.gdshader` (sombras em **preto quase absoluto**, bandas de cel-shading marcantes e *rim light* colorido: **neon ciano/magenta** em zonas urbanas de Osasco/Tapera e **verde/azul tropical sombrio** na Mata Atlântica/Usina Atlântica).
-   * Aplique `assets/shaders/outline_inverted_hull.gdshader` como `next_pass` nos personagens e props-chave para o traço de desenho europeu/HQ.
+   * Par canônico (2026-12-16): `assets/shaders/uuh_noir_toon.gdshader` (Half-Lambert/Toon + Rim; `shadow_smoothness` **0.10–0.18** para leitura *Arcane/Wolf Among Us* sem virar desenho plano infantil — rim **neon ciano/magenta** em Osasco/Tapera e **verde/azul tropical sombrio** na Mata/Usina via cor do rim/luz da cena) + `assets/shaders/uuh_noir_outline.gdshader` como `next_pass` (`outline_width` **0.0015–0.004**). Aplique em lote com `scripts/apply_uuh_noir_material.gd`. Os legados `toon_comic_noir`/`outline_inverted_hull` ficam para kits/cenas já montados (migração oportunística).
 3. **Iluminação & Neblina:**
    * `WorldEnvironment`: `fog_enabled = true`, `FOG_MODE_EXPONENTIAL`, densidade `0.024..0.045`, `ambient_light_energy = 0.22..0.38` (sombras realmente escuras destacando luzes neon, postes, sinalizadores e lanternas).
    * Lanterna com `SpotLight3D` + malha de cone usando `flashlight_cone.gdshader`.
@@ -123,7 +123,7 @@ godot --path . -s res://tests/visual_audit.gd -- --scene=<cena_do_sprint>
 ```
 Confira nos screenshots gerados em `temp_assets/audit_*.png`:
 1. [ ] Cenário real com relevo/arquitetura/vegetação/luzes neon ou tropicais sombrias (zero plano vazio).
-2. [ ] Personagens estilo **Cartoon Noir** (MPFB2 estilizado + contorno nanquim), pés no chão.
+2. [ ] Personagens **semi-realistas Graphic Novel/Noir** (MPFB2 por aproximação + textura painterly com ink lines + contorno `uuh_noir_outline`), pés no chão — comparação por silhueta/paleta/textura, nunca clone pixel-a-pixel (diretriz: `CEREBRO/SPECS_ARTE.md`).
 3. [ ] Animações reais tocando (`Idle`, `Walk`, `Run`, `Crouch`).
 4. [ ] Câmera 360° girando livremente e voltando pelo caminho.
 5. [ ] Taxa >= `45 FPS` em `1280x720` (`gl_compatibility`).

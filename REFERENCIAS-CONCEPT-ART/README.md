@@ -23,7 +23,7 @@
 
 1. Mestre/família gera e deposita as imagens nesta pasta.
 2. O agente lê as imagens **junto** da descrição textual/lore do alvo.
-3. O agente traduz para parâmetros de produção (ex.: preset MPFB `skin`/`hair_asset`/`cloth`/acessórios; paleta hex em `SPECS_ARTE.md`; materiais do kit) e gera o asset com os scripts de `tools/`.
-4. Validação visual (Portão B) compara o asset gerado **contra estas referências** — divergências viram `[UPD-XXX]` em `CEREBRO/UPDATE.MD`.
+3. O agente escreve o **dossiê textual** da referência (faixa etária, altura, biotipo/massa, estrutura facial, cabelo, paleta, camadas de roupa, acessórios), seleciona exaustivamente os assets do acervo MPFB2/Blender que melhor se adaptam e aplica os ajustes numéricos (preset MPFB `skin_mhmat`/`hair_asset`/`cloth_tint`/acessórios; paleta em `SPECS_ARTE.md`) — o asset gerado é uma **aproximação controlada**, nunca cópia da imagem.
+4. Validação visual (Portão B) compara **silhueta/paleta/textura** do asset contra estas referências (não pixel-a-pixel) — divergências relevantes viram `[UPD-XXX]` em `CEREBRO/UPDATE.MD`.
 
-Diretriz visual geral: `GDD-UUH-TAPERA/SKILL-CONCEPT-ART.MD` (Cartoon Noir 3D com textura 2D estilizada, preto absoluto, neon Osasco/Paranapiacaba Brasil).
+Diretriz visual geral: `CEREBRO/SPECS_ARTE.md` (3D semi-realista Graphic Novel/Noir — textura 2D painterly com nanquim, shader `uuh_noir`, neon Osasco/Paranapiacaba Brasil) + `GDD-UUH-TAPERA/SKILL-CONCEPT-ART.MD`.

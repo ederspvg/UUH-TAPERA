@@ -1,22 +1,62 @@
 # SPECS_ARTE.md — Especificação Técnica de Arte (CG999)
 
-> **Status:** `[~]` Esqueleto inicial criado no Bootstrap Caso B (2026-12-14) a partir de `GDD-UUH-TAPERA/`.
-> Falta detalhar/aprovar com o Mestre Éder — ver CHECKLIST_PROJETO.md item `0.2`.
+> **Status:** Oficial — **Diretriz Técnica de Personagens 3D adotada em 2026-12-16** (prompt do Mestre Éder; substitui a tentativa de modelagem cartoon exagerada).
+> **Stack:** Referência Visual → Tradução Textual → MakeHuman/MPFB2 → Blender → Krita/GIMP (Texturas 2D) → Godot Engine (Shaders & Scripts).
+> Itens ainda pendentes de aprovação do Mestre: paleta hexadecimal completa (ver §6).
 
-## Visão estética (fontes)
-* **Estilo:** Cartoon Noir Real — referências citadas no GDD: preto absoluto, neon (Osasco Cyberpunk), contorno fino, espírito *Wolf Among Us* / Gotham (`GDD-UUH-TAPERA/sprints/SPRINT-01.MD` Passo 4.3/4.4).
-* **Renderer alvo:** `gl_compatibility` (`project.godot`), escala 3D 85% como fallback sancionado de performance (S0.4).
+## 1. Visão estética — o "Pivô" visual
 
-## A detalhar antes da produção de assets (item 0.2)
-1. **Paleta hexadecimal oficial:** dominantes, sombras, luzes e acentos neon — `[ ]` definir com o Mestre.
-2. **Iluminação & pós-processamento:** névoa, contraste, cel-shading/toon e contorno (*inverted hull* `0.008` citado no Sprint 01 vs. screen-space) — `[ ]` consolidar.
-3. **Orçamento geométrico/texturas:** limites por personagem/prop (Sprint 01 cita humanos MPFB2 `<= 8k` tris; texturas Noir `512x512`), formatos (`.fbx` personagens, `.glb` kits, `.png`, `.ogg`) — `[ ]` consolidar de `FERRAMENTAS.MD`.
-4. **Pipeline por tipo de asset:** Blender 5.3 + MPFB2/MakeHuman, Terrain3D, Sapling/flora procedural, Python (`numpy`/`Pillow`/`scipy`) para texturas/áudio, Krita/GIMP/Audacity quando instalados — `[ ]` consolidar de `FERRAMENTAS.MD`/`SKILL.MD`.
+Os personagens deixam de buscar deformação geométrica *cartoon* pura e passam ao **3D Semi-Realista com Texturização e Shading 2D (Graphic Novel / Noir Estilizado)**:
 
-## Referências visuais (banco versionado)
+* ***The Wolf Among Us* (Telltale):** linhas de nanquim (*ink lines*) na textura (vincos faciais, dobras, sombras duras) + contornos de silhueta;
+* ***Arcane* (Fortiche):** morfologia humana sólida, superfícies *hand-painted/painterly*, sem poros fotorrealistas, luz/sombra esculpidas na textura;
+* ***Tekken / The King of Fighters*:** biotipos marcantes, postura expressiva, cabelos em blocos estilizados, roupas de silhueta forte.
 
-* Pasta **`REFERENCIAS-CONCEPT-ART/`** na raiz (no git, decisão do Mestre Éder): imagens de IA generativa dele por personagem/NPC/inimigo/criatura/ambiente, cruzadas com a lore textual (`LORE.MD`/`GDD.MD`/`TRILHAS.MD`) para derivar presets e paleta. Convenções e fluxo em `REFERENCIAS-CONCEPT-ART/README.md`. A pasta estava vazia na criação (2026-12-14) — a Clara é o primeiro alvo de refs (`personagens/clara_lopez/`); o look final dela (preto+cap da canônica vs. casual azul da candidata regenerada `[UPD-006]`) será decidido contra essas refs.
+Cenário/ambiente mantém a mescla já aprovada: neon urbano em `Z01` (Osasco) e gótico tropical sombrio em `Z02–Z05`, em `gl_compatibility` com escala 3D 85% como fallback sancionado na Iris Xe (S0.4).
 
-## Evidências já commitadas (máquina original, não revalidadas em 2026-12-14)
-* `assets/models/characters/clara_lopez.fbx` (S0.2/S0.3) e `assets/terrain/z01_data/` (9 regiões, S0.4) existem no repo.
-* Shaders Noir (`toon_comic_noir`, `outline_inverted_hull`, `flashlight_cone`, `murky_water`) ainda **não** existem em `assets/shaders/` — pendência da `01.1`.
+## 2. Tradução visual → texto → aproximação paramétrica (fluxo oficial de personagens)
+
+1. **Dossiê descritivo textual** da referência: faixa etária, altura, biotipo/massa muscular, estrutura facial, corte/volume de cabelo, paleta de cores, camadas de roupa e acessórios.
+2. **Seleção exaustiva de assets** no acervo local MPFB2/Blender (targets/morphs, roupas, cabelos, acessórios, skins) guiada pelo dossiê.
+3. **Ajustes numéricos/paramétricos** (sliders morfológicos, escala, posição, rotação, tints sobre o diffuse) para chegar o mais perto possível do texto.
+4. **Princípio da Aproximação:** o modelo é **sempre uma aproximação** da referência dentro das limitações do acervo/malha base — nunca cópia pixel-a-pixel. Divergências menores de corte de roupa/detalhe/caimento são absorvidas pela customização de malha/textura e compensadas na pintura 2D e no shader.
+
+### Regras (NÃO/DEVE)
+
+* **NÃO** deformar radicalmente cabeça, olhos ou membros para forçar proporção cartoon exagerada;
+* **NÃO** usar textura fotorrealista de pele (poros/veias microscópicas) nem `Roughness` baixo em pele/tecidos comuns (aparência plástica);
+* **DEVE** gerar o dossiê textual, mapear os assets disponíveis, aplicar os ajustes e exportar limpo para a Godot;
+* **Formatos por tipo de asset (evidência da engine, prevalece sobre a menção genérica a GLB da diretriz):** personagens/criaturas *skinned* = **FBX** (o GLB reimportado deformava o binding do rig MPFB — provado no Spike S0.3/01.0); props/cenários estáticos = **GLB**.
+
+## 3. Pipeline em 4 camadas
+
+1. **Tradução + morfologia (MPFB2):** dossiê textual × busca exaustiva de assets × parâmetros de forma (altura, massa, proporções) — ver `tools/gen_characters.py` e `FERRAMENTAS.MD` §6.
+2. **Higienização e UV (Blender):** malha limpa e animável, UV organizado para pintura 2D; morphs assadas na base antes do Decimate; orçamento Iris Xe (Decimate por preset).
+3. **Textura 2D (Krita/GIMP/automação Pillow/numpy):** albedo com blocos de cor, transições controladas e **hachuras/ink lines** nos vincos/dobras; `Roughness` **0.7–0.95** em pele/tecidos foscos — valores baixos só onde há brilho real (metais, couro, olhos, superfícies úmidas). Tints multiplicativos sobre o diffuse do pack são a técnica padrão de paleta (preservam a textura).
+4. **Shading/automação (Godot):** par `uuh_noir_*` (§4) aplicado em lote pelo helper `scripts/apply_uuh_noir_material.gd`.
+
+## 4. Shader Godot (par canônico)
+
+* `assets/shaders/uuh_noir_toon.gdshader` — Half-Lambert/Toon + Rim, `shadow_smoothness` típico **0.10–0.18** (leitura Arcane/Wolf Among Us sem virar desenho plano infantil);
+* `assets/shaders/uuh_noir_outline.gdshader` — *inverted hull* como `next_pass` do material principal, `outline_width` típico **0.0015–0.004** conforme a escala do modelo;
+* Aplicação em lote: `scripts/apply_uuh_noir_material.gd` (@tool: anexar à cena, ajustar exports, botão "Aplicar UUH Noir"; usa `set_surface_override_material`, não altera os recursos originais e copia albedo/roughness/normal/tint dos `StandardMaterial3D`);
+* Os shaders legados `toon_comic_noir`/`outline_inverted_hull` permanecem no repo como histórico dos kits/cenas já montados — o par `uuh_noir_*` é o canônico para personagens novos (migração dos antigos é oportunística, sem retrabalho em massa).
+
+## 5. Orçamentos
+
+* Personagens: meta **≤10.000 tris totais** por modelo (probe na engine antes da promoção; peças fora do Decimate — cabelo/sobrancelha/cílios — contam no total);
+* Texturas: `512×512` padrão (`1024×1024` só heightmaps/splats de terreno e peças-herói);
+* Renderer `gl_compatibility` (Iris Xe), escala 3D 85% quando necessário (S0.4).
+
+## 6. Paleta (defaults do shader — paleta oficial completa pendente do Mestre)
+
+Defaults atuais do par `uuh_noir_*`, a confirmar/expandir para a paleta hex oficial (item `0.2` do checklist segue `[~]` só por este subitem):
+
+* Sombra (`shadow_color`): `#1A1F2E` aprox. · Rim: `#40D9F2` aprox. · Outline: `#030304` aprox.
+* Neon urbano (Z01) e verde-azul tropical sombrio (Z02–Z05) entram por **textura/luz da cena**, não por troca de shader.
+
+## 7. Evidências e histórico da decisão
+
+* Clara (S0.2/S0.3, máquina original): FBX vestida com rig correto — base do fluxo.
+* Dimitri (2026-12-15, [UPD-009]/[UPD-010]): base MPFB gerada das fichas e iterada em 3 ciclos; resultado **reprovado visualmente pelo Mestre** sob a régua cartoon-exagerada. **Sob esta diretriz, o critério muda:** a base passa a ser lida como *aproximação* (silhueta/paleta/textura), e os refinamentos pendentes são de textura 2D (ink, tatuagem via diffuse, barba/cicatriz pintadas) + shader — não de deformação geométrica. A avaliação de modelo externo por imagem continua disponível como spike futuro com critérios (tris pós-decimate, deformação em poses, likeness lado a lado), mas **deixa de ser pré-requisito** para o batch `01.3`.
+* Shaders 01.1 (`toon_comic_noir`, `outline_inverted_hull`, `flashlight_cone`, `murky_water`) existem em `assets/shaders/`; o par `uuh_noir_*` + helper foram criados em 2026-12-16 junto com esta diretriz.
