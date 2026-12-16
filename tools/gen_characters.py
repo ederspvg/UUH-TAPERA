@@ -16,7 +16,7 @@ from mathutils import Euler, Vector
 
 HUMAN_PRESETS = {
     "clara_lopez":       {"gender": 0.0, "height": 0.44, "muscle": 0.35, "weight": 0.34, "skin": (0.76, 0.58, 0.48, 1.0), "skin_mhmat": "young_caucasian_female.mhmat", "hair_asset": "elvs_that_80s_babe_hair.mhclo", "hair_tint": [0.42, 0.16, 0.72], "cloth": (0.55, 0.10, 0.16, 1.0), "hair": (0.08, 0.05, 0.06, 1.0), "coat": True,  "backpack": True,  "oni_mask": False},
-    "dimitri_guerra":    {"gender": 1.0, "height": 0.72, "muscle": 0.88, "weight": 0.62, "skin": (0.72, 0.54, 0.44, 1.0), "skin_mhmat": "young_caucasian_male.mhmat", "hair_asset": "long01.mhclo", "hair_tint": [0.42, 0.34, 0.30], "cloth": (0.13, 0.08, 0.09, 1.0), "cloth_tint": [0.55, 0.25, 0.30], "hair": (0.08, 0.06, 0.05, 1.0), "coat": True,  "backpack": False,  "oni_mask": False, "decimate_body": 0.16, "decimate_cloth": 0.25},
+    "dimitri_guerra":    {"gender": 1.0, "height": 0.72, "age": 0.62, "muscle": 0.88, "weight": 0.62, "skin": (0.72, 0.54, 0.44, 1.0), "skin_mhmat": "middleage_caucasian_male.mhmat", "hair_asset": "long01.mhclo", "hair_tint": [0.42, 0.34, 0.30], "outfit": [("male_casualsuit01.mhclo", "clothes", "Clothes"), ("shoes01.mhclo", "clothes", "Clothes"), ("long01.mhclo", "hair", "Hair"), ("eyebrow005.mhclo", "eyebrows", "Eyebrows"), ("eyelashes01.mhclo", "eyelashes", "Eyelashes")], "cloth": (0.13, 0.08, 0.09, 1.0), "cloth_tint": [0.55, 0.25, 0.30], "hair": (0.08, 0.06, 0.05, 1.0), "eye_flat": [0.09, 0.06, 0.04], "brow_tint": [0.15, 0.12, 0.10], "brow_flat": [0.07, 0.05, 0.04], "hair_bulge": 1.06, "necklace": False, "coat": True,  "backpack": False,  "oni_mask": False, "decimate_body": 0.16, "decimate_cloth": 0.25},
     "mamba_black":       {"gender": 1.0, "height": 0.58, "muscle": 0.54, "weight": 0.38, "skin": (0.24, 0.15, 0.10, 1.0), "race_dict": {"african": 1.0, "asian": 0.0, "caucasian": 0.0}, "cloth": (0.10, 0.10, 0.14, 1.0), "hair": (0.04, 0.04, 0.05, 1.0), "coat": True,  "backpack": True,  "oni_mask": False},
     "luiz_nero":         {"gender": 1.0, "height": 0.56, "muscle": 0.46, "weight": 0.42, "skin": (0.74, 0.58, 0.48, 1.0), "cloth": (0.14, 0.18, 0.28, 1.0), "hair": (0.09, 0.07, 0.06, 1.0), "coat": True,  "backpack": True,  "oni_mask": False},
     "lucrecia_vasquez":  {"gender": 0.0, "height": 0.48, "muscle": 0.36, "weight": 0.36, "skin": (0.70, 0.52, 0.44, 1.0), "cloth": (0.22, 0.08, 0.18, 1.0), "hair": (0.06, 0.05, 0.07, 1.0), "coat": True,  "backpack": False, "oni_mask": False},
@@ -114,6 +114,49 @@ def attach_accessories(arm_obj: bpy.types.Object, cfg: dict, is_mpfb: bool) -> N
         pack.parent = arm_obj
         pack.modifiers.new("Armature", "ARMATURE").object = arm_obj
 
+    if spine_bone and cfg.get("necklace"):
+        # Colar de dentes + pingente-bala (ficha do Dimitri): arco no peito + cápsula central
+        _top_z = 0.0
+        for _o in bpy.data.objects:
+            if _o.type == "MESH":
+                for _c in _o.bound_box:
+                    _top_z = max(_top_z, (_o.matrix_world @ Vector(_c)).z)
+        _s = _top_z / 1.99  # escala relativa (Dimitri ~1.99m); personagens menores encolhem o colar junto
+        _neck_z = 1.50 * _s
+        _nmesh = bpy.data.meshes.new("NecklaceMesh")
+        _neck_ob = bpy.data.objects.new("Necklace", _nmesh)
+        bpy.context.collection.objects.link(_neck_ob)
+        _nmesh.materials.append(make_mat("M_BoneTeeth", (0.82, 0.76, 0.62, 1.0), 0.5))
+        _nmesh.materials.append(make_mat("M_BulletMetal", (0.45, 0.46, 0.48, 1.0), 0.35))
+        _nmesh.materials.append(make_mat("M_BulletTip", (0.55, 0.32, 0.16, 1.0), 0.4))
+        _bm = bmesh.new()
+        for _i in range(7):
+            _t = -1.0 + _i * (2.0 / 6.0)
+            _cone = bmesh.ops.create_cone(_bm, cap_ends=True, segments=6, radius1=0.0015, radius2=0.015 * _s, depth=0.06 * _s)
+            _cx = _t * 0.10 * _s
+            _cy = -(0.20 - abs(_t) * 0.11) * _s
+            _cz = _neck_z - (1.0 - abs(_t)) * 0.10 * _s
+            for _v in _cone["verts"]:
+                _v.co += Vector((_cx, _cy, _cz))
+            for _f in set(f for _v in _cone["verts"] for f in _v.link_faces):
+                _f.material_index = 0
+        _body = bmesh.ops.create_cone(_bm, cap_ends=True, segments=8, radius1=0.019 * _s, radius2=0.019 * _s, depth=0.065 * _s)
+        for _v in _body["verts"]:
+            _v.co += Vector((0.0, -0.205 * _s, _neck_z - 0.185 * _s))
+        for _f in set(f for _v in _body["verts"] for f in _v.link_faces):
+            _f.material_index = 1
+        _tip = bmesh.ops.create_cone(_bm, cap_ends=True, segments=8, radius1=0.0015, radius2=0.018 * _s, depth=0.032 * _s)
+        for _v in _tip["verts"]:
+            _v.co += Vector((0.0, -0.205 * _s, _neck_z - 0.235 * _s))
+        for _f in set(f for _v in _tip["verts"] for f in _v.link_faces):
+            _f.material_index = 2
+        _bm.to_mesh(_nmesh)
+        _bm.free()
+        _vg = _neck_ob.vertex_groups.new(name=spine_bone)
+        _vg.add(list(range(len(_neck_ob.data.vertices))), 1.0, "REPLACE")
+        _neck_ob.parent = arm_obj
+        _neck_ob.modifiers.new("Armature", "ARMATURE").object = arm_obj
+
     if head_bone and cfg.get("oni_mask"):
         mesh_m = bpy.data.meshes.new("OniMaskMesh")
         mask = bpy.data.objects.new("OniHanyaMask", mesh_m)
@@ -156,7 +199,7 @@ def try_build_mpfb2_human(name: str, cfg: dict) -> bpy.types.Object | None:
         }
         macro.update({
             "gender": cfg["gender"],
-            "age": 0.45,
+            "age": cfg.get("age", 0.45),
             "muscle": cfg["muscle"],
             "weight": cfg["weight"],
             "height": cfg["height"],
@@ -256,6 +299,76 @@ def try_build_mpfb2_human(name: str, cfg: dict) -> bpy.types.Object | None:
                                 break
             except Exception as _exc2:
                 print(f"[AVISO CLOTH TINT] {_exc2}")
+
+        # Olhos flat escuros (toon) + sobrancelhas escurecidas, se o preset pedir
+        if cfg.get("eye_flat") is not None:
+            _eye_mat = make_mat(f"M_{name}_EyesFlat", (*cfg["eye_flat"], 1.0), 0.35)
+            for _ob in bpy.data.objects:
+                if _ob.type != "MESH":
+                    continue
+                for _idx, _mat in enumerate(_ob.data.materials):
+                    if _mat is not None and "eye" in _mat.name.lower() and "brow" not in _mat.name.lower() and "lash" not in _mat.name.lower():
+                        _ob.data.materials[_idx] = _eye_mat
+        _brow_tint = cfg.get("brow_tint")
+        if _brow_tint:
+            try:
+                import numpy as _np3
+
+                for _ob in bpy.data.objects:
+                    if "eyebrow" not in _ob.name.lower():
+                        continue
+                    for _mat in _ob.data.materials:
+                        if _mat is None or not _mat.node_tree:
+                            continue
+                        for _node in _mat.node_tree.nodes:
+                            if _node.type == "TEX_IMAGE" and _node.image is not None:
+                                _src3 = _node.image
+                                _w3, _h3 = _src3.size
+                                _arr3 = _np3.empty(len(_src3.pixels), dtype=_np3.float32)
+                                _src3.pixels.foreach_get(_arr3)
+                                _arr3 = _arr3.reshape(_h3, _w3, 4)
+                                _arr3[:, :, :3] = _np3.clip(_arr3[:, :, :3] * _np3.array(_brow_tint, dtype=_np3.float32), 0.0, 1.0)
+                                _new3 = bpy.data.images.new("BrowTint", _w3, _h3, alpha=True)
+                                _new3.pixels.foreach_set(_arr3.ravel())
+                                _new3.filepath_raw = os.path.join(os.path.dirname(bpy.path.abspath(_src3.filepath)), "eyebrow_tint.png")
+                                _new3.file_format = "PNG"
+                                _new3.save()
+                                _node.image = _new3
+                                break
+            except Exception as _exc3:
+                print(f"[AVISO BROW TINT] {_exc3}")
+
+        # Volume do cabelo ao redor do crânio (fecha a coroa rala do fit; cards de mecha ficam maiores)
+        _bulge = cfg.get("hair_bulge")
+        if _bulge:
+            _top = 0.0
+            for _ob in bpy.data.objects:
+                if _ob.type == "MESH" and "long01" in _ob.name.lower():
+                    for _v in _ob.data.vertices:
+                        _top = max(_top, (_ob.matrix_world @ _v.co).z)
+            _c = Vector((0.0, 0.0, _top * 0.88))
+            for _ob in bpy.data.objects:
+                if _ob.type == "MESH" and "long01" in _ob.name.lower():
+                    for _v in _ob.data.vertices:
+                        _v.co.x = _c.x + (_v.co.x - _c.x) * _bulge
+                        _v.co.y = _c.y + (_v.co.y - _c.y) * 1.03
+                        _v.co.z = _c.z + (_v.co.z - _c.z) * _bulge
+        # Sobrancelha com cor flat (desconecta o diffuse claro; mantém o alpha dos fios)
+        if cfg.get("brow_flat") is not None:
+            for _ob in bpy.data.objects:
+                if "eyebrow" not in _ob.name.lower():
+                    continue
+                for _mat in _ob.data.materials:
+                    if _mat is None or not _mat.node_tree:
+                        continue
+                    for _node in _mat.node_tree.nodes:
+                        if _node.type == "BSDF_PRINCIPLED":
+                            _inp = _node.inputs.get("Base Color")
+                            if _inp is not None:
+                                for _link in list(_mat.node_tree.links):
+                                    if _link.to_socket == _inp:
+                                        _mat.node_tree.links.remove(_link)
+                                _inp.default_value = (*cfg["brow_flat"], 1.0)
 
         # Assar as morphs (shape keys do macro) na base ANTES de decimar: limpar as chaves
         # revertia a malha ao basis generico e dessincronizava ossos/pivos (Spike 01.0: fator ~0.88).
