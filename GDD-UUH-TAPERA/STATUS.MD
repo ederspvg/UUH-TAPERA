@@ -14,18 +14,20 @@
 
 * **Versão Alvo:** `v1.0` (`UUH-TAPERA` — Arquitetura Cartoon Noir Real)
 * **Sprint Ativo:** `Sprint 01 — Fundação, Plugins & Oficina Cartoon Noir` (`sprints/SPRINT-01.MD`)
-* **Sub-tarefa Atual:** `01.3 — Gerar 12 humanos MPFB2 + 8 criaturas + 15 .ogg base e rodar --import (verificar System Assets Pack do MPFB nesta máquina antes do batch; ver CEREBRO/STATUS_SESSAO.md)`
-* **Status Geral:** `PRONTO PARA INICIAR SPRINT 01 NO NOVO REPOSITÓRIO UUH-TAPERA`
-* **Último Commit no GitHub:** `Nenhum ainda (repositório oficial: https://github.com/ederspvg/UUH-TAPERA.git)`
-* **Status Portão A (GUT):** `Aguardando Sprint 01`
-* **Status Portão B (Visual/Gameplay):** `Aguardando Sprint 01`
+* **Sub-tarefa Atual:** `01.3 (parcial) — Dimitri Guerra base MPFB gerado/promovido e iterado em 3 ciclos vs fichas (2026-12-15), REPROVADO visualmente pelo Mestre Éder; decisão de pipeline de personagens (estética MakeHuman vs alternativa externa avaliada por spike) adiada para retomada em outra máquina — NÃO continuar o batch 01.3 antes dessa decisão (ver CEREBRO/STATUS_SESSAO.md + UPDATE [UPD-009]/[UPD-010])`
+* **Status Geral:** `Sprint 01 em andamento: 01.1 e 01.2 concluídas (GUT smoke 2/2); 01.3 bloqueada na decisão de pipeline de personagens após reprovação do Dimitri MPFB; áudio .ogg adiado (ferramenta do Mestre em melhoria)`
+* **Último Commit no GitHub:** `ver git log (main rastreia origin/main; repositório oficial: https://github.com/ederspvg/UUH-TAPERA.git)`
+* **Status Portão A (GUT):** `Smoke verde (2/2 testes, 3 asserts) revalidado nas máquinas original e nova`
+* **Status Portão B (Visual/Gameplay):** `PENDENTE — validação visual da 01.2 e do look final da Clara pelo Mestre; Dimitri MPFB reprovado pelo Mestre (renders em temp_assets/spike_dimitri/)`
 * **Espaço Livre Estimado no SSD ("Hogwarts"):** `~56 GB livres (MANTER VIGILÂNCIA — limpar .blend/.wav/temp_assets após exports)`
 * **Bloqueios Conhecidos:** `Nenhum (usar git -c http.sslBackend=openssl push no Windows se necessário)`
 
 ### Próxima Ação Exata ao Acordar
-1. Abrir `sprints/SPRINT-01.MD`.
-2. Executar a sub-tarefa `01.1`: criar `.gitignore`, pastas oficiais, `project.godot` (`gl_compatibility` + Input Map), instalar `GUT` e `Terrain3D v1.1.0+`, validar **MPFB2** e **Sapling Tree Gen** no Blender 5.3.0, extrair os scripts Python de `FERRAMENTAS.MD` para `tools/` e salvar os 4 shaders em `res://assets/shaders/`.
-3. Atualizar este `STATUS.MD` marcando `01.1` como `[x]`.
+1. `git pull` (branch `main`) e ler este §1 + `CEREBRO/STATUS_SESSAO.md` + `CEREBRO/UPDATE.MD` [UPD-009]/[UPD-010].
+2. Retomar a decisão de pipeline de personagens com o Mestre Éder: (a) estética via MakeHuman/MPFB (limites registrados no [UPD-010]) ou (b) spike de modelo externo gerado de imagem (multiview + rigged, critérios: tris pós-decimate, deformação em poses, likeness lado a lado) — **antes** de gerar o restante do batch `01.3`.
+3. Clara: refs `CLARA-LOPEZ-REF01..04` já depositadas em `REFERENCIAS-CONCEPT-ART/personagens/clara_lopez/`; concluir a adaptação do concept e a validação visual da `01.2` com o Mestre.
+4. Só então seguir o batch `01.3` (11 humanos restantes + 8 criaturas; áudio por último, após a ferramenta do Mestre).
+5. Atualizar este `STATUS.MD` (§§1, 2 e 5) ao concluir/descidir.
 
 ---
 
@@ -34,7 +36,7 @@
 ### Sprint 01 — Fundação, Plugins & Oficina Cartoon Noir (`sprints/SPRINT-01.MD`)
 * [x] `01.1` Criar `.gitignore`, diretórios `res://`, `project.godot` (`gl_compatibility` + Input Map), instalar `GUT` + `Terrain3D v1.1.0+`, validar `MPFB2` + `Sapling`, extrair `tools/*.py` de `FERRAMENTAS.MD` e salvar os 4 shaders
 * [x] `01.2` Gerar 10 texturas Noir (`gen_textures.py`), 5 terrenos (`gen_terrain.py`), 4 floras (`gen_flora.py`) e 5 kits arquitetônicos (`gen_architecture.py`: `cidade_osasco`, `casarao_morro`, `ferrovia`, `galeria_catacumba`, `usina_atlantica`)
-* [ ] `01.3` Gerar 12 humanos `MPFB2` (`<= 8k` tris, incl. máscara Raposa/Oni/Hannya de `kitsune_999`) + 8 criaturas *Metaballs* (`gen_characters.py`) + 15 `.ogg` base (`gen_audio.py`; +7 cues no Adendo C09.3) e rodar `--import`
+* [ ] `01.3` Gerar 12 humanos `MPFB2` (`<= 8k` tris, incl. máscara Raposa/Oni/Hannya de `kitsune_999`) + 8 criaturas *Metaballs* (`gen_characters.py`) + 15 `.ogg` base (`gen_audio.py`; +7 cues no Adendo C09.3) e rodar `--import` — **INÍCIO:** Dimitri base gerado/promovido (`assets/models/characters/dimitri_guerra.fbx`, 9.063 tris) após 3 ciclos MPFB vs fichas, **reprovado visualmente pelo Mestre Éder (2026-12-15)**; batch pausado até a decisão de pipeline (ver §1) — detalhe `CEREBRO/UPDATE.MD [UPD-009]/[UPD-010]`
 * [ ] `01.4` Instalar `tests/visual_audit.gd`, criar `AssetShowcase.tscn` + `test_sprint01_assets_v2.gd`, validar Portão A & B, Commit Inicial & Push (`v1.01.0`)
 
 ### Sprint 02 — Core Base & `Player.gd` Definitivo (`sprints/SPRINT-02.MD`)
@@ -174,3 +176,4 @@
 | :--- | :--- | :--- | :--- |
 | `2026-12-09` | `Setup Inicial UUH-TAPERA` | Novo repositório `UUH-TAPERA` criado com `GEMINI.md`, `SKILL.md`, `LORE.MD`, `GDD.MD`, `FERRAMENTAS.MD` (Cartoon Noir), `PLANO-DE-TESTE.MD`, `ESCOPO-GAME.MD` e `STATUS.MD`. | Executar `Sprint 01 — 01.1` (`sprints/SPRINT-01.MD`). |
 | `2026-12-14` | `Sprint 01 — 01.1+01.2 (CG999, nova máquina)` | Ambiente regularizado (Godot 4.8, Blender 5.3 no PATH, uv/Krita/GIMP/Audacity); `01.1` completa (tools/shaders/Input Map/MPFB2+Sapling habilitados); `01.2` completa (30 texturas, 15 terrenos, 4 flora Sapling, 29 kits; GUT smoke 2/2). Detalhe canônico: `CEREBRO/STATUS_SESSAO.md` + `CEREBRO/UPDATE.MD`. | Validação visual do Mestre Éder sobre os artefatos da `01.2`; depois `01.3` (verificar System Assets Pack do MPFB antes do batch). |
+| `2026-12-15` | `Sprint 01 — 01.3 parcial (Dimitri) + retomada Caso A (CG999)` | Pull `808833e` sincronizado; ambiente Caso A auditado nesta máquina (fix `cwd` MCP, GUT 2/2); Dimitri gerado das 4 fichas e iterado em 3 ciclos MPFB (pele middleage, cabelo longo c/ volume, tint vinho/preto; `braid01`/colar rejeitados por evidência visual) — **reprovado visualmente pelo Mestre**; FBX+texturas promovidos e commitados p/ retomada noutra máquina. Detalhe: `CEREBRO/UPDATE.MD [UPD-008..010]`. | Decidir o pipeline de personagens (estética MakeHuman vs modelo externo via spike com critérios) **antes** de continuar a `01.3`; refs da Clara já na pasta aguardando adaptação/validação do Mestre. |
