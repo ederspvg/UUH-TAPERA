@@ -55,6 +55,13 @@ Defaults atuais do par `uuh_noir_*`, a confirmar/expandir para a paleta hex ofic
 * Sombra (`shadow_color`): `#1A1F2E` aprox. · Rim: `#40D9F2` aprox. · Outline: `#030304` aprox.
 * Neon urbano (Z01) e verde-azul tropical sombrio (Z02–Z05) entram por **textura/luz da cena**, não por troca de shader.
 
+## Spike A modelo_xyz — achados da máquina D: (2026-12-16, [UPD-012..014])
+
+* **Referência-alvo do spike:** `modelo_3` (terno escuro, cabelo longo, proporções alongadas) — exploração de tecnologia, **não promovida** (gate visual do Mestre pendente; renders em `temp_assets/spike_modeloA/` na máquina D:, não versionados).
+* **Packs testados:** `suits01_cc0` (CC0, Margaret Toigo — `toigo_male_suit_tie_and_jacket` aprovado no corpo) e `bodyparts05_cc0` (CC0 — `wdg_scruffy_beard` **rejeitado**: anel de bolhas; stubble pintado no diffuse foi o substituto). Na iteração 3, `learning_anime_hair` (CC0, 217 MB) foi baixado e aplicado (massa escura no ombro = silhueta do modelo_3).
+* **Tecnologia validada no spike:** targets granulares do MPFB (`head-scale-*`, `chin-*`, `*-cheek-bones-*`, `lowerlegs-height-*`, `measure-waist/shoulder-*`) via `bulk_load_targets` antes do bake + `proportions` por preset + `skin_paint` em numpy (suavizar poros, repintar olhos no atlas, stubble) + **MATFIX** (reconstruir Principled+TexImage por slot resolveu o albedo de cabelo/sapatos/sobrancelhas/cílios no FBX — mesma causa-raiz encontrada nesta máquina no teste da Clara, [UPD-015]).
+* **Limites registrados:** outline inverted-hull como `next_pass` fragmenta/blob em FBX skinnado (bug estrutural de skinning/escala, não largura — reproduzido nas duas máquinas); olhos convergentes com resíduo vermelho parcial (calibração de íris no atlas); tris finais 7.761 (≤10k) após `decimate_cloth .20` e remoção de brow/lash geométricas no spike.
+
 ## 7. Evidências e histórico da decisão
 
 * Clara (S0.2/S0.3, máquina original): FBX vestida com rig correto — base do fluxo.
