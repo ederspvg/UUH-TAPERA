@@ -1,125 +1,63 @@
 # STATUS-DEV.MD — Handoff entre máquinas (UUH-TAPERA)
 
-> **Para quem retomar em outra máquina (amanhã):** comece por este arquivo inteiro. Depois, no OpenCode, a ordem de arranque é a do `AMBIENTE-GAME-DEV.MD` **Seção 0, Caso A** (agora sim é Caso A: `CEREBRO/` e `.opencode/skills/` estão versionados) — ler `AGENTS.md` → `CEREBRO/STATUS_SESSAO.md` → `CEREBRO/CHECKLIST_PROJETO.md` → `CEREBRO/UPDATE.MD` e saudar o Mestre Éder como **CG999** com o ponto exato abaixo. Este arquivo não substitui o `CEREBRO/`; ele existe para a transferência de máquina (ambiente, downloads fora do git e armadilhas).
+> **Para quem retomar em outra máquina:** leia este arquivo, depois siga a **§3 Rotina pós-pull** abaixo. A ordem de arranque no OpenCode é a do `AMBIENTE-GAME-DEV.MD` Seção 0 Caso A: ler `CEREBRO/STATUS_SESSAO.md` → `CEREBRO/CHECKLIST_PROJETO.md` → `CEREBRO/REPO_GITHUB.md` → `CEREBRO/UPDATE.MD`, carregar a skill `cg999-gamedev-core` e saudar o Mestre Éder como CG999 com o ponto exato.
 >
-> **Data deste snapshot:** 2026-12-14 · **Repo:** https://github.com/ederspvg/UUH-TAPERA.git · **Branch:** `main`
+> **Este arquivo não é a fonte viva do estado** — ele é a foto de transferência entre máquinas. A fonte canônica é sempre `CEREBRO/` (`STATUS_SESSAO.md` = status do projeto; `UPDATE.MD` = log cronológico). Em divergência entre este snapshot e o `git log`, **vale o `git log`**.
+>
+> **Estrutura (desde 2026-12-17, [UPD-021]):** §1 Foto do projeto (snapshot curto e datado) · §2 Log de ambiente (append-only: o que mudou de máquina/instalação/regra) · §3 Rotina pós-pull (checklist imperativo) · §4 Máquina do zero (resumo; detalhe nos UPDs citados).
+>
+> **Snapshot:** 2026-12-17 · `origin/main = 6f74c9b` (commits locais de DevEx aguardando push aprovado — ver `git log`)
 
 ---
 
-## 0. Resumo em 30 segundos — onde paramos
+## §1 Foto do projeto (snapshot — fonte viva: `CEREBRO/STATUS_SESSAO.md`)
 
-* **Sprint 01:** `01.1` ✅ completa · `01.2` ✅ gerada e validada tecnicamente (**validação visual do Mestre Éder pendente** — artefatos no repo) · `01.3` **[~] parcial**: Clara revalidada tecnicamente (pipeline MPFB OK), **batch de personagens/criaturas pendente** e **áudio adiado** (ferramenta de geração do Mestre em melhoria).
-* **Mapa:** revisto na **V8** (JSON canônico Passo G + `GDD-UUH-TAPERA/MAPA-REVISAO-V8.MD`); mapa HTML interativo corrigido e versionado na raiz (`mapa-interativo-tapera-para-reunioes-de-projeto.html`).
-* **Referências:** pasta `REFERENCIAS-CONCEPT-ART/` criada e versionada, ainda **sem imagens** (só estrutura + README) — o Mestre depositará as refs de IA começando pela Clara.
-* **Próximo passo exato:** (1) Mestre deposita refs da Clara em `REFERENCIAS-CONCEPT-ART/personagens/clara_lopez/` e conclui o Portão B visual da 01.2; (2) iteração de look da Clara (preto+cap × casual) cruzando refs × lore, com ajuste de orçamento de tris; (3) batch 01.3 restante (11 humanos + 8 criaturas) **sem áudio**; depois, com a ferramenta pronta, os 15 `.ogg`.
+* **Onde paramos:** Sprint 01 — Fundação, Plugins & Oficina Cartoon Noir. `01.1` concluída; `01.2` gerada/validada tecnicamente (texturas, terrenos, flora, kits), **Portão B visual pendente** (validação do Mestre Éder); `01.3` em andamento `[~]`, **batch NÃO continua antes do gate visual** abaixo. Áudio `.ogg` adiado (API do MECHA-ORCHESTRA em revisão pelo Mestre).
+* **Feito (personagens):** Clara (base canônica no repo; look preto+cap do spike S0.3 segue referência), Dimitri Guerra base regenerada com o exporter FBX corrigido (9.063 tris/53 ossos/16 anims), **Mamba Black final promovido** (mistura punk do acervo, 8.980 tris, [UPD-017]/[UPD-018]). Diretriz oficial semi-realista Graphic Novel/Noir por aproximação + shaders `uuh_noir_*` ([UPD-015]) — likeness se cobra em dossiê→preset→textura→shader, nunca em deformação da malha.
+* **Gate visual pendente (decisão do Mestre Éder):** (1) Spike A iterações 1–3 (`modelo_xyz`, **não promovido**; evidências do gate versionadas em `evidencias/spike_modeloA/` — renders Blender frente/¾/costas/rosto/Walk/Crouch + cabelo anime iter.3 + showcase Godot) — aprovar a tecnologia p/ portar ao `gen_characters.py`, iterar mais, ou spike externo imagem→3D; (2) Clara/Dimitri sob a diretriz (Camadas 3/4: textura ink/painterly + `uuh_noir` via helper; outline só quando calibrado — inverted-hull em FBX skinnado fragmenta, bug registrado).
+* **Próxima atividade exata:** a do checkpoint `CEREBRO/STATUS_SESSAO.md` campo "Próxima Atividade Exata" (manter sincronizada lá; aqui só o resumo).
+* **Regra desta seção:** atualizar no encerramento de um marco de retomada (2–4 linhas + data/commit). Nunca copiar o detalhe do checkpoint para cá.
 
-## 1. Estado do repositório
+## §2 Log de ambiente (append-only — nunca reescrever entradas; só acrescentar datada, com a máquina)
 
-Últimos commits em `main` (= `origin/main` no snapshot):
+* **[2026-12-14 · D:\EDER] Bootstrap + ambiente base ([UPD-001]/[UPD-002]):** Godot 4.8 (winget + hardlink `godot.exe`/`godot_console.exe` em `%LOCALAPPDATA%\Programs\Godot`; atalho do menu pode abrir 4.7 — usar o exe 4.8); Blender 5.3.0 no PATH de usuário; Krita 5.3.5/GIMP 3.2.4/Audacity 4.0.2 instalados, bin do Krita **no fim do PATH** (não sombrear o `ffmpeg`); Python 3.14.0 (numpy/Pillow/scipy); uv/uvx 0.13.15; Node 24/npx 11. *Outra máquina:* conferir sua auditoria própria (abaixo) — nada disso viaja no git.
+* **[2026-12-14 · D:\EDER] 01.1 — MPFB/Sapling ([UPD-003]):** Blender 5.3 exige `preferences.system.use_online_access=True` + `extension sync/install` + **`addon_enable` persistente + `save_userpref()`** (enable simples não carrega em perfil novo). Automação Godot via **`godot_console`** (o GUI não bloqueia/retorna exit). *Outra máquina:* perfil novo do Blender = refazer a habilitação persistente antes de `gen_characters.py`/`gen_flora.py`.
+* **[2026-12-15 · C:\DEV] Retomada ([UPD-008]):** Godot 4.8 via shim `C:\Users\eders\bin\godot.cmd`; Python 3.11.9; FFmpeg 9.1 OK; **Node/npx, Krita, GIMP e Audacity FORA do PATH** (pendência — instalar só sob autorização); gh logado (`ederspvg`). O bloco "Ferramentas Detectadas" do checkpoint é o desta auditoria C: — **não vale na D:** (e vice-versa).
+* **[2026-12-16 · D:\EDER] Ambiente completo confirmado ([UPD-011] + spikes):** tudo presente (Godot 4.8 hardlink, Blender 5.3.0 MPFB/Sapling `(True,True)`, Python 3.14.0 deps OK, FFmpeg libvorbis, uv 0.13.15, Node 24.14.1); packs MPFB instalados (§2.1). Spikes A: targets granulares + `skin_paint` + MATFIX (Principled+TexImage) + exporter corrigido — tecnologia em `temp_assets/spike_modeloA/` (local, não viaja; evidências em `evidencias/`).
+* **[2026-12-16 · C:\DEV] Diretriz + exporter ([UPD-015]):** pipeline FBX corrigido no gerador do repo (`bake_space_transform=False`, eixos `-Z/Y`, materiais canonizados + texturas embutidas): personagem em pé na Godot (Clara Y=1,54 m). *Vale p/ as duas:* todo FBX novo sai do gerador já atualizado via pull.
+* **[2026-12-17 · D:\EDER] MCPs e caminhos ([UPD-019]/[UPD-020]):** `cwd`/`GODOT_MCP_PROJECT_DIR` do `godot-mcp` neutralizados p/ `"."` no `opencode.json` (sem caminho absoluto de máquina — fim do ping-pong C:/D:); **4/4 servidores `disabled:true`** — ativar só quando for usar, toggle temporário **não se commita**; `git`/`gh` via shell. *Outra máquina:* conferir o JSON, mas não "corrigir" caminho nenhum.
+* **[2026-12-17 · ambas] Este arquivo ([UPD-021]):** `STATUS-DEV.MD` reestruturado em §1–§4 (foto + log + rotina pós-pull + rebuild); packs externos passam a ser inventariados em §2.1 com SHA-256 (decisão registrada no UPD). *Outra máquina:* nada a instalar por esta entrada além da §3.
 
-```text
-4f36cb0 docs: banco de referências concept-art + revalidação técnica da Clara (MPFB)
-be58bf2 fix(mapa): corrige SyntaxError (continue em forEach) do mapa interativo V8
-9ad8106 docs(mapa): revisão V8 - redistribuição de POIs, Ramal espalhado, vias, hidrografia e grafo subterrâneo (+ checkpoint 01.2)
-a1ce1cd feat(sprint-01): gera artefatos 01.2 - 30 texturas, 5 terrenos, flora Sapling e 29 kits GLB
-af1626f feat(sprint-01): completa 01.1 - tools/shaders extraidos, Input Map, pastas oficiais, MPFB2/Sapling no Blender
-4ad7016 chore: regulariza ambiente (Godot 4.8, Blender no PATH, uv/Krita/GIMP/Audacity) + testes GUT smoke 2/2
-e30f5f2 chore: bootstrap CG999 - AMBIENTE-GAME-DEV Seção 0 Caso B (CEREBRO, skills, agents, commands, plugin guard, opencode.json MCPs desativados)
-```
+### §2.1 Manifesto de packs externos MPFB (não versionados — baixar do distribuidor oficial e conferir o hash)
 
-O que está **no git** (transfere com clone): `AMBIENTE-GAME-DEV.MD`, `AGENTS.md`, `CEREBRO/` (memória CG999), `.opencode/` (skills/agents/commands/plugin + `godot-rules.md`), `opencode.json`, projeto Godot completo (`project.godot` 4.8, addons GUT/Terrain3D/godot_mcp, `tools/*.py`, shaders, assets da 01.1/01.2 + Clara canônica do spike), `GDD-UUH-TAPERA/` (GDD completo + mapa V8), `REFERENCIAS-CONCEPT-ART/` (estrutura) e o mapa HTML.
+> Os packs **não** estão no GitHub (limites de 100 MB/arquivo e inchaço permanente do histórico). Nesta máquina os zips originais estão em `%LOCALAPPDATA%\Temp\opencode\` (evidência local — não presumir na outra). **Destino de instalação em qualquer máquina:** extrair para `%APPDATA%\Blender Foundation\Blender\5.3\extensions\.user\blender_org\mpfb\data\` (os assets se mesclam nas categorias `skins/`, `clothes/`, `hair/` etc.). **Fonte oficial:** páginas de asset packs do MakeHuman (`static.makehumancommunity.org/assets/assetpacks.html`; sistema em `.../assetpacks/makehuman_system_assets.html` — URLs lidas de `ui/weburls.py` do MPFB instalado, linhas 10/14). Créditos/licenças detalhados: `LICENSES-TERCEIROS.MD`.
 
-O que **não** está no git (só na máquina de hoje — refazer na outra, ver §2): binários/instaladores, packs do MPFB (336 MB), candidata da Clara em `temp_assets/spike/` (gitignored; renders comparativos estão lá), cache `.godot/`.
+| Arquivo (nome exato do zip) | Licença / autor | Tamanho | SHA-256 (conferido 2026-12-17 na D:) | Usado em |
+| :--- | :--- | :--- | :--- | :--- |
+| `makehuman_system_assets_cc0.zip` | CC0 / MakeHuman Community | ~267 MB | `B542127A8E25547C7C29C19F2D1D2ADB9A664C80396ECD694095DBC8028A0107` | Base de todas as gerações MPFB (skins, roupas, cabelos, sapatos) |
+| `hair02_ccby.zip` | CC-BY / Elvaerwyn | ~68 MB | `C681E5EFD37DF4007A52253A8D071AEDBFE3B614F199D8DAE4AE76D5BD7D95C9` | Cabelos do pack — ex.: Clara (`elvs_that_80s_babe_hair`) |
+| `suits01.zip` | CC0 / Margaret Toigo | ~40 MB | `2B1D8676F3863B188E9EEA98C1D8F234543D54C440E791D92B819F8EE1861F19` | Terno do Spike A (local, não promovido) |
+| `bodyparts05.zip` | CC0 | ~6 MB | `262BBA42246F85B2A91F493DD920296B258A3B4544EB495C91C4D08E57C528FD` | Experimentos Spike A (local) |
+| `hair01.zip` | CC0 (`learning_anime_hair`) | ~217 MB | `49445D69848A313EC41A9970F6A0FE4BCF925C9F1C6EF40A76F119C2E07940C9` | Cabelo anime do Spike A iter.3 (local, não promovido) |
 
-## 2. Preparar a outra máquina (checklist de ambiente)
+*Validar após instalar:* probe `AssetService.find_asset_absolute_path` dos assets do preset pretendido (padrão de [UPD-006]: 6/6 localizados) — antes de gerar qualquer personagem.
 
-### 2.1 Clone e arranque no OpenCode
-```powershell
-git clone https://github.com/ederspvg/UUH-TAPERA.git
-cd UUH-TAPERA
-```
-Abra a pasta no OpenCode: ele lê `AGENTS.md` + `opencode.json` automaticamente. **Se o caminho do projeto na outra máquina for diferente de `D:\EDER\DEV\PROJETOS_GITHUB\UUH-TAPERA`**, ajuste `mcp.servers.godot-mcp.cwd` e `environment.GODOT_MCP_PROJECT_DIR` no `opencode.json` (hoje estão desativados com `disabled: true`, então não quebram nada — só corrigir se for reativar).
+## §3 Rotina pós-pull (checklist imperativo — executar após cada `git pull` em máquina já preparada)
 
-### 2.2 Ferramentas (versões-alvo e como foram instaladas aqui)
-| Ferramenta | Versão usada | Instalação nesta máquina |
-|---|---|---|
-| **Godot** | **4.8.stable** (`4.8.stable.official.6b1d9928d`) | `winget install -e --id GodotEngine.GodotEngine` — atenção: se já houver 4.7.x no PATH (ex.: cópia em `%LOCALAPPDATA%\Programs\Godot\godot.exe`), o `godot` continua resolvendo a antiga; ali foi resolvido com hardlink do 4.8 sobre esse nome (fallback 4.7.2 preservado). Confira com `godot --version` = 4.8. Atalho do Windows pode apontar p/ o 4.7 — use o executável versionado do pacote winget. |
-| **Blender** | **5.3.0** | Instalador oficial + pasta `C:\Program Files\Blender Foundation\Blender 5.3` no **PATH de usuário** (senão `blender` não resolve). |
-| **Python** | 3.14.0 (+ `numpy 2.5.5`, `Pillow 13.0.0`, `scipy 1.18.1`) | `pip install numpy pillow scipy` |
-| **FFmpeg** | 9.1 full (com `libvorbis`) | WinGet Links já estava no PATH; conferir `ffmpeg -encoders \| findstr libvorbis`. |
-| **Git / Node** | Git 2.52 · Node 24/npx 11 | padrão |
-| **uv/uvx** | 0.13.15 | `winget install -e --id astral-sh.uv` |
-| Krita 5.3.5 / Audacity 4.0.2 / GIMP 3.2.4 | opcionais p/ Sprint 01 | `winget install -e --id KDE.Krita` · `--id Audacity.Audacity` · GIMP oficial. **Cuidado:** `bin` do Krita na frente do PATH sombreia o `ffmpeg` (o bundled dele não tem `libvorbis`) — colocar no fim do PATH. |
+1. `git status` + `git log --oneline -10`: conferir de onde veio e para onde vai; em divergência com o checkpoint, **vale o `git log`**. Nunca `git push` sem aprovação explícita do Mestre Éder.
+2. Carregar a skill `cg999-gamedev-core`; ler `CEREBRO/STATUS_SESSAO.md`, `CEREBRO/CHECKLIST_PROJETO.md`, `CEREBRO/REPO_GITHUB.md`, `CEREBRO/UPDATE.MD` (só os [UPD-xxx] novos desde a última passagem); saudar como CG999 com última atividade + próxima exata.
+3. **Reauditar as ferramentas DESTA máquina** (versões via PATH do registro: `godot --version`, `blender --version`, `python --version`, `git --version` + imports). O bloco "Ferramentas Detectadas" do checkpoint é o da outra máquina — nunca recitar como se fosse desta; discrepância vira nota datada (§2/checkpoint), não reescrita do bloco alheio.
+4. `opencode.json`: conferir que parseia (JSON), que `cwd` segue `"."` (**não** trocar por caminho absoluto) e que os MCPs seguem `disabled:true`. Precisou de MCP? Ativar localmente, usar, desligar — sem commitar o toggle.
+5. Godot (Portão A mínimo): `godot_console --headless --import` exit 0 + GUT smoke (`tests/test_spike_smoke.gd`) 2/2. FBX/PNG novo gera `.import` (inclusive em `evidencias/`) — conferir o `git status` resultante antes de qualquer commit.
+6. Se o pull mexeu em `tools/*.py`: `python -m py_compile` nos arquivos alterados.
+7. Se for gerar personagem/flora: probe Blender em processo novo — MPFB/Sapling `(True,True)` e assets dos presets localizáveis (§2.1). Faltou pack? Baixar pelo manifesto (hash + destino), nunca presumir que "veio no pull".
+8. `temp_assets/` **não viaja no Git**: spikes, candidatos e renders locais de uma máquina não existem na outra. Evidência de gate versionada mora em `evidencias/`; o resto se regenera pelos scripts versionados.
+9. Registrar a retomada: novo `[UPD-xxx]` no `CEREBRO/UPDATE.MD` (índice + detalhe), nota datada em `CEREBRO/STATUS_SESSAO.md` (última atividade; corrigir "Último Commit" se defasado), item no `CHECKLIST_PROJETO.md`. Entrada nova no §2 deste arquivo **só** se algo de ambiente tiver mudado de fato.
+10. Se algum item acima falhar: diagnosticar na raiz, registrar no UPD correspondente e só então retomar a tarefa de jogo. Não pular direto para código sem passar por esta rotina.
 
-### 2.3 Extensões do Blender (MPFB + Sapling) — ordem que funciona
-```powershell
-# 1) Habilitar acesso online nas prefs (Blender 5.3: fica em preferences.system)
-blender -b --python-exit-code 1 -P <script que faz: bpy.context.preferences.system.use_online_access=True; bpy.ops.wm.save_userpref()>
-# 2) Sincronizar e instalar
-blender --command extension sync
-blender --command extension install mpfb
-blender --command extension install sapling_tree_gen
-# 3) HABILITAR persistente (instalar NÃO basta — ver [UPD-003]):
-#    bpy.ops.preferences.addon_enable(module="bl_ext.blender_org.mpfb") e idem sapling + save_userpref()
-```
-Detalhes e armadilhas (enable simples não carrega o MPFB em perfil novo; scripts se auto-habilitam em runtime) em `CEREBRO/UPDATE.MD [UPD-003]`.
+## §4 Máquina do zero (resumo — detalhe vinculante nos UPDs citados)
 
-### 2.4 Packs de assets do MPFB (fora do git — baixar de novo)
-```powershell
-# System Assets CC0 (267 MB) e hair02 CC-BY Elvaerwyn (69 MB), mirrors oficiais:
-#   https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip
-#   https://files.makehumancommunity.org/asset_packs/hair02/hair02_ccby.zip
-# Extrair AMBOS para: %APPDATA%\Blender Foundation\Blender\5.3\extensions\.user\blender_org\mpfb\data
-```
-Créditos: sistema = CC0/MakeHuman Community; cabelo `elvs_that_80s_babe_hair` = **CC-BY Elvaerwyn** (registrado também em `GDD-UUH-TAPERA/FERRAMENTAS.MD §1.1`). Sem esses packs, `gen_characters.py` cai no fallback orgânico — **não** promover resultado assim.
-
-### 2.5 Verificação rápida (tudo tem de passar)
-```powershell
-godot --version                 # 4.8.stable...
-blender --version               # 5.3.0 (via PATH)
-python -c "import numpy,PIL,scipy; print('deps ok')"
-godot_console --headless --import --quit        # exit 0 (use godot_console, não o godot GUI, em automação/script)
-godot_console --headless -s addons/gut/gut_cmdln.gd -gdir=res://tests -ginclude_subdirs -gexit   # GUT smoke: 2/2, exit 0
-```
-No Godot, a cena de inspeção do terreno é `scenes/TerrenoSpike_Z01.tscn` (cena principal): viewport 3D → `F` enquadra a seleção; **botão direito segurado + WASD/QE (Shift rápido)** voa; `Shift+botão do meio` faz pan. Os postes `PoleCentro` (vermelho)/`PoleCanto` (verde) são marcadores do spike S0.4 — dá para ocultar no olho do dock *Cena*; o colorido do terreno é `show_colormap` (debug), não textura final.
-
-## 3. O que foi feito até aqui (2026-12-14, máquina atual)
-
-1. **Bootstrap CG999 (Caso B real, não A):** o clone não tinha `CEREBRO/` — criado `AGENTS.md`, `CEREBRO/` completa, 1+6 skills, 3 agentes, 3 comandos, plugin guard e merge V2 do `opencode.json` (MCPs desativados = CLI leve). `[UPD-001]`
-2. **Ambiente regularizado:** Godot 4.7.2→**4.8**, Blender no PATH, uv/Krita/Audacity instalados, GIMP no PATH; testes de versão/encode/GUT. `[UPD-002]`
-3. **Sprint 01 — 01.1 ✅:** 7 `tools/*.py` + 4 shaders extraídos literalmente de `FERRAMENTAS.MD`; Input Map (14 ações); pastas oficiais; MPFB/Sapling instalados e habilitados persistentes. `[UPD-003]`
-4. **Sprint 01 — 01.2 ✅ técnica / ⏳ visual do Mestre:** 30 texturas, 15 arquivos de terreno (5 zonas), flora 4 GLB (**Sapling real**), 29 GLB de kits; header GLB 33/33; import Godot exit 0; GUT 2/2. Pendência: avaliação estética do Mestre (texturas em `assets/textures`, splats em `assets/terrain`, GLBs no Godot/Blender).
-5. **Mapa V8:** JSON canônico revisto (Passo G): nó NW, âncoras novas (Prefeitura, Museu Ferroviário, Fábrica, Galpão do Sindicato, Casa Solarengo, Drive-In…), **Ramal espalhado** (Casas de Máquinas e 4 núcleos de alojamentos ao longo dos 5 km; âncoras TR-01 preservadas — Alojamento nº8 `(41,25)`, Casa nº7 `44..49/38..44`), rede viária/hidrografia/grafo subterrâneo (26 nós/24 arestas) e tags em 34/34 POIs. Leitura: `GDD-UUH-TAPERA/MAPA-REVISAO-V8.MD`. `[UPD-004]`
-6. **Mapa HTML interativo** gerado por IA (referência visual p/ reuniões de família/concept): corrigido erro de sintaxe (`continue`→`return`, linha 2508) e testado no browser; versionado na raiz. `[UPD-005]`
-7. **Refs + Clara:** `REFERENCIAS-CONCEPT-ART/` criada (vazia de imagens); packs MPFB baixados/instalados; Clara **regenerada isolada** e comparada (candidata `temp_assets/spike/`: 12.669 tris, 53 ossos, 16 animações) — **não promovida** (look casual claro × preto+cap canônico; aguarda refs de IA). `[UPD-006]`
-
-## 4. Próximo passo exato (nesta ordem)
-
-1. **Mestre Éder:** depositar as refs de IA da Clara em `REFERENCIAS-CONCEPT-ART/personagens/clara_lopez/` (frente/perfil/3-4, rosto, cabelo, roupa) + concluir o Portão B visual da 01.2.
-2. **CG999:** cruzar refs × lore da Clara (`LORE.MD`/`GDD.MD`) → iteração de look (preto+cap codificado no preset/script, não retoque manual perdido) + registrar a paleta/decisões em `CEREBRO/SPECS_ARTE.md`; afinar orçamento (total da Clara candidata: 12.669 tris > meta 10k do teste da 01.4 — reduzir decimate de roupas/cabelo).
-3. **Batch 01.3 restante (sem áudio):** 11 humanos + 8 criaturas (`gen_characters.py --preset all` após a Clara aprovada), conferindo tris/animações por personagem contra suas pastas em `REFERENCIAS-CONCEPT-ART/`.
-4. **Áudio (depois):** os 15 `.ogg` (`gen_audio.py`) só quando a ferramenta de geração do Mestre estiver pronta — não gerar antes.
-5. Fechar o Sprint 01 na **01.4** (`tests/visual_audit.gd`, `AssetShowcase`, teste GUT de assets) — Portão A + Portão B, checkpoint e gate de push com o Mestre.
-
-## 5. Armadilhas conhecidas (não redescobrir)
-
-- **`godot.exe` (GUI) não bloqueia o shell** nem devolve exit/output com redirect — em automação use sempre `godot_console`. `[UPD-003]`
-- **MPFB em perfil novo:** instalar a extensão não basta; precisa `addon_enable` + `save_userpref` (e `use_online_access` antes do `sync`). Sem packs CC0/CC-BY, nenhum humano sai decente.
-- **Krita no início do PATH** sombreia o `ffmpeg` (bundled sem `libvorbis`) — `bin` do Krita só no fim do PATH.
-- **`temp_assets/` não vai para o git:** candidata da Clara, renders comparativos e spikes moram lá. Para reproduzir amanhã: packs (§2.4) + `blender -b --python-exit-code 1 -P tools/gen_characters.py -- --preset clara_lopez --out temp_assets/spike`.
-- **Terreno vermelho/verde no editor** é colormap de debug do Terrain3D (`show_colormap`), não o material final — visualização estética real só na vitrine da 01.4.
-- **Mapa HTML é derivado:** fonte única = `GDD-UUH-TAPERA/mapa-level-design-tapera.json` (V8). Se o HTML divergir, o JSON vence.
-- Push no Windows pode pedir `git -c http.sslBackend=openssl push` (SSL) — e **push só com aprovação explícita do Mestre Éder** (regra do `AGENTS.md`).
-
-## 6. Mapa de arquivos-chave
-
-| Arquivo | Papel |
-|---|---|
-| `AMBIENTE-GAME-DEV.MD` | Bootstrap universal do estúdio (Seção 0 = Caso A nesta retomada) |
-| `STATUS-DEV.MD` (este) | Handoff entre máquinas |
-| `CEREBRO/STATUS_SESSAO.md` | Checkpoint vivo do CG999 (ler primeiro no OpenCode) |
-| `CEREBRO/CHECKLIST_PROJETO.md` / `UPDATE.MD` | Backlog SCRUM / log `[UPD-XXX]` |
-| `GDD-UUH-TAPERA/STATUS.MD` | Painel do GDD (sprints/trilhas) — sincronizar ao fechar marcos |
-| `GDD-UUH-TAPERA/mapa-level-design-tapera.json` + `MAPA-REVISAO-V8.MD` | Mapa canônico V8 + leitura humana |
-| `REFERENCIAS-CONCEPT-ART/README.md` | Fluxo refs de IA × lore → assets |
-| `mapa-interativo-tapera-para-reunioes-de-projeto.html` | Mapa interativo p/ reuniões (derivado do JSON) |
+1. Instalar Godot **4.8** (winget `GodotEngine.GodotEngine` + hardlink console — [UPD-002]), Blender 5.3.0 no PATH, Python 3.14 + numpy/Pillow/scipy, FFmpeg 9.1, uv/uvx, Node (só se for reativar MCP node); bin do Krita **no fim** do PATH ([UPD-002]).
+2. Blender: `use_online_access` + `extension sync` + instalar `mpfb`/`sapling_tree_gen` + **habilitação persistente** + salvar prefs ([UPD-003]).
+3. Baixar os packs do §2.1 (hash conferido) p/ o user-data do MPFB ([UPD-006]).
+4. Clonar o repo, abrir o projeto na Godot 4.8, rodar a §3 inteira (import + GUT) e só então trabalhar.
