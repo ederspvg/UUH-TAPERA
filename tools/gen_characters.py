@@ -15,7 +15,7 @@ from mathutils import Euler, Vector
 
 
 HUMAN_PRESETS = {
-    "clara_lopez":       {"gender": 0.0, "height": 0.44, "muscle": 0.35, "weight": 0.34, "skin": (0.76, 0.58, 0.48, 1.0), "skin_mhmat": "young_caucasian_female.mhmat", "hair_asset": "elvs_that_80s_babe_hair.mhclo", "hair_tint": [0.42, 0.16, 0.72], "cloth": (0.55, 0.10, 0.16, 1.0), "hair": (0.08, 0.05, 0.06, 1.0), "coat": True,  "backpack": True,  "oni_mask": False},
+    "clara_lopez":       {"gender": 0.0, "height": 0.44, "muscle": 0.48, "weight": 0.30, "skin": (0.76, 0.58, 0.48, 1.0), "skin_mhmat": "young_caucasian_female.mhmat", "hair_asset": "elvs_short_side_do.mhclo", "hair_tint": [0.52, 0.30, 0.88], "cloth": (0.10, 0.09, 0.14, 1.0), "cloth_tint": [0.38, 0.30, 0.45], "hair": (0.30, 0.15, 0.55, 1.0), "coat": True,  "backpack": False,  "oni_mask": False, "decimate_body": 0.16, "decimate_cloth": 0.28},
     "dimitri_guerra":    {"gender": 1.0, "height": 0.72, "age": 0.62, "muscle": 0.88, "weight": 0.62, "skin": (0.72, 0.54, 0.44, 1.0), "skin_mhmat": "middleage_caucasian_male.mhmat", "hair_asset": "long01.mhclo", "hair_tint": [0.42, 0.34, 0.30], "outfit": [("male_casualsuit01.mhclo", "clothes", "Clothes"), ("shoes01.mhclo", "clothes", "Clothes"), ("long01.mhclo", "hair", "Hair"), ("eyebrow005.mhclo", "eyebrows", "Eyebrows"), ("eyelashes01.mhclo", "eyelashes", "Eyelashes")], "cloth": (0.13, 0.08, 0.09, 1.0), "cloth_tint": [0.55, 0.25, 0.30], "hair": (0.08, 0.06, 0.05, 1.0), "eye_flat": [0.09, 0.06, 0.04], "brow_tint": [0.15, 0.12, 0.10], "brow_flat": [0.07, 0.05, 0.04], "hair_bulge": 1.06, "necklace": False, "coat": True,  "backpack": False,  "oni_mask": False, "decimate_body": 0.16, "decimate_cloth": 0.25},
     "mamba_black":       {"gender": 1.0, "height": 0.58, "muscle": 0.54, "weight": 0.38, "skin": (0.24, 0.15, 0.10, 1.0), "race_dict": {"african": 1.0, "asian": 0.0, "caucasian": 0.0}, "cloth": (0.10, 0.10, 0.14, 1.0), "hair": (0.04, 0.04, 0.05, 1.0), "coat": True,  "backpack": True,  "oni_mask": False},
     "luiz_nero":         {"gender": 1.0, "height": 0.56, "muscle": 0.46, "weight": 0.42, "skin": (0.74, 0.58, 0.48, 1.0), "cloth": (0.14, 0.18, 0.28, 1.0), "hair": (0.09, 0.07, 0.06, 1.0), "coat": True,  "backpack": True,  "oni_mask": False},
@@ -397,6 +397,38 @@ def try_build_mpfb2_human(name: str, cfg: dict) -> bpy.types.Object | None:
                 basemesh.data.materials.append(_skin_mat)
             else:
                 basemesh.data.materials[0] = _skin_mat
+        # Canonizar materiais p/ FBX: nos materiais de pack (MAKESKIN) o exporter nao linka
+        # o diffuse no Principled (so a pele GAMEENGINE linka) -> roupas/cabelo importavam
+        # sem textura na Godot. Reconstruir Principled simples com o diffuse sRGB do slot.
+        for _ob in bpy.data.objects:
+            if _ob.type != "MESH":
+                continue
+            for _idx, _mat in enumerate(list(_ob.data.materials)):
+                if _mat is None or not _mat.node_tree:
+                    continue
+                _diffuse = None
+                for _n in _mat.node_tree.nodes:
+                    if _n.type == "TEX_IMAGE" and _n.image is not None and _n.image.colorspace_settings.name == "sRGB":
+                        _diffuse = _n.image
+                        break
+                if _diffuse is None:
+                    continue
+                _new_mat = bpy.data.materials.new(name=_mat.name + "_FBX")
+                if not _new_mat.use_nodes:
+                    _new_mat.use_nodes = True
+                _bsdf = next(n for n in _new_mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+                _tex = _new_mat.node_tree.nodes.new("ShaderNodeTexImage")
+                _tex.image = _diffuse
+                _new_mat.node_tree.links.new(_tex.outputs["Color"], _bsdf.inputs["Base Color"])
+                if _diffuse.channels == 4:
+                    _new_mat.node_tree.links.new(_tex.outputs["Alpha"], _bsdf.inputs["Alpha"])
+                    try:
+                        _new_mat.blend_method = "CLIP"
+                    except Exception:
+                        pass
+                _bsdf.inputs["Roughness"].default_value = 0.85
+                _ob.data.materials[_idx] = _new_mat
+
         attach_accessories(arm_obj, cfg, is_mpfb=True)
         print(f"[MPFB2 NOIR OK] {name} ({len(basemesh.data.polygons)} polys)")
         return arm_obj
@@ -648,11 +680,11 @@ def export_fbx(out_path: str) -> None:
     os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
     bpy.ops.export_scene.fbx(
         filepath=os.path.abspath(out_path), use_selection=False, apply_unit_scale=True,
-        bake_space_transform=True, object_types={"ARMATURE", "MESH"},
+        bake_space_transform=False, object_types={"ARMATURE", "MESH"},
         use_mesh_modifiers=True, add_leaf_bones=False, armature_nodetype="NULL",
         mesh_smooth_type="FACE", use_tspace=True, primary_bone_axis="Y", secondary_bone_axis="X",
         bake_anim=True, bake_anim_use_nla_strips=True, bake_anim_use_all_bones=True,
-        bake_anim_step=1, path_mode="COPY",
+        bake_anim_step=1, path_mode="COPY", axis_forward="-Z", axis_up="Y", embed_textures=True,
     )
     print(f"[CHAR FBX OK] {out_path}")
 

@@ -37,27 +37,40 @@ func apply_recursive(root: Node = null) -> void:
 	outline_mat.shader = outline_shader
 	outline_mat.set_shader_parameter("outline_width", outline_width)
 
+	var flat_img := Image.create(4, 4, false, Image.FORMAT_RGB8)
+	flat_img.fill(Color(1, 1, 1))
+	var flat_white: Texture2D = ImageTexture.create_from_image(flat_img)
+
 	var applied: int = 0
 	for node in target.find_children("*", "MeshInstance3D", true, false):
 		var mi := node as MeshInstance3D
 		if mi == null or mi.mesh == null:
 			continue
 		for s in range(mi.mesh.get_surface_count()):
-			var original: Material = mi.get_surface_override_material(s)
-			if original == null:
-				original = mi.mesh.surface_get_material(s)
+			# Ler sempre o material da malha (nunca o override de uma aplicacao anterior,
+			# senao reaplicar perde as texturas originais).
+			var original: Material = mi.mesh.surface_get_material(s)
 			var mat := ShaderMaterial.new()
 			mat.shader = main_shader
 			mat.next_pass = outline_mat
 			mat.set_shader_parameter("shadow_smoothness", shadow_smoothness)
 			mat.set_shader_parameter("shadow_threshold", shadow_threshold)
 			mat.set_shader_parameter("rim_intensity", rim_intensity)
+			var albedo_tex: Texture2D = flat_white
+			var rough_tex: Texture2D = flat_white
+			var tint := Color(1, 1, 1, 1)
 			if original is StandardMaterial3D:
 				var std := original as StandardMaterial3D
-				mat.set_shader_parameter("albedo_texture", std.albedo_texture)
-				mat.set_shader_parameter("roughness_texture", std.roughness_texture)
-				mat.set_shader_parameter("normal_texture", std.normal_texture)
-				mat.set_shader_parameter("albedo_tint", std.albedo_color)
+				if std.albedo_texture != null:
+					albedo_tex = std.albedo_texture
+				if std.roughness_texture != null:
+					rough_tex = std.roughness_texture
+				if std.normal_texture != null:
+					mat.set_shader_parameter("normal_texture", std.normal_texture)
+				tint = std.albedo_color
+			mat.set_shader_parameter("albedo_texture", albedo_tex)
+			mat.set_shader_parameter("roughness_texture", rough_tex)
+			mat.set_shader_parameter("albedo_tint", tint)
 			mi.set_surface_override_material(s, mat)
 			applied += 1
 	print("[UUH Noir] superficies com material aplicado: ", applied)

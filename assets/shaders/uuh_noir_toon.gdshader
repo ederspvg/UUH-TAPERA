@@ -25,7 +25,10 @@ void fragment() {
     float rough = texture(roughness_texture, UV).r * roughness_multiplier;
     ROUGHNESS = clamp(rough, 0.05, 1.0);
 
-    NORMAL_MAP = texture(normal_texture, UV).rgb;
+    ivec2 normal_size = textureSize(normal_texture, 0);
+    if (normal_size.x > 0) {
+        NORMAL_MAP = texture(normal_texture, UV).rgb;
+    }
 }
 
 void light() {
