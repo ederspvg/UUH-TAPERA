@@ -17,7 +17,7 @@ from mathutils import Euler, Vector
 HUMAN_PRESETS = {
     "clara_lopez":       {"gender": 0.0, "height": 0.44, "muscle": 0.48, "weight": 0.30, "skin": (0.76, 0.58, 0.48, 1.0), "skin_mhmat": "young_caucasian_female.mhmat", "hair_asset": "elvs_short_side_do.mhclo", "hair_tint": [0.52, 0.30, 0.88], "cloth": (0.10, 0.09, 0.14, 1.0), "cloth_tint": [0.38, 0.30, 0.45], "hair": (0.30, 0.15, 0.55, 1.0), "coat": True,  "backpack": False,  "oni_mask": False, "decimate_body": 0.16, "decimate_cloth": 0.28},
     "dimitri_guerra":    {"gender": 1.0, "height": 0.72, "age": 0.62, "muscle": 0.88, "weight": 0.62, "skin": (0.72, 0.54, 0.44, 1.0), "skin_mhmat": "middleage_caucasian_male.mhmat", "hair_asset": "long01.mhclo", "hair_tint": [0.42, 0.34, 0.30], "outfit": [("male_casualsuit01.mhclo", "clothes", "Clothes"), ("shoes01.mhclo", "clothes", "Clothes"), ("long01.mhclo", "hair", "Hair"), ("eyebrow005.mhclo", "eyebrows", "Eyebrows"), ("eyelashes01.mhclo", "eyelashes", "Eyelashes")], "cloth": (0.13, 0.08, 0.09, 1.0), "cloth_tint": [0.55, 0.25, 0.30], "hair": (0.08, 0.06, 0.05, 1.0), "eye_flat": [0.09, 0.06, 0.04], "brow_tint": [0.15, 0.12, 0.10], "brow_flat": [0.07, 0.05, 0.04], "hair_bulge": 1.06, "necklace": False, "coat": True,  "backpack": False,  "oni_mask": False, "decimate_body": 0.16, "decimate_cloth": 0.25},
-    "mamba_black":       {"gender": 1.0, "height": 0.58, "muscle": 0.54, "weight": 0.38, "skin": (0.24, 0.15, 0.10, 1.0), "race_dict": {"african": 1.0, "asian": 0.0, "caucasian": 0.0}, "cloth": (0.10, 0.10, 0.14, 1.0), "hair": (0.04, 0.04, 0.05, 1.0), "coat": True,  "backpack": True,  "oni_mask": False},
+    "mamba_black":       {"gender": 1.0, "height": 0.58, "age": 0.35, "muscle": 0.62, "weight": 0.38, "skin": (0.24, 0.15, 0.10, 1.0), "skin_mhmat": "young_african_male.mhmat", "race_dict": {"african": 1.0, "asian": 0.0, "caucasian": 0.0}, "hair_asset": "afro01.mhclo", "hair_tint": [0.35, 0.30, 0.28], "hair_bulge": 0.82, "outfit": [("male_casualsuit04.mhclo", "clothes", "Clothes"), ("shoes01.mhclo", "clothes", "Clothes"), ("afro01.mhclo", "hair", "Hair"), ("eyebrow005.mhclo", "eyebrows", "Eyebrows"), ("eyelashes01.mhclo", "eyelashes", "Eyelashes")], "cloth": (0.10, 0.11, 0.14, 1.0), "cloth_tint": [0.30, 0.30, 0.34], "hair": (0.04, 0.04, 0.05, 1.0), "eye_flat": [0.09, 0.06, 0.04], "brow_flat": [0.07, 0.05, 0.04], "coat": True,  "backpack": False,  "oni_mask": False, "decimate_body": 0.16, "decimate_cloth": 0.25},
     "luiz_nero":         {"gender": 1.0, "height": 0.56, "muscle": 0.46, "weight": 0.42, "skin": (0.74, 0.58, 0.48, 1.0), "cloth": (0.14, 0.18, 0.28, 1.0), "hair": (0.09, 0.07, 0.06, 1.0), "coat": True,  "backpack": True,  "oni_mask": False},
     "lucrecia_vasquez":  {"gender": 0.0, "height": 0.48, "muscle": 0.36, "weight": 0.36, "skin": (0.70, 0.52, 0.44, 1.0), "cloth": (0.22, 0.08, 0.18, 1.0), "hair": (0.06, 0.05, 0.07, 1.0), "coat": True,  "backpack": False, "oni_mask": False},
     "raimundo_silva":    {"gender": 1.0, "height": 0.24, "muscle": 0.28, "weight": 0.30, "skin": (0.58, 0.40, 0.30, 1.0), "cloth": (0.22, 0.26, 0.32, 1.0), "hair": (0.07, 0.06, 0.06, 1.0), "coat": False, "backpack": True,  "oni_mask": False},
@@ -273,10 +273,11 @@ def try_build_mpfb2_human(name: str, cfg: dict) -> bpy.types.Object | None:
             try:
                 import numpy as _np2
 
+                _cloth_frag = ((cfg.get("outfit") or [("male_casualsuit01.mhclo",)])[0][0]).replace(".mhclo", "").lower()
                 for _ob in bpy.data.objects:
                     _mats = _ob.data.materials if _ob.type == "MESH" else []
                     _hay = (_ob.name + " " + " ".join(m.name if m else "" for m in _mats)).lower()
-                    if "casualsuit" not in _hay:
+                    if _cloth_frag not in _hay:
                         continue
                     for _mat in _mats:
                         if _mat is None or not _mat.node_tree:
