@@ -2,24 +2,20 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://26c5jetdsh21"
-path.s3tc="res://.godot/imported/clara_lopez_eyelashes01.png-2d521785285990b599c405c8fd734546.s3tc.ctex"
+uid="uid://bddrvmn4y6d1v"
+path="res://.godot/imported/godot_front.png-26adc30478c52dbfa5b8d68b84eb3d18.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
-}
-generator_parameters={
-"md5": "050add4f6a49b84709d4e478963163c9"
+"vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/models/characters/clara_lopez_eyelashes01.png"
-dest_files=["res://.godot/imported/clara_lopez_eyelashes01.png-2d521785285990b599c405c8fd734546.s3tc.ctex"]
+source_file="res://evidencias/clara_teste_recriada/godot_front.png"
+dest_files=["res://.godot/imported/godot_front.png-26adc30478c52dbfa5b8d68b84eb3d18.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
@@ -28,7 +24,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 mipmaps/preserve_alpha_test_coverage=false
 mipmaps/alpha_test_threshold=0.5
@@ -44,4 +40,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=0
+detect_3d/compress_to=1

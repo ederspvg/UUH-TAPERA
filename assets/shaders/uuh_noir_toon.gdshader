@@ -6,7 +6,7 @@ uniform sampler2D roughness_texture : hint_roughness_r, filter_linear_mipmap;
 uniform sampler2D normal_texture : hint_normal, filter_linear_mipmap;
 
 uniform vec4 albedo_tint : source_color = vec4(1.0, 1.0, 1.0, 1.0);
-uniform vec4 shadow_color : source_color = vec4(0.10, 0.12, 0.18, 1.0);
+uniform vec4 shadow_color : source_color = vec4(0.30, 0.32, 0.48, 1.0);
 uniform float shadow_threshold : hint_range(0.0, 1.0) = 0.45;
 uniform float shadow_smoothness : hint_range(0.01, 0.5) = 0.12;
 
@@ -18,9 +18,22 @@ uniform float rim_smoothness : hint_range(0.01, 0.5) = 0.15;
 uniform float roughness_multiplier : hint_range(0.0, 1.0) = 0.9;
 uniform float specular_intensity : hint_range(0.0, 1.0) = 0.15;
 
+uniform float hatch_strength : hint_range(0.0, 1.0) = 0.50;
+uniform float hatch_scale : hint_range(0.5, 4.0) = 1.2;
+uniform float hatch_width : hint_range(0.05, 0.4) = 0.26;
+
+varying vec2 hatch_fc;
+
+void vertex() {
+    vec4 clip_pos = PROJECTION_MATRIX * MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
+    hatch_fc = (clip_pos.xy / clip_pos.w * 0.5 + 0.5) * VIEWPORT_SIZE;
+}
+
 void fragment() {
     vec4 tex_color = texture(albedo_texture, UV) * albedo_tint;
     ALBEDO = tex_color.rgb;
+
+
 
     float rough = texture(roughness_texture, UV).r * roughness_multiplier;
     ROUGHNESS = clamp(rough, 0.05, 1.0);
@@ -39,7 +52,17 @@ void light() {
         NdotL * ATTENUATION
     );
 
-    vec3 diffuse = mix(shadow_color.rgb * ALBEDO, ALBEDO * LIGHT_COLOR, light_ramp);
+    float diag_a = abs(fract((hatch_fc.x + hatch_fc.y) * 0.095 * hatch_scale) - 0.5);
+    float diag_b = abs(fract((hatch_fc.x - hatch_fc.y) * 0.095 * hatch_scale) - 0.5);
+    float hatch_primary = 1.0 - smoothstep(hatch_width * 0.35, hatch_width, diag_a);
+    float hatch_cross = 1.0 - smoothstep(hatch_width * 0.35, hatch_width, diag_b);
+    float shadow_zone = 1.0 - light_ramp;
+    float deep_zone = 1.0 - smoothstep(shadow_threshold, shadow_threshold + shadow_smoothness * 2.0, NdotL * ATTENUATION);
+    float ink_hatch = clamp(hatch_primary * shadow_zone + hatch_cross * deep_zone * 0.75, 0.0, 1.0);
+
+    vec3 shaded_base = shadow_color.rgb * ALBEDO * (1.0 - ink_hatch * hatch_strength);
+    vec3 diffuse = mix(shaded_base, ALBEDO * LIGHT_COLOR, light_ramp);
+    diffuse *= (1.0 - ink_hatch * hatch_strength);
     DIFFUSE_LIGHT += diffuse;
 
     vec3 H = normalize(VIEW + LIGHT);

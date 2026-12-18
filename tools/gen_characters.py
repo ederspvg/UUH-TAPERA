@@ -15,7 +15,7 @@ from mathutils import Euler, Vector
 
 
 HUMAN_PRESETS = {
-    "clara_lopez":       {"gender": 0.0, "height": 0.44, "muscle": 0.48, "weight": 0.30, "skin": (0.76, 0.58, 0.48, 1.0), "skin_mhmat": "young_caucasian_female.mhmat", "hair_asset": "elvs_short_side_do.mhclo", "hair_tint": [0.52, 0.30, 0.88], "cloth": (0.10, 0.09, 0.14, 1.0), "cloth_tint": [0.38, 0.30, 0.45], "hair": (0.30, 0.15, 0.55, 1.0), "coat": True,  "backpack": False,  "oni_mask": False, "decimate_body": 0.16, "decimate_cloth": 0.28},
+    "clara_lopez":       {"gender": 0.0, "height": 0.44, "age": 0.40, "muscle": 0.48, "weight": 0.30, "skin": (0.76, 0.58, 0.48, 1.0), "skin_mhmat": "young_caucasian_female.mhmat", "hair_asset": "elvs_short_side_do.mhclo", "hair_tint": [0.95, 0.22, 0.32], "outfit": [("female_casualsuit01.mhclo", "clothes", "Clothes"), ("shoes01.mhclo", "clothes", "Clothes"), ("elvs_short_side_do.mhclo", "hair", "Hair"), ("eyebrow005.mhclo", "eyebrows", "Eyebrows"), ("eyelashes01.mhclo", "eyelashes", "Eyelashes")], "cloth": (0.10, 0.09, 0.14, 1.0), "cloth_tint": [0.42, 0.40, 0.44], "hair": (0.28, 0.07, 0.10, 1.0), "hair_flat": [0.32, 0.03, 0.045], "eye_flat": [0.10, 0.14, 0.18], "brow_flat": [0.16, 0.07, 0.07], "coat": True,  "backpack": False,  "oni_mask": False, "decimate_body": 0.16, "decimate_cloth": 0.28, "decimate_hair": 0.045},
     "dimitri_guerra":    {"gender": 1.0, "height": 0.72, "age": 0.45, "muscle": 0.74, "weight": 0.52, "skin": (0.72, 0.54, 0.44, 1.0), "skin_mhmat": "young_caucasian_male.mhmat", "hair_asset": "short01.mhclo", "hair_tint": [0.85, 0.65, 0.50], "outfit": [("namuhekam_male_polo_shirt.mhclo", "clothes", "Clothes"), ("cortu_cargo_pants.mhclo", "clothes", "Clothes"), ("mindfront_shoes_biker_boots_male.mhclo", "clothes", "Clothes"), ("short01.mhclo", "hair", "Hair"), ("eyebrow005.mhclo", "eyebrows", "Eyebrows"), ("eyelashes01.mhclo", "eyelashes", "Eyelashes")], "cloth": (0.16, 0.17, 0.13, 1.0), "cloth_tint": [0.32, 0.34, 0.28], "inflate": {"cortu_cargo_pants": 0.012}, "hair": (0.12, 0.09, 0.07, 1.0), "eye_flat": [0.09, 0.06, 0.04], "brow_tint": [0.15, 0.12, 0.10], "brow_flat": [0.07, 0.05, 0.04], "necklace": False, "coat": True,  "backpack": False,  "oni_mask": False, "decimate_body": 0.16, "decimate_cloth": 0.22},
     "mamba_black":       {"gender": 1.0, "height": 0.58, "age": 0.35, "muscle": 0.62, "weight": 0.38, "skin": (0.24, 0.15, 0.10, 1.0), "skin_mhmat": "young_african_male.mhmat", "race_dict": {"african": 1.0, "asian": 0.0, "caucasian": 0.0}, "hair_asset": "afro01.mhclo", "hair_tint": [0.35, 0.30, 0.28], "hair_bulge": 0.82, "outfit": [("elvs_crude_t-shirt_male.mhclo", "clothes", "Clothes"), ("cortu_cargo_pants.mhclo", "clothes", "Clothes"), ("mindfront_shoes_biker_boots_male.mhclo", "clothes", "Clothes"), ("afro01.mhclo", "hair", "Hair"), ("eyebrow005.mhclo", "eyebrows", "Eyebrows"), ("eyelashes01.mhclo", "eyelashes", "Eyelashes")], "cloth": (0.10, 0.11, 0.14, 1.0), "cloth_tint": [0.20, 0.20, 0.23], "inflate": {"cortu_cargo_pants": 0.005}, "hair": (0.04, 0.04, 0.05, 1.0), "eye_flat": [0.09, 0.06, 0.04], "brow_flat": [0.07, 0.05, 0.04], "coat": True,  "backpack": False,  "oni_mask": False, "decimate_body": 0.16, "decimate_cloth": 0.25},
     "luiz_nero":         {"gender": 1.0, "height": 0.56, "age": 0.50, "muscle": 0.52, "weight": 0.42, "skin": (0.74, 0.58, 0.48, 1.0), "skin_mhmat": "young_caucasian_male.mhmat", "hair_asset": "short01.mhclo", "hair_tint": [0.65, 0.50, 0.38], "outfit": [("male_elegantsuit01.mhclo", "clothes", "Clothes"), ("mindfront_shoes_biker_boots_male.mhclo", "clothes", "Clothes"), ("short01.mhclo", "hair", "Hair"), ("eyebrow005.mhclo", "eyebrows", "Eyebrows"), ("eyelashes01.mhclo", "eyelashes", "Eyelashes")], "cloth": (0.08, 0.09, 0.11, 1.0), "cloth_tint": [0.18, 0.18, 0.20], "hair": (0.16, 0.11, 0.08, 1.0), "eye_flat": [0.09, 0.06, 0.04], "brow_flat": [0.07, 0.05, 0.04], "coat": True,  "backpack": False,  "oni_mask": False, "decimate_body": 0.16, "decimate_cloth": 0.18},
@@ -249,14 +249,24 @@ def try_build_mpfb2_human(name: str, cfg: dict) -> bpy.types.Object | None:
                     for _mat in _hair_ob.data.materials:
                         if _mat is None or not _mat.node_tree:
                             continue
-                        for _node in _mat.node_tree.nodes:
-                            if _node.type == "TEX_IMAGE" and _node.image is not None:
+                        _tex_nodes = [n for n in _mat.node_tree.nodes if n.type == "TEX_IMAGE" and n.image is not None]
+                        _tex_nodes.sort(key=lambda n: 0 if n.image.colorspace_settings.name == "sRGB" else 1)
+                        for _node in _tex_nodes:
+                            if True:
                                 _src = _node.image
                                 _w, _h = _src.size
                                 _arr = _np.empty(len(_src.pixels), dtype=_np.float32)
                                 _src.pixels.foreach_get(_arr)
                                 _arr = _arr.reshape(_h, _w, 4)
-                                _arr[:, :, :3] = _np.clip(_arr[:, :, :3] * _np.array(_tint, dtype=_np.float32), 0.0, 1.0)
+                                _flat = cfg.get("hair_flat")
+                                if _flat:
+                                    _lum = _arr[:, :, 0] * 0.2126 + _arr[:, :, 1] * 0.7152 + _arr[:, :, 2] * 0.0722
+                                    _mask = _arr[:, :, 3] > 0.05
+                                    _p99 = float(_np.percentile(_lum[_mask], 99)) if _np.any(_mask) else 1.0
+                                    _g = _np.clip(_lum / max(_p99, 1e-4), 0.0, 1.0)
+                                    _arr[:, :, :3] = _np.array(_flat, dtype=_np.float32)[None, None, :] * (0.30 + 0.70 * _g[:, :, None]) * 1.6
+                                else:
+                                    _arr[:, :, :3] = _np.clip(_arr[:, :, :3] * _np.array(_tint, dtype=_np.float32), 0.0, 1.0)
                                 _new = bpy.data.images.new("HairTint", _w, _h, alpha=True)
                                 _new.pixels.foreach_set(_arr.ravel())
                                 _new.filepath_raw = os.path.join(os.path.dirname(bpy.path.abspath(_src.filepath)), _hair_frag + "_tint.png")
@@ -401,12 +411,22 @@ def try_build_mpfb2_human(name: str, cfg: dict) -> bpy.types.Object | None:
                 _dg = bpy.context.evaluated_depsgraph_get()
                 _ob.data = bpy.data.meshes.new_from_object(_ob.evaluated_get(_dg), depsgraph=_dg)
         # Orcamento Iris Xe: o corpo MPFB sai com ~37k polys -> ratio 0.20 mira <=8k (0.28 deu 10.352 tris no spike).
+        _hair_frag = str(cfg.get("hair_asset", "")).replace(".mhclo", "").lower()
         for _ob in [o for o in bpy.data.objects if o.type == "MESH"]:
-            if "eyebrow" in _ob.name or "eyelashes" in _ob.name or "hair" in _ob.name:
-                continue  # Spike S0.3: decimar malhas finas afunda sobrancelha/cabelo na cabeca
+            _lower = _ob.name.lower()
+            if "eyebrow" in _lower or "eyelashes" in _lower:
+                continue  # Spike S0.3: decimar malhas finas afunda sobrancelha na cabeca
+            _is_hair = ("hair" in _lower) or (_hair_frag and _hair_frag in _lower)
+            if _is_hair and not cfg.get("decimate_hair"):
+                continue  # Spike S0.3: idem cabelo, salvo preset com decimate_hair explicito
             try:
                 _dec = _ob.modifiers.new("Decimate_IrisXe", "DECIMATE")
-                _dec.ratio = cfg.get("decimate_body", 0.20) if _ob == basemesh else cfg.get("decimate_cloth", 0.35)
+                if _ob == basemesh:
+                    _dec.ratio = cfg.get("decimate_body", 0.20)
+                elif _is_hair:
+                    _dec.ratio = float(cfg["decimate_hair"])
+                else:
+                    _dec.ratio = cfg.get("decimate_cloth", 0.35)
                 bpy.context.view_layer.objects.active = _ob
                 _ob.select_set(True)
                 bpy.ops.object.modifier_apply(modifier=_dec.name)
