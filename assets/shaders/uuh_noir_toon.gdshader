@@ -18,15 +18,17 @@ uniform float rim_smoothness : hint_range(0.01, 0.5) = 0.15;
 uniform float roughness_multiplier : hint_range(0.0, 1.0) = 0.9;
 uniform float specular_intensity : hint_range(0.0, 1.0) = 0.15;
 
-uniform float hatch_strength : hint_range(0.0, 1.0) = 0.50;
+uniform float hatch_strength : hint_range(0.0, 1.0) = 0.40;
 uniform float hatch_scale : hint_range(0.5, 4.0) = 1.2;
-uniform float hatch_width : hint_range(0.05, 0.4) = 0.26;
+uniform float hatch_width : hint_range(0.05, 0.4) = 0.18;
 
 varying vec2 hatch_fc;
+varying float hatch_depth;
 
 void vertex() {
     vec4 clip_pos = PROJECTION_MATRIX * MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
     hatch_fc = (clip_pos.xy / clip_pos.w * 0.5 + 0.5) * VIEWPORT_SIZE;
+    hatch_depth = -(MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).z;
 }
 
 void fragment() {
@@ -52,17 +54,23 @@ void light() {
         NdotL * ATTENUATION
     );
 
-    float diag_a = abs(fract((hatch_fc.x + hatch_fc.y) * 0.095 * hatch_scale) - 0.5);
-    float diag_b = abs(fract((hatch_fc.x - hatch_fc.y) * 0.095 * hatch_scale) - 0.5);
-    float hatch_primary = 1.0 - smoothstep(hatch_width * 0.35, hatch_width, diag_a);
-    float hatch_cross = 1.0 - smoothstep(hatch_width * 0.35, hatch_width, diag_b);
-    float shadow_zone = 1.0 - light_ramp;
-    float deep_zone = 1.0 - smoothstep(shadow_threshold, shadow_threshold + shadow_smoothness * 2.0, NdotL * ATTENUATION);
-    float ink_hatch = clamp(hatch_primary * shadow_zone + hatch_cross * deep_zone * 0.75, 0.0, 1.0);
+    // Hachura direcional (1 diagonal principal; cruz esparsa so no nucleo da sombra),
+    // com AA por fwidth e fade por distancia p/ nao virar grade/moire sobre a pele.
+    float coord_a = (hatch_fc.x + hatch_fc.y) * 0.06 * hatch_scale;
+    float coord_b = (hatch_fc.x - hatch_fc.y) * 0.03 * hatch_scale + 0.37;
+    float diag_a = abs(fract(coord_a) - 0.5);
+    float diag_b = abs(fract(coord_b) - 0.5);
+    float fw_a = max(fwidth(coord_a), 1e-4);
+    float fw_b = max(fwidth(coord_b), 1e-4);
+    float hatch_primary = 1.0 - smoothstep(hatch_width, hatch_width + fw_a, diag_a);
+    float hatch_cross = 1.0 - smoothstep(hatch_width, hatch_width + fw_b, diag_b);
+    float shadow_mask = 1.0 - smoothstep(0.05, 0.40, light_ramp);
+    float deep_mask = 1.0 - smoothstep(0.0, 0.18, light_ramp);
+    float dist_fade = 1.0 - smoothstep(4.0, 9.0, hatch_depth);
+    float ink_hatch = clamp(hatch_primary * shadow_mask + hatch_cross * deep_mask * 0.55, 0.0, 1.0) * dist_fade;
 
     vec3 shaded_base = shadow_color.rgb * ALBEDO * (1.0 - ink_hatch * hatch_strength);
     vec3 diffuse = mix(shaded_base, ALBEDO * LIGHT_COLOR, light_ramp);
-    diffuse *= (1.0 - ink_hatch * hatch_strength);
     DIFFUSE_LIGHT += diffuse;
 
     vec3 H = normalize(VIEW + LIGHT);
