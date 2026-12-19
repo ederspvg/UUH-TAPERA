@@ -16,7 +16,7 @@ from mathutils import Euler, Vector
 
 HUMAN_PRESETS = {
     "clara_lopez":       {"gender": 0.0, "height": 0.44, "age": 0.40, "muscle": 0.48, "weight": 0.30, "skin": (0.76, 0.58, 0.48, 1.0), "skin_mhmat": "young_caucasian_female.mhmat", "hair_asset": "elvs_short_side_do.mhclo", "hair_tint": [0.95, 0.22, 0.32], "outfit": [("female_casualsuit01.mhclo", "clothes", "Clothes"), ("shoes01.mhclo", "clothes", "Clothes"), ("elvs_short_side_do.mhclo", "hair", "Hair"), ("eyebrow005.mhclo", "eyebrows", "Eyebrows"), ("eyelashes01.mhclo", "eyelashes", "Eyelashes")], "cloth": (0.10, 0.09, 0.14, 1.0), "cloth_tint": [0.42, 0.40, 0.44], "hair": (0.28, 0.07, 0.10, 1.0), "hair_flat": [0.32, 0.03, 0.045], "brow_flat": [0.16, 0.07, 0.07], "coat": True,  "backpack": False,  "oni_mask": False, "decimate_body": 0.16, "decimate_cloth": 0.28, "decimate_hair": 0.045},
-    "dimitri_guerra":    {"gender": 1.0, "height": 0.72, "age": 0.50, "muscle": 0.95, "weight": 0.66, "skin": (0.72, 0.54, 0.44, 1.0), "skin_mhmat": "young_caucasian_male.mhmat", "eye_colors": ["brown", "amber"], "hair_asset": "elvs_wavy_bob.mhclo", "hair_tint": [0.38, 0.30, 0.24], "outfit": [("male_casualsuit05.mhclo", "clothes", "Clothes"), ("cortu_cargo_pants.mhclo", "clothes", "Clothes"), ("mindfront_shoes_biker_boots_male.mhclo", "clothes", "Clothes"), ("elvs_wavy_bob.mhclo", "hair", "Hair"), ("eyebrow005.mhclo", "eyebrows", "Eyebrows"), ("eyelashes01.mhclo", "eyelashes", "Eyelashes")], "cloth": (0.10, 0.09, 0.08, 1.0), "cloth_tint": {"male_casualsuit05": [0.38, 0.36, 0.34], "cortu_cargo_pants": [1.30, 0.85, 0.45], "mindfront_shoes_biker_boots_male": [0.30, 0.26, 0.22]}, "inflate": {"cortu_cargo_pants": 0.030}, "hair": (0.08, 0.06, 0.05, 1.0), "brow_tint": [0.15, 0.12, 0.10], "brow_flat": [0.07, 0.05, 0.04], "necklace": False, "coat": True,  "backpack": False,  "oni_mask": False, "decimate_body": 0.16, "decimate_cloth": 0.22, "decimate_hair": 0.25},
+    "dimitri_guerra":    {"gender": 1.0, "height": 0.72, "age": 0.50, "muscle": 0.95, "weight": 0.66, "skin": (0.72, 0.54, 0.44, 1.0), "skin_mhmat": "young_caucasian_male.mhmat", "eye_colors": ["brown", "amber"], "hair_asset": "elvs_wavy_bob.mhclo", "hair_tint": [0.38, 0.30, 0.24], "hair_shift": [0.0, 0.035, 0.018], "outfit": [("male_casualsuit05.mhclo", "clothes", "Clothes"), ("cortu_cargo_pants.mhclo", "clothes", "Clothes"), ("mindfront_shoes_biker_boots_male.mhclo", "clothes", "Clothes"), ("elvs_wavy_bob.mhclo", "hair", "Hair"), ("eyebrow005.mhclo", "eyebrows", "Eyebrows"), ("eyelashes01.mhclo", "eyelashes", "Eyelashes")], "cloth": (0.10, 0.09, 0.08, 1.0), "cloth_tint": {"male_casualsuit05": [0.38, 0.36, 0.34], "cortu_cargo_pants": [1.30, 0.85, 0.45], "mindfront_shoes_biker_boots_male": [0.30, 0.26, 0.22]}, "inflate": {"cortu_cargo_pants": 0.030}, "hair": (0.08, 0.06, 0.05, 1.0), "brow_tint": [0.15, 0.12, 0.10], "brow_flat": [0.07, 0.05, 0.04], "necklace": False, "coat": True,  "backpack": False,  "oni_mask": False, "decimate_body": 0.16, "decimate_cloth": 0.22, "decimate_hair": 0.25},
     "mamba_black":       {"gender": 1.0, "height": 0.58, "age": 0.35, "muscle": 0.62, "weight": 0.38, "skin": (0.24, 0.15, 0.10, 1.0), "skin_mhmat": "young_african_male.mhmat", "race_dict": {"african": 1.0, "asian": 0.0, "caucasian": 0.0}, "hair_asset": "afro01.mhclo", "hair_tint": [0.35, 0.30, 0.28], "hair_bulge": 0.82, "outfit": [("elvs_crude_t-shirt_male.mhclo", "clothes", "Clothes"), ("cortu_cargo_pants.mhclo", "clothes", "Clothes"), ("mindfront_shoes_biker_boots_male.mhclo", "clothes", "Clothes"), ("afro01.mhclo", "hair", "Hair"), ("eyebrow005.mhclo", "eyebrows", "Eyebrows"), ("eyelashes01.mhclo", "eyelashes", "Eyelashes")], "cloth": (0.10, 0.11, 0.14, 1.0), "cloth_tint": [0.20, 0.20, 0.23], "inflate": {"cortu_cargo_pants": 0.005}, "hair": (0.04, 0.04, 0.05, 1.0), "brow_flat": [0.07, 0.05, 0.04], "coat": True,  "backpack": False,  "oni_mask": False, "decimate_body": 0.16, "decimate_cloth": 0.25},
     "luiz_nero":         {"gender": 1.0, "height": 0.56, "age": 0.50, "muscle": 0.52, "weight": 0.42, "skin": (0.74, 0.58, 0.48, 1.0), "skin_mhmat": "young_caucasian_male.mhmat", "hair_asset": "short01.mhclo", "hair_tint": [0.65, 0.50, 0.38], "outfit": [("male_elegantsuit01.mhclo", "clothes", "Clothes"), ("mindfront_shoes_biker_boots_male.mhclo", "clothes", "Clothes"), ("short01.mhclo", "hair", "Hair"), ("eyebrow005.mhclo", "eyebrows", "Eyebrows"), ("eyelashes01.mhclo", "eyelashes", "Eyelashes")], "cloth": (0.08, 0.09, 0.11, 1.0), "cloth_tint": [0.18, 0.18, 0.20], "hair": (0.16, 0.11, 0.08, 1.0), "brow_flat": [0.07, 0.05, 0.04], "coat": True,  "backpack": False,  "oni_mask": False, "decimate_body": 0.16, "decimate_cloth": 0.18},
     "lucrecia_vasquez":  {"gender": 0.0, "height": 0.48, "age": 0.50, "muscle": 0.40, "weight": 0.34, "skin": (0.70, 0.52, 0.44, 1.0), "skin_mhmat": "young_caucasian_female.mhmat", "hair_asset": "long01.mhclo", "hair_tint": [0.50, 0.32, 0.80], "outfit": [("male_elegantsuit01.mhclo", "clothes", "Clothes"), ("shoes01.mhclo", "clothes", "Clothes"), ("long01.mhclo", "hair", "Hair"), ("eyebrow005.mhclo", "eyebrows", "Eyebrows"), ("eyelashes01.mhclo", "eyelashes", "Eyelashes")], "cloth": (0.08, 0.09, 0.12, 1.0), "cloth_tint": [0.18, 0.18, 0.20], "hair": (0.20, 0.12, 0.30, 1.0), "brow_flat": [0.07, 0.05, 0.04], "coat": True,  "backpack": False, "oni_mask": False, "decimate_body": 0.16, "decimate_cloth": 0.28},
@@ -349,14 +349,102 @@ def try_build_mpfb2_human(name: str, cfg: dict) -> bpy.types.Object | None:
                     _yy, _xx = _npe.mgrid[_y0:_y1, _x0:_x1]
                     _eu = (_xx - (_u0 + _u1) * 0.5 * _w) / (0.034 * _w)
                     _ev = (_yy - (_v0 + _v1) * 0.5 * _h) / (0.043 * _h)
-                    _sub[(_eu * _eu + _ev * _ev) <= 1.0] = (0.88, 0.86, 0.80, 1.0)
-                    _dx = (_xx - _cu * _w) / (0.010 * _w)
-                    _dy = (_yy - _cv * _h) / (0.0125 * _h)
-                    _d2 = _dx * _dx + _dy * _dy
-                    _iris = _iris_rgb.get(str(_eye_cols[_idx]), _iris_rgb["brown"])
-                    _sub[_d2 <= 1.0] = (*_iris, 1.0)
-                    _sub[_d2 <= 0.10] = (0.02, 0.02, 0.02, 1.0)
+                    _sub[(_eu * _eu + _ev * _ev) <= 1.0] = (0.92, 0.89, 0.82, 1.0)
                     _arr[_y0:_y1, _x0:_x1] = _sub
+                    # Textura REAL do olho projetada por direcao radial interpolada:
+                    # amostra o disco da textura do pack (brown_eye.png; amber =
+                    # recolor da marrom) por texel via posicao interpolada da face.
+                    # Disco A medido na imagem 1024: centro PIL (291,730), raio iris ~150px.
+                    try:
+                        _uvl = _body_ob.data.uv_layers.active
+                        _mw = _body_ob.matrix_world
+                        _faces = []
+                        for _poly in _body_ob.data.polygons:
+                            _uvs0 = [_uvl.data[_li].uv for _li in _poly.loop_indices]
+                            _uc0 = sum(_u.x for _u in _uvs0) / len(_uvs0)
+                            _vc0 = sum(_u.y for _u in _uvs0) / len(_uvs0)
+                            if _u0 <= _uc0 <= _u1 and _v0 <= _vc0 <= _v1:
+                                _faces.append(_poly)
+                        _cor = str(_eye_cols[_idx])
+                        _eye_tex_map = {
+                            "brown": ("wojackowl_brown_eyes_toon/brown_eye_toon.png", (299.0, 723.0), 129.0),
+                            "amber": ("wojackowl_brown_eyes_toon/brown_eye_toon.png", (299.0, 723.0), 129.0),
+                        }
+                        _entry = _eye_tex_map.get(_cor)
+                        _tex_rel, (_disc_cx, _disc_cy), _disc_r = _entry if _entry else (f"{_cor}_eye.png", (291.0, 730.0), 150.0)
+                        _tex_path = AssetService.find_asset_absolute_path(_tex_rel, asset_subdir="eyes/materials") if AssetService is not None else None
+                        if _tex_path is None and _entry:
+                            _tex_path = AssetService.find_asset_absolute_path("brown_eye.png", asset_subdir="eyes/materials") if AssetService is not None else None
+                            _disc_cx, _disc_cy, _disc_r = 291.0, 730.0, 150.0
+                        if _faces and _tex_path:
+                            _timg = bpy.data.images.load(str(_tex_path))
+                            _tw, _th = _timg.size
+                            _tarr = _npe.empty(len(_timg.pixels), dtype=_npe.float32)
+                            _timg.pixels.foreach_get(_tarr)
+                            _tarr = _tarr.reshape(_th, _tw, 4).copy()
+                            _dcx, _dcy = _disc_cx, float(_th - 1 - _disc_cy)
+                            if _cor == "amber":
+                                _ty, _tx = _npe.mgrid[0:_th, 0:_tw]
+                                _td2 = (_tx - _dcx) ** 2 + (_ty - _dcy) ** 2
+                                _lum = _tarr[:, :, 0] * 0.2126 + _tarr[:, :, 1] * 0.7152 + _tarr[:, :, 2] * 0.0722
+                                _imask = (_td2 <= _disc_r ** 2) & (_lum > 0.04)
+                                _tarr[_imask, 0] = 0.80
+                                _tarr[_imask, 1] = 0.35
+                                _tarr[_imask, 2] = 0.02
+                            _centers = [_mw @ _p.center for _p in _faces]
+                            _center = Vector((
+                                (min(c.x for c in _centers) + max(c.x for c in _centers)) * 0.5,
+                                (min(c.y for c in _centers) + max(c.y for c in _centers)) * 0.5,
+                                (min(c.z for c in _centers) + max(c.z for c in _centers)) * 0.5,
+                            ))
+                            _vpos = {v.index: (_mw @ v.co) for v in _body_ob.data.vertices}
+                            import math as _math_eye
+
+                            _tan27 = _math_eye.tan(_math_eye.radians(27.0))
+                            for _poly in _faces:
+                                _pts = [(_uvl.data[_li].uv.x * _w, _uvl.data[_li].uv.y * _h) for _li in _poly.loop_indices]
+                                _wpos = [_vpos[_vi] for _vi in _poly.vertices]
+                                for _ti in range(1, len(_pts) - 1):
+                                    (_ax, _ay), (_bx, _by), (_cx2, _cy2) = _pts[0], _pts[_ti], _pts[_ti + 1]
+                                    _pa, _pb, _pc = _wpos[0], _wpos[_ti], _wpos[_ti + 1]
+                                    _minx = max(0, int(min(_ax, _bx, _cx2)))
+                                    _maxx = min(_w - 1, int(max(_ax, _bx, _cx2)))
+                                    _miny = max(0, int(min(_ay, _by, _cy2)))
+                                    _maxy = min(_h - 1, int(max(_ay, _by, _cy2)))
+                                    if _maxx < _minx or _maxy < _miny:
+                                        continue
+                                    _gy, _gx = _npe.mgrid[_miny:_maxy + 1, _minx:_maxx + 1]
+                                    _e0 = (_bx - _ax) * (_gy - _ay) - (_by - _ay) * (_gx - _ax)
+                                    _e1 = (_cx2 - _bx) * (_gy - _by) - (_cy2 - _by) * (_gx - _bx)
+                                    _e2 = (_ax - _cx2) * (_gy - _cy2) - (_ay - _cy2) * (_gx - _cx2)
+                                    _inside = ((_e0 >= 0) & (_e1 >= 0) & (_e2 >= 0)) | ((_e0 <= 0) & (_e1 <= 0) & (_e2 <= 0))
+                                    _denom = (_e0 + _e1 + _e2)
+                                    _denom[_denom == 0] = 1.0
+                                    _wa = (_e1 / _denom)
+                                    _wb = (_e2 / _denom)
+                                    _wc = (_e0 / _denom)
+                                    _px = _wa * _pa.x + _wb * _pb.x + _wc * _pc.x - _center.x
+                                    _py = _wa * _pa.y + _wb * _pb.y + _wc * _pc.y - _center.y
+                                    _pz = _wa * _pa.z + _wb * _pb.z + _wc * _pc.z - _center.z
+                                    _len = _npe.sqrt(_px * _px + _py * _py + _pz * _pz)
+                                    _len[_len < 1e-9] = 1.0
+                                    _cosang = _npe.clip(-_py / _len, -1.0, 1.0)
+                                    _theta = _npe.arccos(_cosang)
+                                    _sinth = _npe.sin(_theta)
+                                    _sinth[_sinth < 1e-4] = 1e-4
+                                    _rad = _npe.tan(_theta) / _tan27 * _disc_r
+                                    _rad = _npe.minimum(_rad, 235.0)
+                                    _sx = _npe.round(_dcx + (_px / _len) / _sinth * _rad).astype(int)
+                                    _sy = _npe.round(_dcy + (_pz / _len) / _sinth * _rad).astype(int)
+                                    _sx = _npe.clip(_sx, 0, _tw - 1)
+                                    _sy = _npe.clip(_sy, 0, _th - 1)
+                                    _sampled = _tarr[_sy, _sx]
+                                    _reg = _arr[_miny:_maxy + 1, _minx:_maxx + 1]
+                                    _reg[_inside] = _npe.concatenate([_sampled[_inside][:, :3], _npe.ones((_inside.sum(), 1), dtype=_npe.float32)], axis=1)
+                                    _arr[_miny:_maxy + 1, _minx:_maxx + 1] = _reg
+                            print(f"[IRIS-TEX] ilha {_idx} {_cor}: {len(_faces)} faces, textura projetada")
+                    except Exception as _exc_geo:
+                        print(f"[AVISO EYE-GEO] {_exc_geo}")
                 _new = bpy.data.images.new("BodyIris", _w, _h, alpha=True)
                 _new.pixels.foreach_set(_arr.ravel())
                 _new.filepath_raw = os.path.join(os.path.dirname(bpy.path.abspath(_src.filepath)), f"{name}_body_iris.png")
@@ -411,6 +499,19 @@ def try_build_mpfb2_human(name: str, cfg: dict) -> bpy.types.Object | None:
                         _v.co.x = _c.x + (_v.co.x - _c.x) * _bulge
                         _v.co.y = _c.y + (_v.co.y - _c.y) * 1.03
                         _v.co.z = _c.z + (_v.co.z - _c.z) * _bulge
+        # Deslocar o cabelo (cfg["hair_shift"]=[dx,dy,dz] em metros): libera o rosto
+        # quando a franja/mecha frontal cobre os olhos (provado no wavy_bob do Dimitri).
+        _hair_shift = cfg.get("hair_shift")
+        if _hair_shift:
+            _hfrag = str(cfg.get("hair_asset", "")).replace(".mhclo", "").lower()
+            for _ob in bpy.data.objects:
+                if _ob.type == "MESH" and _hfrag and _hfrag in _ob.name.lower():
+                    for _v in _ob.data.vertices:
+                        _v.co.x += float(_hair_shift[0])
+                        _v.co.y += float(_hair_shift[1])
+                        _v.co.z += float(_hair_shift[2])
+                    print(f"[HAIR_SHIFT] {_ob.name}: {_hair_shift}")
+
         # Sobrancelha com cor flat (desconecta o diffuse claro; mantém o alpha dos fios)
         if cfg.get("brow_flat") is not None:
             for _ob in bpy.data.objects:
