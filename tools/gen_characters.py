@@ -397,6 +397,17 @@ def try_build_mpfb2_human(name: str, cfg: dict) -> bpy.types.Object | None:
                                 (min(c.y for c in _centers) + max(c.y for c in _centers)) * 0.5,
                                 (min(c.z for c in _centers) + max(c.z for c in _centers)) * 0.5,
                             ))
+                            _front6 = sorted(_faces, key=lambda _p: (_mw @ _p.center).y)[:6]
+                            _fwd = sum((_mw @ _p.center for _p in _front6), Vector((0.0, 0.0, 0.0))) / len(_front6) - _center
+                            _fwd.normalize()
+                            _uax = Vector((0.0, 0.0, 1.0)).cross(_fwd)
+                            if _uax.length < 1e-4:
+                                _uax = Vector((1.0, 0.0, 0.0))
+                            _uax.normalize()
+                            _vax = _fwd.cross(_uax)
+                            _f_np = _npe.array([_fwd.x, _fwd.y, _fwd.z], dtype=_npe.float32)
+                            _ua_np = _npe.array([_uax.x, _uax.y, _uax.z], dtype=_npe.float32)
+                            _va_np = _npe.array([_vax.x, _vax.y, _vax.z], dtype=_npe.float32)
                             _vpos = {v.index: (_mw @ v.co) for v in _body_ob.data.vertices}
                             import math as _math_eye
 
@@ -428,14 +439,16 @@ def try_build_mpfb2_human(name: str, cfg: dict) -> bpy.types.Object | None:
                                     _pz = _wa * _pa.z + _wb * _pb.z + _wc * _pc.z - _center.z
                                     _len = _npe.sqrt(_px * _px + _py * _py + _pz * _pz)
                                     _len[_len < 1e-9] = 1.0
-                                    _cosang = _npe.clip(-_py / _len, -1.0, 1.0)
+                                    _cosang = _npe.clip((_px * _f_np[0] + _py * _f_np[1] + _pz * _f_np[2]) / _len, -1.0, 1.0)
                                     _theta = _npe.arccos(_cosang)
                                     _sinth = _npe.sin(_theta)
                                     _sinth[_sinth < 1e-4] = 1e-4
                                     _rad = _npe.tan(_theta) / _tan27 * _disc_r * 0.85
                                     _rad = _npe.minimum(_rad, 235.0)
-                                    _sx = _npe.round(_dcx + (_px / _len) / _sinth * _rad).astype(int)
-                                    _sy = _npe.round(_dcy + (_pz / _len) / _sinth * _rad).astype(int)
+                                    _du = (_px * _ua_np[0] + _py * _ua_np[1] + _pz * _ua_np[2]) / _len / _sinth * _rad
+                                    _dv = (_px * _va_np[0] + _py * _va_np[1] + _pz * _va_np[2]) / _len / _sinth * _rad
+                                    _sx = _npe.round(_dcx + _du).astype(int)
+                                    _sy = _npe.round(_dcy + _dv).astype(int)
                                     _sx = _npe.clip(_sx, 0, _tw - 1)
                                     _sy = _npe.clip(_sy, 0, _th - 1)
                                     _sampled = _tarr[_sy, _sx]

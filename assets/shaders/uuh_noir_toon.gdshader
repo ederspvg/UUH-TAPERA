@@ -31,19 +31,19 @@ void vertex() {
     vec4 clip_pos = PROJECTION_MATRIX * MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
     hatch_fc = (clip_pos.xy / clip_pos.w * 0.5 + 0.5) * VIEWPORT_SIZE;
     hatch_depth = -(MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).z;
+    // Mascara dos olhos calculada no vertex (garante o valor no light()):
+    // ilhas dos globos no atlas do corpo (u .008-.153, v Godot .359-.460).
+    float eye_u = smoothstep(0.004, 0.010, UV.x) * (1.0 - smoothstep(0.151, 0.157, UV.x));
+    float eye_v = smoothstep(0.359, 0.365, UV.y) * (1.0 - smoothstep(0.454, 0.460, UV.y));
+    eye_mask_v = eye_u * eye_v * eye_readability;
 }
 
 void fragment() {
     vec4 tex_color = texture(albedo_texture, UV) * albedo_tint;
     ALBEDO = tex_color.rgb;
 
-    // Ilhas dos globos no atlas do corpo (layout UV unico da base MPFB):
-    // u .008-.153, v Godot .359-.460 (Blender v .544-.637). Ali a rampa/hachura
-    // do noir esmagam a iris (albedo escuro x sombra = preto); a mascara levanta
-    // a rampa e zera a tinta so nos olhos (legibilidade da iris sob toon).
-    float eye_u = smoothstep(0.004, 0.010, UV.x) * (1.0 - smoothstep(0.151, 0.157, UV.x));
-    float eye_v = smoothstep(0.359, 0.365, UV.y) * (1.0 - smoothstep(0.454, 0.460, UV.y));
-    eye_mask_v = eye_u * eye_v * eye_readability;
+    // Mascara dos olhos vem do vertex (eye_mask_v); aqui so o levantamento do
+    // albedo (iris escura x sombra = preto no toon; pow sobe a luminancia da ilha).
     ALBEDO = mix(ALBEDO, pow(ALBEDO, vec3(0.38)), eye_mask_v);
 
 
@@ -85,6 +85,8 @@ void light() {
     vec3 shaded_base = shadow_color.rgb * ALBEDO * (1.0 - ink_hatch * hatch_strength);
     shaded_base = mix(shaded_base, ALBEDO * 0.9, eye_boost);
     vec3 diffuse = mix(shaded_base, ALBEDO * LIGHT_COLOR, light_ramp);
+    // Olho quase chapado como no WAU: sem rampa/hachura sobre a textura do globo.
+    diffuse = mix(diffuse, ALBEDO * 1.05, eye_boost * 0.9);
     DIFFUSE_LIGHT += diffuse;
 
     vec3 H = normalize(VIEW + LIGHT);
