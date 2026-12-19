@@ -1419,8 +1419,8 @@ def try_build_mpfb2_human(name: str, cfg: dict) -> bpy.types.Object | None:
             _iris_rgb = {"brown": (0.32, 0.16, 0.07), "amber": (0.95, 0.55, 0.06), "blue": (0.16, 0.32, 0.58), "deepblue": (0.10, 0.20, 0.45), "green": (0.16, 0.42, 0.24), "grey": (0.36, 0.38, 0.39), "lightblue": (0.48, 0.68, 0.88), "ice": (0.62, 0.78, 0.95)}
             _eye_cols = cfg.get("eye_colors") or ["brown", "brown"]
             _islands = [
-                (0.008, 0.080, 0.544, 0.637, (0.0502, 0.5892)),
-                (0.082, 0.153, 0.544, 0.637, (0.1105, 0.5901)),
+                (0.008, 0.080, 0.544, 0.637, (0.0493, 0.5936)),
+                (0.082, 0.153, 0.544, 0.637, (0.1135, 0.5939)),
             ]
             _body_ob = basemesh
             for _mat in _body_ob.data.materials:
@@ -1439,11 +1439,12 @@ def try_build_mpfb2_human(name: str, cfg: dict) -> bpy.types.Object | None:
                     _x0, _x1 = int(_u0 * _w), int(_u1 * _w)
                     _y0, _y1 = int(_v0 * _h), int(_v1 * _h)
                     _sub = _arr[_y0:_y1, _x0:_x1]
-                    _red = (_sub[:, :, 0] > 0.65) & (_sub[:, :, 1] < 0.25) & (_sub[:, :, 2] < 0.25)
-                    _sub[_red] = (0.88, 0.86, 0.80, 1.0)
                     _yy, _xx = _npe.mgrid[_y0:_y1, _x0:_x1]
-                    _dx = (_xx - _cu * _w) / (0.022 * _w)
-                    _dy = (_yy - _cv * _h) / (0.027 * _h)
+                    _eu = (_xx - (_u0 + _u1) * 0.5 * _w) / (0.034 * _w)
+                    _ev = (_yy - (_v0 + _v1) * 0.5 * _h) / (0.043 * _h)
+                    _sub[(_eu * _eu + _ev * _ev) <= 1.0] = (0.88, 0.86, 0.80, 1.0)
+                    _dx = (_xx - _cu * _w) / (0.010 * _w)
+                    _dy = (_yy - _cv * _h) / (0.0125 * _h)
                     _d2 = _dx * _dx + _dy * _dy
                     _iris = _iris_rgb.get(str(_eye_cols[_idx]), _iris_rgb["brown"])
                     _sub[_d2 <= 1.0] = (*_iris, 1.0)
