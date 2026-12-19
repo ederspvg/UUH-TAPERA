@@ -16,7 +16,7 @@ from mathutils import Euler, Vector
 
 HUMAN_PRESETS = {
     "clara_lopez":       {"gender": 0.0, "height": 0.44, "age": 0.40, "muscle": 0.48, "weight": 0.30, "skin": (0.76, 0.58, 0.48, 1.0), "skin_mhmat": "young_caucasian_female.mhmat", "hair_asset": "elvs_short_side_do.mhclo", "hair_tint": [0.95, 0.22, 0.32], "outfit": [("female_casualsuit01.mhclo", "clothes", "Clothes"), ("shoes01.mhclo", "clothes", "Clothes"), ("elvs_short_side_do.mhclo", "hair", "Hair"), ("eyebrow005.mhclo", "eyebrows", "Eyebrows"), ("eyelashes01.mhclo", "eyelashes", "Eyelashes")], "cloth": (0.10, 0.09, 0.14, 1.0), "cloth_tint": [0.42, 0.40, 0.44], "hair": (0.28, 0.07, 0.10, 1.0), "hair_flat": [0.32, 0.03, 0.045], "brow_flat": [0.16, 0.07, 0.07], "coat": True,  "backpack": False,  "oni_mask": False, "decimate_body": 0.16, "decimate_cloth": 0.28, "decimate_hair": 0.045},
-    "dimitri_guerra":    {"gender": 1.0, "height": 0.72, "age": 0.50, "muscle": 0.95, "weight": 0.66, "skin": (0.72, 0.54, 0.44, 1.0), "skin_mhmat": "young_caucasian_male.mhmat", "hair_asset": "elvs_wavy_bob.mhclo", "hair_tint": [0.38, 0.30, 0.24], "outfit": [("male_casualsuit05.mhclo", "clothes", "Clothes"), ("cortu_cargo_pants.mhclo", "clothes", "Clothes"), ("mindfront_shoes_biker_boots_male.mhclo", "clothes", "Clothes"), ("elvs_wavy_bob.mhclo", "hair", "Hair"), ("eyebrow005.mhclo", "eyebrows", "Eyebrows"), ("eyelashes01.mhclo", "eyelashes", "Eyelashes")], "cloth": (0.10, 0.09, 0.08, 1.0), "cloth_tint": {"male_casualsuit05": [0.38, 0.36, 0.34], "cortu_cargo_pants": [1.30, 0.85, 0.45], "mindfront_shoes_biker_boots_male": [0.30, 0.26, 0.22]}, "inflate": {"cortu_cargo_pants": 0.030}, "hair": (0.08, 0.06, 0.05, 1.0), "brow_tint": [0.15, 0.12, 0.10], "brow_flat": [0.07, 0.05, 0.04], "necklace": False, "coat": True,  "backpack": False,  "oni_mask": False, "decimate_body": 0.16, "decimate_cloth": 0.22, "decimate_hair": 0.25},
+    "dimitri_guerra":    {"gender": 1.0, "height": 0.72, "age": 0.50, "muscle": 0.95, "weight": 0.66, "skin": (0.72, 0.54, 0.44, 1.0), "skin_mhmat": "young_caucasian_male.mhmat", "eye_colors": ["brown", "amber"], "hair_asset": "elvs_wavy_bob.mhclo", "hair_tint": [0.38, 0.30, 0.24], "outfit": [("male_casualsuit05.mhclo", "clothes", "Clothes"), ("cortu_cargo_pants.mhclo", "clothes", "Clothes"), ("mindfront_shoes_biker_boots_male.mhclo", "clothes", "Clothes"), ("elvs_wavy_bob.mhclo", "hair", "Hair"), ("eyebrow005.mhclo", "eyebrows", "Eyebrows"), ("eyelashes01.mhclo", "eyelashes", "Eyelashes")], "cloth": (0.10, 0.09, 0.08, 1.0), "cloth_tint": {"male_casualsuit05": [0.38, 0.36, 0.34], "cortu_cargo_pants": [1.30, 0.85, 0.45], "mindfront_shoes_biker_boots_male": [0.30, 0.26, 0.22]}, "inflate": {"cortu_cargo_pants": 0.030}, "hair": (0.08, 0.06, 0.05, 1.0), "brow_tint": [0.15, 0.12, 0.10], "brow_flat": [0.07, 0.05, 0.04], "necklace": False, "coat": True,  "backpack": False,  "oni_mask": False, "decimate_body": 0.16, "decimate_cloth": 0.22, "decimate_hair": 0.25},
     "mamba_black":       {"gender": 1.0, "height": 0.58, "age": 0.35, "muscle": 0.62, "weight": 0.38, "skin": (0.24, 0.15, 0.10, 1.0), "skin_mhmat": "young_african_male.mhmat", "race_dict": {"african": 1.0, "asian": 0.0, "caucasian": 0.0}, "hair_asset": "afro01.mhclo", "hair_tint": [0.35, 0.30, 0.28], "hair_bulge": 0.82, "outfit": [("elvs_crude_t-shirt_male.mhclo", "clothes", "Clothes"), ("cortu_cargo_pants.mhclo", "clothes", "Clothes"), ("mindfront_shoes_biker_boots_male.mhclo", "clothes", "Clothes"), ("afro01.mhclo", "hair", "Hair"), ("eyebrow005.mhclo", "eyebrows", "Eyebrows"), ("eyelashes01.mhclo", "eyelashes", "Eyelashes")], "cloth": (0.10, 0.11, 0.14, 1.0), "cloth_tint": [0.20, 0.20, 0.23], "inflate": {"cortu_cargo_pants": 0.005}, "hair": (0.04, 0.04, 0.05, 1.0), "brow_flat": [0.07, 0.05, 0.04], "coat": True,  "backpack": False,  "oni_mask": False, "decimate_body": 0.16, "decimate_cloth": 0.25},
     "luiz_nero":         {"gender": 1.0, "height": 0.56, "age": 0.50, "muscle": 0.52, "weight": 0.42, "skin": (0.74, 0.58, 0.48, 1.0), "skin_mhmat": "young_caucasian_male.mhmat", "hair_asset": "short01.mhclo", "hair_tint": [0.65, 0.50, 0.38], "outfit": [("male_elegantsuit01.mhclo", "clothes", "Clothes"), ("mindfront_shoes_biker_boots_male.mhclo", "clothes", "Clothes"), ("short01.mhclo", "hair", "Hair"), ("eyebrow005.mhclo", "eyebrows", "Eyebrows"), ("eyelashes01.mhclo", "eyelashes", "Eyelashes")], "cloth": (0.08, 0.09, 0.11, 1.0), "cloth_tint": [0.18, 0.18, 0.20], "hair": (0.16, 0.11, 0.08, 1.0), "brow_flat": [0.07, 0.05, 0.04], "coat": True,  "backpack": False,  "oni_mask": False, "decimate_body": 0.16, "decimate_cloth": 0.18},
     "lucrecia_vasquez":  {"gender": 0.0, "height": 0.48, "age": 0.50, "muscle": 0.40, "weight": 0.34, "skin": (0.70, 0.52, 0.44, 1.0), "skin_mhmat": "young_caucasian_female.mhmat", "hair_asset": "long01.mhclo", "hair_tint": [0.50, 0.32, 0.80], "outfit": [("male_elegantsuit01.mhclo", "clothes", "Clothes"), ("shoes01.mhclo", "clothes", "Clothes"), ("long01.mhclo", "hair", "Hair"), ("eyebrow005.mhclo", "eyebrows", "Eyebrows"), ("eyelashes01.mhclo", "eyelashes", "Eyelashes")], "cloth": (0.08, 0.09, 0.12, 1.0), "cloth_tint": [0.18, 0.18, 0.20], "hair": (0.20, 0.12, 0.30, 1.0), "brow_flat": [0.07, 0.05, 0.04], "coat": True,  "backpack": False, "oni_mask": False, "decimate_body": 0.16, "decimate_cloth": 0.28},
@@ -313,33 +313,59 @@ def try_build_mpfb2_human(name: str, cfg: dict) -> bpy.types.Object | None:
             except Exception as _exc2:
                 print(f"[AVISO CLOTH TINT] {_exc2}")
 
-        # Olhos COM IRIS: material de olho do pack (eyes/materials/<cor>_eye.png, CC0),
-        # aplicado aos slots de olho (nunca sobrancelha/cilios). Decisao do Mestre
-        # 2026-12-18: personagens gerados com iris (o flat escuro anterior zerava o olhar).
-        _eye_color = cfg.get("eye_color", "brown")
-        _eye_mat = None
+        # Olhos COM IRIS: os globos sao ilhas UV no atlas do corpo (sem mesh/material
+        # separado — provado por sondagem 2026-12-18); repintar as ilhas dos globos
+        # no difuso da pele (esclera + iris/pupila por olho). Ilhas medidas no atlas
+        # 2048 dos skins caucasianos (layout UV unico da base): A u.008-.080 = olho
+        # DIREITO do personagem (x<0), B u.082-.153 = ESQUERDO (x>0); v .544-.637;
+        # centros da iris (faces frontais): A(.0502,.5892) B(.1105,.5901).
+        # cfg["eye_colors"] = [direito, esquerdo], nomes em _iris_rgb (default brown/brown).
         try:
-            _eye_png = AssetService.find_asset_absolute_path(f"{_eye_color}_eye.png", asset_subdir="eyes/materials") if AssetService is not None else None
-            if _eye_png:
-                _eye_img = bpy.data.images.load(str(_eye_png))
-                _eye_mat = bpy.data.materials.new(name=f"M_{name}_Eye_{_eye_color}")
-                _eye_mat.use_nodes = True
-                _bsdf = next(n for n in _eye_mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
-                _bsdf.inputs["Roughness"].default_value = 0.25
-                _tex = _eye_mat.node_tree.nodes.new("ShaderNodeTexImage")
-                _tex.image = _eye_img
-                _eye_img.colorspace_settings.name = "sRGB"
-                _eye_mat.node_tree.links.new(_tex.outputs["Color"], _bsdf.inputs["Base Color"])
-        except Exception as _exc_eye:
-            print(f"[AVISO EYE] {_eye_color}: {_exc_eye}")
-            _eye_mat = None
-        if _eye_mat is not None:
-            for _ob in bpy.data.objects:
-                if _ob.type != "MESH":
+            import numpy as _npe
+
+            _iris_rgb = {"brown": (0.32, 0.16, 0.07), "amber": (0.95, 0.55, 0.06), "blue": (0.16, 0.32, 0.58), "deepblue": (0.10, 0.20, 0.45), "green": (0.16, 0.42, 0.24), "grey": (0.36, 0.38, 0.39), "lightblue": (0.48, 0.68, 0.88), "ice": (0.62, 0.78, 0.95)}
+            _eye_cols = cfg.get("eye_colors") or ["brown", "brown"]
+            _islands = [
+                (0.008, 0.080, 0.544, 0.637, (0.0502, 0.5892)),
+                (0.082, 0.153, 0.544, 0.637, (0.1105, 0.5901)),
+            ]
+            _body_ob = basemesh
+            for _mat in _body_ob.data.materials:
+                if _mat is None or not _mat.node_tree:
                     continue
-                for _idx, _mat in enumerate(_ob.data.materials):
-                    if _mat is not None and "eye" in _mat.name.lower() and "brow" not in _mat.name.lower() and "lash" not in _mat.name.lower():
-                        _ob.data.materials[_idx] = _eye_mat
+                _src_nodes = [n for n in _mat.node_tree.nodes if n.type == "TEX_IMAGE" and n.image is not None and n.image.colorspace_settings.name == "sRGB"]
+                if not _src_nodes:
+                    continue
+                _node = _src_nodes[0]
+                _src = _node.image
+                _w, _h = _src.size
+                _arr = _npe.empty(len(_src.pixels), dtype=_npe.float32)
+                _src.pixels.foreach_get(_arr)
+                _arr = _arr.reshape(_h, _w, 4)
+                for _idx, (_u0, _u1, _v0, _v1, (_cu, _cv)) in enumerate(_islands):
+                    _x0, _x1 = int(_u0 * _w), int(_u1 * _w)
+                    _y0, _y1 = int(_v0 * _h), int(_v1 * _h)
+                    _sub = _arr[_y0:_y1, _x0:_x1]
+                    _red = (_sub[:, :, 0] > 0.65) & (_sub[:, :, 1] < 0.25) & (_sub[:, :, 2] < 0.25)
+                    _sub[_red] = (0.88, 0.86, 0.80, 1.0)
+                    _yy, _xx = _npe.mgrid[_y0:_y1, _x0:_x1]
+                    _dx = (_xx - _cu * _w) / (0.022 * _w)
+                    _dy = (_yy - _cv * _h) / (0.027 * _h)
+                    _d2 = _dx * _dx + _dy * _dy
+                    _iris = _iris_rgb.get(str(_eye_cols[_idx]), _iris_rgb["brown"])
+                    _sub[_d2 <= 1.0] = (*_iris, 1.0)
+                    _sub[_d2 <= 0.10] = (0.02, 0.02, 0.02, 1.0)
+                    _arr[_y0:_y1, _x0:_x1] = _sub
+                _new = bpy.data.images.new("BodyIris", _w, _h, alpha=True)
+                _new.pixels.foreach_set(_arr.ravel())
+                _new.filepath_raw = os.path.join(os.path.dirname(bpy.path.abspath(_src.filepath)), f"{name}_body_iris.png")
+                _new.file_format = "PNG"
+                _new.save()
+                _node.image = _new
+                print(f"[IRIS] {_eye_cols} aplicado no difuso de {name}")
+                break
+        except Exception as _exc_eye:
+            print(f"[AVISO EYE] {_exc_eye}")
         _brow_tint = cfg.get("brow_tint")
         if _brow_tint:
             try:
