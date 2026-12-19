@@ -21,9 +21,11 @@ uniform float specular_intensity : hint_range(0.0, 1.0) = 0.15;
 uniform float hatch_strength : hint_range(0.0, 1.0) = 0.40;
 uniform float hatch_scale : hint_range(0.5, 4.0) = 1.2;
 uniform float hatch_width : hint_range(0.05, 0.4) = 0.18;
+uniform float eye_readability : hint_range(0.0, 1.0) = 1.0;
 
 varying vec2 hatch_fc;
 varying float hatch_depth;
+varying float eye_mask_v;
 
 void vertex() {
     vec4 clip_pos = PROJECTION_MATRIX * MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
@@ -34,6 +36,15 @@ void vertex() {
 void fragment() {
     vec4 tex_color = texture(albedo_texture, UV) * albedo_tint;
     ALBEDO = tex_color.rgb;
+
+    // Ilhas dos globos no atlas do corpo (layout UV unico da base MPFB):
+    // u .008-.153, v Godot .359-.460 (Blender v .544-.637). Ali a rampa/hachura
+    // do noir esmagam a iris (albedo escuro x sombra = preto); a mascara levanta
+    // a rampa e zera a tinta so nos olhos (legibilidade da iris sob toon).
+    float eye_u = smoothstep(0.004, 0.010, UV.x) * (1.0 - smoothstep(0.151, 0.157, UV.x));
+    float eye_v = smoothstep(0.359, 0.365, UV.y) * (1.0 - smoothstep(0.454, 0.460, UV.y));
+    eye_mask_v = eye_u * eye_v * eye_readability;
+    ALBEDO = mix(ALBEDO, pow(ALBEDO, vec3(0.38)), eye_mask_v);
 
 
 
@@ -53,6 +64,8 @@ void light() {
         shadow_threshold + shadow_smoothness,
         NdotL * ATTENUATION
     );
+    float eye_boost = eye_mask_v;
+    light_ramp = mix(light_ramp, max(light_ramp, 0.85), eye_boost);
 
     // Hachura direcional (1 diagonal principal; cruz esparsa so no nucleo da sombra),
     // com AA por fwidth e fade por distancia p/ nao virar grade/moire sobre a pele.
@@ -67,9 +80,10 @@ void light() {
     float shadow_mask = 1.0 - smoothstep(0.05, 0.40, light_ramp);
     float deep_mask = 1.0 - smoothstep(0.0, 0.18, light_ramp);
     float dist_fade = 1.0 - smoothstep(4.0, 9.0, hatch_depth);
-    float ink_hatch = clamp(hatch_primary * shadow_mask + hatch_cross * deep_mask * 0.55, 0.0, 1.0) * dist_fade;
+    float ink_hatch = clamp(hatch_primary * shadow_mask + hatch_cross * deep_mask * 0.55, 0.0, 1.0) * dist_fade * (1.0 - eye_boost);
 
     vec3 shaded_base = shadow_color.rgb * ALBEDO * (1.0 - ink_hatch * hatch_strength);
+    shaded_base = mix(shaded_base, ALBEDO * 0.9, eye_boost);
     vec3 diffuse = mix(shaded_base, ALBEDO * LIGHT_COLOR, light_ramp);
     DIFFUSE_LIGHT += diffuse;
 
