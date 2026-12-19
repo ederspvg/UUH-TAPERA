@@ -44,7 +44,7 @@ void fragment() {
 
     // Mascara dos olhos vem do vertex (eye_mask_v); aqui so o levantamento do
     // albedo (iris escura x sombra = preto no toon; pow sobe a luminancia da ilha).
-    ALBEDO = mix(ALBEDO, pow(ALBEDO, vec3(0.38)), eye_mask_v);
+    ALBEDO = mix(ALBEDO, ALBEDO * (1.0 + 2.0 * (1.0 - ALBEDO)), eye_mask_v);
 
 
 

@@ -1549,7 +1549,7 @@ def try_build_mpfb2_human(name: str, cfg: dict) -> bpy.types.Object | None:
                                     _theta = _npe.arccos(_cosang)
                                     _sinth = _npe.sin(_theta)
                                     _sinth[_sinth < 1e-4] = 1e-4
-                                    _rad = _npe.tan(_theta) / _tan27 * _disc_r * 0.85
+                                    _rad = _npe.tan(_theta) / _tan27 * _disc_r * 1.26
                                     _rad = _npe.minimum(_rad, 235.0)
                                     _du = (_px * _ua_np[0] + _py * _ua_np[1] + _pz * _ua_np[2]) / _len / _sinth * _rad
                                     _dv = (_px * _va_np[0] + _py * _va_np[1] + _pz * _va_np[2]) / _len / _sinth * _rad
