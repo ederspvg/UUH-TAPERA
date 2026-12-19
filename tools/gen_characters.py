@@ -16,7 +16,7 @@ from mathutils import Euler, Vector
 
 HUMAN_PRESETS = {
     "clara_lopez":       {"gender": 0.0, "height": 0.44, "age": 0.40, "muscle": 0.48, "weight": 0.30, "skin": (0.76, 0.58, 0.48, 1.0), "skin_mhmat": "young_caucasian_female.mhmat", "hair_asset": "elvs_short_side_do.mhclo", "hair_tint": [0.95, 0.22, 0.32], "outfit": [("female_casualsuit01.mhclo", "clothes", "Clothes"), ("shoes01.mhclo", "clothes", "Clothes"), ("elvs_short_side_do.mhclo", "hair", "Hair"), ("eyebrow005.mhclo", "eyebrows", "Eyebrows"), ("eyelashes01.mhclo", "eyelashes", "Eyelashes")], "cloth": (0.10, 0.09, 0.14, 1.0), "cloth_tint": [0.42, 0.40, 0.44], "hair": (0.28, 0.07, 0.10, 1.0), "hair_flat": [0.32, 0.03, 0.045], "brow_flat": [0.16, 0.07, 0.07], "coat": True,  "backpack": False,  "oni_mask": False, "decimate_body": 0.16, "decimate_cloth": 0.28, "decimate_hair": 0.045},
-    "dimitri_guerra":    {"gender": 1.0, "height": 0.72, "age": 0.50, "muscle": 0.95, "weight": 0.66, "skin": (0.72, 0.54, 0.44, 1.0), "skin_mhmat": "young_caucasian_male.mhmat", "eye_colors": ["brown", "amber"], "hair_asset": "elvs_wavy_bob.mhclo", "hair_tint": [0.38, 0.30, 0.24], "hair_shift": [0.0, 0.035, 0.018], "outfit": [("male_casualsuit05.mhclo", "clothes", "Clothes"), ("cortu_cargo_pants.mhclo", "clothes", "Clothes"), ("mindfront_shoes_biker_boots_male.mhclo", "clothes", "Clothes"), ("elvs_wavy_bob.mhclo", "hair", "Hair"), ("eyebrow005.mhclo", "eyebrows", "Eyebrows"), ("eyelashes01.mhclo", "eyelashes", "Eyelashes")], "cloth": (0.10, 0.09, 0.08, 1.0), "cloth_tint": {"male_casualsuit05": [0.38, 0.36, 0.34], "cortu_cargo_pants": [1.30, 0.85, 0.45], "mindfront_shoes_biker_boots_male": [0.30, 0.26, 0.22]}, "inflate": {"cortu_cargo_pants": 0.030}, "hair": (0.08, 0.06, 0.05, 1.0), "brow_tint": [0.15, 0.12, 0.10], "brow_flat": [0.07, 0.05, 0.04], "necklace": False, "coat": True,  "backpack": False,  "oni_mask": False, "decimate_body": 0.16, "decimate_cloth": 0.22, "decimate_hair": 0.25},
+    "dimitri_guerra":    {"gender": 1.0, "height": 0.72, "age": 0.50, "muscle": 0.95, "weight": 0.66, "skin": (0.72, 0.54, 0.44, 1.0), "skin_mhmat": "young_caucasian_male.mhmat", "eye_colors": ["brown", "amber"], "hair_asset": "elvs_wavy_bob.mhclo", "hair_tint": [0.38, 0.30, 0.24], "hair_shift": [0.0, 0.035, 0.018], "outfit": [("male_casualsuit05.mhclo", "clothes", "Clothes"), ("cortu_cargo_pants.mhclo", "clothes", "Clothes"), ("mindfront_shoes_biker_boots_male.mhclo", "clothes", "Clothes"), ("elvs_wavy_bob.mhclo", "hair", "Hair"), ("eyebrow005.mhclo", "eyebrows", "Eyebrows")], "cloth": (0.10, 0.09, 0.08, 1.0), "cloth_tint": {"male_casualsuit05": [0.38, 0.36, 0.34], "cortu_cargo_pants": [1.30, 0.85, 0.45], "mindfront_shoes_biker_boots_male": [0.30, 0.26, 0.22]}, "inflate": {"cortu_cargo_pants": 0.030}, "hair": (0.08, 0.06, 0.05, 1.0), "brow_tint": [0.15, 0.12, 0.10], "brow_flat": [0.07, 0.05, 0.04], "necklace": False, "coat": True,  "backpack": False,  "oni_mask": False, "decimate_body": 0.16, "decimate_cloth": 0.22, "decimate_hair": 0.25},
     "mamba_black":       {"gender": 1.0, "height": 0.58, "age": 0.35, "muscle": 0.62, "weight": 0.38, "skin": (0.24, 0.15, 0.10, 1.0), "skin_mhmat": "young_african_male.mhmat", "race_dict": {"african": 1.0, "asian": 0.0, "caucasian": 0.0}, "hair_asset": "afro01.mhclo", "hair_tint": [0.35, 0.30, 0.28], "hair_bulge": 0.82, "outfit": [("elvs_crude_t-shirt_male.mhclo", "clothes", "Clothes"), ("cortu_cargo_pants.mhclo", "clothes", "Clothes"), ("mindfront_shoes_biker_boots_male.mhclo", "clothes", "Clothes"), ("afro01.mhclo", "hair", "Hair"), ("eyebrow005.mhclo", "eyebrows", "Eyebrows"), ("eyelashes01.mhclo", "eyelashes", "Eyelashes")], "cloth": (0.10, 0.11, 0.14, 1.0), "cloth_tint": [0.20, 0.20, 0.23], "inflate": {"cortu_cargo_pants": 0.005}, "hair": (0.04, 0.04, 0.05, 1.0), "brow_flat": [0.07, 0.05, 0.04], "coat": True,  "backpack": False,  "oni_mask": False, "decimate_body": 0.16, "decimate_cloth": 0.25},
     "luiz_nero":         {"gender": 1.0, "height": 0.56, "age": 0.50, "muscle": 0.52, "weight": 0.42, "skin": (0.74, 0.58, 0.48, 1.0), "skin_mhmat": "young_caucasian_male.mhmat", "hair_asset": "short01.mhclo", "hair_tint": [0.65, 0.50, 0.38], "outfit": [("male_elegantsuit01.mhclo", "clothes", "Clothes"), ("mindfront_shoes_biker_boots_male.mhclo", "clothes", "Clothes"), ("short01.mhclo", "hair", "Hair"), ("eyebrow005.mhclo", "eyebrows", "Eyebrows"), ("eyelashes01.mhclo", "eyelashes", "Eyelashes")], "cloth": (0.08, 0.09, 0.11, 1.0), "cloth_tint": [0.18, 0.18, 0.20], "hair": (0.16, 0.11, 0.08, 1.0), "brow_flat": [0.07, 0.05, 0.04], "coat": True,  "backpack": False,  "oni_mask": False, "decimate_body": 0.16, "decimate_cloth": 0.18},
     "lucrecia_vasquez":  {"gender": 0.0, "height": 0.48, "age": 0.50, "muscle": 0.40, "weight": 0.34, "skin": (0.70, 0.52, 0.44, 1.0), "skin_mhmat": "young_caucasian_female.mhmat", "hair_asset": "long01.mhclo", "hair_tint": [0.50, 0.32, 0.80], "outfit": [("male_elegantsuit01.mhclo", "clothes", "Clothes"), ("shoes01.mhclo", "clothes", "Clothes"), ("long01.mhclo", "hair", "Hair"), ("eyebrow005.mhclo", "eyebrows", "Eyebrows"), ("eyelashes01.mhclo", "eyelashes", "Eyelashes")], "cloth": (0.08, 0.09, 0.12, 1.0), "cloth_tint": [0.18, 0.18, 0.20], "hair": (0.20, 0.12, 0.30, 1.0), "brow_flat": [0.07, 0.05, 0.04], "coat": True,  "backpack": False, "oni_mask": False, "decimate_body": 0.16, "decimate_cloth": 0.28},
@@ -236,6 +236,19 @@ def try_build_mpfb2_human(name: str, cfg: dict) -> bpy.types.Object | None:
                         HumanService.add_mhclo_asset(_pth, basemesh, asset_type=_atype, subdiv_levels=1, material_type="MAKESKIN")
                 except Exception as _exc:
                     print(f"[AVISO ROUPA] {_frag}: {_exc}")
+
+        # Globos separados do pack de olhos (malha propria, UV de textura de olho):
+        # criados aqui (ponto do fluxo em que o refit aceita) e vestidos apos a
+        # repintura do atlas, removendo os globos fundidos do corpo.
+        _eye_ob = None
+        try:
+            _eye_mesh_p = AssetService.find_asset_absolute_path("low-poly.mhclo", asset_subdir="eyes/low-poly") if AssetService is not None else None
+            if _eye_mesh_p:
+                _eye_ob = HumanService.add_mhclo_asset(_eye_mesh_p, basemesh, asset_type="Eyes", subdiv_levels=1, material_type="MAKESKIN")
+                print(f"[EYE-OBJ] globos separados: {_eye_ob.name if _eye_ob else None}")
+        except Exception as _exc_eyeob:
+            print(f"[AVISO EYE-OBJ] {_exc_eyeob}")
+            _eye_ob = None
 
         # Tingimento do cabelo sobre a textura do asset (preserva luzes; Spike 01.0/S0.3)
         _tint = cfg.get("hair_tint")
@@ -468,6 +481,81 @@ def try_build_mpfb2_human(name: str, cfg: dict) -> bpy.types.Object | None:
                 break
         except Exception as _exc_eye:
             print(f"[AVISO EYE] {_exc_eye}")
+        # Vestir os globos separados: remover os globos fundidos (faces das ilhas
+        # no corpo) e aplicar a textura heterocromica composta do pack
+        # (disco esquerdo da textura = olho direito do personagem; direito = esquerdo).
+        if _eye_ob is not None:
+            try:
+                import numpy as _npg
+
+                _bm3 = bmesh.new()
+                _bm3.from_mesh(basemesh.data)
+                _uvl3 = _bm3.loops.layers.uv.active
+                _del3 = []
+                for _f3 in _bm3.faces:
+                    _uvs3 = [l[_uvl3].uv for l in _f3.loops]
+                    _uc3 = sum(_u.x for _u in _uvs3) / len(_uvs3)
+                    _vc3 = sum(_u.y for _u in _uvs3) / len(_uvs3)
+                    if (0.008 <= _uc3 <= 0.080 and 0.544 <= _vc3 <= 0.637) or (0.082 <= _uc3 <= 0.153 and 0.544 <= _vc3 <= 0.637):
+                        _del3.append(_f3)
+                bmesh.ops.delete(_bm3, geom=_del3, context="FACES_ONLY")
+                _bm3.to_mesh(basemesh.data)
+                _bm3.free()
+                _repo_eye_tex = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "textures", "eyes", "hetero_brown_amber.png")
+                _skip_recolor3 = os.path.isfile(_repo_eye_tex) and str(_eye_cols[1]) == "amber"
+                if _skip_recolor3:
+                    _texp3 = _repo_eye_tex
+                else:
+                    _texp3 = AssetService.find_asset_absolute_path("wojackowl_brown_eyes_toon/brown_eye_toon.png", asset_subdir="eyes/materials") if AssetService is not None else None
+                if _texp3:
+                    _timg3 = bpy.data.images.load(str(_texp3), check_existing=False)
+                    _timg3.update()
+                    _tw3, _th3 = _timg3.size
+                    _tarr3 = _npg.empty(len(_timg3.pixels), dtype=_npg.float32)
+                    _timg3.pixels.foreach_get(_tarr3)
+                    _tarr3 = _tarr3.reshape(_th3, _tw3, 4).copy()
+                    if str(_eye_cols[1]) == "amber" and not _skip_recolor3:
+                        _ty3, _tx3 = _npg.mgrid[0:_th3, 0:_tw3]
+                        _dcx3, _dcy3 = 718.0, float(_th3 - 1 - 304)
+                        _td23 = (_tx3 - _dcx3) ** 2 + (_ty3 - _dcy3) ** 2
+                        _lum3 = _tarr3[:, :, 0] * 0.2126 + _tarr3[:, :, 1] * 0.7152 + _tarr3[:, :, 2] * 0.0722
+                        _imask3 = (_td23 <= 150.0 ** 2) & (_lum3 > 0.04)
+                        _tarr3[_imask3, 0] = 0.80
+                        _tarr3[_imask3, 1] = 0.35
+                        _tarr3[_imask3, 2] = 0.02
+                    _new3 = bpy.data.images.new("EyeHetero", _tw3, _th3, alpha=True)
+                    _new3.pixels.foreach_set(_tarr3.ravel())
+                    _new3.filepath_raw = os.path.join(os.path.dirname(str(_texp3)), f"{name}_eyes_hetero.png")
+                    _new3.file_format = "PNG"
+                    _new3.save()
+                    _emat3 = bpy.data.materials.new(name=f"M_{name}_EyesHetero")
+                    _emat3.use_nodes = True
+                    _bsdf3 = next(n for n in _emat3.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+                    _bsdf3.inputs["Roughness"].default_value = 0.25
+                    _tex3 = _emat3.node_tree.nodes.new("ShaderNodeTexImage")
+                    _tex3.image = _new3
+                    _emat3.node_tree.links.new(_tex3.outputs["Color"], _bsdf3.inputs["Base Color"])
+                    _eye_ob.data.materials.clear()
+                    _eye_ob.data.materials.append(_emat3)
+                    # Pitch do olhar: o polo da malha de olho aponta para cima/frente;
+                    # rotacionar cada globo em torno do proprio centro p/ olhar reto.
+                    _pitch = 0.35
+                    _cos_p, _sin_p = _math_eye.cos(_pitch), _math_eye.sin(_pitch)
+                    for _side in (-1.0, 1.0):
+                        _vs = [v for v in _eye_ob.data.vertices if v.co.x * _side > 0]
+                        if not _vs:
+                            continue
+                        _px0 = sum(v.co.x for v in _vs) / len(_vs)
+                        _py0 = sum(v.co.y for v in _vs) / len(_vs)
+                        _pz0 = sum(v.co.z for v in _vs) / len(_vs)
+                        for _v in _vs:
+                            _dy, _dz = _v.co.y - _py0, _v.co.z - _pz0
+                            _v.co.y = _py0 + _dy * _cos_p - _dz * _sin_p
+                            _v.co.z = _pz0 + _dy * _sin_p + _dz * _cos_p
+                    print("[EYE-PITCH] globos rotacionados +0,35 rad no X por centro")
+                    print(f"[EYE-HETERO] globos vestidos, {_eye_cols} faces removidas={len(_del3)}")
+            except Exception as _exc_eh:
+                print(f"[AVISO EYE-HETERO] {_exc_eh}")
         _brow_tint = cfg.get("brow_tint")
         if _brow_tint:
             try:
