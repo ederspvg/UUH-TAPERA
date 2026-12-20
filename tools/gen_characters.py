@@ -16,7 +16,7 @@ from mathutils import Euler, Vector
 
 HUMAN_PRESETS = {
     "clara_lopez":       {"gender": 0.0, "height": 0.44, "age": 0.40, "muscle": 0.48, "weight": 0.30, "skin": (0.76, 0.58, 0.48, 1.0), "skin_mhmat": "young_caucasian_female.mhmat", "eye_colors": ["violet", "violet"], "hair_asset": "elvs_short_side_do.mhclo", "hair_tint": [0.95, 0.22, 0.32], "outfit": [("toigo_bodice-style_top.mhclo", "clothes", "Clothes"), ("elvs_pleated_plaid_mini_skirt.mhclo", "clothes", "Clothes"), ("punkduck_female_tight_jeans.mhclo", "clothes", "Clothes"), ("scailman_gogo_platform_boots.mhclo", "clothes", "Clothes"), ("v0rt3x_armsleeves_black_fishnet_medium.mhclo", "clothes", "Clothes"), ("punkduck_spike_collar.mhclo", "clothes", "Clothes"), ("elvs_goth_statement_necklace1.mhclo", "clothes", "Clothes"), ("elvs_short_side_do.mhclo", "hair", "Hair"), ("eyebrow005.mhclo", "eyebrows", "Eyebrows")], "cloth": (0.10, 0.09, 0.14, 1.0), "cloth_tint": {"toigo_bodice-style_top": [0.55, 0.55, 0.60], "elvs_pleated_plaid_mini_skirt": [0.16, 0.16, 0.20], "punkduck_female_tight_jeans": [1.25, 0.45, 0.85], "scailman_gogo_platform_boots": [0.22, 0.22, 0.25], "v0rt3x_armsleeves_black_fishnet_medium": [0.50, 0.50, 0.55], "punkduck_spike_collar": [0.70, 0.70, 0.75], "elvs_goth_statement_necklace1": [0.45, 0.45, 0.50]}, "inflate": {"elvs_pleated_plaid_mini_skirt": 0.012}, "hair": (0.28, 0.07, 0.10, 1.0), "hair_flat": [0.32, 0.03, 0.045], "brow_flat": [0.16, 0.07, 0.07], "coat": True,  "backpack": False,  "oni_mask": False, "decimate_body": 0.09, "decimate_cloth": 0.045, "decimate_hair": 0.028},
-    "dimitri_guerra":    {"gender": 1.0, "height": 0.72, "age": 0.50, "muscle": 0.95, "weight": 0.66, "skin": (0.72, 0.54, 0.44, 1.0), "skin_mhmat": "young_caucasian_male_stubble.mhmat", "eye_colors": ["brown", "amber"], "hair_asset": "culturalibre_hair_05.mhclo", "hair_tint": [0.38, 0.30, 0.24], "hair_shift": [0.0, 0.015, 0.008], "outfit": [("elvs_crude_t-shirt_male.mhclo", "clothes", "Clothes"), ("mindfront_tactical_vest_male.mhclo", "clothes", "Clothes"), ("punkduck_male_classic_jeans.mhclo", "clothes", "Clothes"), ("mindfront_shoes_biker_boots_male.mhclo", "clothes", "Clothes"), ("toigo_gloves_long.mhclo", "clothes", "Clothes"), ("culturalibre_hair_05.mhclo", "hair", "Hair"), ("eyebrow009.mhclo", "eyebrows", "Eyebrows")], "cloth": (0.10, 0.09, 0.08, 1.0), "cloth_tint": {"elvs_crude_t-shirt_male": [1.05, 1.03, 1.0], "mindfront_tactical_vest_male": [0.55, 0.60, 0.45], "punkduck_male_classic_jeans": [0.55, 0.58, 0.62], "mindfront_shoes_biker_boots_male": [0.30, 0.26, 0.22], "toigo_gloves_long": [2.9, 2.4, 1.75]}, "inflate": {"mindfront_tactical_vest_male": 0.012, "punkduck_male_classic_jeans": 0.006}, "hair": (0.08, 0.06, 0.05, 1.0), "brow_tint": [0.15, 0.12, 0.10], "brow_flat": [0.07, 0.05, 0.04], "necklace": False, "coat": True,  "backpack": False,  "oni_mask": False, "decimate_body": 0.16, "decimate_cloth": 0.07, "decimate_hair": 0.4},
+    "dimitri_guerra":    {"gender": 1.0, "height": 0.667, "age": 0.50, "muscle": 0.84, "weight": 0.275, "proportions": 0.522, "targets": [["measure-shoulder-dist-incr", 0.762], ["torso-scale-horiz-incr", 0.756], ["torso-scale-depth-incr", 0.756], ["measure-waist-circ-decr", 0.343], ["hip-scale-horiz-decr", 0.286], ["buttocks-volume-incr", 0.289], ["measure-upperarm-length-incr", 0.16], ["measure-lowerarm-length-incr", 0.16], ["l-upperarm-scale-depth-incr", 0.756], ["r-upperarm-scale-depth-incr", 0.756], ["l-lowerarm-scale-depth-incr", 0.756], ["r-lowerarm-scale-depth-incr", 0.756], ["l-upperleg-scale-depth-incr", 0.711], ["r-upperleg-scale-depth-incr", 0.711], ["l-lowerleg-scale-depth-incr", 0.711], ["r-lowerleg-scale-depth-incr", 0.711], ["l-hand-scale-incr", 0.073], ["r-hand-scale-incr", 0.073], ["l-foot-scale-incr", 0.04], ["r-foot-scale-incr", 0.04], ["neck-scale-vert-incr", 0.057], ["neck-scale-horiz-incr", 0.3], ["neck-scale-depth-incr", 0.3], ["head-scale-decr", 0.045], ["head-scale-horiz-incr", 0.057], ["head-rectangular", 0.68], ["l-cheek-bones-incr", 0.72], ["r-cheek-bones-incr", 0.72], ["l-cheek-inner-decr", 0.65], ["r-cheek-inner-decr", 0.65], ["forehead-trans-forward", 0.72], ["l-eye-scale-decr", 0.171], ["r-eye-scale-decr", 0.171], ["nose-scale-vert-incr", 0.437], ["nose-scale-horiz-incr", 0.104], ["mouth-scale-horiz-incr", 0.4], ["mouth-upperlip-volume-decr", 0.133], ["mouth-lowerlip-volume-decr", 0.133], ["l-ear-scale-incr", 0.164], ["r-ear-scale-incr", 0.164], ["l-ear-shape-pointed", 0.4], ["r-ear-shape-pointed", 0.4]], "skin": (0.847, 0.663, 0.533, 1.0), "skin_mhmat": "young_caucasian_male.mhmat", "eye_colors": ["brown", "amber"], "hair_asset": "curly2.mhclo", "hair_tint": [5.1, 5.2, 5.3], "hair_bulge": 0.60, "outfit": [("mens_trench_coat_elv1.mhclo", "clothes", "Clothes"), ("elvs_crude_t-shirt_male.mhclo", "clothes", "Clothes"), ("mens_trouser_f_elv_chr.mhclo", "clothes", "Clothes"), ("boots_ankle_male.mhclo", "clothes", "Clothes"), ("faun_beard.mhclo", "clothes", "Clothes"), ("curly2.mhclo", "hair", "Hair"), ("eyebrow009.mhclo", "eyebrows", "Eyebrows")], "cloth": (0.10, 0.09, 0.08, 1.0), "cloth_tint": {"elvs_crude_t-shirt_male": [1.40, 1.40, 1.40], "mens_trouser_f_elv_chr": [0.82, 0.885, 0.972], "boots_ankle_male": [0.901, 0.691, 0.58], "mens_trench_coat_elv1": [0.147, 0.25, 0.459], "faun_beard": [1.0, 1.0, 1.0]}, "inflate": {}, "hair": (0.08, 0.06, 0.05, 1.0), "beard_flat": [0.20, 0.20, 0.21], "brow_tint": [0.15, 0.12, 0.10], "brow_flat": [0.07, 0.05, 0.04], "necklace": False, "coat": True,  "backpack": False,  "oni_mask": False, "decimate_body": 0.16, "decimate_cloth": 0.35, "decimate_hair": 0.5},
     "mamba_black":       {"gender": 1.0, "height": 0.58, "age": 0.35, "muscle": 0.62, "weight": 0.38, "skin": (0.24, 0.15, 0.10, 1.0), "skin_mhmat": "young_african_male.mhmat", "race_dict": {"african": 1.0, "asian": 0.0, "caucasian": 0.0}, "hair_asset": "afro01.mhclo", "hair_tint": [0.35, 0.30, 0.28], "hair_bulge": 0.82, "outfit": [("elvs_crude_t-shirt_male.mhclo", "clothes", "Clothes"), ("cortu_cargo_pants.mhclo", "clothes", "Clothes"), ("mindfront_shoes_biker_boots_male.mhclo", "clothes", "Clothes"), ("afro01.mhclo", "hair", "Hair"), ("eyebrow005.mhclo", "eyebrows", "Eyebrows"), ("eyelashes01.mhclo", "eyelashes", "Eyelashes")], "cloth": (0.10, 0.11, 0.14, 1.0), "cloth_tint": [0.20, 0.20, 0.23], "inflate": {"cortu_cargo_pants": 0.005}, "hair": (0.04, 0.04, 0.05, 1.0), "brow_flat": [0.07, 0.05, 0.04], "coat": True,  "backpack": False,  "oni_mask": False, "decimate_body": 0.16, "decimate_cloth": 0.25},
     "luiz_nero":         {"gender": 1.0, "height": 0.56, "age": 0.50, "muscle": 0.52, "weight": 0.42, "skin": (0.74, 0.58, 0.48, 1.0), "skin_mhmat": "young_caucasian_male.mhmat", "hair_asset": "short01.mhclo", "hair_tint": [0.65, 0.50, 0.38], "outfit": [("male_elegantsuit01.mhclo", "clothes", "Clothes"), ("mindfront_shoes_biker_boots_male.mhclo", "clothes", "Clothes"), ("short01.mhclo", "hair", "Hair"), ("eyebrow005.mhclo", "eyebrows", "Eyebrows"), ("eyelashes01.mhclo", "eyelashes", "Eyelashes")], "cloth": (0.08, 0.09, 0.11, 1.0), "cloth_tint": [0.18, 0.18, 0.20], "hair": (0.16, 0.11, 0.08, 1.0), "brow_flat": [0.07, 0.05, 0.04], "coat": True,  "backpack": False,  "oni_mask": False, "decimate_body": 0.16, "decimate_cloth": 0.18},
     "lucrecia_vasquez":  {"gender": 0.0, "height": 0.48, "age": 0.50, "muscle": 0.40, "weight": 0.34, "skin": (0.70, 0.52, 0.44, 1.0), "skin_mhmat": "young_caucasian_female.mhmat", "hair_asset": "long01.mhclo", "hair_tint": [0.50, 0.32, 0.80], "outfit": [("male_elegantsuit01.mhclo", "clothes", "Clothes"), ("shoes01.mhclo", "clothes", "Clothes"), ("long01.mhclo", "hair", "Hair"), ("eyebrow005.mhclo", "eyebrows", "Eyebrows"), ("eyelashes01.mhclo", "eyelashes", "Eyelashes")], "cloth": (0.08, 0.09, 0.12, 1.0), "cloth_tint": [0.18, 0.18, 0.20], "hair": (0.20, 0.12, 0.30, 1.0), "brow_flat": [0.07, 0.05, 0.04], "coat": True,  "backpack": False, "oni_mask": False, "decimate_body": 0.16, "decimate_cloth": 0.28},
@@ -203,12 +203,25 @@ def try_build_mpfb2_human(name: str, cfg: dict) -> bpy.types.Object | None:
             "muscle": cfg["muscle"],
             "weight": cfg["weight"],
             "height": cfg["height"],
-            "proportions": 0.50,
+            "proportions": cfg.get("proportions", 0.50),
         })
         macro["race"] = cfg.get("race_dict", {"african": 0.0, "asian": 0.0, "caucasian": 1.0})
         # detailed_helpers/extra_vertex_groups=True SAO OBRIGATORIOS: False exclui os grupos joint-*
         # e o rig cai nas posicoes-padrao pequenas do JSON (pivos a ~0.35x -> toda rotacao estica; Spike 01.0).
         basemesh = HumanService.create_human(mask_helpers=True, detailed_helpers=True, extra_vertex_groups=True, scale=0.1, macro_detail_dict=macro)
+        # Targets extras da ficha (Studio): carrega shape keys e aplica valores; loga o que entrou.
+        _targets = cfg.get("targets") or []
+        if _targets and TargetService is not None:
+            try:
+                TargetService.bulk_load_targets(basemesh, [{"target": _t[0], "value": float(_t[1])} for _t in _targets])
+                _loaded = {kb.name for kb in basemesh.data.shape_keys.key_blocks} if basemesh.data.shape_keys else set()
+                _applied = [str(_t[0]) for _t in _targets if any(str(_t[0]).split("/")[-1].lower() in _k.lower() for _k in _loaded)]
+                print(f"[TARGETS] aplicados {len(_applied)}/{len(_targets)}: {_applied}")
+                _missing = [str(_t[0]) for _t in _targets if str(_t[0]) not in _applied]
+                if _missing:
+                    print(f"[TARGETS] NAO resolvidos: {_missing}")
+            except Exception as _exc_t:
+                print(f"[AVISO TARGETS] {_exc_t}")
         arm_obj = HumanService.add_builtin_rig(basemesh, "game_engine", import_weights=True)
 
         # Roupas/cabelo dos asset packs (CC0/CC-BY) — Spike 01.0/S0.2 provou a API:
@@ -687,6 +700,8 @@ def try_build_mpfb2_human(name: str, cfg: dict) -> bpy.types.Object | None:
             if "eyebrow" in _lower or "eyelashes" in _lower or "low-poly" in _lower:
                 continue  # Spike S0.3: decimar malhas finas afunda sobrancelha na cabeca; globos (86 faces) viram piramide e distorcem a iris
             _is_hair = ("hair" in _lower) or (_hair_frag and _hair_frag in _lower)
+            if not _is_hair and len(_ob.data.polygons) > 4000 and float(cfg.get("decimate_cloth", 0.35)) > 0.5:
+                continue  # pecas densas hm08 (ex.: trench): decimacao agressiva colapsa a malha fina; moderada (<=0.5) e segura
             if _is_hair and not cfg.get("decimate_hair"):
                 continue  # Spike S0.3: idem cabelo, salvo preset com decimate_hair explicito
             try:
@@ -790,6 +805,24 @@ def try_build_mpfb2_human(name: str, cfg: dict) -> bpy.types.Object | None:
                         pass
                 _bsdf.inputs["Roughness"].default_value = 0.85
                 _ob.data.materials[_idx] = _new_mat
+
+        # Barba com cor flat no mesmo tom do cabelo (apos canonizar: o diffuse quase preto satura o tint)
+        _beard_flat = cfg.get("beard_flat")
+        if _beard_flat is not None:
+            for _ob in bpy.data.objects:
+                if "beard" not in _ob.name.lower():
+                    continue
+                for _mat in _ob.data.materials:
+                    if _mat is None or not _mat.node_tree:
+                        continue
+                    for _node in _mat.node_tree.nodes:
+                        if _node.type == "BSDF_PRINCIPLED":
+                            _inp = _node.inputs.get("Base Color")
+                            if _inp is not None:
+                                for _link in list(_mat.node_tree.links):
+                                    if _link.to_socket == _inp:
+                                        _mat.node_tree.links.remove(_link)
+                                _inp.default_value = (*_beard_flat, 1.0)
 
         attach_accessories(arm_obj, cfg, is_mpfb=True)
         print(f"[MPFB2 NOIR OK] {name} ({len(basemesh.data.polygons)} polys)")
