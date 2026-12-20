@@ -1108,7 +1108,7 @@ from mathutils import Euler, Vector
 
 
 HUMAN_PRESETS = {
-    "clara_lopez":       {"gender": 0.0, "height": 0.44, "age": 0.40, "muscle": 0.48, "weight": 0.30, "skin": (0.76, 0.58, 0.48, 1.0), "skin_mhmat": "young_caucasian_female.mhmat", "hair_asset": "elvs_short_side_do.mhclo", "hair_tint": [0.95, 0.22, 0.32], "outfit": [("joepal_crude_t-shirt_female.mhclo", "clothes", "Clothes"), ("elvs_hooded_sweat_jacket1.mhclo", "clothes", "Clothes"), ("punkduck_female_tight_jeans.mhclo", "clothes", "Clothes"), ("punkduck_female_knee_boots.mhclo", "clothes", "Clothes"), ("elvs_short_side_do.mhclo", "hair", "Hair"), ("eyebrow005.mhclo", "eyebrows", "Eyebrows")], "cloth": (0.10, 0.09, 0.14, 1.0), "cloth_tint": {"joepal_crude_t-shirt_female": [0.45, 0.18, 0.20], "elvs_hooded_sweat_jacket1": [0.30, 0.30, 0.34], "punkduck_female_tight_jeans": [0.30, 0.32, 0.38], "punkduck_female_knee_boots": [0.25, 0.25, 0.28]}, "inflate": {"elvs_hooded_sweat_jacket1": 0.010}, "hair": (0.28, 0.07, 0.10, 1.0), "hair_flat": [0.32, 0.03, 0.045], "brow_flat": [0.16, 0.07, 0.07], "coat": True,  "backpack": False,  "oni_mask": False, "decimate_body": 0.12, "decimate_cloth": 0.11, "decimate_hair": 0.045},
+    "clara_lopez":       {"gender": 0.0, "height": 0.44, "age": 0.40, "muscle": 0.48, "weight": 0.30, "skin": (0.76, 0.58, 0.48, 1.0), "skin_mhmat": "young_caucasian_female.mhmat", "eye_colors": ["violet", "violet"], "hair_asset": "elvs_short_side_do.mhclo", "hair_tint": [0.95, 0.22, 0.32], "outfit": [("toigo_bodice-style_top.mhclo", "clothes", "Clothes"), ("elvs_pleated_plaid_mini_skirt.mhclo", "clothes", "Clothes"), ("punkduck_female_tight_jeans.mhclo", "clothes", "Clothes"), ("scailman_gogo_platform_boots.mhclo", "clothes", "Clothes"), ("v0rt3x_armsleeves_black_fishnet_medium.mhclo", "clothes", "Clothes"), ("punkduck_spike_collar.mhclo", "clothes", "Clothes"), ("elvs_goth_statement_necklace1.mhclo", "clothes", "Clothes"), ("elvs_short_side_do.mhclo", "hair", "Hair"), ("eyebrow005.mhclo", "eyebrows", "Eyebrows")], "cloth": (0.10, 0.09, 0.14, 1.0), "cloth_tint": {"toigo_bodice-style_top": [0.55, 0.55, 0.60], "elvs_pleated_plaid_mini_skirt": [0.16, 0.16, 0.20], "punkduck_female_tight_jeans": [1.25, 0.45, 0.85], "scailman_gogo_platform_boots": [0.22, 0.22, 0.25], "v0rt3x_armsleeves_black_fishnet_medium": [0.50, 0.50, 0.55], "punkduck_spike_collar": [0.70, 0.70, 0.75], "elvs_goth_statement_necklace1": [0.45, 0.45, 0.50]}, "inflate": {"elvs_pleated_plaid_mini_skirt": 0.012}, "hair": (0.28, 0.07, 0.10, 1.0), "hair_flat": [0.32, 0.03, 0.045], "brow_flat": [0.16, 0.07, 0.07], "coat": True,  "backpack": False,  "oni_mask": False, "decimate_body": 0.09, "decimate_cloth": 0.05, "decimate_hair": 0.028},
     "dimitri_guerra":    {"gender": 1.0, "height": 0.72, "age": 0.50, "muscle": 0.95, "weight": 0.66, "skin": (0.72, 0.54, 0.44, 1.0), "skin_mhmat": "young_caucasian_male.mhmat", "eye_colors": ["brown", "amber"], "hair_asset": "elvs_wavy_bob.mhclo", "hair_tint": [0.38, 0.30, 0.24], "hair_shift": [0.0, 0.035, 0.018], "outfit": [("male_casualsuit05.mhclo", "clothes", "Clothes"), ("cortu_cargo_pants.mhclo", "clothes", "Clothes"), ("mindfront_shoes_biker_boots_male.mhclo", "clothes", "Clothes"), ("elvs_wavy_bob.mhclo", "hair", "Hair"), ("eyebrow005.mhclo", "eyebrows", "Eyebrows")], "cloth": (0.10, 0.09, 0.08, 1.0), "cloth_tint": {"male_casualsuit05": [0.38, 0.36, 0.34], "cortu_cargo_pants": [1.30, 0.85, 0.45], "mindfront_shoes_biker_boots_male": [0.30, 0.26, 0.22]}, "inflate": {"cortu_cargo_pants": 0.030}, "hair": (0.08, 0.06, 0.05, 1.0), "brow_tint": [0.15, 0.12, 0.10], "brow_flat": [0.07, 0.05, 0.04], "necklace": False, "coat": True,  "backpack": False,  "oni_mask": False, "decimate_body": 0.16, "decimate_cloth": 0.22, "decimate_hair": 0.25},
     "mamba_black":       {"gender": 1.0, "height": 0.58, "age": 0.35, "muscle": 0.62, "weight": 0.38, "skin": (0.24, 0.15, 0.10, 1.0), "skin_mhmat": "young_african_male.mhmat", "race_dict": {"african": 1.0, "asian": 0.0, "caucasian": 0.0}, "hair_asset": "afro01.mhclo", "hair_tint": [0.35, 0.30, 0.28], "hair_bulge": 0.82, "outfit": [("elvs_crude_t-shirt_male.mhclo", "clothes", "Clothes"), ("cortu_cargo_pants.mhclo", "clothes", "Clothes"), ("mindfront_shoes_biker_boots_male.mhclo", "clothes", "Clothes"), ("afro01.mhclo", "hair", "Hair"), ("eyebrow005.mhclo", "eyebrows", "Eyebrows"), ("eyelashes01.mhclo", "eyelashes", "Eyelashes")], "cloth": (0.10, 0.11, 0.14, 1.0), "cloth_tint": [0.20, 0.20, 0.23], "inflate": {"cortu_cargo_pants": 0.005}, "hair": (0.04, 0.04, 0.05, 1.0), "brow_flat": [0.07, 0.05, 0.04], "coat": True,  "backpack": False,  "oni_mask": False, "decimate_body": 0.16, "decimate_cloth": 0.25},
     "luiz_nero":         {"gender": 1.0, "height": 0.56, "age": 0.50, "muscle": 0.52, "weight": 0.42, "skin": (0.74, 0.58, 0.48, 1.0), "skin_mhmat": "young_caucasian_male.mhmat", "hair_asset": "short01.mhclo", "hair_tint": [0.65, 0.50, 0.38], "outfit": [("male_elegantsuit01.mhclo", "clothes", "Clothes"), ("mindfront_shoes_biker_boots_male.mhclo", "clothes", "Clothes"), ("short01.mhclo", "hair", "Hair"), ("eyebrow005.mhclo", "eyebrows", "Eyebrows"), ("eyelashes01.mhclo", "eyelashes", "Eyelashes")], "cloth": (0.08, 0.09, 0.11, 1.0), "cloth_tint": [0.18, 0.18, 0.20], "hair": (0.16, 0.11, 0.08, 1.0), "brow_flat": [0.07, 0.05, 0.04], "coat": True,  "backpack": False,  "oni_mask": False, "decimate_body": 0.16, "decimate_cloth": 0.18},
@@ -1408,6 +1408,15 @@ def try_build_mpfb2_human(name: str, cfg: dict) -> bpy.types.Object | None:
                                 _src2.pixels.foreach_get(_arr2)
                                 _arr2 = _arr2.reshape(_h2, _w2, 4)
                                 _arr2[:, :, :3] = _np2.clip(_arr2[:, :, :3] * _np2.array(_tint_r, dtype=_np2.float32), 0.0, 1.0)
+                                # Fundo branco nao usado do atlas -> cor media da peca:
+                                # faces grandes decimadas interpolam texels do fundo e
+                                # vazam bege/branco na Godot (rasgo no abdomen da Clara).
+                                _lum2 = _arr2[:, :, 0] * 0.2126 + _arr2[:, :, 1] * 0.7152 + _arr2[:, :, 2] * 0.0722
+                                _sat2 = _arr2[:, :, :3].max(axis=2) - _arr2[:, :, :3].min(axis=2)
+                                _bg2 = (_lum2 > 0.85) & (_sat2 < 0.15)
+                                if float(_bg2.mean()) > 0.25:
+                                    _fill2 = _arr2[~_bg2][:, :3].mean(axis=0)
+                                    _arr2[_bg2] = (*_fill2, 1.0)
                                 _new2 = bpy.data.images.new("ClothTint", _w2, _h2, alpha=True)
                                 _new2.pixels.foreach_set(_arr2.ravel())
                                 _base2 = os.path.splitext(os.path.basename(_src2.filepath))[0] if _src2.filepath else "cloth"
@@ -1429,7 +1438,7 @@ def try_build_mpfb2_human(name: str, cfg: dict) -> bpy.types.Object | None:
         try:
             import numpy as _npe
 
-            _iris_rgb = {"brown": (0.32, 0.16, 0.07), "amber": (0.95, 0.55, 0.06), "blue": (0.16, 0.32, 0.58), "deepblue": (0.10, 0.20, 0.45), "green": (0.16, 0.42, 0.24), "grey": (0.36, 0.38, 0.39), "lightblue": (0.48, 0.68, 0.88), "ice": (0.62, 0.78, 0.95)}
+            _iris_rgb = {"brown": (0.32, 0.16, 0.07), "amber": (0.95, 0.55, 0.06), "violet": (0.42, 0.18, 0.72), "pink": (0.85, 0.35, 0.55), "blue": (0.16, 0.32, 0.58), "deepblue": (0.10, 0.20, 0.45), "green": (0.16, 0.42, 0.24), "grey": (0.36, 0.38, 0.39), "lightblue": (0.48, 0.68, 0.88), "ice": (0.62, 0.78, 0.95)}
             _eye_cols = cfg.get("eye_colors") or ["brown", "brown"]
             _islands = [
                 (0.008, 0.080, 0.544, 0.637, (0.0493, 0.5936)),
@@ -1579,6 +1588,7 @@ def try_build_mpfb2_human(name: str, cfg: dict) -> bpy.types.Object | None:
         # (disco esquerdo da textura = olho direito do personagem; direito = esquerdo).
         if _eye_ob is not None:
             try:
+                import math as _math_eye
                 import numpy as _npg
 
                 _bm3 = bmesh.new()
@@ -1595,8 +1605,13 @@ def try_build_mpfb2_human(name: str, cfg: dict) -> bpy.types.Object | None:
                 _bm3.to_mesh(basemesh.data)
                 _bm3.free()
                 _repo_eye_tex = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "textures", "eyes", "hetero_brown_amber.png")
+                _repo_violet_tex = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "textures", "eyes", "violet_eyes_small.png")
                 _skip_recolor3 = os.path.isfile(_repo_eye_tex) and str(_eye_cols[1]) == "amber"
-                if _skip_recolor3:
+                _use_violet3 = os.path.isfile(_repo_violet_tex) and str(_eye_cols[0]) == "violet" and str(_eye_cols[1]) == "violet"
+                if _use_violet3:
+                    _texp3 = _repo_violet_tex
+                    _skip_recolor3 = True
+                elif _skip_recolor3:
                     _texp3 = _repo_eye_tex
                 else:
                     _texp3 = AssetService.find_asset_absolute_path("wojackowl_brown_eyes_toon/brown_eye_toon.png", asset_subdir="eyes/materials") if AssetService is not None else None
@@ -1607,15 +1622,19 @@ def try_build_mpfb2_human(name: str, cfg: dict) -> bpy.types.Object | None:
                     _tarr3 = _npg.empty(len(_timg3.pixels), dtype=_npg.float32)
                     _timg3.pixels.foreach_get(_tarr3)
                     _tarr3 = _tarr3.reshape(_th3, _tw3, 4).copy()
-                    if str(_eye_cols[1]) == "amber" and not _skip_recolor3:
+                    _flat3 = {"violet": (0.42, 0.18, 0.72), "pink": (0.85, 0.35, 0.55), "amber": (0.80, 0.35, 0.02)}
+                    _discs3 = [((299.0, float(_th3 - 1 - 723)), str(_eye_cols[0])), ((718.0, float(_th3 - 1 - 304)), str(_eye_cols[1]))]
+                    for (_dcx3, _dcy3), _cor3 in _discs3:
+                        if _cor3 not in _flat3 or (_cor3 == "amber" and _skip_recolor3):
+                            continue
                         _ty3, _tx3 = _npg.mgrid[0:_th3, 0:_tw3]
-                        _dcx3, _dcy3 = 718.0, float(_th3 - 1 - 304)
                         _td23 = (_tx3 - _dcx3) ** 2 + (_ty3 - _dcy3) ** 2
                         _lum3 = _tarr3[:, :, 0] * 0.2126 + _tarr3[:, :, 1] * 0.7152 + _tarr3[:, :, 2] * 0.0722
                         _imask3 = (_td23 <= 150.0 ** 2) & (_lum3 > 0.04)
-                        _tarr3[_imask3, 0] = 0.80
-                        _tarr3[_imask3, 1] = 0.35
-                        _tarr3[_imask3, 2] = 0.02
+                        _frgb3 = _flat3[_cor3]
+                        _tarr3[_imask3, 0] = _frgb3[0]
+                        _tarr3[_imask3, 1] = _frgb3[1]
+                        _tarr3[_imask3, 2] = _frgb3[2]
                     _new3 = bpy.data.images.new("EyeHetero", _tw3, _th3, alpha=True)
                     _new3.pixels.foreach_set(_tarr3.ravel())
                     _new3.filepath_raw = os.path.join(os.path.dirname(str(_texp3)), f"{name}_eyes_hetero.png")
@@ -1632,6 +1651,8 @@ def try_build_mpfb2_human(name: str, cfg: dict) -> bpy.types.Object | None:
                     _eye_ob.data.materials.append(_emat3)
                     # Pitch do olhar: o polo da malha de olho aponta para cima/frente;
                     # rotacionar cada globo em torno do proprio centro p/ olhar reto.
+                    import math as _math_eye
+
                     _pitch = 0.35
                     _cos_p, _sin_p = _math_eye.cos(_pitch), _math_eye.sin(_pitch)
                     for _side in (-1.0, 1.0):
@@ -1798,6 +1819,34 @@ def try_build_mpfb2_human(name: str, cfg: dict) -> bpy.types.Object | None:
                 _ob.select_set(False)
             except Exception as _exc:
                 print(f"[AVISO DECIMATE] {_ob.name}: {_exc}")
+
+        # Corrigir faces invertidas do torso (decimate pode virar faces -> buraco
+        # por cull_back na Godot): virar face cuja normal horizontal opoe a radial
+        # do eixo do corpo (so na faixa do tronco; mangas/pernas fora do criterio).
+        try:
+            _Htot = max((basemesh.matrix_world @ Vector(_cv)).z for _cv in basemesh.bound_box)
+            _axis_y = sum((basemesh.matrix_world @ Vector(_cv)).y for _cv in basemesh.bound_box) / 8.0
+            for _ob in bpy.data.objects:
+                if _ob.type != "MESH" or _ob == basemesh:
+                    continue
+                _bm4 = bmesh.new()
+                _bm4.from_mesh(_ob.data)
+                _flipped = 0
+                for _f4 in _bm4.faces:
+                    _cw = _ob.matrix_world @ _f4.calc_center_median()
+                    if not (0.55 * _Htot < _cw.z < 0.88 * _Htot and abs(_cw.x) < 0.20):
+                        continue
+                    _n4 = _ob.matrix_world.to_3x3() @ _f4.normal
+                    _radx, _rady = _cw.x, _cw.y - _axis_y
+                    if _n4.x * _radx + _n4.y * _rady < 0:
+                        _f4.normal_flip()
+                        _flipped += 1
+                _bm4.to_mesh(_ob.data)
+                _bm4.free()
+                if _flipped:
+                    print(f"[NORMALS] {_ob.name}: {_flipped} faces viradas")
+        except Exception as _exc_n:
+            print(f"[AVISO NORMALS] {_exc_n}")
 
         # Encurtar peças selecionadas abaixo do pivô Z (ex.: cardigan longo -> casaco na coxa)
         _shorten = cfg.get("shorten") or {}
