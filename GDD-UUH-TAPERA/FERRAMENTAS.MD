@@ -1625,7 +1625,7 @@ def try_build_mpfb2_human(name: str, cfg: dict) -> bpy.types.Object | None:
                     _flat3 = {"violet": (0.42, 0.18, 0.72), "pink": (0.85, 0.35, 0.55), "amber": (0.80, 0.35, 0.02)}
                     _discs3 = [((299.0, float(_th3 - 1 - 723)), str(_eye_cols[0])), ((718.0, float(_th3 - 1 - 304)), str(_eye_cols[1]))]
                     for (_dcx3, _dcy3), _cor3 in _discs3:
-                        if _cor3 not in _flat3 or (_cor3 == "amber" and _skip_recolor3):
+                        if _cor3 not in _flat3 or _skip_recolor3:
                             continue
                         _ty3, _tx3 = _npg.mgrid[0:_th3, 0:_tw3]
                         _td23 = (_tx3 - _dcx3) ** 2 + (_ty3 - _dcy3) ** 2
