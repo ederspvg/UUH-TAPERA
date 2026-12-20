@@ -264,9 +264,12 @@ def ensure_thumb_file(item: dict) -> str:
         h = hashlib.sha1(item["_thumb_url"].encode()).hexdigest()[:20]
         dest = CACHE_DIR / (h + ".png")
         if not dest.is_file():
-            req = urllib.request.Request(item["_thumb_url"], headers={"User-Agent": "asset-scout/2.0"})
-            with urllib.request.urlopen(req, timeout=60) as r:
-                dest.write_bytes(r.read())
+            try:
+                req = urllib.request.Request(item["_thumb_url"], headers={"User-Agent": "asset-scout/2.0"})
+                with urllib.request.urlopen(req, timeout=30) as r:
+                    dest.write_bytes(r.read())
+            except Exception:
+                return ""
         item["_thumb_path"] = str(dest)
         return str(dest)
     return item.get("_thumb_path", "")
@@ -302,7 +305,8 @@ def contact_sheets(cands: list[dict], per_sheet: int = 16, cell: int = 160) -> l
 
 def gemini_call(api_key: str, parts: list[dict]) -> dict:
     body = {"contents": [{"parts": parts}], "generationConfig": {"temperature": 0.2}}
-    url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=" + api_key
+    model = os.environ.get("GEMINI_MODEL") or "gemini-3.5-flash-lite"
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key=" + api_key
     req = urllib.request.Request(url, data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=180) as resp:
         return json.load(resp)
@@ -367,11 +371,11 @@ def pick_candidates(category: str, dossier: dict, pool: list[dict], cap: int = 9
         def score(c):
             blob = f"{c['name']} {c['category']} {c.get('pack','')}".lower()
             return sum(1 for w in words if w in blob)
-        ranked = sorted(cands, key=lambda c: (c.get("source") != "local", -score(c)))
+        ranked = sorted(cands, key=lambda c: (-score(c), c.get("source") != "local"))
         top = ranked[:cap]
         if any(score(c) > 0 for c in top):
             return top
-    return sorted(cands, key=lambda c: c.get("source") != "local")[:cap]
+    return sorted(cands, key=lambda c: (c.get("source") != "local", c["name"]))[:cap]
 
 
 HTML = """<!doctype html><meta charset=utf-8><title>Asset Scout v2 — UUH-TAPERA</title>
