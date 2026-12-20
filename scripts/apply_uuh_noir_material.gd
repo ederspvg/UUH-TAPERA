@@ -8,9 +8,10 @@ extends Node3D
 @export_range(0.01, 0.5, 0.01) var shadow_smoothness: float = 0.12
 @export_range(0.0, 1.0, 0.01) var shadow_threshold: float = 0.45
 @export_range(0.0, 5.0, 0.05) var rim_intensity: float = 1.2
-@export_range(0.0, 1.0, 0.01) var hatch_strength: float = 0.50
-@export_range(0.5, 4.0, 0.05) var hatch_scale: float = 1.2
-@export_range(0.05, 0.4, 0.01) var hatch_width: float = 0.26
+@export_range(0.0, 1.0, 0.01) var hatch_strength: float = 0.85
+@export_range(0.5, 4.0, 0.05) var hatch_scale: float = 1.0
+@export_range(0.05, 0.4, 0.01) var hatch_width: float = 0.22
+@export_range(0.0, 1.5, 0.05) var ink_strength: float = 0.9
 @export_range(0.0, 0.01, 0.0005) var outline_width: float = 0.0025
 @export var apply_on_ready: bool = false
 
@@ -62,6 +63,12 @@ func apply_recursive(root: Node = null) -> void:
 			mat.set_shader_parameter("hatch_strength", hatch_strength)
 			mat.set_shader_parameter("hatch_scale", hatch_scale)
 			mat.set_shader_parameter("hatch_width", hatch_width)
+			mat.set_shader_parameter("ink_strength", ink_strength)
+			# Olhos/sobrancelhas/dentes ficam isentos de tinta e hachura (leitura limpa neles).
+			var _nm: String = node.name.to_lower()
+			if _nm.contains("eyebrow") or _nm.contains("eye") or _nm.contains("teeth") or _nm.contains("eyelash"):
+				mat.set_shader_parameter("ink_exempt", 1.0)
+				mat.set_shader_parameter("hatch_strength", 0.0)
 			var albedo_tex: Texture2D = flat_white
 			var rough_tex: Texture2D = flat_white
 			var tint := Color(1, 1, 1, 1)

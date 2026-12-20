@@ -18,10 +18,15 @@ uniform float rim_smoothness : hint_range(0.01, 0.5) = 0.15;
 uniform float roughness_multiplier : hint_range(0.0, 1.0) = 0.9;
 uniform float specular_intensity : hint_range(0.0, 1.0) = 0.15;
 
-uniform float hatch_strength : hint_range(0.0, 1.0) = 0.40;
-uniform float hatch_scale : hint_range(0.5, 4.0) = 1.2;
-uniform float hatch_width : hint_range(0.05, 0.4) = 0.18;
+uniform float hatch_strength : hint_range(0.0, 1.0) = 0.85;
+uniform float hatch_scale : hint_range(0.5, 4.0) = 1.0;
+uniform float hatch_width : hint_range(0.05, 0.4) = 0.22;
 uniform float eye_readability : hint_range(0.0, 1.0) = 1.0;
+// Linha de nanquim estilo graphic novel (WAU): faixa preta grossa no terminador
+// luz/sombra + hachura escura; desligavel por malha (olhos/sobrancelhas).
+uniform float ink_strength : hint_range(0.0, 1.5) = 0.9;
+uniform float ink_band_width : hint_range(0.02, 0.4) = 0.16;
+uniform float ink_exempt : hint_range(0.0, 1.0) = 0.0;
 
 varying vec2 hatch_fc;
 varying float hatch_depth;
@@ -80,11 +85,17 @@ void light() {
     float shadow_mask = 1.0 - smoothstep(0.05, 0.40, light_ramp);
     float deep_mask = 1.0 - smoothstep(0.0, 0.18, light_ramp);
     float dist_fade = 1.0 - smoothstep(4.0, 9.0, hatch_depth);
-    float ink_hatch = clamp(hatch_primary * shadow_mask + hatch_cross * deep_mask * 0.55, 0.0, 1.0) * dist_fade * (1.0 - eye_boost);
+    float ink_exempt_m = clamp(ink_exempt, 0.0, 1.0);
+    float ink_hatch = clamp(hatch_primary * shadow_mask + hatch_cross * deep_mask * 0.55, 0.0, 1.0) * dist_fade * (1.0 - eye_boost) * (1.0 - ink_exempt_m);
 
-    vec3 shaded_base = shadow_color.rgb * ALBEDO * (1.0 - ink_hatch * hatch_strength);
+    vec3 shaded_base = shadow_color.rgb * ALBEDO;
+    // Hachura vira risco preto grosso (nao so multiplicador): leitura WAU na sombra.
+    shaded_base = mix(shaded_base, vec3(0.015), clamp(ink_hatch * hatch_strength * ink_strength, 0.0, 1.0));
     shaded_base = mix(shaded_base, ALBEDO * 0.9, eye_boost);
     vec3 diffuse = mix(shaded_base, ALBEDO * LIGHT_COLOR, light_ramp);
+    // Faixa de tinta no terminador luz/sombra (linha grossa preta do estilo HQ).
+    float ink_band = 1.0 - smoothstep(0.0, ink_band_width, abs(light_ramp - 0.5));
+    diffuse = mix(diffuse, vec3(0.01), clamp(ink_band * ink_strength, 0.0, 1.0) * (1.0 - eye_boost) * (1.0 - ink_exempt_m));
     // Olho quase chapado como no WAU: sem rampa/hachura sobre a textura do globo.
     diffuse = mix(diffuse, ALBEDO * 1.05, eye_boost * 0.9);
     DIFFUSE_LIGHT += diffuse;
@@ -101,5 +112,5 @@ void light() {
         rim_threshold + rim_smoothness,
         NdotV * light_ramp
     );
-    DIFFUSE_LIGHT += rim_factor * rim_color.rgb * rim_intensity * ATTENUATION;
+    DIFFUSE_LIGHT += rim_factor * rim_color.rgb * rim_intensity * ATTENUATION * (1.0 - ink_exempt_m * 0.85);
 }
