@@ -1,0 +1,26 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://models/mamba_black_rigged.glb" id="1_glb"]
+[ext_resource type="Script" path="res://scripts/character_rig_controller.gd" id="2_ctrl"]
+[ext_resource type="Material" path="res://materials/mamba_black_active_shader.tres" id="3_mat"]
+
+[node name="mamba_black" instance=ExtResource("1_glb")]
+script = ExtResource("2_ctrl")
+
+[node name="Kit_01" type="Node3D" parent="."]
+visible = true
+
+[node name="Kit_02" type="Node3D" parent="."]
+visible = false
+
+[node name="Kit_03" type="Node3D" parent="."]
+visible = false
+
+[node name="Socket_Black_Mamba_Mask" type="BoneAttachment3D" parent="Skeleton3D"]
+bone_name = "Head"
+
+[node name="Socket_Static_Audio_Mask" type="BoneAttachment3D" parent="Skeleton3D"]
+bone_name = "Head"
+
+[node name="Socket_Atlantic_Spirit_Mask" type="BoneAttachment3D" parent="Skeleton3D"]
+bone_name = "Head"
