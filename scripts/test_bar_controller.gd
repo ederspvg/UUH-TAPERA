@@ -12,6 +12,7 @@ const TARGET := Vector3(0.0, 1.1, 0.0)
 var _char_pivot: Node3D
 var _dim_pivot: Node3D
 var _clara_pivot: Node3D
+var _kitsune_pivot: Node3D
 var _cam: Camera3D
 var _key: SpotLight3D
 var _rim: SpotLight3D
@@ -46,6 +47,7 @@ func _ready() -> void:
 	_char_pivot = get_node_or_null("CharPivot") as Node3D
 	_dim_pivot = get_node_or_null("DimitriPivot") as Node3D
 	_clara_pivot = get_node_or_null("ClaraPivot") as Node3D
+	_kitsune_pivot = get_node_or_null("KitsunePivot") as Node3D
 	_cam = get_node_or_null("Camera3D") as Camera3D
 	_key = get_node_or_null("LightRig/KeyLight") as SpotLight3D
 	_rim = get_node_or_null("LightRig/RimLight") as SpotLight3D
@@ -68,6 +70,8 @@ func _apply_shader_to_char() -> void:
 		roots.append(_dim_pivot)
 	if _clara_pivot != null:
 		roots.append(_clara_pivot)
+	if _kitsune_pivot != null:
+		roots.append(_kitsune_pivot)
 	if roots.is_empty():
 		return
 	var toon: Shader = load(SHADER_PATH) as Shader
