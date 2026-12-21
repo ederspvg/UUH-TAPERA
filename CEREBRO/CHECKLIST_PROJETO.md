@@ -49,9 +49,9 @@
 
 ## Sprint 04 — `Z01_CidadeTapera` Real: Hub Osasco Cyberpunk Neon — **EM ANDAMENTO**
 * [x] `04.1` Implementar `TerrainLoader.gd` e `FloraScatter.gd` — **concluída [UPD-079]:** literais + `InteractableTrigger`/`EavesdropZone`; crash nativo do `Terrain3D.get_height` contornado via fallback do heightmap; prova visual diurna (relevo/estrada/mata MultiMesh sob o céu do ciclo)
-* [ ] `04.2` Construir `Z01_CidadeTapera.tscn`
-* [ ] `04.3` Implementar `HubNPC.gd` + `HubOverlayUI.gd` (RPG Social)
-* [ ] `04.4` Validar Portão A & B + Commit & Push (`v1.04.0`)
+* [x] `04.2` Construir `Z01_CidadeTapera.tscn` — **concluída [UPD-080]:** literal montado por código (Terrain3D + MultiMesh + kits + NPCs + Player), audit PASS na cena
+* [x] `04.3` Implementar `HubNPC.gd` + `HubOverlayUI.gd` (RPG Social) — **concluída [UPD-080]:** literais + correções medidas do shader (outline/albedo/idle-exato); HUD da Z01 lê período/lua/dinheiro ao vivo
+* [x] `04.4` Validar Portão A & B + Commit & Push (`v1.04.0`) — **concluída com ressalva [UPD-080]:** Portão A 26/26 (135 asserts); Portão B audit PASS noturno + variante diurna legível. **Tag `v1.04.0` pendente da rodada de otimização de FPS** (junto de v1.02.0/v1.03.0)
 
 ## Sprint 05 — `Z02_CasaraoMorroVelho` Real: Desafio Inicial
 * [ ] `05.1` Construir `Z02_CasaraoMorroVelho.tscn` sobre terreno `z02_morro_velho`

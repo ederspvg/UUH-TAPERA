@@ -1,0 +1,58 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/HubOverlayUI.gd" id="1_hubui"]
+
+[node name="HubOverlayUI" type="CanvasLayer"]
+script = ExtResource("1_hubui")
+
+[node name="TopBarLabel" type="Label" parent="."]
+offset_left = 18.0
+offset_top = 12.0
+offset_right = 780.0
+offset_bottom = 42.0
+text = "Cidade de Tapera"
+
+[node name="PromptLabel" type="Label" parent="."]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -240.0
+offset_top = -78.0
+offset_right = 240.0
+offset_bottom = -42.0
+horizontal_alignment = 1
+text = "[E] Interagir"
+
+[node name="ModalPanel" type="PanelContainer" parent="."]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -350.0
+offset_top = -220.0
+offset_right = 350.0
+offset_bottom = 220.0
+
+[node name="VBox" type="VBoxContainer" parent="ModalPanel"]
+layout_mode = 2
+
+[node name="TitleLabel" type="Label" parent="ModalPanel/VBox"]
+layout_mode = 2
+text = "Tapera"
+
+[node name="BodyText" type="RichTextLabel" parent="ModalPanel/VBox"]
+custom_minimum_size = Vector2(0, 170)
+layout_mode = 2
+size_flags_vertical = 3
+bbcode_enabled = true
+
+[node name="ActionsGrid" type="GridContainer" parent="ModalPanel/VBox"]
+layout_mode = 2
+columns = 2
+
+[node name="CloseBtn" type="Button" parent="ModalPanel/VBox"]
+layout_mode = 2
+text = "Fechar [TAB / ESC]"

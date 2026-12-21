@@ -1,0 +1,29 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scenes/npcs/HubNPC.gd" id="1_npc"]
+[ext_resource type="Script" path="res://scripts/InteractableTrigger.gd" id="2_trig"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_npc"]
+radius = 0.35
+height = 1.72
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_int"]
+radius = 2.4
+
+[node name="HubNPC" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 5
+script = ExtResource("1_npc")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.86, 0)
+shape = SubResource("CapsuleShape3D_npc")
+
+[node name="VisualRoot" type="Node3D" parent="."]
+
+[node name="InteractableTrigger" type="Area3D" parent="."]
+script = ExtResource("2_trig")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="InteractableTrigger"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
+shape = SubResource("SphereShape3D_int")
