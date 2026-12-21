@@ -38,9 +38,15 @@ def paint_materials():
                 continue
             name = mat.name.lower()
             if "glass" in name:
-                bsdf.inputs["Base Color"].default_value = (0.02, 0.05, 0.08, 1.0)
-                bsdf.inputs["Metallic"].default_value = 0.15
-                bsdf.inputs["Roughness"].default_value = 0.12
+                # vidro "pintado": textura como albedo E emissao (legivel sem IBL no Compatibility;
+                # metalness alto aqui so reflete o ceu preto e some — medido em captura)
+                tex = mat.node_tree.nodes.new("ShaderNodeTexImage")
+                tex.image = bpy.data.images.load(os.path.join(ROOT, "assets", "textures", "vehicle_glass_albedo.png"))
+                mat.node_tree.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
+                mat.node_tree.links.new(tex.outputs["Color"], bsdf.inputs["Emission Color"])
+                bsdf.inputs["Emission Strength"].default_value = 0.45
+                bsdf.inputs["Metallic"].default_value = 0.1
+                bsdf.inputs["Roughness"].default_value = 0.3
             elif "headlight" in name:
                 bsdf.inputs["Base Color"].default_value = (1.0, 0.85, 0.5, 1.0)
                 bsdf.inputs["Emission Color"].default_value = (1.0, 0.75, 0.35, 1.0)
@@ -73,6 +79,9 @@ def world_bounds():
 
 
 def add_logo_plates():
+    if any(ob.name.startswith("LogoPlate") for ob in bpy.data.objects):
+        print("LOGO ja presente, pulando")
+        return
     mins, maxs = world_bounds()
     dims = maxs - mins
     center = (mins + maxs) * 0.5

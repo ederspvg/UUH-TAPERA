@@ -211,7 +211,7 @@ func _initialize() -> void:
 	# ---- solo em camadas (tops em y=0 / 0.02 / 0.03) ----
 	_box(root, "GroundDirt", Vector3(0, -0.05, -6), Vector3(110, 0.1, 80), _mat(Color(0.16, 0.14, 0.10)))
 	_box(root, "ApronConcrete", Vector3(-8, -0.04, -13), Vector3(36, 0.12, 22), _mat(Color(0.30, 0.33, 0.34), 0.45))
-	_box(root, "RoadAsphalt", Vector3(0, -0.035, -3.5), Vector3(90, 0.13, 7), _mat(Color(0.07, 0.09, 0.10), 0.30))
+	_box(root, "RoadAsphalt", Vector3(0, -0.035, -3.5), Vector3(90, 0.13, 7), _mat(Color(0.07, 0.09, 0.10), 0.18))
 	_box(root, "Sidewalk", Vector3(0, -0.03, -6.6), Vector3(90, 0.14, 1.6), _mat(Color(0.36, 0.40, 0.40), 0.50))
 	_box(root, "TactileStrip", Vector3(0, 0.02, -6.15), Vector3(90, 0.03, 0.4), _mat(Color(0.45, 0.50, 0.10), 0.6))
 	for i in range(16):
@@ -238,12 +238,15 @@ func _initialize() -> void:
 		_inst(root, CENJI + "Traffic_Cone_Worn.glb", "Cone%d" % i, Vector3(-16.0 + float(i) * 5.2, 0.03, -7.6), float(i) * 0.8)
 	var puddle_mat := StandardMaterial3D.new()
 	puddle_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	puddle_mat.albedo_color = Color(0.10, 0.22, 0.32, 0.85)
-	puddle_mat.metallic = 1.0
-	puddle_mat.roughness = 0.05
+	var puddle_tex := load("res://assets/textures/puddle_streak_albedo.png") as Texture2D
+	puddle_mat.albedo_texture = puddle_tex
+	puddle_mat.albedo_color = Color(1.0, 1.0, 1.0, 0.88)
+	puddle_mat.metallic = 0.7
+	puddle_mat.roughness = 0.12
 	puddle_mat.emission_enabled = true
-	puddle_mat.emission = Color(0.02, 0.09, 0.13)
-	puddle_mat.emission_energy_multiplier = 0.25
+	puddle_mat.emission = Color(0.05, 0.16, 0.22)
+	puddle_mat.emission_texture = puddle_tex
+	puddle_mat.emission_energy_multiplier = 0.9
 	for i in range(6):
 		var pud := _inst(root, KIT + "puddle.glb", "Puddle%d" % i, Vector3(_randf(-18.0, 10.0), 0.045, _randf(-9.0, -1.5)), _randf(0.0, 6.28))
 		if pud != null:
@@ -253,16 +256,16 @@ func _initialize() -> void:
 
 	# reflexos falsos nas pocas: feixes emissivos alongados sob letreiro/cobertura/poste
 	var streak_specs := [
-		[Vector3(5.4, 0.045, -6.9), Color(1.0, 0.30, 0.75, 0.30)],
-		[Vector3(-8.0, 0.045, -8.6), Color(0.25, 0.85, 0.95, 0.28)],
-		[Vector3(-7.6, 0.045, -5.7), Color(1.0, 0.80, 0.45, 0.22)],
+		[Vector3(5.4, 0.045, -6.9), Color(1.0, 0.30, 0.75, 0.50)],
+		[Vector3(-8.0, 0.045, -8.6), Color(0.25, 0.85, 0.95, 0.45)],
+		[Vector3(-7.6, 0.045, -5.7), Color(1.0, 0.80, 0.45, 0.35)],
 	]
 	for i in range(streak_specs.size()):
 		var sm := StandardMaterial3D.new()
 		sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		sm.albedo_color = streak_specs[i][1]
-		var streak := _box(root, "ReflectionStreak%d" % i, streak_specs[i][0], Vector3(0.22, 0.012, 2.6), sm)
+		var streak := _box(root, "ReflectionStreak%d" % i, streak_specs[i][0], Vector3(0.32, 0.012, 2.8), sm)
 		streak.rotation.y = 0.58
 
 	# veiculos liberados (reodesuxz): onibus na plataforma, sedan/pickup estacionados, moto/scooter
