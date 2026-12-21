@@ -15,7 +15,7 @@ import bmesh
 def parse_args() -> argparse.Namespace:
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     parser = argparse.ArgumentParser()
-    parser.add_argument("--kit", type=str, default="all", choices=["all", "cidade_osasco", "casarao_morro", "ferrovia", "galeria_catacumba", "usina_atlantica"])
+    parser.add_argument("--kit", type=str, default="all", choices=["all", "cidade_osasco", "casarao_morro", "ferrovia", "galeria_catacumba", "usina_atlantica", "rodoviaria_tapera"])
     parser.add_argument("--out", type=str, default="assets/models/kits")
     parser.add_argument("--tex", type=str, default="assets/textures")
     return parser.parse_args(argv)
@@ -408,6 +408,119 @@ def build_usina_atlantica(out_dir: str, tex_dir: str) -> None:
     build_and_export("prison_cell_door", [m_iron], prison_door, os.path.join(out_dir, "usina_atlantica", "prison_cell_door.glb"))
 
 
+def build_rodoviaria_tapera(out_dir: str, tex_dir: str) -> None:
+    """Kit reutilizavel da Rodoviaria de Tapera (POI ROD) + ruina urbana generica.
+
+    Convencao: origem no centro do piso, frente voltada para -Y (padrao dos kits).
+    Nomes com sufixo -col onde a malha deve gerar colisao na Godot.
+    """
+    import random as _random
+
+    rng = _random.Random(1986)
+    m_conc = make_mat_factory("M_Conc", (0.42, 0.43, 0.42, 1.0), 0.9, 0.0, tex_dir, "concrete_mold")
+    m_plaster = make_mat_factory("M_Plas", (0.55, 0.52, 0.46, 1.0), 0.9, 0.0, tex_dir, "gothic_plaster")
+    m_iron = make_mat_factory("M_Iron", (0.16, 0.16, 0.17, 1.0), 0.5, 0.8, tex_dir, "rusted_iron")
+    m_wood = make_mat_factory("M_Wood", (0.30, 0.21, 0.13, 1.0), 0.85, 0.0, tex_dir, "wood_rotten")
+    m_brick = make_mat_factory("M_Brick", (0.40, 0.22, 0.17, 1.0), 0.9, 0.0, tex_dir, "brick_railway")
+    m_cyan = make_mat_factory("M_NeonCyan", (0.05, 0.95, 0.92, 1.0), 0.15, 0.0, emission=(0.05, 0.95, 0.92, 1.0), emission_strength=2.6)
+    m_mag = make_mat_factory("M_NeonMag", (0.96, 0.12, 0.58, 1.0), 0.15, 0.0, emission=(0.96, 0.12, 0.58, 1.0), emission_strength=2.4)
+    out_base = os.path.join(out_dir, "rodoviaria_tapera")
+
+    def hall(bm: bmesh.types.BMesh) -> None:
+        add_box(bm, (0, 0, 0.075), (20.0, 10.0, 0.15), 0)
+        add_box(bm, (0, 4.85, 2.1), (20.0, 0.3, 4.2), 1)
+        add_box(bm, (-9.85, 0, 2.1), (0.3, 10.0, 4.2), 1)
+        add_box(bm, (9.85, 0, 2.1), (0.3, 10.0, 4.2), 1)
+        # front (-Y): 3 aberturas de 3,2 m separadas por pilares + verga superior
+        for px in (-8.6, -2.87, 2.87, 8.6):
+            add_box(bm, (px, -4.85, 2.1), (1.4, 0.3, 4.2), 1)
+        add_box(bm, (0, -4.85, 3.6), (20.0, 0.3, 1.2), 1)
+        add_box(bm, (0, -4.85, 2.95), (20.0, 0.34, 0.18), 2)
+        # cobertura + platibanda
+        add_box(bm, (0, 0, 4.32), (20.6, 10.6, 0.25), 0)
+        add_box(bm, (0, -5.2, 4.65), (20.6, 0.25, 0.45), 1)
+        add_box(bm, (0, 5.2, 4.65), (20.6, 0.25, 0.45), 1)
+        # parede interna parcial (bilheteria) com passagem
+        add_box(bm, (-5.5, 2.0, 1.35), (9.0, 0.25, 2.7), 1)
+    build_and_export("rodoviaria_hall-col", [m_conc, m_plaster, m_iron], hall, os.path.join(out_base, "rodoviaria_hall.glb"))
+
+    def canopy(bm: bmesh.types.BMesh) -> None:
+        add_box(bm, (0, 0, 0.09), (24.0, 5.0, 0.18), 0)
+        for px in (-10.5, -6.3, -2.1, 2.1, 6.3, 10.5):
+            add_box(bm, (px, -2.2, 1.79), (0.25, 0.25, 3.4), 1)
+        add_box(bm, (0, 0, 3.58), (24.6, 5.6, 0.18), 1)
+        add_box(bm, (0, -2.78, 3.42), (24.6, 0.08, 0.3), 2)
+    build_and_export("platform_canopy-col", [m_conc, m_iron, m_cyan], canopy, os.path.join(out_base, "platform_canopy.glb"))
+
+    def counter(bm: bmesh.types.BMesh) -> None:
+        add_box(bm, (0, 0, 0.55), (3.0, 0.8, 1.1), 1)
+        add_box(bm, (0, 0, 1.14), (3.2, 0.95, 0.08), 0)
+        add_box(bm, (0, -0.30, 0.92), (2.7, 0.06, 0.4), 2)
+    build_and_export("ticket_counter", [m_wood, m_iron, m_cyan], counter, os.path.join(out_base, "ticket_counter.glb"))
+
+    def bench(bm: bmesh.types.BMesh) -> None:
+        for sx in (-1.05, 0.0, 1.05):
+            add_box(bm, (sx, 0, 0.45), (0.95, 0.5, 0.08), 0)
+            add_box(bm, (sx, 0.26, 0.82), (0.95, 0.08, 0.55), 0)
+        for lx in (-1.45, 1.45):
+            add_box(bm, (lx, 0, 0.22), (0.12, 0.5, 0.45), 1)
+    build_and_export("waiting_bench", [m_wood, m_iron], bench, os.path.join(out_base, "waiting_bench.glb"))
+
+    def pylon(bm: bmesh.types.BMesh) -> None:
+        add_box(bm, (0, 0, 0.3), (1.1, 1.1, 0.6), 1)
+        add_box(bm, (0, 0, 2.1), (0.45, 0.45, 3.0), 1)
+        add_box(bm, (0, 0, 4.05), (2.6, 0.35, 0.9), 0)
+        add_box(bm, (0, -0.20, 4.05), (2.3, 0.06, 0.55), 2)
+    build_and_export("sign_pylon", [m_mag, m_iron], pylon, os.path.join(out_base, "sign_pylon.glb"))
+
+    def facade_segment(bm: bmesh.types.BMesh, mat_idx: int, damaged: bool) -> None:
+        # painel 10 m x 6,5 m (2 pavimentos) com furos de janela/porta por segmentos
+        add_box(bm, (0, 0, 0.35), (10.0, 0.35, 0.7), mat_idx)
+        add_box(bm, (0, 0, 3.25), (10.0, 0.35, 0.5), mat_idx)
+        add_box(bm, (0, 0, 6.35), (10.0, 0.35, 0.3), mat_idx)
+        for cx in (-4.4, -2.2, 0.0, 2.2, 4.4):
+            add_box(bm, (cx + 0.62, 0, 1.95), (0.45, 0.35, 2.5), mat_idx)
+            add_box(bm, (cx + 0.62, 0, 5.1), (0.45, 0.35, 2.0), mat_idx)
+            add_box(bm, (cx, 0, 1.05), (0.8, 0.35, 0.7), mat_idx)
+            add_box(bm, (cx, 0, 2.85), (0.8, 0.35, 0.7), mat_idx)
+            add_box(bm, (cx, 0, 4.35), (0.8, 0.35, 0.7), mat_idx)
+            add_box(bm, (cx, 0, 5.95), (0.8, 0.35, 0.8), mat_idx)
+        if damaged:
+            # canto comido + bloco caido na base (degraus de perda, sem boolean)
+            add_box(bm, (4.55, -0.5, 5.6), (0.9, 0.35, 1.6), mat_idx)
+            add_box(bm, (3.6, -1.3, 0.35), (1.8, 0.9, 0.7), mat_idx)
+    build_and_export("ruin_facade_clean-col", [m_plaster], lambda bm: facade_segment(bm, 0, False), os.path.join(out_base, "ruin_facade_clean.glb"))
+    build_and_export("ruin_facade_damaged-col", [m_brick], lambda bm: facade_segment(bm, 0, True), os.path.join(out_base, "ruin_facade_damaged.glb"))
+
+    def stair(bm: bmesh.types.BMesh) -> None:
+        for i in range(9):
+            add_box(bm, (0, -1.35 + i * 0.34, 0.16 + i * 0.34), (1.4, 0.36, 0.32), 0)
+        add_box(bm, (0, 1.85, 3.05), (1.4, 0.4, 0.3), 0)
+    build_and_export("ruin_stair", [m_conc], stair, os.path.join(out_base, "ruin_stair.glb"))
+
+    def rubble(bm: bmesh.types.BMesh) -> None:
+        for _i in range(16):
+            sx = rng.uniform(0.3, 1.1)
+            sy = rng.uniform(0.3, 0.9)
+            sz = rng.uniform(0.2, 0.6)
+            add_box(
+                bm,
+                (rng.uniform(-1.6, 1.6), rng.uniform(-1.2, 1.2), sz * 0.5),
+                (sx, sy, sz),
+                rng.choice([0, 0, 1]),
+            )
+    build_and_export("rubble_pile", [m_conc, m_brick], rubble, os.path.join(out_base, "rubble_pile.glb"))
+
+    def fence(bm: bmesh.types.BMesh) -> None:
+        for px in (-1.9, -0.65, 0.65, 1.9):
+            add_box(bm, (px, 0, 0.75), (0.09, 0.09, 1.5), 1)
+        add_box(bm, (-1.27, 0, 1.25), (1.25, 0.05, 0.18), 1)
+        add_box(bm, (-1.27, 0, 0.55), (1.25, 0.05, 0.18), 1)
+        add_box(bm, (1.27, 0, 1.25), (1.25, 0.05, 0.18), 1)
+        add_box(bm, (0.65, -0.8, 0.08), (1.2, 0.16, 0.1), 0)
+    build_and_export("fence_broken_4m", [m_wood, m_iron], fence, os.path.join(out_base, "fence_broken_4m.glb"))
+
+
 def main() -> None:
     args = parse_args()
     builders = {
@@ -416,6 +529,7 @@ def main() -> None:
         "ferrovia": lambda: build_ferrovia(args.out, args.tex),
         "galeria_catacumba": lambda: build_galeria_catacumba(args.out, args.tex),
         "usina_atlantica": lambda: build_usina_atlantica(args.out, args.tex),
+        "rodoviaria_tapera": lambda: build_rodoviaria_tapera(args.out, args.tex),
     }
     targets = builders.keys() if args.kit == "all" else [args.kit]
     for k in targets:
