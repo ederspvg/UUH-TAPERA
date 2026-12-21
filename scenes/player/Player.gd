@@ -93,6 +93,7 @@ var _white_fallback: ImageTexture = null
 @onready var state_machine: StateMachine = get_node_or_null("StateMachine") as StateMachine
 
 var _model_instance: Node3D = null
+var _current_model_path: String = "" ## UPD-081: evita recarga do mesmo modelo (swap redundante do ZoneRouter)
 var _anim_player: AnimationPlayer = null
 var _current_anim: StringName = &""
 var _standing_height: float = 1.72
@@ -564,6 +565,12 @@ func swap_character_model(glb_path: String, char_id: String = "") -> void:
 func _load_character_model(glb_path: String) -> void:
 	if visual_root == null:
 		return
+	# UPD-081: o _ready ja carrega o modelo padrao e o ZoneRouter chama swap com o
+	# perfil ativo em seguida — recarregar o MESMO caminho liberava o modelo antigo
+	# (queue_free) com o novo ja montado e o servidor dummy consultava material
+	# liberado ("Parameter material is null" no material_get_instance_shader_parameters).
+	if glb_path == _current_model_path and _model_instance != null and is_instance_valid(_model_instance):
+		return
 	for child: Node in visual_root.get_children():
 		child.queue_free()
 	_model_instance = null
@@ -579,6 +586,7 @@ func _load_character_model(glb_path: String) -> void:
 	_model_instance = packed.instantiate() as Node3D
 	if _model_instance == null:
 		return
+	_current_model_path = glb_path
 	# FBX e GLB Studio nascem virados em +Z; PI inverte p/ frente -Z do CharacterBody (UPD-072, medido no audit).
 	_model_instance.rotation.y = PI
 	_apply_cartoon_noir_shader(_model_instance)

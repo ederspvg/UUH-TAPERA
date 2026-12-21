@@ -52,6 +52,10 @@
 * [x] `04.2` Construir `Z01_CidadeTapera.tscn` — **concluída [UPD-080]:** literal montado por código (Terrain3D + MultiMesh + kits + NPCs + Player), audit PASS na cena
 * [x] `04.3` Implementar `HubNPC.gd` + `HubOverlayUI.gd` (RPG Social) — **concluída [UPD-080]:** literais + correções medidas do shader (outline/albedo/idle-exato); HUD da Z01 lê período/lua/dinheiro ao vivo
 * [x] `04.4` Validar Portão A & B + Commit & Push (`v1.04.0`) — **concluída com ressalva [UPD-080]:** Portão A 26/26 (135 asserts); Portão B audit PASS noturno + variante diurna legível. **Tag `v1.04.0` pendente da rodada de otimização de FPS** (junto de v1.02.0/v1.03.0)
+* [x] `C04.1` Economia do mapa + hospedagens (`shop_id`s do JSON) — **concluída [UPD-081]:** 7 catálogos COM_SW_*, preços 40/75/90/320/480/60 do JSON (Apoio Norte tem R$60 no JSON atual), Anúbis R$250 só com `carta_cicera`; vitrine comum da Antiguidades não implementada (desvio registrado)
+* [x] `C04.2` POIs de trilha Z01 com `mapa_id` — **concluída [UPD-081]:** SpawnRodoviaria, GossipShopping (+2 idosos), Biblioteca (+Bibliotecária), Cemiterio_Cova337, Mausoleu_Cova09, LanHousePC, EscolaVazia+PhotoTarget, DriveIn, CasaConfiscada, RelogioMatriz, Bueiros A/B. **Resíduo:** Biblioteca só exterior (sem interior/investigate_read)
+* [x] `C04.3` Portões de horário/flag — **concluída [UPD-081]:** mausoléu dia-só-com-flag/noite-livre, Anúbis por carta, Casa perímetro proibição 2 (sensor fino fica p/ Sprint-06)
+* [x] `C04.4` Testes do adendo — **concluída [UPD-081]:** GUT 31/31 (164 asserts, novo `test_sprint04_lotec`); Portão B audit PASS (105 meshes) + 4 capturas diurnas dos POIs
 
 ## Sprint 05 — `Z02_CasaraoMorroVelho` Real: Desafio Inicial
 * [ ] `05.1` Construir `Z02_CasaraoMorroVelho.tscn` sobre terreno `z02_morro_velho`

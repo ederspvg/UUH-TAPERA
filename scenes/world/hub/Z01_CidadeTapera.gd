@@ -14,6 +14,7 @@ func _ready() -> void:
 	_setup_atmosphere()
 	_build_terrain_and_flora()
 	_build_city_osasco()
+	_add_trail_pois()
 	_spawn_hub_npcs_and_eavesdrop()
 	_spawn_player_and_uis()
 	_apply_lighting_cycle()
@@ -269,3 +270,238 @@ func _go_zone(path: String) -> void:
 	var zr: Node = get_node_or_null("/root/ZoneRouter")
 	if zr != null:
 		zr.call(&"change_zone", path)
+
+
+# --- Adendo C04.x (UPD-081): POIs de trilha da cidade (sempre com mapa_id no no) ---
+func _poi_marker(parent: Node3D, pname: String, mapa_id: String, x: float, z: float) -> Node3D:
+	var m: Node3D = Node3D.new()
+	m.name = pname
+	m.position = Vector3(x, terrain_loader.get_ground_height(x, z), z)
+	m.set_meta("mapa_id", mapa_id)
+	parent.add_child(m)
+	return m
+
+
+func _box_prop(parent: Node3D, pname: String, size: Vector3, pos: Vector3, mat: Material) -> MeshInstance3D:
+	var mi: MeshInstance3D = MeshInstance3D.new()
+	mi.name = pname
+	var bm: BoxMesh = BoxMesh.new()
+	bm.size = size
+	mi.mesh = bm
+	mi.position = pos
+	if mat != null:
+		mi.material_override = mat
+	parent.add_child(mi)
+	return mi
+
+
+func _add_trail_pois() -> void:
+	var root_p: Node3D = Node3D.new()
+	root_p.name = "TrailPOIs"
+	add_child(root_p)
+	var stone: StandardMaterial3D = StandardMaterial3D.new()
+	stone.albedo_color = Color(0.32, 0.32, 0.36)
+	var dark_stone: StandardMaterial3D = StandardMaterial3D.new()
+	dark_stone.albedo_color = Color(0.16, 0.16, 0.19)
+	var metal: StandardMaterial3D = StandardMaterial3D.new()
+	metal.albedo_color = Color(0.62, 0.62, 0.68)
+	metal.metallic = 0.85
+	metal.roughness = 0.35
+
+	# SpawnRodoviaria: chegada de todos (o Player ja nasce aqui em _spawn_player_and_uis)
+	_poi_marker(root_p, "SpawnRodoviaria", "LOC_SW_RODOVIARIA", 0.0, 12.0)
+	# LanHousePC: reaproveita o PC ja existente, so ganha o mapa_id
+	var pc: Node = get_node_or_null("CityBuildings/PC_Terminal_UUH")
+	if pc != null:
+		pc.set_meta("mapa_id", "COM_SW_LANHOUSE_CYBERTAPERA")
+
+	# GossipShopping: grupo de idosos espionavel no estacionamento
+	var gossip: EavesdropZone = EavesdropZone.new()
+	gossip.name = "GossipShopping"
+	gossip.position = Vector3(8.0, terrain_loader.get_ground_height(8.0, -6.0) + 1.0, -6.0)
+	gossip.clue_id = "tr01_rumor"
+	gossip.transcript = "As duas senhoras cochicham: '...a carta da Cícera foi parar no Casarão, coitada. E o mausoléu da cova 9 só abre à noite pra quem tem a chave da sub-trama...'"
+	var gc: CollisionShape3D = CollisionShape3D.new()
+	var gs: SphereShape3D = SphereShape3D.new()
+	gs.radius = 3.2
+	gc.shape = gs
+	gossip.add_child(gc)
+	gossip.set_meta("mapa_id", "LOC_SW_SHOPPING")
+	gossip.conversation_overheard.connect(func(cid: String, txt: String) -> void:
+		hub_ui.show_overheard_notice(txt)
+		var ssx: Node = get_node_or_null("/root/SaveSystem")
+		if ssx != null:
+			ssx.call(&"unlock_clue", cid)
+	)
+	root_p.add_child(gossip)
+
+	# Biblioteca (NW compacto): predio kit + Bibliotecaria-Chefe (leitura via dialogo do HubNPC)
+	_spawn_building(root_p, "Biblioteca", "res://assets/models/kits/cidade_osasco/house_paranapiacaba.glb", -13.0, -14.0, 0.4, Vector3(7.4, 4.2, 7.6))
+	var bib: Node = get_node_or_null("TrailPOIs/Biblioteca")
+	if bib != null:
+		bib.set_meta("mapa_id", "LOC_NW_BIBLIOTECA")
+
+	# Cemiterio: lapides + capsula metalica na cova 337
+	var cem: Node3D = _poi_marker(root_p, "Cemiterio_Cova337", "LOC_NW_CEMITERIO", -11.0, 14.0)
+	for i: int in range(5):
+		_box_prop(cem, "Lapide_%d" % i, Vector3(0.5, 0.9, 0.12), Vector3(-1.2 + float(i) * 0.6, 0.45, -0.4 + 0.15 * float(i % 2)), stone)
+	var cap: MeshInstance3D = MeshInstance3D.new()
+	cap.name = "CapsulaMetal"
+	var cap_mesh: CapsuleMesh = CapsuleMesh.new()
+	cap_mesh.radius = 0.09
+	cap_mesh.height = 0.34
+	cap.mesh = cap_mesh
+	cap.position = Vector3(0.0, 0.12, 0.25)
+	cap.rotation_degrees = Vector3(0.0, 0.0, 90.0)
+	cap.material_override = metal
+	cem.add_child(cap)
+	_create_trigger(root_p, "Cova337Trigger", Vector3(-11.0, 0.0, 14.6), "[E] Revistar a cova 337", func(_a: Node, _p: Dictionary) -> void: interact_cova337(), Color(0.55, 0.85, 0.95))
+
+	# Mausoleu_Cova09: cripta escura sob a igreja (portao de horario, C04.3)
+	var mau: Node3D = _poi_marker(root_p, "Mausoleu_Cova09", "LOC_NW_MAUSOLEU_COVA09", -13.0, 16.5)
+	_box_prop(mau, "CriptaTeto", Vector3(3.2, 0.4, 3.6), Vector3(0.0, 2.4, 0.0), dark_stone)
+	_box_prop(mau, "CriptaParedeL", Vector3(0.3, 2.4, 3.6), Vector3(-1.6, 1.2, 0.0), dark_stone)
+	_box_prop(mau, "CriptaParedeR", Vector3(0.3, 2.4, 3.6), Vector3(1.6, 1.2, 0.0), dark_stone)
+	_box_prop(mau, "CriptaParedeF", Vector3(3.2, 2.4, 0.3), Vector3(0.0, 1.2, -1.8), dark_stone)
+	_create_trigger(root_p, "MausoleuTrigger", Vector3(-13.0, 0.0, 18.6), "[E] Entrar no mausoléu (cova 9)", func(_a: Node, _p: Dictionary) -> void: interact_mausoleum(), Color(0.65, 0.55, 0.95))
+
+	# EscolaVazia (TR-22) + PhotoTarget; DriveInPeriferia (TR-23); CasaConfiscada (TR-13, perimetro N2)
+	_spawn_building(root_p, "EscolaVazia", "res://assets/models/kits/cidade_osasco/house_paranapiacaba.glb", -20.0, -2.0, 0.2, Vector3(9.0, 4.2, 7.6))
+	var esc: Node = get_node_or_null("TrailPOIs/EscolaVazia")
+	if esc != null:
+		esc.set_meta("mapa_id", "LOC_ESCOLA_VAZIA")
+	_poi_marker(root_p, "PhotoTarget", "LOC_ESCOLA_VAZIA_SALA", -20.0, 0.5)
+	_create_trigger(root_p, "EscolaTrigger", Vector3(-20.0, 0.0, 1.5), "[E] Revistar a escola vazia", func(_a: Node, _p: Dictionary) -> void: hub_ui.show_overheard_notice("Sala de aula empoeirada. Uma foto de turma antiga cai da pasta (TR-22 por registrar)."), Color(0.85, 0.75, 0.40))
+
+	var drv: Node3D = _poi_marker(root_p, "DriveInPeriferia", "LOC_DRIVEIN_PERIFERIA", 20.0, 14.0)
+	_box_prop(drv, "Telao", Vector3(6.0, 3.0, 0.25), Vector3(0.0, 2.2, -2.0), dark_stone)
+	for i2: int in range(2):
+		var drum: MeshInstance3D = MeshInstance3D.new()
+		drum.name = "TamborLacrado_%d" % i2
+		var dm: CylinderMesh = CylinderMesh.new()
+		dm.top_radius = 0.32
+		dm.bottom_radius = 0.32
+		dm.height = 0.9
+		drum.mesh = dm
+		drum.position = Vector3(-1.0 + float(i2) * 1.4, 0.45, 0.8)
+		drum.material_override = metal
+		drv.add_child(drum)
+	_create_trigger(root_p, "DriveInTrigger", Vector3(20.0, 0.0, 15.2), "[E] Examinar o tambor lacrado", func(_a: Node, _p: Dictionary) -> void: hub_ui.show_overheard_notice("Tambor lacrado — não abre. Fotografe para o fórum (TR-23)."), Color(0.85, 0.55, 0.30))
+
+	_spawn_building(root_p, "CasaConfiscada", "res://assets/models/kits/cidade_osasco/house_paranapiacaba.glb", 18.0, -18.0, -0.3, Vector3(7.4, 4.2, 7.6))
+	var casa: Node = get_node_or_null("TrailPOIs/CasaConfiscada")
+	if casa != null:
+		casa.set_meta("mapa_id", "LOC_CASA_CONFISCADA")
+	_create_trigger(root_p, "CasaConfiscadaPerimetro", Vector3(18.0, 0.0, -14.5), "[E] Perímetro da casa confiscada", func(_a: Node, _p: Dictionary) -> void: _casa_perimeter_check(), Color(0.95, 0.30, 0.20))
+
+	# RelogioMatriz: torre sineira entre as casas
+	var rel: Node3D = _poi_marker(root_p, "RelogioMatriz", "LOC_RELÓGIO_MATRIZ", -16.0, -10.0)
+	_box_prop(rel, "Torre", Vector3(2.2, 9.0, 2.2), Vector3(0.0, 4.5, 0.0), stone)
+	var clock: MeshInstance3D = MeshInstance3D.new()
+	clock.name = "RelogioFace"
+	var cm: CylinderMesh = CylinderMesh.new()
+	cm.top_radius = 0.85
+	cm.bottom_radius = 0.85
+	cm.height = 0.15
+	clock.mesh = cm
+	clock.position = Vector3(0.0, 7.6, 1.15)
+	clock.rotation_degrees = Vector3(90.0, 0.0, 0.0)
+	clock.material_override = metal
+	rel.add_child(clock)
+
+	# Bueiros de esgoto (descidas locais TR-05)
+	for bname: String in ["BueiroEsgoto_A", "BueiroEsgoto_B"]:
+		var bx: float = 6.0 if bname.ends_with("_A") else 10.0
+		var bz: float = 8.0 if bname.ends_with("_A") else 10.0
+		var bu: Node3D = _poi_marker(root_p, bname, "LOC_" + bname.to_upper(), bx, bz)
+		var hole: MeshInstance3D = MeshInstance3D.new()
+		hole.name = "Boca"
+		var hm: CylinderMesh = CylinderMesh.new()
+		hm.top_radius = 0.7
+		hm.bottom_radius = 0.7
+		hm.height = 0.15
+		hole.mesh = hm
+		hole.position = Vector3(0.0, 0.08, 0.0)
+		hole.material_override = dark_stone
+		bu.add_child(hole)
+
+	# NPCs dos POIs (Bibliotecaria + 2 idosos da fofoca) — modelo placeholder por papel
+	_add_poi_npc(root_p, "NPC_Bibliotecaria", "bibliotecaria_chefe", "Bibliotecária-Chefe",
+		"res://assets/models/characters/lucrecia_vasquez.fbx", Vector2(-12.2, -12.0),
+		"clue_biblioteca_registros", "Registros da biblioteca: o mausoléu da cova 9 fica no fundo do cemitério; a cova 337 guarda uma cápsula.",
+		["Posso te mostrar os registros do cemitério e da vila, se quiser.", "A cova 337... ninguém cavou aquilo direito em anos."])
+	_add_poi_npc(root_p, "NPC_DonaCida", "dona_cida", "Dona Cida",
+		"res://assets/models/characters/npc_ermitao.fbx", Vector2(6.2, -7.6), # UPD-081 Portao B: (7.2,-5.2) caia dentro da footprint da Loja — movida p/ sul do estacionamento
+		"tr01_rumor", "Ouvi dizer que acharam uma cápsula na cova 337 do cemitério novo...",
+		["Você viu a fila na Lan House? Um rapaz imprimiu umas fotos estranhas...", "Shh, cuidado com o que fala perto desse estacionamento."])
+	_add_poi_npc(root_p, "NPC_SeuOnofre", "seu_onofre", "Seu Onofre",
+		"res://assets/models/characters/npc_guarda.fbx", Vector2(8.8, -6.8),
+		"tr01_rumor", "...e a carta da Cícera ninguém sabe onde foi parar.",
+		["No meu tempo, esse estacionamento era só poeira e carroça.", "Pergunta pra Cida, ela sabe de tudo."])
+
+
+func _add_poi_npc(parent: Node3D, nname: String, nid: String, display: String, model: String, pos_xy: Vector2, clue: String, clue_txt: String, lines: Array[String]) -> void:
+	var npc_ps: PackedScene = load("res://scenes/npcs/HubNPC.tscn") as PackedScene
+	if npc_ps == null:
+		return
+	var npc: HubNPC = npc_ps.instantiate() as HubNPC
+	npc.name = nname
+	npc.npc_id = nid
+	npc.display_name = display
+	npc.model_path = model
+	npc.secret_clue_id = clue
+	npc.secret_clue_text = clue_txt
+	npc.dialogue_lines = lines
+	npc.position = Vector3(pos_xy.x, terrain_loader.get_ground_height(pos_xy.x, pos_xy.y), pos_xy.y)
+	npc.dialogue_requested.connect(func(target_npc: HubNPC) -> void: hub_ui.open_npc_rpg(target_npc))
+	parent.add_child(npc)
+
+
+func interact_cova337() -> bool:
+	# C04.2/C04.4: cavar a cova 337 entrega a capsula (tr01_capsule) uma unica vez.
+	var ss: Node = get_node_or_null("/root/SaveSystem")
+	if ss == null:
+		return false
+	if bool((ss.get("trail_flags") as Dictionary).get("tr01_capsule", false)):
+		return false
+	(ss.get("trail_flags") as Dictionary)["tr01_capsule"] = true
+	ss.call(&"unlock_clue", "tr01_capsule")
+	if hub_ui != null:
+		hub_ui.show_overheard_notice("Na cova 337: uma cápsula de metal enterrada — tr01_capsule registrada!")
+	return true
+
+
+func mausoleum_is_open() -> bool:
+	# C04.3: de noite livre; de dia so com a flag da Sub-trama 3 (tr01_mausoleum_day).
+	var tcm: Node = get_node_or_null("/root/TimeCycleManager")
+	var night: bool = tcm == null or bool(tcm.call(&"is_night_or_late"))
+	if night:
+		return true
+	var ss: Node = get_node_or_null("/root/SaveSystem")
+	return ss != null and bool((ss.get("trail_flags") as Dictionary).get("tr01_mausoleum_day", false))
+
+
+func interact_mausoleum() -> bool:
+	if not mausoleum_is_open():
+		if hub_ui != null:
+			hub_ui.show_overheard_notice("O mausoléu está trancado de dia. A sub-trama da biblioteca pode abrir uma exceção...")
+		return false
+	var ss: Node = get_node_or_null("/root/SaveSystem")
+	if ss != null:
+		(ss.get("trail_flags") as Dictionary)["tr01_bilhete"] = true
+		ss.call(&"unlock_clue", "tr01_bilhete")
+		if hub_ui != null:
+			hub_ui.show_overheard_notice("No mausoléu: um bilhete escondido na cova 9 — tr01_bilhete registrada!")
+	return true
+
+
+func _casa_perimeter_check() -> void:
+	# C04.3: perimetro monitorado (proibicao 2) — sensor fino entra no Sprint-06 (VisionHearingSensor).
+	var ps: Node = get_node_or_null("/root/ProhibitionSystem")
+	var masked: bool = player_node != null and player_node.has_mask_equipped
+	var msg: String = "Câmeras varrem o perímetro da casa confiscada..."
+	if ps != null:
+		var res: Dictionary = ps.call(&"register_detection", "casa_confiscada", 2, masked, 0.0) as Dictionary
+		msg = String(res.get("message", msg))
+	if hub_ui != null:
+		hub_ui.show_overheard_notice(msg)

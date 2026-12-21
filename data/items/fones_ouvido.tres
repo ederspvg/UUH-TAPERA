@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/ItemData.gd" id="1_f681w"]
+
+[resource]
+script = ExtResource("1_f681w")
+id = "fones_ouvido"
+display_name = "Fones de Ouvido (um lado)"
+category = "equipment"
+price = 30
+sell_value = 12
+description = "Reduz impacto de sons tensos e sussurros de Paranoia."
+stackable = false

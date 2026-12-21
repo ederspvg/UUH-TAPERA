@@ -209,6 +209,17 @@ func _gen_items() -> void:
 		["food_ration", "Ração / Lanche", "supply", 25, 10, "Restaura +45 de Fome."],
 		["water_bottle", "Água Mineral (1L)", "supply", 18, 8, "Restaura +50 de Sede e ajuda a apagar pequenos focos de fogo."],
 		["flare", "Sinalizador Vermelho", "supply", 60, 25, "Afugenta Chupa-Cabras e animais na escuridão."],
+		# C04.1 (UPD-081): itens de humor/servico dos catalogos do mapa + vitrine Anubis + carta da trilha
+		["cafe_termica", "Garrafa Térmica (Café/Chá)", "supply", 22, 10, "Café auxilia o foco (risco de ansiedade); chá calmante reduz nervosismo."],
+		["chiclete_bala", "Chicletes/Balas Calmantes", "supply", 10, 5, "Aliviam nervosismo discretamente (humor)."],
+		["bolinha_antistress", "Bolinha Anti-Stress", "supply", 16, 8, "Contém a ansiedade; ocupa uma mão enquanto empunhada."],
+		["remedios", "Remédios (genéricos)", "supply", 30, 12, "Tratam sintomas leves e ajudam no humor."],
+		["antibioticos", "Antibióticos", "supply", 45, 18, "Combatem infecção em ferimentos e água parada."],
+		["fones_ouvido", "Fones de Ouvido (um lado)", "equipment", 30, 12, "Reduz impacto de sons tensos e sussurros de Paranoia."],
+		["mascara_anubis", "Máscara de Anúbis (vitrine)", "relic", 250, 100, "Máscara especial: bônus só p/ alinhados (§4.4); vitrine bloqueada até tr01_cicera_letter."],
+		["carta_cicera", "Carta da Cícera", "clue", 0, 0, "Carta que libera a vitrine de antiguidades (TR-01)."],
+		["sessao_lanhouse", "Sessão Lan House CyberTapera", "supply", 12, 0, "Uso de PC local p/ acessar o Fórum UUH."],
+		["rodada_bar", "Rodada no Bar (consumo/suborno)", "supply", 30, 0, "Fofocas locais e espionagem de conversas (serviço de bar)."],
 	]
 	for row: Array in items:
 		var it: ItemData = ItemData.new()
@@ -219,6 +230,13 @@ func _gen_items() -> void:
 		it.sell_value = int(row[4])
 		it.description = String(row[5])
 		it.stackable = (it.category == "supply")
+		if it.id == "mascara_anubis":
+			it.mask_kind = "special_animal"
+			it.aligned_character_ids.assign(["samir_vasconcelos"])
+		if it.id == "bolinha_antistress":
+			it.mood_effect = "acalma_nervosismo"
+		if it.id == "cafe_termica":
+			it.mood_effect = "focado"
 		ResourceSaver.save(it, "res://data/items/%s.tres" % it.id)
 
 

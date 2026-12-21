@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/ItemData.gd" id="1_evgch"]
+
+[resource]
+script = ExtResource("1_evgch")
+id = "antibioticos"
+display_name = "Antibióticos"
+price = 45
+sell_value = 18
+description = "Combatem infecção em ferimentos e água parada."

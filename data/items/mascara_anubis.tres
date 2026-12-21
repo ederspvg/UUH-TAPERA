@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/ItemData.gd" id="1_n6jyl"]
+
+[resource]
+script = ExtResource("1_n6jyl")
+id = "mascara_anubis"
+display_name = "Máscara de Anúbis (vitrine)"
+category = "relic"
+mask_kind = "special_animal"
+aligned_character_ids = Array[String](["samir_vasconcelos"])
+price = 250
+sell_value = 100
+description = "Máscara especial: bônus só p/ alinhados (§4.4); vitrine bloqueada até tr01_cicera_letter."
+stackable = false

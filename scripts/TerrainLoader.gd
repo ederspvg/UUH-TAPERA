@@ -9,6 +9,7 @@ extends Node3D
 
 var terrain: Node = null
 var _fallback_height_img: Image = null
+static var _shared_assets: Object = null  # UPD-081: re-registrar assets a cada build gera colisao de IDs
 
 
 func build_terrain() -> Node:
@@ -89,6 +90,9 @@ func get_ground_height(world_x: float, world_z: float) -> float:
 func _configure_assets(t3d: Node) -> void:
 	if not ClassDB.class_exists(&"Terrain3DAssets") or not ClassDB.class_exists(&"Terrain3DTextureAsset"):
 		return
+	if _shared_assets != null:
+		t3d.set(&"assets", _shared_assets)
+		return
 	var assets_obj: Object = ClassDB.instantiate(&"Terrain3DAssets") as Object
 	var slots: Array[Array] = [
 		["Mata", "res://assets/textures/forest_mud_albedo.png", "res://assets/textures/forest_mud_normal.png", 0.14],
@@ -102,7 +106,8 @@ func _configure_assets(t3d: Node) -> void:
 		if ta == null:
 			continue
 		ta.set(&"name", entry[0])
-		ta.set(&"texture_id", idx)
+		# UPD-081: a propriedade real e' "id" (texture_id era no-op silencioso -> colisoes).
+		ta.set(&"id", idx)
 		ta.set(&"uv_scale", float(entry[3]))
 		var alb: Texture2D = load(entry[1]) as Texture2D
 		var nrm: Texture2D = load(entry[2]) as Texture2D
@@ -113,6 +118,7 @@ func _configure_assets(t3d: Node) -> void:
 		tex_list.append(ta)
 
 	assets_obj.set(&"texture_list", tex_list)
+	_shared_assets = assets_obj
 	t3d.set(&"assets", assets_obj)
 
 

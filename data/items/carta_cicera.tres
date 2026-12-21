@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/ItemData.gd" id="1_stcdj"]
+
+[resource]
+script = ExtResource("1_stcdj")
+id = "carta_cicera"
+display_name = "Carta da Cícera"
+category = "clue"
+price = 0
+sell_value = 0
+description = "Carta que libera a vitrine de antiguidades (TR-01)."
+stackable = false

@@ -6,11 +6,26 @@ signal lodging_rented(tier: int)
 signal item_purchased(item_id: String, price: int)
 signal rest_completed(period_name: String, is_full_moon: bool)
 
-const SHOP_ITEMS: Array[String] = [
-	"camera_dslr", "flashlight_tactical", "pocket_knife", "crowbar",
-	"climbing_hook", "rope", "tent", "mask_disguise",
-	"filter_cartridge", "battery_pack", "medkit", "food_ration", "water_bottle", "flare"
-]
+# C04.1 (UPD-081): catalogos por shop_id do mapa (economia_urbana_camada_0, precos do JSON).
+# Mascara de Anubis nao tem preco no JSON (vitrine/trilha): R$ 250 definido na implementacao.
+const SHOPS: Dictionary = {
+	"COM_SW_MERCADO_EMPORIO": {"name": "Mercado & Empório Tapera", "items": [["water_bottle", 8], ["food_ration", 15], ["cafe_termica", 22], ["chiclete_bala", 10], ["flare", 25]]},
+	"COM_SW_FERRAGENS_SOBREVIVENCIA": {"name": "Ferragens & Sobrevivência Serra Azul", "items": [["flashlight_tactical", 55], ["battery_pack", 18], ["pocket_knife", 40], ["crowbar", 75], ["rope", 45], ["climbing_hook", 95], ["tent", 140], ["mask_disguise", 85], ["filter_cartridge", 30]]},
+	"COM_SW_FARMACIA_CENTRAL": {"name": "Farmácia Central", "items": [["medkit", 35], ["bolinha_antistress", 16], ["remedios", 30], ["antibioticos", 45]]},
+	"COM_SW_ELETRONICOS_AUDIO_FOTO": {"name": "Eletrônicos, Áudio & Fotografia", "items": [["camera_dslr", 120], ["fones_ouvido", 30]]},
+	"COM_SW_LANHOUSE_CYBERTAPERA": {"name": "Lan House CyberTapera", "items": [["sessao_lanhouse", 12]]},
+	"COM_SW_ANTIGUIDADES_PENHORES": {"name": "Loja de Antiguidades & Penhores", "items": [["mascara_anubis", 250]]},
+	"COM_SW_BARES_BOTECOS": {"name": "Bares & Botecos Tradicionais", "items": [["rodada_bar", 30]]},
+}
+# tier -> [nome, preco_brl, dias] (hospedagens_e_alugueis do JSON; 1/2 preservam a semantica da Sprint 04)
+const LODGING_TIERS: Dictionary = {
+	1: ["Albergue Trilheiros", 40, 1],
+	2: ["Suíte Executiva c/ PC", 90, 1],
+	3: ["Pousada Estação Velha", 75, 1],
+	4: ["Kitnet Apartamento", 320, 7],
+	5: ["Casa na Periferia", 480, 7],
+	6: ["Ponto de Apoio Norte", 60, 1],
+}
 
 @onready var top_label: Label = $TopBarLabel
 @onready var prompt_label: Label = $PromptLabel
@@ -20,6 +35,7 @@ const SHOP_ITEMS: Array[String] = [
 @onready var actions_grid: GridContainer = $ModalPanel/VBox/ActionsGrid
 @onready var close_btn: Button = $ModalPanel/VBox/CloseBtn
 
+var _pending_rest_days: int = 1 ## C04.1: duracao do descanso pendente (semanal avanca 7 dias)
 var _player: Player = null
 var _forum_ui: ForumSmartphoneUI = null
 
@@ -72,25 +88,66 @@ func open_npc_rpg(npc: HubNPC) -> void:
 			)
 
 
-func open_shop() -> void:
+func get_shop_ids() -> Array[String]:
+	var out: Array[String] = []
+	for k: Variant in SHOPS.keys():
+		out.append(String(k))
+	return out
+
+
+func get_shop_items(shop_id: String) -> Array:
+	if not SHOPS.has(shop_id):
+		return []
+	return (SHOPS[shop_id] as Dictionary).get("items", []) as Array
+
+
+func get_lodging_price(tier: int) -> int:
+	if not LODGING_TIERS.has(tier):
+		return 0
+	return int((LODGING_TIERS[tier] as Array)[1])
+
+
+func get_lodging_days(tier: int) -> int:
+	if not LODGING_TIERS.has(tier):
+		return 1
+	return int((LODGING_TIERS[tier] as Array)[2])
+
+
+func open_shop(shop_id: String = "") -> void:
 	var ss: Node = get_node_or_null("/root/SaveSystem")
 	var money_val: int = int(ss.get("money")) if ss != null else 0
-	_open_modal("Loja Urbana de Tapera (Saldo: R$ %d)" % money_val, "Equipamentos de Urbex, máscaras e suprimentos de sobrevivência:")
-	for item_id: String in SHOP_ITEMS:
+	if shop_id != "" and not SHOPS.has(shop_id):
+		shop_id = ""
+	if shop_id == "":
+		_open_modal("Comércios de Tapera (Saldo: R$ %d)" % money_val, "Escolha o comércio (SW):")
+		for sid: String in get_shop_ids():
+			var nm: String = String((SHOPS[sid] as Dictionary).get("name", sid))
+			_add_btn(nm, func() -> void: open_shop(sid))
+		return
+	_open_modal("%s (Saldo: R$ %d)" % [String((SHOPS[shop_id] as Dictionary).get("name", shop_id)), money_val], "Equipamentos, máscaras e suprimentos:")
+	for row: Array in get_shop_items(shop_id):
+		var item_id: String = String(row[0])
+		var price: int = int(row[1])
 		var p: String = "res://data/items/%s.tres" % item_id
 		if not ResourceLoader.exists(p):
 			continue
 		var it: ItemData = load(p) as ItemData
 		if it != null:
-			_add_btn("%s - R$%d" % [it.display_name, it.price], func() -> void: buy_item(it.id, it.price))
+			_add_btn("%s - R$%d" % [it.display_name, price], func() -> void: buy_item(it.id, price))
 
 
 func buy_item(item_id: String, price: int) -> bool:
 	var ss: Node = get_node_or_null("/root/SaveSystem")
+	# C04.3: vitrine da Anubis so vende a quem tem a Carta da Cicera (TR-01)
+	if item_id == "mascara_anubis" and ss != null and not bool(ss.call(&"has_item", "carta_cicera")):
+		body_text.text = "[color=#ff6666]Vitrine bloqueada![/color] A Máscara de Anúbis só é vendida a quem trouxer a Carta da Cícera (TR-01)."
+		return false
 	if ss == null or not bool(ss.call(&"spend_money", price)):
 		body_text.text = "[color=#ff6666]Saldo insuficiente![/color] Monetize fotos/itens no Fórum UUH [TAB]."
 		return false
 	ss.call(&"add_item", item_id, 1)
+	if item_id == "mascara_anubis":
+		(ss.get("trail_flags") as Dictionary)["tr01_anubis_unlocked"] = true
 	if _player != null:
 		match item_id:
 			"battery_pack": _player.flashlight_battery = minf(100.0, _player.flashlight_battery + 50.0)
@@ -110,9 +167,11 @@ func buy_item(item_id: String, price: int) -> bool:
 func open_lodging_hotel() -> void:
 	var ss: Node = get_node_or_null("/root/SaveSystem")
 	var tier: int = int(ss.get("rented_lodging_tier")) if ss != null else 0
-	_open_modal("Hospedagem Cyberpunk Tapera (Nível Atual: %d)" % tier, "Alugue um quarto para dormir, curar ferimentos, recuperar fome/sede e avançar o ciclo Dia/Noite.")
-	_add_btn("Alugar Quarto Simples (R$ 40)", func() -> void: rent_lodging(1, 40))
-	_add_btn("Alugar Suíte Segura c/ PC (R$ 90)", func() -> void: rent_lodging(2, 90))
+	_open_modal("Hospedagem Cyberpunk Tapera (Nível Atual: %d)" % tier, "Alugue para dormir, curar ferimentos, recuperar fome/sede e avançar o ciclo Dia/Noite (semanal avança 7 dias).")
+	for t: int in LODGING_TIERS.keys():
+		var row: Array = LODGING_TIERS[t] as Array
+		var per: String = "semana" if int(row[2]) >= 7 else "noite"
+		_add_btn("%s (R$ %d/%s)" % [String(row[0]), int(row[1]), per], func() -> void: rent_lodging(t, int(row[1])))
 	if tier > 0:
 		_add_btn("Dormir & Avançar Turno (Grátis)", rest_and_advance)
 
@@ -123,6 +182,7 @@ func rent_lodging(tier: int, cost: int) -> bool:
 		body_text.text = "[color=#ff6666]Saldo insuficiente para alugar quarto![/color]"
 		return false
 	ss.set("rented_lodging_tier", maxi(int(ss.get("rented_lodging_tier")), tier))
+	_pending_rest_days = get_lodging_days(tier)
 	lodging_rented.emit(tier)
 	_refresh_bar()
 	body_text.text = "[color=#66ffcc]Quarto Nível %d alugado![/color] Agora você pode dormir em segurança." % tier
@@ -140,7 +200,11 @@ func rest_and_advance() -> void:
 	var period_txt: String = "Dia"
 	var full_moon: bool = false
 	if tcm != null:
-		tcm.call(&"advance_period")
+		if _pending_rest_days > 1:
+			tcm.call(&"advance_hours", 24 * _pending_rest_days)
+		else:
+			tcm.call(&"advance_period")
+		_pending_rest_days = 1
 		period_txt = String(tcm.call(&"get_period_name"))
 		full_moon = bool(tcm.call(&"is_full_moon"))
 	var ss: Node = get_node_or_null("/root/SaveSystem")

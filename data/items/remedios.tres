@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/ItemData.gd" id="1_ahclk"]
+
+[resource]
+script = ExtResource("1_ahclk")
+id = "remedios"
+display_name = "Remédios (genéricos)"
+price = 30
+sell_value = 12
+description = "Tratam sintomas leves e ajudam no humor."

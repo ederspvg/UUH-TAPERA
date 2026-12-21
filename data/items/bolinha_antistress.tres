@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/ItemData.gd" id="1_vyk0g"]
+
+[resource]
+script = ExtResource("1_vyk0g")
+id = "bolinha_antistress"
+display_name = "Bolinha Anti-Stress"
+mood_effect = "acalma_nervosismo"
+price = 16
+sell_value = 8
+description = "Contém a ansiedade; ocupa uma mão enquanto empunhada."

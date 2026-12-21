@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/ItemData.gd" id="1_0wx63"]
+
+[resource]
+script = ExtResource("1_0wx63")
+id = "rodada_bar"
+display_name = "Rodada no Bar (consumo/suborno)"
+price = 30
+sell_value = 0
+description = "Fofocas locais e espionagem de conversas (serviço de bar)."
