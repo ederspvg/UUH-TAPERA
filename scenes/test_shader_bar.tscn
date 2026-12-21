@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/test_bar_controller.gd" id="1_lh4fm"]
-[ext_resource type="PackedScene" path="res://REFERENCIAS-CONCEPT-ART/personagens/kitsune_999/charforge_workspace_kitsube_999/output/godot_4_8_project/models/kitsube_999_rigged.glb" id="2_j2k7n"]
+[ext_resource type="PackedScene" path="res://REFERENCIAS-CONCEPT-ART/personagens/kitsune_999/charforge_workspace_kitsube_999_v2/output/godot_4_8_project/models/kitsube_999_rigged.glb" id="2_j2k7n"]
 [ext_resource type="PackedScene" path="res://REFERENCIAS-CONCEPT-ART/personagens/dimitri_guerra/charforge_workspace_dimitri_guerra_v6/output/godot_4_8_project/models/dimitri_guerra_rigged.glb" id="3_qbw7t"]
 [ext_resource type="PackedScene" path="res://REFERENCIAS-CONCEPT-ART/personagens/clara_lopez/charforge_workspace_clara_lopez/output/godot_4_8_project/models/clara_lopez_rigged.glb" id="4_dnk4r"]
 
@@ -503,284 +503,283 @@ bottom_radius = 0.035
 height = 0.76
 radial_segments = 20
 
-[node name="TestShaderBar" type="Node3D" unique_id=1440588886]
+[node name="TestShaderBar" type="Node3D" unique_id=1727213356]
 script = ExtResource("1_lh4fm")
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=723956372]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1175486289]
 environment = SubResource("Environment_apduy")
 
-[node name="LightRig" type="Node3D" parent="." unique_id=711060555]
+[node name="LightRig" type="Node3D" parent="." unique_id=626585520]
 
-[node name="KeyLight" type="SpotLight3D" parent="LightRig" unique_id=1941277269]
+[node name="KeyLight" type="SpotLight3D" parent="LightRig" unique_id=369076372]
 light_color = Color(1, 0.2, 0.75, 1)
 spot_range = 16.0
 spot_angle = 42.0
 
-[node name="RimLight" type="SpotLight3D" parent="LightRig" unique_id=1220205852]
+[node name="RimLight" type="SpotLight3D" parent="LightRig" unique_id=1230661948]
 light_color = Color(0.15, 0.85, 1, 1)
 spot_range = 16.0
 spot_angle = 42.0
 
-[node name="FillLight" type="SpotLight3D" parent="LightRig" unique_id=1718600137]
+[node name="FillLight" type="SpotLight3D" parent="LightRig" unique_id=768214807]
 light_color = Color(0.25, 0.35, 1, 1)
 spot_range = 16.0
 spot_angle = 42.0
 
-[node name="CharPivot" type="Node3D" parent="." unique_id=2081488759]
+[node name="CharPivot" type="Node3D" parent="." unique_id=1908238112]
 
-[node name="KitsuneStudio" type="Node3D" parent="CharPivot" unique_id=1425888469 instance=ExtResource("2_j2k7n")]
+[node name="KitsuneStudio" type="Node3D" parent="CharPivot" unique_id=1153680715 instance=ExtResource("2_j2k7n")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
 
-[node name="Platform" type="MeshInstance3D" parent="CharPivot" unique_id=462196957]
+[node name="Platform" type="MeshInstance3D" parent="CharPivot" unique_id=317831843]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
 material_override = SubResource("StandardMaterial3D_w2l74")
 mesh = SubResource("CylinderMesh_47rl4")
 
-[node name="PlatformRim" type="MeshInstance3D" parent="CharPivot" unique_id=563487484]
+[node name="PlatformRim" type="MeshInstance3D" parent="CharPivot" unique_id=1511535075]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09, 0)
 material_override = SubResource("StandardMaterial3D_l423j")
 mesh = SubResource("TorusMesh_l82dm")
 
-[node name="DimitriPivot" type="Node3D" parent="." unique_id=307743522]
+[node name="DimitriPivot" type="Node3D" parent="." unique_id=24421834]
 transform = Transform3D(0.8525245, 0, 0.52268726, 0, 1, 0, -0.52268726, 0, 0.8525245, -2.75, 0, -1.95)
 
 [node name="DimitriStudioV6" type="Node3D" parent="DimitriPivot" unique_id=1916190361 instance=ExtResource("3_qbw7t")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
 
-[node name="DimPlatform" type="MeshInstance3D" parent="DimitriPivot" unique_id=177214893]
+[node name="DimPlatform" type="MeshInstance3D" parent="DimitriPivot" unique_id=1640987953]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
 material_override = SubResource("StandardMaterial3D_n14ck")
 mesh = SubResource("CylinderMesh_wrdyn")
 
-[node name="ClaraPivot" type="Node3D" parent="." unique_id=2050669066]
+[node name="ClaraPivot" type="Node3D" parent="." unique_id=1951999957]
 transform = Transform3D(0.8525245, 0, -0.52268726, 0, 1, 0, 0.52268726, 0, 0.8525245, 2.45, 0, -0.9)
 
 [node name="ClaraStudio" type="Node3D" parent="ClaraPivot" unique_id=803216797 instance=ExtResource("4_dnk4r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
 
-[node name="ClaraPlatform" type="MeshInstance3D" parent="ClaraPivot" unique_id=532979528]
+[node name="ClaraPlatform" type="MeshInstance3D" parent="ClaraPivot" unique_id=411492108]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
 material_override = SubResource("StandardMaterial3D_2pj8w")
 mesh = SubResource("CylinderMesh_lihol")
 
-[node name="Floor" type="MeshInstance3D" parent="." unique_id=593758456]
+[node name="Floor" type="MeshInstance3D" parent="." unique_id=149124876]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
 material_override = SubResource("StandardMaterial3D_i8aie")
 mesh = SubResource("BoxMesh_pxvnc")
 
-[node name="BackWall" type="MeshInstance3D" parent="." unique_id=691983702]
+[node name="BackWall" type="MeshInstance3D" parent="." unique_id=1231544577]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -3.4)
 material_override = SubResource("StandardMaterial3D_15ckb")
 mesh = SubResource("BoxMesh_fkhtw")
 
-[node name="LeftWall" type="MeshInstance3D" parent="." unique_id=1924978951]
+[node name="LeftWall" type="MeshInstance3D" parent="." unique_id=1579218775]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 2, -0.5)
 material_override = SubResource("StandardMaterial3D_h1mnp")
 mesh = SubResource("BoxMesh_2wl2c")
 
-[node name="BarCounter" type="MeshInstance3D" parent="." unique_id=1075879214]
+[node name="BarCounter" type="MeshInstance3D" parent="." unique_id=190883780]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, -2.3)
 material_override = SubResource("StandardMaterial3D_fm4ur")
 mesh = SubResource("BoxMesh_x411y")
 
-[node name="BarTop" type="MeshInstance3D" parent="." unique_id=1857532431]
+[node name="BarTop" type="MeshInstance3D" parent="." unique_id=960655676]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.14, -2.3)
 material_override = SubResource("StandardMaterial3D_3vdv3")
 mesh = SubResource("BoxMesh_064jc")
 
-[node name="BarNeonStrip" type="MeshInstance3D" parent="." unique_id=1303154863]
+[node name="BarNeonStrip" type="MeshInstance3D" parent="." unique_id=1558221420]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.02, -1.88)
 material_override = SubResource("StandardMaterial3D_jw2j1")
 mesh = SubResource("BoxMesh_e85eq")
 
-[node name="Shelf1" type="MeshInstance3D" parent="." unique_id=301726973]
+[node name="Shelf1" type="MeshInstance3D" parent="." unique_id=498650038]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.95, -3.05)
 material_override = SubResource("StandardMaterial3D_i84bu")
 mesh = SubResource("BoxMesh_5hfnu")
 
-[node name="Bottle1" type="MeshInstance3D" parent="." unique_id=97847987]
+[node name="Bottle1" type="MeshInstance3D" parent="." unique_id=317908084]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9, 2.13, -3.05)
 material_override = SubResource("StandardMaterial3D_mdj6c")
 mesh = SubResource("CylinderMesh_pctav")
 
-[node name="Bottle2" type="MeshInstance3D" parent="." unique_id=1989427975]
+[node name="Bottle2" type="MeshInstance3D" parent="." unique_id=1204037160]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.43, 2.13, -3.05)
 material_override = SubResource("StandardMaterial3D_rkxk5")
 mesh = SubResource("CylinderMesh_vheks")
 
-[node name="Bottle3" type="MeshInstance3D" parent="." unique_id=1208036436]
+[node name="Bottle3" type="MeshInstance3D" parent="." unique_id=719942924]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.96, 2.13, -3.05)
 material_override = SubResource("StandardMaterial3D_gn0d7")
 mesh = SubResource("CylinderMesh_22660")
 
-[node name="Bottle4" type="MeshInstance3D" parent="." unique_id=1179830557]
+[node name="Bottle4" type="MeshInstance3D" parent="." unique_id=54053354]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.49, 2.13, -3.05)
 material_override = SubResource("StandardMaterial3D_w4gn3")
 mesh = SubResource("CylinderMesh_uacts")
 
-[node name="Bottle5" type="MeshInstance3D" parent="." unique_id=153929801]
+[node name="Bottle5" type="MeshInstance3D" parent="." unique_id=1921803965]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.02, 2.13, -3.05)
 material_override = SubResource("StandardMaterial3D_p2fm8")
 mesh = SubResource("CylinderMesh_5iyru")
 
-[node name="Bottle6" type="MeshInstance3D" parent="." unique_id=1558005516]
+[node name="Bottle6" type="MeshInstance3D" parent="." unique_id=370250179]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 2.13, -3.05)
 material_override = SubResource("StandardMaterial3D_qjwtp")
 mesh = SubResource("CylinderMesh_h0uiu")
 
-[node name="Bottle7" type="MeshInstance3D" parent="." unique_id=1498042553]
+[node name="Bottle7" type="MeshInstance3D" parent="." unique_id=665209548]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.92, 2.13, -3.05)
 material_override = SubResource("StandardMaterial3D_1lrwv")
 mesh = SubResource("CylinderMesh_2faxs")
 
-[node name="Bottle8" type="MeshInstance3D" parent="." unique_id=695523047]
+[node name="Bottle8" type="MeshInstance3D" parent="." unique_id=1168669330]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.39, 2.13, -3.05)
 material_override = SubResource("StandardMaterial3D_82q2l")
 mesh = SubResource("CylinderMesh_ak2mx")
 
-[node name="Bottle9" type="MeshInstance3D" parent="." unique_id=146268846]
+[node name="Bottle9" type="MeshInstance3D" parent="." unique_id=368996812]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.86, 2.13, -3.05)
 material_override = SubResource("StandardMaterial3D_yubno")
 mesh = SubResource("CylinderMesh_lb84s")
 
-[node name="Shelf2" type="MeshInstance3D" parent="." unique_id=1414088488]
+[node name="Shelf2" type="MeshInstance3D" parent="." unique_id=1271334375]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.55, -3.05)
 material_override = SubResource("StandardMaterial3D_j4xvi")
 mesh = SubResource("BoxMesh_7ye0a")
 
-[node name="Bottle10" type="MeshInstance3D" parent="." unique_id=556446584]
+[node name="Bottle10" type="MeshInstance3D" parent="." unique_id=786803003]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.81, 2.73, -3.05)
 material_override = SubResource("StandardMaterial3D_f7me7")
 mesh = SubResource("CylinderMesh_b04d3")
 
-[node name="Bottle11" type="MeshInstance3D" parent="." unique_id=1450879087]
+[node name="Bottle11" type="MeshInstance3D" parent="." unique_id=1921583539]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.34, 2.73, -3.05)
 material_override = SubResource("StandardMaterial3D_scxk6")
 mesh = SubResource("CylinderMesh_q1b4h")
 
-[node name="Bottle12" type="MeshInstance3D" parent="." unique_id=72014721]
+[node name="Bottle12" type="MeshInstance3D" parent="." unique_id=495727847]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.87, 2.73, -3.05)
 material_override = SubResource("StandardMaterial3D_61vru")
 mesh = SubResource("CylinderMesh_n18aa")
 
-[node name="Bottle13" type="MeshInstance3D" parent="." unique_id=1598507316]
+[node name="Bottle13" type="MeshInstance3D" parent="." unique_id=1075822498]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 2.73, -3.05)
 material_override = SubResource("StandardMaterial3D_6dy0a")
 mesh = SubResource("CylinderMesh_qyf1v")
 
-[node name="Bottle14" type="MeshInstance3D" parent="." unique_id=1102551771]
+[node name="Bottle14" type="MeshInstance3D" parent="." unique_id=124239505]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.07, 2.73, -3.05)
 material_override = SubResource("StandardMaterial3D_vu3n8")
 mesh = SubResource("CylinderMesh_22yyg")
 
-[node name="Bottle15" type="MeshInstance3D" parent="." unique_id=625623805]
+[node name="Bottle15" type="MeshInstance3D" parent="." unique_id=1345828668]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.54, 2.73, -3.05)
 material_override = SubResource("StandardMaterial3D_prh80")
 mesh = SubResource("CylinderMesh_lnnuq")
 
-[node name="Bottle16" type="MeshInstance3D" parent="." unique_id=923612245]
+[node name="Bottle16" type="MeshInstance3D" parent="." unique_id=1823462383]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.01, 2.73, -3.05)
 material_override = SubResource("StandardMaterial3D_aw2kr")
 mesh = SubResource("CylinderMesh_f33vu")
 
-[node name="Bottle17" type="MeshInstance3D" parent="." unique_id=1687573875]
+[node name="Bottle17" type="MeshInstance3D" parent="." unique_id=1800947788]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.48, 2.73, -3.05)
 material_override = SubResource("StandardMaterial3D_766o7")
 mesh = SubResource("CylinderMesh_c82hx")
 
-[node name="Bottle18" type="MeshInstance3D" parent="." unique_id=2144518062]
+[node name="Bottle18" type="MeshInstance3D" parent="." unique_id=1419767789]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.95, 2.73, -3.05)
 material_override = SubResource("StandardMaterial3D_7wm1r")
 mesh = SubResource("CylinderMesh_0prwi")
 
-[node name="NeonSignBoard" type="MeshInstance3D" parent="." unique_id=28864169]
+[node name="NeonSignBoard" type="MeshInstance3D" parent="." unique_id=2005472661]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 3.15, -3.22)
 material_override = SubResource("StandardMaterial3D_d1afu")
 mesh = SubResource("BoxMesh_o7wlk")
 
-[node name="NeonRing" type="MeshInstance3D" parent="." unique_id=807022978]
+[node name="NeonRing" type="MeshInstance3D" parent="." unique_id=1792461960]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.9, 2.75, -3.2)
 material_override = SubResource("StandardMaterial3D_a5n70")
 mesh = SubResource("TorusMesh_ngd67")
 
-[node name="NeonStripGreenL" type="MeshInstance3D" parent="." unique_id=884166601]
+[node name="NeonStripGreenL" type="MeshInstance3D" parent="." unique_id=1443236457]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 3.45, -3.22)
 material_override = SubResource("StandardMaterial3D_sie2k")
 mesh = SubResource("BoxMesh_k75p4")
 
-[node name="NeonStripGreenR" type="MeshInstance3D" parent="." unique_id=81176402]
+[node name="NeonStripGreenR" type="MeshInstance3D" parent="." unique_id=1484511824]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 3.45, -3.22)
 material_override = SubResource("StandardMaterial3D_5r8i0")
 mesh = SubResource("BoxMesh_d2ji4")
 
-[node name="NeonStripCyan" type="MeshInstance3D" parent="." unique_id=558843344]
+[node name="NeonStripCyan" type="MeshInstance3D" parent="." unique_id=1742728358]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.62, -3.22)
 material_override = SubResource("StandardMaterial3D_k0wbj")
 mesh = SubResource("BoxMesh_ocsje")
 
-[node name="LampCord1" type="MeshInstance3D" parent="." unique_id=1568360465]
+[node name="LampCord1" type="MeshInstance3D" parent="." unique_id=1767261409]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9, 3.7, -1.3)
 material_override = SubResource("StandardMaterial3D_2oe7p")
 mesh = SubResource("CylinderMesh_6ne8m")
 
-[node name="LampShade1" type="MeshInstance3D" parent="." unique_id=1129327686]
+[node name="LampShade1" type="MeshInstance3D" parent="." unique_id=128757082]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9, 3.15, -1.3)
 material_override = SubResource("StandardMaterial3D_lwmnt")
 mesh = SubResource("CylinderMesh_j6p6j")
 
-[node name="LampCord2" type="MeshInstance3D" parent="." unique_id=468244084]
+[node name="LampCord2" type="MeshInstance3D" parent="." unique_id=1172706790]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.9, 3.7, -1.3)
 material_override = SubResource("StandardMaterial3D_ligkk")
 mesh = SubResource("CylinderMesh_vx0qm")
 
-[node name="LampShade2" type="MeshInstance3D" parent="." unique_id=1654645209]
+[node name="LampShade2" type="MeshInstance3D" parent="." unique_id=2032264230]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.9, 3.15, -1.3)
 material_override = SubResource("StandardMaterial3D_p4o76")
 mesh = SubResource("CylinderMesh_e3jr7")
 
-[node name="StoolSeat1" type="MeshInstance3D" parent="." unique_id=1583517217]
+[node name="StoolSeat1" type="MeshInstance3D" parent="." unique_id=1986278672]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0.78, -1.55)
 material_override = SubResource("StandardMaterial3D_elp8y")
 mesh = SubResource("CylinderMesh_7bdge")
 
-[node name="StoolLeg1" type="MeshInstance3D" parent="." unique_id=446470400]
+[node name="StoolLeg1" type="MeshInstance3D" parent="." unique_id=2043232754]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0.38, -1.55)
 material_override = SubResource("StandardMaterial3D_dlpuj")
 mesh = SubResource("CylinderMesh_sy3md")
 
-[node name="StoolSeat2" type="MeshInstance3D" parent="." unique_id=2014628568]
+[node name="StoolSeat2" type="MeshInstance3D" parent="." unique_id=926338232]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.78, -1.55)
 material_override = SubResource("StandardMaterial3D_wolxy")
 mesh = SubResource("CylinderMesh_aswaw")
 
-[node name="StoolLeg2" type="MeshInstance3D" parent="." unique_id=1920296502]
+[node name="StoolLeg2" type="MeshInstance3D" parent="." unique_id=1600656264]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.38, -1.55)
 material_override = SubResource("StandardMaterial3D_knrym")
 mesh = SubResource("CylinderMesh_nmrnf")
 
-[node name="StoolSeat3" type="MeshInstance3D" parent="." unique_id=1667470758]
+[node name="StoolSeat3" type="MeshInstance3D" parent="." unique_id=1573559154]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.78, -1.55)
 material_override = SubResource("StandardMaterial3D_2uxp1")
 mesh = SubResource("CylinderMesh_frv65")
 
-[node name="StoolLeg3" type="MeshInstance3D" parent="." unique_id=1534960172]
+[node name="StoolLeg3" type="MeshInstance3D" parent="." unique_id=444981721]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0.38, -1.55)
 material_override = SubResource("StandardMaterial3D_o6auy")
 mesh = SubResource("CylinderMesh_fv65f")
 
-[node name="Camera3D" type="Camera3D" parent="." unique_id=496340268]
+[node name="Camera3D" type="Camera3D" parent="." unique_id=237478598]
 transform = Transform3D(0.85260123, -0.09196112, 0.51440674, 0, 0.9843936, 0.17598124, -0.5225621, -0.15004182, 0.83929515, 1.9, 1.75, 3.1)
 current = true
 fov = 42.0
 far = 60.0
 
-[node name="HUDLayer" type="CanvasLayer" parent="." unique_id=565496712]
+[node name="HUDLayer" type="CanvasLayer" parent="." unique_id=872914676]
 
-[node name="HUDLabel" type="Label" parent="HUDLayer" unique_id=65788181]
+[node name="HUDLabel" type="Label" parent="HUDLayer" unique_id=885647462]
 offset_left = 14.0
 offset_top = 12.0
 offset_right = 14.0
 offset_bottom = 12.0
 theme_override_font_sizes/font_size = 15
 theme_override_colors/font_color = Color(0.85, 0.9, 1, 1)
-= Color(0.85, 0.9, 1, 1)
