@@ -1,0 +1,92 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/CharacterSelectUI.gd" id="1_charsel"]
+
+[sub_resource type="Environment" id="Environment_preview"]
+background_mode = 1
+background_color = Color(0.03, 0.04, 0.07, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.25, 0.35, 0.48, 1)
+ambient_light_energy = 0.65
+
+[node name="CharacterSelectUI" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_charsel")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.02, 0.03, 0.05, 1)
+
+[node name="MainHBox" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = 24.0
+offset_right = -24.0
+offset_bottom = -24.0
+theme_override_constants/separation = 24
+
+[node name="LeftPanel" type="VBoxContainer" parent="MainHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Title" type="Label" parent="MainHBox/LeftPanel"]
+layout_mode = 2
+text = "URBEX UNDERGROUND HUNTERS — ESCOLHA SEU EXPLORADOR (9)"
+
+[node name="RosterGrid" type="GridContainer" parent="MainHBox/LeftPanel"]
+layout_mode = 2
+size_flags_vertical = 3
+columns = 3
+
+[node name="RightPanel" type="VBoxContainer" parent="MainHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="PreviewBox" type="PanelContainer" parent="MainHBox/RightPanel"]
+custom_minimum_size = Vector2(0, 290)
+layout_mode = 2
+
+[node name="SubViewportContainer" type="SubViewportContainer" parent="MainHBox/RightPanel/PreviewBox"]
+layout_mode = 2
+stretch = true
+
+[node name="SubViewport" type="SubViewport" parent="MainHBox/RightPanel/PreviewBox/SubViewportContainer"]
+own_world_3d = true
+handle_input_locally = false
+size = Vector2i(520, 280)
+render_target_update_mode = 4
+
+[node name="PreviewStage" type="Node3D" parent="MainHBox/RightPanel/PreviewBox/SubViewportContainer/SubViewport"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="MainHBox/RightPanel/PreviewBox/SubViewportContainer/SubViewport/PreviewStage"]
+environment = SubResource("Environment_preview")
+
+[node name="KeyLight" type="DirectionalLight3D" parent="MainHBox/RightPanel/PreviewBox/SubViewportContainer/SubViewport/PreviewStage"]
+transform = Transform3D(0.866, -0.25, 0.433, 0, 0.866, 0.5, -0.5, -0.433, 0.75, 2, 3, 2)
+light_energy = 1.4
+
+[node name="PreviewCam" type="Camera3D" parent="MainHBox/RightPanel/PreviewBox/SubViewportContainer/SubViewport/PreviewStage"]
+transform = Transform3D(1, 0, 0, 0, 0.985, 0.174, 0, -0.174, 0.985, 0.55, 1.3, 2.0)
+
+[node name="ModelHolder" type="Node3D" parent="MainHBox/RightPanel/PreviewBox/SubViewportContainer/SubViewport/PreviewStage"]
+
+[node name="InfoText" type="RichTextLabel" parent="MainHBox/RightPanel"]
+layout_mode = 2
+size_flags_vertical = 3
+bbcode_enabled = true
+
+[node name="StartBtn" type="Button" parent="MainHBox/RightPanel"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "Iniciar Expedição em Tapera"

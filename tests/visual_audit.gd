@@ -11,12 +11,18 @@ var _player: Node = null
 var _start_pos: Vector3 = Vector3.ZERO
 var _start_yaw: float = 0.0
 var _errors: Array[String] = []
+# Sprint 03 (UPD-075): modo UI (--mode=ui) valida telas Control sem Player/caminhada.
+var _mode: String = "world"
+var _fps_count: int = 0
+var _fps_t0: int = 0
 
 
 func _init() -> void:
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("--scene="):
 			_scene_path = arg.trim_prefix("--scene=")
+		elif arg.begins_with("--mode="):
+			_mode = arg.trim_prefix("--mode=")
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://temp_assets"))
 
 
@@ -36,6 +42,8 @@ func _process(_delta: float) -> bool:
 	_frames_waited += 1
 	if _loaded_scene == null:
 		return true
+	if _mode == "ui":
+		return _process_ui()
 	# Correção UPD-069: cenas que instanciam o Player no _ready (ex.: PlayerPlayground)
 	# ainda não têm o nó em _initialize — buscar de novo a cada frame até achar.
 	if _player == null:
@@ -125,6 +133,37 @@ func _save_shot(rel_path: String) -> void:
 	if img != null:
 		img.save_png(ProjectSettings.globalize_path("res://" + rel_path))
 		print("[AUDIT SHOT] Salvo: ", rel_path)
+
+
+func _process_ui() -> bool:
+	# Modo UI (Sprint 03): raiz Control + controles visiveis + FPS, sem Player.
+	if _phase == 0:
+		if _frames_waited >= 30:
+			if not (_loaded_scene is Control):
+				_errors.append("UI: no raiz nao e Control (tipo=%s)" % _loaded_scene.get_class())
+			var visibles: int = 0
+			for n: Node in _loaded_scene.find_children("*", "Control", true, false):
+				if (n as Control).is_visible_in_tree():
+					visibles += 1
+			print("[AUDIT UI] Controles visiveis: ", visibles)
+			if visibles < 3:
+				_errors.append("UI: poucos controles visiveis (%d)" % visibles)
+			_save_shot("temp_assets/audit_01_inicial.png")
+			_phase = 1
+			_fps_t0 = Time.get_ticks_msec()
+			_fps_count = 0
+		return false
+	# Fase 1: FPS steady-state por contagem de quadros em 2 s.
+	_fps_count += 1
+	var elapsed: int = Time.get_ticks_msec() - _fps_t0
+	if elapsed >= 2000:
+		var fps: float = float(_fps_count) * 1000.0 / float(maxi(elapsed, 1))
+		print("[AUDIT UI] FPS steady-state: %.1f" % fps)
+		if fps < 45.0:
+			_errors.append("UI: FPS %.1f abaixo de 45 nesta maquina" % fps)
+		_finish_audit()
+		return true
+	return false
 
 
 func _finish_audit() -> void:

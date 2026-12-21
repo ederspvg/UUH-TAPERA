@@ -44,8 +44,8 @@
 ## Sprint 03 — Sistemas UUH, 9 Personagens, Fórum & Proibição 1–9 — **EM ANDAMENTO**
 * [x] `03.1` Criar Resources e os 9 perfis `.tres` (`clara_lopez` a `kitsune_999`) — **concluída [UPD-074]:** 5 Resources literais + `gen_uuh_data.gd` rodado → 9 perfis + 14 itens + JSONs de fórum/troféus, conferidos em disco
 * [x] `03.2` Implementar `TimeCycleManager.gd` (Lua Cheia), `SaveSystem.gd` e `ZoneRouter.gd` — **concluída [UPD-074]:** literais extraídos + autoloads registrados; **camada visual céu/sol/lua adicionada ao TimeCycleManager** (pedido do Mestre: base reutilizável dia/noite + fases; playground em 10h DIA p/ prints legíveis). Prova: sonda lua cheia→maldição do Dimitri, save roundtrip, GUT 13/13, audit diurno PASS
-* [ ] `03.3` Implementar `ProhibitionSystem.gd` (1–9) e `ForumSmartphoneUI`
-* [ ] `03.4` Implementar `CharacterSelectUI.tscn` + validar Portão A & B + Commit & Push (`v1.03.0`)
+* [x] `03.3` Implementar `ProhibitionSystem.gd` (1–9) e `ForumSmartphoneUI` — **concluída [UPD-075]:** literais + autoload registrado; sonda provou escalada advertência→multa R$1.000, evasão de máscara e bypass por intimidação (Sylvie); fórum instancia limpo
+* [~] `03.4` Implementar `CharacterSelectUI.tscn` + validar Portão A & B + Commit & Push (`v1.03.0`) — **implementação concluída [UPD-075]:** Portão A 16/16 (91 asserts); Portão B UI com 19 controles + screenshot (9 botões + preview 3D corrigido: outline/albedo/yaw medidos, Clara de frente braços caídos). **Ressalva: FPS UI steady-state 30,8 < 45 nesta máquina (audit FAIL só por isso) — otimização pendente; tag `v1.03.0` com ela**
 
 ## Sprint 04 — `Z01_CidadeTapera` Real: Hub Osasco Cyberpunk Neon
 * [ ] `04.1` Implementar `TerrainLoader.gd` e `FloraScatter.gd`
