@@ -84,10 +84,10 @@ func _make_follower(node_name: String, member_id: String, pos: Vector3) -> Compa
 	col.shape = cap
 	col.position = Vector3(0.0, 0.86, 0.0)
 	f.add_child(col)
-	var ps2: PackedScene = load("res://assets/models/characters/clara_lopez.fbx") as PackedScene
+	var ps2: PackedScene = load("res://assets/models/characters/clara_lopez_studio.glb") as PackedScene ## UPD-072: mesmo rig do Player (GLB Studio, rig completo)
 	if ps2 != null:
 		var vis: Node3D = ps2.instantiate() as Node3D
-		vis.rotation.y = PI
+		vis.rotation.y = PI ## GLB Studio nasce virado em +Z, igual ao FBX (UPD-072, medido no audit)
 		f.add_child(vis)
 		# Orcamento C02.5: seguidores sem sombra propria se o FPS cair (Portao B mede).
 		for mi: Node in vis.find_children("*", "MeshInstance3D", true, false):

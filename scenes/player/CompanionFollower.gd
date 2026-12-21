@@ -27,6 +27,7 @@ func _ready() -> void:
 				var anim: Animation = _anim_player.get_animation(anim_name)
 				if anim != null:
 					anim.loop_mode = Animation.LOOP_LINEAR
+		_correct_arm_abduction(_anim_player) ## UPD-072
 		_update_anim(0.0)
 
 
@@ -57,10 +58,44 @@ func _resolve_anim_name(base_name: StringName) -> StringName:
 	var list: PackedStringArray = _anim_player.get_animation_list()
 	if list.has(String(base_name)):
 		return base_name
+	# UPD-072 prioridade: prefixo (Idle_->Idle_Breathing) antes de sufixo (Crouch_Idle).
+	for item: String in list:
+		if item.begins_with(String(base_name)):
+			return StringName(item)
 	for item: String in list:
 		if item.ends_with(String(base_name)) or item.contains(String(base_name)):
 			return StringName(item)
 	return StringName(list[0]) if not list.is_empty() else &""
+
+
+# UPD-072: mesma correcao de abducao do Player (clipes seguram os bracos no bind).
+# Guarda por meta no recurso compartilhado evita aplicar duas vezes entre instancias.
+func _correct_arm_abduction(ap: AnimationPlayer) -> void:
+	if ap == null:
+		return
+	for anim_name: StringName in ap.get_animation_list():
+		var s_name: String = String(anim_name)
+		if not (s_name.contains("Idle") or s_name.contains("Walk") or s_name.contains("Run")):
+			continue
+		var anim: Animation = ap.get_animation(anim_name)
+		if anim == null or anim.has_meta("arm_corrected"):
+			continue
+		var touched: bool = false
+		for t: int in range(anim.get_track_count()):
+			if anim.track_get_type(t) != Animation.TYPE_ROTATION_3D:
+				continue
+			var path_str: String = String(anim.track_get_path(t)).to_lower()
+			if not (path_str.contains("upperarm_l") or path_str.contains("upperarm_r") or path_str.contains("leftupperarm") or path_str.contains("rightupperarm")):
+				continue
+			for k: int in range(anim.track_get_key_count(t)):
+				var q: Quaternion = anim.track_get_key_value(t, k)
+				if absf(q.z) < 0.05:
+					continue
+				var corr: Quaternion = Quaternion(Vector3(0.0, 0.0, 1.0), -signf(q.z) * deg_to_rad(27.0))
+				anim.track_insert_key(t, anim.track_get_key_time(t, k), corr * q)
+				touched = true
+		if touched:
+			anim.set_meta("arm_corrected", true)
 
 
 func set_leader(leader: Node3D) -> void:
