@@ -59,12 +59,40 @@ func _inst(parent: Node, path: String, name: String, pos: Vector3, rot_y: float 
 		push_error("GLB nao carregou: " + path)
 		return null
 	var inst := packed.instantiate() as Node3D
-	inst.name = name
-	inst.position = pos
-	inst.rotation.y = rot_y
-	inst.scale = Vector3.ONE * scl
-	parent.add_child(inst)
-	return _track(inst) as Node3D
+	var has_skel: bool = not inst.find_children("*", "Skeleton3D", true, false).is_empty()
+	if has_skel:
+		inst.name = name
+		inst.position = pos
+		inst.rotation.y = rot_y
+		inst.scale = Vector3.ONE * scl
+		parent.add_child(inst)
+		return _track(inst) as Node3D
+	# Assa GLB estatico em nos PROPRIOS: overrides de material em filhos de instancia
+	# externa NAO sao salvos pelo PackedScene.pack() (causa raiz medida no .tscn).
+	var holder := Node3D.new()
+	holder.name = name
+	holder.position = pos
+	holder.rotation.y = rot_y
+	holder.scale = Vector3.ONE * scl
+	parent.add_child(holder)
+	_track(holder)
+	for mi_node in inst.find_children("*", "MeshInstance3D", true, false):
+		var src := mi_node as MeshInstance3D
+		if src.mesh == null:
+			continue
+		var combined: Transform3D = src.transform
+		var anc: Node = src.get_parent()
+		while anc != null and anc != inst:
+			combined = (anc as Node3D).transform * combined
+			anc = anc.get_parent()
+		var copy := MeshInstance3D.new()
+		copy.name = src.name
+		copy.mesh = src.mesh
+		copy.transform = combined
+		holder.add_child(copy)
+		_track(copy)
+	inst.free()
+	return holder
 
 
 func _apply_noir_vegetation(root: Node) -> void:
@@ -236,21 +264,12 @@ func _initialize() -> void:
 		_inst(root, CENJI + "Trash_Bin_Public.glb", "TrashBin%d" % i, Vector3(-15.5 + float(i) * 13.0, 0.02, -8.6), float(i) * 1.2)
 	for i in range(4):
 		_inst(root, CENJI + "Traffic_Cone_Worn.glb", "Cone%d" % i, Vector3(-16.0 + float(i) * 5.2, 0.03, -7.6), float(i) * 0.8)
-	var puddle_mat := StandardMaterial3D.new()
-	puddle_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	var puddle_tex := load("res://assets/textures/puddle_streak_albedo.png") as Texture2D
-	puddle_mat.albedo_texture = puddle_tex
-	puddle_mat.albedo_color = Color(1.0, 1.0, 1.0, 0.95)
-	puddle_mat.metallic = 0.35
-	puddle_mat.roughness = 0.18
-	puddle_mat.emission_enabled = true
-	puddle_mat.emission = Color(1.0, 1.0, 1.0)
-	puddle_mat.emission_texture = puddle_tex
-	puddle_mat.emission_energy_multiplier = 1.6
-	var puddle_streak_mat := StandardMaterial3D.new()
-	puddle_streak_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	puddle_streak_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	puddle_streak_mat.albedo_color = Color(0.55, 0.90, 1.0, 0.60)
+	# Poças com reflexo SSR real (raymarch screen/depth, shader CC0 adaptado) —
+	# substitui os feixes emissivos falsos removidos a pedido do Mestre.
+	var puddle_shader: Shader = load("res://assets/shaders/puddle_ssr.gdshader") as Shader
+	var puddle_mat := ShaderMaterial.new()
+	puddle_mat.shader = puddle_shader
+	puddle_mat.set_shader_parameter("ripple_texture", load("res://assets/textures/puddle_streak_albedo.png") as Texture2D)
 	for i in range(6):
 		var pud_pos := Vector3(_randf(-18.0, 10.0), 0.034, _randf(-9.0, -1.5))
 		var pud_rot: float = _randf(0.0, 6.28)
@@ -261,23 +280,6 @@ func _initialize() -> void:
 			pud.scale = Vector3(psx, 1.0, psz)
 			for mi_node in pud.find_children("*", "MeshInstance3D", true, false):
 				(mi_node as MeshInstance3D).material_override = puddle_mat
-			# feixe de reflexo SOBRE cada poco, alongado na direcao da camera hero (SE)
-			var pstreak := _box(root, "PuddleStreak%d" % i, pud_pos + Vector3(0.45, 0.034, 0.65), Vector3(0.30, 0.008, 2.1 * psz), puddle_streak_mat)
-			pstreak.rotation.y = 0.58 + pud_rot * 0.15
-
-	# reflexos falsos nas pocas: feixes emissivos alongados sob letreiro/cobertura/poste
-	var streak_specs := [
-		[Vector3(5.4, 0.045, -6.9), Color(1.0, 0.30, 0.75, 0.50)],
-		[Vector3(-8.0, 0.045, -8.6), Color(0.25, 0.85, 0.95, 0.45)],
-		[Vector3(-7.6, 0.045, -5.7), Color(1.0, 0.80, 0.45, 0.35)],
-	]
-	for i in range(streak_specs.size()):
-		var sm := StandardMaterial3D.new()
-		sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		sm.albedo_color = streak_specs[i][1]
-		var streak := _box(root, "ReflectionStreak%d" % i, streak_specs[i][0], Vector3(0.32, 0.012, 2.8), sm)
-		streak.rotation.y = 0.58
 
 	# veiculos liberados (reodesuxz): onibus na plataforma, sedan/pickup estacionados, moto/scooter
 	_inst(root, VEH + "city_bus.glb", "VehicleBus", Vector3(-13.0, 0.03, -4.6), PI * 0.5)
