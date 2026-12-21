@@ -10,6 +10,7 @@ const OUTLINE_PATH := "res://assets/shaders/uuh_noir_outline.gdshader"
 const TARGET := Vector3(0.0, 1.1, 0.0)
 
 var _char_pivot: Node3D
+var _dim_pivot: Node3D
 var _cam: Camera3D
 var _key: SpotLight3D
 var _rim: SpotLight3D
@@ -42,6 +43,7 @@ const PRESETS := {
 
 func _ready() -> void:
 	_char_pivot = get_node_or_null("CharPivot") as Node3D
+	_dim_pivot = get_node_or_null("DimitriPivot") as Node3D
 	_cam = get_node_or_null("Camera3D") as Camera3D
 	_key = get_node_or_null("LightRig/KeyLight") as SpotLight3D
 	_rim = get_node_or_null("LightRig/RimLight") as SpotLight3D
@@ -57,7 +59,12 @@ func _ready() -> void:
 
 
 func _apply_shader_to_char() -> void:
-	if _char_pivot == null:
+	var roots: Array[Node] = []
+	if _char_pivot != null:
+		roots.append(_char_pivot)
+	if _dim_pivot != null:
+		roots.append(_dim_pivot)
+	if roots.is_empty():
 		return
 	var toon: Shader = load(SHADER_PATH) as Shader
 	var outline: Shader = load(OUTLINE_PATH) as Shader
@@ -70,7 +77,10 @@ func _apply_shader_to_char() -> void:
 	var flat_img := Image.create(4, 4, false, Image.FORMAT_RGB8)
 	flat_img.fill(Color(1, 1, 1))
 	var flat_white: Texture2D = ImageTexture.create_from_image(flat_img)
-	for node in _char_pivot.find_children("*", "MeshInstance3D", true, false):
+	var all_nodes: Array = []
+	for r in roots:
+		all_nodes.append_array(r.find_children("*", "MeshInstance3D", true, false))
+	for node in all_nodes:
 		var mi := node as MeshInstance3D
 		if mi == null or mi.mesh == null:
 			continue
