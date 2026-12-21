@@ -10,8 +10,8 @@ extends Node3D
 @export_range(0.0, 5.0, 0.05) var rim_intensity: float = 1.2
 @export_range(0.0, 1.0, 0.01) var hatch_strength: float = 0.85
 @export_range(0.5, 4.0, 0.05) var hatch_scale: float = 1.0
-@export_range(0.05, 0.4, 0.01) var hatch_width: float = 0.22
-@export_range(0.0, 1.5, 0.05) var ink_strength: float = 0.9
+@export_range(0.02, 0.4, 0.01) var hatch_width: float = 0.20
+@export_range(0.0, 1.5, 0.05) var ink_strength: float = 0.55
 @export_range(0.0, 0.01, 0.0005) var outline_width: float = 0.0025
 @export var apply_on_ready: bool = false
 

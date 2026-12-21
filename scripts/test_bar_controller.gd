@@ -26,11 +26,11 @@ var _ink_on: bool = true
 var _outline_on: bool = true
 
 const PRESETS := {
-	1: {"name": "Neon Completo", "key": Color(1.0, 0.2, 0.75), "key_e": 4.2, "rim": Color(0.15, 0.85, 1.0), "rim_e": 5.0, "fill": Color(0.25, 0.35, 1.0), "fill_e": 2.2, "amb": Color(0.10, 0.08, 0.22), "amb_e": 0.55, "bg": Color(0.02, 0.01, 0.05)},
-	2: {"name": "Magenta Só", "key": Color(1.0, 0.2, 0.75), "key_e": 5.0, "rim": Color(0.15, 0.85, 1.0), "rim_e": 0.0, "fill": Color(0.25, 0.35, 1.0), "fill_e": 0.0, "amb": Color(0.10, 0.08, 0.22), "amb_e": 0.45, "bg": Color(0.02, 0.01, 0.05)},
-	3: {"name": "Ciano Só", "key": Color(0.15, 0.85, 1.0), "key_e": 5.0, "rim": Color(1.0, 0.2, 0.75), "rim_e": 0.0, "fill": Color(0.25, 0.35, 1.0), "fill_e": 0.0, "amb": Color(0.05, 0.12, 0.22), "amb_e": 0.45, "bg": Color(0.01, 0.02, 0.05)},
-	4: {"name": "Bar Quente", "key": Color(1.0, 0.62, 0.25), "key_e": 3.6, "rim": Color(0.15, 0.85, 1.0), "rim_e": 1.6, "fill": Color(1.0, 0.45, 0.15), "fill_e": 1.4, "amb": Color(0.22, 0.14, 0.08), "amb_e": 0.8, "bg": Color(0.05, 0.03, 0.02)},
-	5: {"name": "Neutro (leitura do shader)", "key": Color(1.0, 0.95, 0.88), "key_e": 3.4, "rim": Color(0.95, 0.62, 0.25), "rim_e": 1.3, "fill": Color(0.75, 0.82, 1.0), "fill_e": 1.2, "amb": Color(0.45, 0.48, 0.60), "amb_e": 1.0, "bg": Color(0.05, 0.06, 0.09)},
+	1: {"name": "Neon Completo", "key": Color(1.0, 0.2, 0.75), "key_e": 3.4, "rim": Color(0.15, 0.85, 1.0), "rim_e": 5.0, "fill": Color(0.25, 0.35, 1.0), "fill_e": 2.2, "amb": Color(0.10, 0.08, 0.22), "amb_e": 0.15, "bg": Color(0.02, 0.01, 0.05)},
+	2: {"name": "Magenta Só", "key": Color(1.0, 0.2, 0.75), "key_e": 5.0, "rim": Color(0.15, 0.85, 1.0), "rim_e": 0.0, "fill": Color(0.25, 0.35, 1.0), "fill_e": 0.0, "amb": Color(0.10, 0.08, 0.22), "amb_e": 0.20, "bg": Color(0.02, 0.01, 0.05)},
+	3: {"name": "Ciano Só", "key": Color(0.15, 0.85, 1.0), "key_e": 5.0, "rim": Color(1.0, 0.2, 0.75), "rim_e": 0.0, "fill": Color(0.25, 0.35, 1.0), "fill_e": 0.0, "amb": Color(0.05, 0.12, 0.22), "amb_e": 0.20, "bg": Color(0.01, 0.02, 0.05)},
+	4: {"name": "Bar Quente", "key": Color(1.0, 0.62, 0.25), "key_e": 3.6, "rim": Color(0.15, 0.85, 1.0), "rim_e": 1.6, "fill": Color(1.0, 0.45, 0.15), "fill_e": 1.4, "amb": Color(0.22, 0.14, 0.08), "amb_e": 0.40, "bg": Color(0.05, 0.03, 0.02)},
+	5: {"name": "Neutro (leitura do shader)", "key": Color(1.0, 1.0, 1.0), "key_e": 2.2, "rim": Color(0.95, 0.62, 0.25), "rim_e": 1.1, "fill": Color(0.75, 0.82, 1.0), "fill_e": 1.0, "amb": Color(0.45, 0.48, 0.60), "amb_e": 0.18, "bg": Color(0.05, 0.06, 0.09)},
 }
 
 
@@ -60,7 +60,7 @@ func _apply_shader_to_char() -> void:
 		return
 	_outline_mat = ShaderMaterial.new()
 	_outline_mat.shader = outline
-	_outline_mat.set_shader_parameter("outline_width", 0.00003)
+	_outline_mat.set_shader_parameter("outline_width", 0.0020)
 	var flat_img := Image.create(4, 4, false, Image.FORMAT_RGB8)
 	flat_img.fill(Color(1, 1, 1))
 	var flat_white: Texture2D = ImageTexture.create_from_image(flat_img)
@@ -79,8 +79,8 @@ func _apply_shader_to_char() -> void:
 			mat.set_shader_parameter("shadow_smoothness", 0.05)
 			mat.set_shader_parameter("hatch_strength", 0.85)
 			mat.set_shader_parameter("hatch_scale", 1.0)
-			mat.set_shader_parameter("hatch_width", 0.22)
-			mat.set_shader_parameter("ink_strength", 0.9)
+			mat.set_shader_parameter("hatch_width", 0.20)
+			mat.set_shader_parameter("ink_strength", 0.55)
 			var nm: String = node.name.to_lower()
 			if nm.contains("eyebrow") or nm.contains("eye") or nm.contains("teeth") or nm.contains("eyelash"):
 				mat.set_shader_parameter("ink_exempt", 1.0)
@@ -153,7 +153,7 @@ func _apply_preset(idx: int) -> void:
 func _toggle_ink() -> void:
 	_ink_on = not _ink_on
 	for mat in _mats:
-		mat.set_shader_parameter("ink_strength", 0.9 if _ink_on else 0.0)
+		mat.set_shader_parameter("ink_strength", 0.55 if _ink_on else 0.0)
 		mat.set_shader_parameter("hatch_strength", 0.85 if _ink_on else 0.0)
 
 
