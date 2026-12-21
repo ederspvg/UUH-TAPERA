@@ -84,7 +84,7 @@ func _make_follower(node_name: String, member_id: String, pos: Vector3) -> Compa
 	col.shape = cap
 	col.position = Vector3(0.0, 0.86, 0.0)
 	f.add_child(col)
-	var ps2: PackedScene = load("res://assets/models/characters/clara_lopez_studio.glb") as PackedScene ## UPD-072: mesmo rig do Player (GLB Studio, rig completo)
+	var ps2: PackedScene = load("res://assets/models/characters/clara_lopez.fbx") as PackedScene ## UPD-073: mesmo modelo padrao do Player (Idle BVH na fonte)
 	if ps2 != null:
 		var vis: Node3D = ps2.instantiate() as Node3D
 		vis.rotation.y = PI ## GLB Studio nasce virado em +Z, igual ao FBX (UPD-072, medido no audit)

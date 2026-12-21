@@ -31,7 +31,7 @@ signal mask_state_changed(equipped: bool, filter_ratio: float)
 @export var tool_fov: float = 52.0
 
 @export_group("Modelo & Equipamentos")
-@export var default_model_path: String = "res://assets/models/characters/clara_lopez_studio.glb" ## UPD-072: GLB Studio (rig completo 53 trilhas); o FBX MPFB tinha clips parciais de 10 trilhas (pose manequim)
+@export var default_model_path: String = "res://assets/models/characters/clara_lopez.fbx" ## UPD-073: Idle corrigido na fonte (BVH CC0 aplicado via Blender); GLB Studio segue disponivel p/ swap_character_model
 @export var battery_drain_rate: float = 0.65
 
 # Câmera e Input
@@ -592,7 +592,6 @@ func _load_character_model(glb_path: String) -> void:
 				var anim: Animation = _anim_player.get_animation(anim_name)
 				if anim != null:
 					anim.loop_mode = Animation.LOOP_LINEAR
-		_correct_arm_abduction(_anim_player) ## UPD-072: baixa os bracos do bind p/ hang natural
 		_play_animation(&"Idle")
 
 
@@ -679,36 +678,8 @@ func _resolve_anim_name(base_name: StringName) -> StringName:
 	return StringName(list[0]) if not list.is_empty() else &""
 
 
-# UPD-072: os clipes de idle/locomocao dos rigs atuais seguram os upperarms no bind
-# (~40 graus de abducao = "pose manequim"). Correcao runtime nas chaves de rotacao:
-# premultiplica rotacao em Z que reduz a abducao para ~13 graus, preservando o swing.
-# Guarda por meta no recurso (compartilhado entre instancias) evita aplicar duas vezes.
-func _correct_arm_abduction(ap: AnimationPlayer) -> void:
-	if ap == null:
-		return
-	for anim_name: StringName in ap.get_animation_list():
-		var s_name: String = String(anim_name)
-		if not (s_name.contains("Idle") or s_name.contains("Walk") or s_name.contains("Run")):
-			continue
-		var anim: Animation = ap.get_animation(anim_name)
-		if anim == null or anim.has_meta("arm_corrected"):
-			continue
-		var touched: bool = false
-		for t: int in range(anim.get_track_count()):
-			if anim.track_get_type(t) != Animation.TYPE_ROTATION_3D:
-				continue
-			var path_str: String = String(anim.track_get_path(t)).to_lower()
-			if not (path_str.contains("upperarm_l") or path_str.contains("upperarm_r") or path_str.contains("leftupperarm") or path_str.contains("rightupperarm")):
-				continue
-			for k: int in range(anim.track_get_key_count(t)):
-				var q: Quaternion = anim.track_get_key_value(t, k)
-				if absf(q.z) < 0.05:
-					continue
-				var corr: Quaternion = Quaternion(Vector3(0.0, 0.0, 1.0), -signf(q.z) * deg_to_rad(27.0))
-				anim.track_insert_key(t, anim.track_get_key_time(t, k), corr * q)
-				touched = true
-		if touched:
-			anim.set_meta("arm_corrected", true)
+# UPD-073: a correcao runtime de abducao (UPD-072) foi REMOVIDA — a pose parada
+# agora vem correta da fonte (Idle BVH CC0 aplicado no Blender, ver UPDATE.MD).
 
 
 func get_animation_player() -> AnimationPlayer:

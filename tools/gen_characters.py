@@ -11,7 +11,7 @@ import os
 import sys
 import bpy
 import bmesh
-from mathutils import Euler, Vector
+from mathutils import Euler, Vector, Quaternion
 
 
 HUMAN_PRESETS = {
@@ -974,6 +974,160 @@ def resolve_bone(arm_obj: bpy.types.Object, candidates: tuple[str, ...]) -> str 
     return None
 
 
+def _bvh_name_for(dst_name: str):
+    """Nome do osso no BVH (idle1.bvh CC0) para um osso do rig MPFB."""
+    low = dst_name.lower()
+    special = {
+        "pelvis": "root", "hips": "root",
+        "spine_01": "spine05", "spine_02": "spine03", "spine_03": "spine01",
+        "neck_01": "neck02", "head": "head",
+        "ball_l": "toe1-1.L", "ball_r": "toe1-1.R",
+        "thumb_01_l": "finger1-1.L", "thumb_02_l": "finger1-2.L", "thumb_03_l": "finger1-3.L",
+        "thumb_01_r": "finger1-1.R", "thumb_02_r": "finger1-2.R", "thumb_03_r": "finger1-3.R",
+    }
+    if low in special:
+        return special[low]
+    if low.endswith("_l"):
+        side, stem = ".L", low[:-2]
+    elif low.endswith("_r"):
+        side, stem = ".R", low[:-2]
+    else:
+        return None
+    table = {"clavicle": "clavicle", "upperarm": "upperarm01", "lowerarm": "lowerarm01",
+             "hand": "wrist", "thigh": "upperleg01", "calf": "lowerleg01", "foot": "foot"}
+    if stem in table:
+        return table[stem] + side
+    fingers = {"index": 2, "middle": 3, "ring": 4, "pinky": 5}
+    for fname, num in fingers.items():
+        if stem.startswith(fname + "_"):
+            seg = stem.split("_")[-1]
+            return f"finger{num}-{seg}{side}"
+    return None
+
+
+def _idle_bvh_frames(arm_obj, hips_name):
+    """Retarget do idle1.bvh (CC0, assets/animations/mh_system_poses) p/ o rig MPFB.
+
+    Mundo do destino = mundo_BVH(f) * (rest_BVH^-1 * rest_destino); local via pai ja
+    computado na cadeia. Retorna [(rot_map_graus, hz), ...] ou None (fallback procedural).
+    """
+    bvh_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                            "assets", "animations", "mh_system_poses", "idle1.bvh")
+    if not os.path.exists(bvh_path):
+        print(f"[IDLE BVH] ausente ({bvh_path}); fallback procedural")
+        return None
+    bpy.context.scene.render.fps = 24
+    bpy.ops.import_anim.bvh(filepath=bvh_path, axis_forward='Y', axis_up='Z', rotate_mode='XYZ')
+    src = bpy.context.object
+    if src is None or src.type != 'ARMATURE':
+        print("[IDLE BVH] importacao falhou; fallback procedural")
+        return None
+    try:
+        # Rotacoes em ESPACO DE CENA (inclui a rotacao do objeto): o armature do BVH
+        # pode nascer com transform proprio do import, e misturar referenciais torce o rig.
+        def obj_rot(obj):
+            return obj.matrix_world.to_3x3().normalized().to_quaternion()
+
+        src_obj_rot = obj_rot(src)
+        dst_obj_rot = obj_rot(arm_obj)
+        src_by_name = {pb.name: pb for pb in src.pose.bones}
+        dst_rest = {pb.name: dst_obj_rot @ pb.bone.matrix_local.to_3x3().normalized().to_quaternion() for pb in arm_obj.pose.bones}
+        src_rest = {pb.name: src_obj_rot @ pb.bone.matrix_local.to_3x3().normalized().to_quaternion() for pb in src.pose.bones}
+        mapping = {}
+        for pb in arm_obj.pose.bones:
+            sname = _bvh_name_for(pb.name)
+            if sname and sname in src_by_name:
+                mapping[pb.name] = sname
+        print(f"[IDLE BVH] mapeados {len(mapping)}/{len(arm_obj.pose.bones)} ossos")
+        if len(mapping) < 15:
+            print("[IDLE BVH] mapeamento insuficiente; fallback procedural")
+            return None
+
+        def depth(pb):
+            d, p = 0, pb.parent
+            while p is not None:
+                d += 1
+                p = p.parent
+            return d
+
+        ordered = sorted(arm_obj.pose.bones, key=depth)
+        comp = {d: src_rest[s].inverted() @ dst_rest[d] for d, s in mapping.items()}
+        rest_local = {}
+        for pb in arm_obj.pose.bones:
+            if pb.parent is not None:
+                rest_local[pb.name] = dst_rest[pb.parent.name].inverted() @ dst_rest[pb.name]
+            else:
+                rest_local[pb.name] = dst_rest[pb.name]
+        pelvis_pb = arm_obj.pose.bones.get(hips_name) if hips_name else None
+        src_root = src_by_name.get("root")
+        scale = 1.0
+        if pelvis_pb is not None and src_root is not None:
+            rz_dst = (arm_obj.matrix_world @ pelvis_pb.bone.matrix_local.translation).z
+            rz_src = (src.matrix_world @ src_root.bone.matrix_local.translation).z
+            if abs(rz_src) > 1e-6:
+                scale = rz_dst / rz_src
+        action = src.animation_data.action if src.animation_data else None
+        n_frames = int(action.frame_range[1]) if action else 60
+        frames_q = []
+        hz_list = []
+        base_z = None
+        for f in range(1, n_frames + 1):
+            bpy.context.scene.frame_set(f)
+            bpy.context.view_layer.update()
+            worlds = {}
+            locals_q = {}
+            for pb in ordered:
+                parent = pb.parent
+                if parent is not None and parent.name in worlds:
+                    parent_w = worlds[parent.name]
+                elif parent is not None:
+                    parent_w = dst_rest[parent.name]
+                else:
+                    parent_w = Quaternion()
+                if pb.name in mapping:
+                    sw = src_obj_rot @ src_by_name[mapping[pb.name]].matrix.to_3x3().normalized().to_quaternion()
+                    w = sw @ comp[pb.name]
+                    worlds[pb.name] = w
+                    # Pose do Blender e' RELATIVA ao rest: descontar o local de repouso.
+                    locals_q[pb.name] = rest_local[pb.name].inverted() @ (parent_w.inverted() @ w)
+                else:
+                    worlds[pb.name] = dst_rest[pb.name] if parent is None else parent_w @ rest_local[pb.name]
+            frames_q.append(locals_q)
+            if src_root is not None:
+                z = (src.matrix_world @ src_root.matrix.translation).z
+                if base_z is None:
+                    base_z = z
+                hz_list.append(max(-0.03, min(0.03, (z - base_z) * scale)))
+            else:
+                hz_list.append(0.0)
+        if frames_q:
+            first = frames_q[0]
+            n = len(frames_q)
+            start = max(0, n - 8)
+            for i in range(start, n):
+                w = (i - start + 1) / 9.0
+                for bn, q in list(frames_q[i].items()):
+                    if bn in first:
+                        frames_q[i][bn] = q.slerp(first[bn], w)
+        out = []
+        for i, lq in enumerate(frames_q):
+            m = {}
+            for bn, q in lq.items():
+                e = q.to_euler('XYZ')
+                m[bn] = (math.degrees(e.x), math.degrees(e.y), math.degrees(e.z))
+            out.append((m, hz_list[i] if i < len(hz_list) else 0.0))
+        if out and "spine_01" in out[0][0]:
+            e = out[0][0]["spine_01"]
+            if max(abs(e[0]), abs(e[1]), abs(e[2])) > 60.0:
+                print(f"[IDLE BVH] guarda anti-torcao: spine_01 frame1={e} — fallback procedural")
+                return None
+        print(f"[IDLE BVH] {len(out)} frames retargetizados")
+        return out
+    finally:
+        bpy.data.objects.remove(src, do_unlink=True)
+        bpy.context.view_layer.objects.active = arm_obj  # nao deixar contexto sem ativo
+
+
 def bake_animations(arm_obj: bpy.types.Object) -> None:
     bpy.context.view_layer.objects.active = arm_obj
     bpy.ops.object.mode_set(mode="POSE")
@@ -989,6 +1143,7 @@ def bake_animations(arm_obj: bpy.types.Object) -> None:
     b_thigh_r = resolve_bone(arm_obj, ("Thigh_R", "thigh_r"))
     b_shin_l = resolve_bone(arm_obj, ("Shin_L", "calf_l"))
     b_shin_r = resolve_bone(arm_obj, ("Shin_R", "calf_r"))
+    idle_bvh = _idle_bvh_frames(arm_obj, b_hips)  # UPD-073: idle real (BVH CC0) ou None
 
     def make_action(act_name: str, fn, length: int) -> None:
         act = bpy.data.actions.new(act_name)
@@ -1016,6 +1171,9 @@ def bake_animations(arm_obj: bpy.types.Object) -> None:
             m[bn] = rot
 
     def idle_fn(t: float):
+        if idle_bvh:
+            idx = min(int(round(t * (len(idle_bvh) - 1))), len(idle_bvh) - 1)
+            return idle_bvh[idx]
         m = {}
         put(m, b_spine, (math.sin(t * 2 * math.pi) * 2.5, 0, 0))
         return m, 0.0
@@ -1024,7 +1182,8 @@ def bake_animations(arm_obj: bpy.types.Object) -> None:
         m, s, c = {}, math.sin(t * 2 * math.pi), math.cos(t * 2 * math.pi)
         put(m, b_thigh_l, (s * 30.0, 0, 0)); put(m, b_thigh_r, (-s * 30.0, 0, 0))
         put(m, b_shin_l, (max(0.0, -c) * 26.0, 0, 0)); put(m, b_shin_r, (max(0.0, c) * 26.0, 0, 0))
-        put(m, b_arm_l, (-s * 20.0, 0, 0)); put(m, b_arm_r, (s * 20.0, 0, 0))
+        # UPD-073: base Z baixa os bracos do bind (~40 graus) p/ hang natural durante o swing
+        put(m, b_arm_l, (-s * 20.0, 0, -28.0)); put(m, b_arm_r, (s * 20.0, 0, 28.0))
         return m, abs(s) * 0.03
 
     def run_fn(t: float):
@@ -1032,7 +1191,7 @@ def bake_animations(arm_obj: bpy.types.Object) -> None:
         put(m, b_spine, (15.0, 0, 0))
         put(m, b_thigh_l, (s * 48.0, 0, 0)); put(m, b_thigh_r, (-s * 48.0, 0, 0))
         put(m, b_shin_l, (max(0.0, -c) * 45.0, 0, 0)); put(m, b_shin_r, (max(0.0, c) * 45.0, 0, 0))
-        put(m, b_arm_l, (-s * 38.0, 0, 0)); put(m, b_arm_r, (s * 38.0, 0, 0))
+        put(m, b_arm_l, (-s * 38.0, 0, -28.0)); put(m, b_arm_r, (s * 38.0, 0, 28.0))
         return m, abs(s) * 0.06
 
     def crouch_fn(t: float):
@@ -1060,7 +1219,7 @@ def bake_animations(arm_obj: bpy.types.Object) -> None:
         return m, s * 0.05
 
     for act_name, fn, frames in (
-        ("Idle", idle_fn, 24), ("Walk", walk_fn, 24), ("Run", run_fn, 16),
+        ("Idle", idle_fn, len(idle_bvh) if idle_bvh else 24), ("Walk", walk_fn, 24), ("Run", run_fn, 16),
         ("Crouch", crouch_fn, 12), ("Aim_Flashlight", aim_fn, 12),
         ("Inspect", aim_fn, 12), ("Injured_Limp", limp_fn, 24), ("Attack", attack_fn, 12),
     ):
@@ -1101,6 +1260,8 @@ def main() -> None:
             arm_obj = build_creature_metaball(key, CREATURE_PRESETS[key])
         else:
             raise ValueError(f"Preset desconhecido: {key}")
+        if key in HUMAN_PRESETS and len(arm_obj.pose.bones) < 20:
+            raise RuntimeError(f"Rig degenerado ({len(arm_obj.pose.bones)} ossos) p/ humano {key}: exportacao abortada (MPFB nao carregou? ver log)")
         bake_animations(arm_obj)
         export_fbx(os.path.join(args.out, f"{key}.fbx"))
 
