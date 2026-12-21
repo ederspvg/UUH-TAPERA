@@ -8,7 +8,7 @@ void fragment() {
     float fresnel = pow(abs(dot(NORMAL, VIEW)), fade_power);
     float dist_fade = clamp(1.0 - UV.y, 0.0, 1.0);
     float dust = 0.85 + 0.15 * sin(UV.y * 18.0 - TIME * 1.4) * cos(UV.x * 12.0 + TIME * 0.7);
-    float intensity: float = beam_color.a * fresnel * dist_fade * dust;
+    float intensity = beam_color.a * fresnel * dist_fade * dust;
     ALBEDO = beam_color.rgb * intensity;
     ALPHA = intensity;
 }

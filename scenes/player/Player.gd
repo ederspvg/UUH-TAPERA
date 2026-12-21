@@ -60,6 +60,22 @@ var flashlight_battery: float = 100.0
 var stealth_bonus: float = 1.0
 var is_mute_character: bool = false
 
+# Humor, doenca e maos (GDD 4.5) — adendo C02.1
+var mood_state: String = "calmo" ## calmo|focado|confiante|solidao|ansiedade|nervosismo|medo|paranoia|raiva
+var mood_adjective: String = "calmo" ## adjetivo logico p/ frase de GPS (C03.5)
+var disease_timer: float = 0.0 ## >0 = contaminado (agua parada/mofo/esporos)
+var hands_occupied: bool = false ## bolinha anti-stress: bloqueia lanterna de mao/arma 2 maos
+var equipped_amulet_id: String = "" ## amuleto pessoal da lore do personagem (1/expedicao)
+var ability_ids: Array[String] = [] ## preenchido pelo SaveSystem a partir do CharacterProfile (C03)
+var is_cursed_form: bool = false ## Dimitri em Lua Cheia (GDD 6.1)
+var speed_mult: float = 1.0 ## forma bestial multiplicaavel sem tocar nos exports
+var _breathe_timer: float = 0.0
+
+# Trio (C02.5): indice 0 = Player controlado; 1..N = trio_members[idx-1]. Maximo 2 seguidores.
+var trio_members: Array = []
+var _controlled_index: int = 0
+var _trio_hunger_store: Dictionary = {}
+
 var _step_timer: float = 0.0
 var _cough_timer: float = 0.0
 var _blood_timer: float = 0.0
@@ -117,6 +133,7 @@ func _ensure_input_actions() -> void:
 		&"inventory": KEY_TAB,
 		&"turn_left": KEY_Q,
 		&"turn_right": KEY_R,
+		&"cycle_companion": KEY_T, ## C02.5: troca o membro controlado do trio
 	}
 	for act: StringName in keys.keys():
 		if not InputMap.has_action(act):
@@ -169,6 +186,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		toggle_mask()
 	elif event.is_action_pressed(&"crouch"):
 		set_crouching(not is_crouching)
+	elif event.is_action_pressed(&"cycle_companion"):
+		cycle_controlled()
 	elif event.is_action_pressed(&"ui_cancel"):
 		var next_mode: Input.MouseMode = Input.MOUSE_MODE_VISIBLE if Input.get_mouse_mode() == Input.MOUSE_MODE_CAPTURED else Input.MOUSE_MODE_CAPTURED
 		Input.set_mouse_mode(next_mode)
@@ -211,6 +230,8 @@ func _physics_process(delta: float) -> void:
 
 
 func get_move_direction_world() -> Vector3:
+	if _breathe_timer > 0.0: ## C02.1(d): enquanto respira, entrada de movimento zerada
+		return Vector3.ZERO
 	var input_vec: Vector2 = Input.get_vector(&"move_left", &"move_right", &"move_forward", &"move_backward")
 	if input_vec.length_squared() < 0.001:
 		return Vector3.ZERO
@@ -221,7 +242,7 @@ func get_move_direction_world() -> Vector3:
 func apply_horizontal_movement(delta: float, target_speed: float) -> Vector3:
 	var move_dir: Vector3 = get_move_direction_world()
 	var mod: float = (0.75 if is_bleeding else 1.0) * (0.55 if is_in_water else 1.0)
-	var effective_speed: float = target_speed * mod
+	var effective_speed: float = target_speed * mod * speed_mult ## C02.1(c)/C02.4: forma bestial sem tocar nos exports
 	if move_dir != Vector3.ZERO:
 		velocity.x = lerpf(velocity.x, move_dir.x * effective_speed, clampf(12.0 * delta, 0.0, 1.0))
 		velocity.z = lerpf(velocity.z, move_dir.z * effective_speed, clampf(12.0 * delta, 0.0, 1.0))
@@ -342,7 +363,144 @@ func heal(amount: float, stop_bleeding: bool = true) -> void:
 	health_changed.emit(health, max_health)
 
 
+# --- Adendo Lote C (C02.1): humor, doenca, maos ---
+func has_ability(ability_id: String) -> bool:
+	return ability_id in ability_ids
+
+
+func can_do_precision_action() -> bool: ## lockpick, camera, celular, mira fina
+	if is_cursed_form:
+		return false
+	if mood_state == "medo":
+		return false
+	return true
+
+
+func set_mood(next_state: String) -> void:
+	if next_state == mood_state:
+		return
+	mood_state = next_state
+	mood_adjective = next_state
+	EventBus.player_stats_changed.emit({"mood": mood_state, "hunger": hunger, "thirst": thirst, "health": health})
+
+
+func breathe_action() -> void: ## respirar 10x: gratis, mas parado/vulneravel (GDD 4.5)
+	_breathe_timer = 2.5
+	set_mood("calmo")
+
+
+func set_hands_occupied(occupied: bool) -> void:
+	hands_occupied = occupied
+	if occupied and is_flashlight_on:
+		set_flashlight_enabled(false)
+
+
+# --- Adendo Lote C (C02.2): verbos de investigacao via EventBus (persistencia = SaveSystem C03) ---
+func investigate_search(target_id: String) -> void: ## cavar cova, revistar nicho/bancada
+	EventBus.interaction_triggered.emit(&"search", {"target_id": target_id, "position": global_position})
+
+
+func investigate_inspect(target_id: String) -> void: ## comparar quadros, verso de moldura
+	var payload: Dictionary = {"target_id": target_id, "position": global_position}
+	payload["has_light_angle"] = is_flashlight_on ## luz rasante (TR-02 Sub-trama 3)
+	EventBus.interaction_triggered.emit(&"inspect_compare", payload)
+
+
+func investigate_read(document_id: String) -> void: ## ler diario cifrado/carta (UI fica no Sprint-03)
+	EventBus.interaction_triggered.emit(&"read_document", {"document_id": document_id})
+
+
+func investigate_listen(target_id: String) -> void: ## espiar conversa (E a distancia)
+	EventBus.interaction_triggered.emit(&"spy_listen", {"target_id": target_id, "position": global_position})
+
+
+# --- Adendo Lote C (C02.3): portas por habilidade (bonus/rota, nunca trava de trilha) ---
+## Helper de travessia: retorna {"allowed": bool, "bonus": bool, "reason": String}
+func check_ability_gate(required_id: String, main_path: bool = true) -> Dictionary:
+	if has_ability(required_id):
+		return {"allowed": true, "bonus": true, "reason": "tem_" + required_id}
+	if main_path:
+		return {"allowed": true, "bonus": false, "reason": "principal_sem_trava"} ## caminho principal nunca trava (TRILHAS regra 3)
+	return {"allowed": false, "bonus": false, "reason": "faltou_" + required_id}
+
+
+# --- Adendo Lote C (C02.4): forma bestial do Dimitri (Lua Cheia, GDD 6.1). Chamado pelo TimeCycleManager (Sprint-03) ---
+func set_cursed_form(enabled: bool) -> void:
+	is_cursed_form = enabled
+	speed_mult = 1.45 if enabled else 1.0
+	stealth_bonus = 0.4 if enabled else stealth_bonus
+	EventBus.player_stats_changed.emit({"cursed_form": is_cursed_form, "mood": mood_state})
+
+
+# --- Adendo Lote C (C02.5): gestao do trio (sem tocar na camera) ---
+func set_trio(members: Array) -> void:
+	trio_members = members.duplicate()
+	_controlled_index = 0
+	for m: Node in trio_members:
+		if m is CompanionFollower:
+			var f: CompanionFollower = m as CompanionFollower
+			f.is_controlled = false
+			f.set_leader(self)
+
+
+func _trio_current_member() -> CompanionFollower:
+	if _controlled_index <= 0 or _controlled_index > trio_members.size():
+		return null
+	return trio_members[_controlled_index - 1] as CompanionFollower
+
+
+func _trio_store_current() -> void:
+	var cur: CompanionFollower = _trio_current_member()
+	if cur != null:
+		cur.hunger = hunger
+		_trio_hunger_store[String(cur.member_id)] = hunger
+	else:
+		_trio_hunger_store["__player__"] = hunger
+		_trio_hunger_store["__player_id__"] = active_character_id
+		_trio_hunger_store["__player_abilities__"] = ability_ids.duplicate()
+
+
+func cycle_controlled() -> void:
+	if trio_members.is_empty():
+		return
+	_trio_store_current()
+	_controlled_index = (_controlled_index + 1) % (trio_members.size() + 1)
+	var nxt: CompanionFollower = _trio_current_member()
+	if nxt != null:
+		if _trio_hunger_store.has(String(nxt.member_id)):
+			hunger = float(_trio_hunger_store[String(nxt.member_id)])
+		else:
+			hunger = nxt.hunger
+		if nxt.member_id != "":
+			active_character_id = nxt.member_id
+		ability_ids.assign(nxt.ability_ids)
+	else:
+		if _trio_hunger_store.has("__player__"):
+			hunger = float(_trio_hunger_store["__player__"])
+		if _trio_hunger_store.has("__player_id__"):
+			active_character_id = String(_trio_hunger_store["__player_id__"])
+		if _trio_hunger_store.has("__player_abilities__"):
+			ability_ids.assign(_trio_hunger_store["__player_abilities__"])
+	var leader_body: Node3D = self if nxt == null else nxt
+	for m: Node in trio_members:
+		if m is CompanionFollower:
+			var f: CompanionFollower = m as CompanionFollower
+			f.is_controlled = f == nxt
+			if not f.is_controlled:
+				f.set_leader(leader_body)
+
+
 func _update_physiology(delta: float) -> void:
+	_breathe_timer = maxf(0.0, _breathe_timer - delta) ## C02.1(d): respirar consome a janela
+
+	# C02.1(a): contaminacao sobe em zona toxica/agua parada; humor degrada apos 20 s.
+	if is_in_toxic_zone or is_in_water:
+		disease_timer += delta
+		if disease_timer > 20.0:
+			set_mood("nervosismo")
+	else:
+		disease_timer = maxf(0.0, disease_timer - delta * 2.0)
+
 	hunger = maxf(0.0, hunger - 0.10 * delta)
 	thirst = maxf(0.0, thirst - 0.14 * delta)
 
@@ -367,6 +525,7 @@ func _update_physiology(delta: float) -> void:
 				apply_damage(4.0, false)
 				_emit_event(&"noise_emitted", [global_position, 18.0, &"cough"])
 
+	# C02.1(b): rastro de sangue rastreavel enquanto sangra (GDD 4.5).
 	if is_bleeding:
 		_blood_timer += delta
 		if _blood_timer >= 4.0:

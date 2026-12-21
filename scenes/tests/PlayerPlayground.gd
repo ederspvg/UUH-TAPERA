@@ -64,6 +64,41 @@ func _ready() -> void:
 	player_inst.position = Vector3(0.0, 0.1, 0.0)
 	add_child(player_inst)
 
+	# Trio de teste (C02.5/C02.6): 2 CompanionFollower atras do lider.
+	# Corpos reusam a malha/FBX da Clara como placeholder de formacao (elenco real = batch Studio 01.3).
+	var fol_a: CompanionFollower = _make_follower("FollowerA", "dimitri_guerra", Vector3(1.6, 0.1, 3.4))
+	var fol_b: CompanionFollower = _make_follower("FollowerB", "mamba_black", Vector3(-1.6, 0.1, 4.0))
+	var player_body: Player = player_inst as Player
+	if player_body != null:
+		player_body.set_trio([fol_a, fol_b])
+
+
+func _make_follower(node_name: String, member_id: String, pos: Vector3) -> CompanionFollower:
+	var f: CompanionFollower = CompanionFollower.new()
+	f.name = node_name
+	f.member_id = member_id
+	var col: CollisionShape3D = CollisionShape3D.new()
+	var cap: CapsuleShape3D = CapsuleShape3D.new()
+	cap.radius = 0.34
+	cap.height = 1.72
+	col.shape = cap
+	col.position = Vector3(0.0, 0.86, 0.0)
+	f.add_child(col)
+	var ps2: PackedScene = load("res://assets/models/characters/clara_lopez.fbx") as PackedScene
+	if ps2 != null:
+		var vis: Node3D = ps2.instantiate() as Node3D
+		vis.rotation.y = PI
+		f.add_child(vis)
+		# Orcamento C02.5: seguidores sem sombra propria se o FPS cair (Portao B mede).
+		for mi: Node in vis.find_children("*", "MeshInstance3D", true, false):
+			(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var ap: AnimationPlayer = vis.find_child("AnimationPlayer", true, false) as AnimationPlayer
+		if ap != null and ap.get_animation_list().has("Idle"):
+			ap.play("Idle")
+	f.position = pos
+	add_child(f)
+	return f
+
 
 func _place(path: String, pos: Vector3, rot_y: float) -> void:
 	var ps: PackedScene = load(path) as PackedScene
