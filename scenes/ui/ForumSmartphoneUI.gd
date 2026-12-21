@@ -132,3 +132,35 @@ func _get_sell_value(item_id: String) -> int:
 		if it != null:
 			return it.sell_value
 	return 150
+
+
+# --- Acrescimos C03.5 (UPD-078): post soma estrelas, contato e frase de GPS ---
+func build_gps_phrase(location_name: String, mood_adjective: String) -> String:
+	return "Estou em %s agora, esse lugar é %s." % [location_name, mood_adjective]
+
+
+func _on_trophy_post_requested(trophy: TrophyData) -> void:
+	if not SaveSystem.record_trophy(trophy):
+		# amnesia (Dimitri em Lua Cheia) ou trofeu repetido: avisar sem persistir
+		_show_toast("Nada foi registrado no forum desta vez.")
+		return
+	_forum_add_post_from_trophy(trophy) ## usa o fluxo de post ja existente no Sprint-03
+	if trophy.owner_character_id != "" and trophy.owner_character_id not in SaveSystem.contacts:
+		SaveSystem.contacts.append(trophy.owner_character_id)
+
+
+func _show_toast(msg: String) -> void:
+	# Shim C03.5: feedback no painel de status (sem no de toast dedicado no literal)
+	if status_text != null:
+		status_text.text = msg
+
+
+func _forum_add_post_from_trophy(trophy: TrophyData) -> void:
+	# Shim C03.5: posta via fluxo existente do SaveSystem
+	var ss: Node = get_node_or_null("/root/SaveSystem")
+	if ss == null:
+		return
+	var prof: CharacterProfile = ss.call(&"get_active_profile") as CharacterProfile
+	var author: String = prof.codename if prof != null else "Hunter"
+	ss.call(&"add_forum_post", author, trophy.title, trophy.description, trophy.clue_flag)
+	refresh_all()

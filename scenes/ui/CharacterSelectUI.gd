@@ -19,6 +19,8 @@ const CHARACTER_ORDER: Array[String] = [
 
 var _profiles: Array[CharacterProfile] = []
 var _selected_profile: CharacterProfile = null
+var _buttons_by_id: Dictionary = {} ## C03.6: id -> botao do elenco
+var _trio_button: Button = null ## C03.6: criado em _ready (sem botao dedicado no .tscn literal)
 var _white_tex: ImageTexture = null
 
 
@@ -34,6 +36,8 @@ func _ready() -> void:
 	start_btn.pressed.connect(_on_start_pressed)
 	if not _profiles.is_empty():
 		select_profile(_profiles[0])
+	_setup_trio_button()
+	_refresh_lock_states()  # C03.6: estado de travas ao abrir a tela
 
 
 func _process(delta: float) -> void:
@@ -60,6 +64,7 @@ func _populate_buttons() -> void:
 		btn.custom_minimum_size = Vector2(180, 68)
 		btn.pressed.connect(func() -> void: select_profile(prof))
 		roster_grid.add_child(btn)
+		_buttons_by_id[prof.id] = btn
 
 
 func select_profile(prof: CharacterProfile) -> void:
@@ -155,3 +160,74 @@ func _on_start_pressed() -> void:
 
 func get_loaded_profile_count() -> int:
 	return _profiles.size()
+
+
+# --- Adendo C03.6 (UPD-078): estado de travas e montagem de trio ---
+func _setup_trio_button() -> void:
+	_trio_button = Button.new()
+	_trio_button.name = "TrioButton"
+	_trio_button.text = "Montar Trio (Rank E+)"
+	_trio_button.tooltip_text = "Requer Rank E (50 estrelas) no personagem ativo"
+	_trio_button.pressed.connect(_on_trio_pressed)
+	var rp: Node = get_node_or_null("MainHBox/RightPanel")
+	if rp != null:
+		rp.add_child(_trio_button)
+
+
+func _all_character_ids() -> Array[String]:
+	return CHARACTER_ORDER.duplicate()
+
+
+func _button_for(cid: String) -> Button:
+	return _buttons_by_id.get(cid) as Button
+
+
+func _refresh_lock_states() -> void:
+	for cid: String in _all_character_ids(): ## ids ja usados pelo botao de selecao do Sprint-03
+		var btn: Button = _button_for(cid)
+		if btn == null:
+			continue
+		var profile: CharacterProfile = SaveSystem.get_profile_by_id(cid)
+		var is_special: bool = profile != null and profile.is_special
+		var unlocked: bool = (not is_special) or (cid in SaveSystem.unlocked_specials)
+		btn.disabled = not unlocked
+		btn.tooltip_text = _lock_reason_text(cid, is_special) if not unlocked else ""
+	# Trio: botao/habilitacao so quando o selecionado tem Rank E (50+ estrelas)
+	if _trio_button != null:
+		_trio_button.disabled = not SaveSystem.trio_unlocked_for(SaveSystem.active_character_id)
+
+
+func _lock_reason_text(cid: String, is_special: bool) -> String:
+	# Requisitos que faltam (GDD 3.3): Rank C nos 6 normais + flag do item de lore.
+	if not is_special:
+		return ""
+	var parts: Array[String] = []
+	var faltam: Array[String] = []
+	for n: String in ["clara_lopez", "dimitri_guerra", "mamba_black", "luiz_nero", "lucrecia_vasquez", "raimundo_silva"]:
+		var st: int = SaveSystem.character_stars(n)
+		if st < 100:
+			faltam.append("%s (%d★ faltando)" % [n, 100 - st])
+	if not faltam.is_empty():
+		parts.append("Rank C em todos os normais — faltam: " + ", ".join(faltam))
+	var prof: CharacterProfile = SaveSystem.get_profile_by_id(cid)
+	if prof != null and prof.unlock_item_id != "" and not bool(SaveSystem.trail_flags.get("unlock_" + prof.unlock_item_id, false)):
+		var item_name: String = {"mascara_raposa": "Máscara de Raposa", "item_franca_sylvie": "Item da França", "item_bushcraft_samir": "Item Bushcraft"}.get(prof.unlock_item_id, prof.unlock_item_id)
+		parts.append("Item: " + item_name)
+	return " + ".join(parts)
+
+
+func _on_trio_pressed() -> void:
+	# Montagem minima (C03.6): grava os 2 primeiros companheiros destravados (placeholder ate o seletor dedicado).
+	var active_id: String = SaveSystem.active_character_id
+	if not SaveSystem.trio_unlocked_for(active_id):
+		return
+	var comps: Array[String] = []
+	for cid: String in CHARACTER_ORDER:
+		if cid == active_id or comps.size() >= 2:
+			continue
+		var p: CharacterProfile = SaveSystem.get_profile_by_id(cid)
+		var sp: bool = p != null and p.is_special
+		if (not sp) or (cid in SaveSystem.unlocked_specials):
+			comps.append(cid)
+	SaveSystem.trio_by_character[active_id] = comps
+	_refresh_lock_states()

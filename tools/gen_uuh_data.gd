@@ -102,6 +102,48 @@ func _gen_characters() -> void:
 		}
 	]
 
+	# C03.2 (UPD-078): matriz 32 (GDD 3.4), mascaras alinhadas (4.4), amuletos (4.5), desbloqueios (3.3)
+	var abilities_by_id: Dictionary = {
+		"clara_lopez": ["equip_digital", "pistas", "armadilhas_detec", "contorcionismo", "furtividade", "ouvir_fantasmas", "socorros", "cond_terrestre"],
+		"dimitri_guerra": ["fogo", "brancas", "rastrear", "cacar", "barraca", "cozinhar", "forca_arrombar", "sentir_presenca", "cond_terrestre"],
+		"mamba_black": ["parkour", "escalada", "furtividade", "luta", "brancas", "lockpick", "consertar", "imitar_fauna"],
+		"luiz_nero": ["ver_fantasmas", "ouvir_fantasmas", "sentir_presenca", "pistas", "equip_digital", "consertar", "foto_armadilha", "cond_terrestre"],
+		"lucrecia_vasquez": ["foto_armadilha", "equip_digital", "pistas", "armadilhas_detec", "furtividade", "equilibrio", "socorros"],
+		"raimundo_silva": ["parkour", "escalada", "contorcionismo", "equilibrio", "furtividade", "natacao", "lockpick", "imitar_fauna"],
+	}
+	var exclude_by_id: Dictionary = {
+		"sylvie_lenoir": ["ver_fantasmas", "ouvir_fantasmas", "sentir_presenca", "cacar", "cozinhar", "imitar_fauna", "forca_levantar", "demolicao"],
+		"samir_vasconcelos": ["ver_fantasmas", "ouvir_fantasmas", "hacking", "equip_digital", "parkour", "contorcionismo", "foto_armadilha", "cond_nautica"],
+		"kitsune_999": ["forca_levantar", "forca_arrombar", "fogo", "cond_terrestre", "cond_nautica", "cozinhar", "cacar", "intimidacao"],
+	}
+	var masks_by_id: Dictionary = {
+		"clara_lopez": ["morcego", "teatro_gotico"],
+		"dimitri_guerra": ["lobo", "ovelha"],
+		"mamba_black": ["pantera_negra", "farao"],
+		"luiz_nero": ["caveira_hiena", "abobora"],
+		"lucrecia_vasquez": ["coruja", "corvo"],
+		"raimundo_silva": ["polvo", "canguru", "lebre"],
+		"sylvie_lenoir": ["gato_branco", "gato_preto", "mascara_ferro"],
+		"samir_vasconcelos": ["anubis", "leao"],
+		"kitsune_999": ["raposa", "oni", "hannya"],
+	}
+	var amulet_by_id: Dictionary = {
+		"clara_lopez": "amuleto_camera_antiga",
+		"dimitri_guerra": "amuleto_dente_lobo",
+		"mamba_black": "amuleto_foto_laura",
+		"luiz_nero": "amuleto_chave_antiga",
+		"lucrecia_vasquez": "amuleto_relogio_familia",
+		"raimundo_silva": "amuleto_caderno_raimundo",
+		"sylvie_lenoir": "amuleto_mapa_franca",
+		"samir_vasconcelos": "amuleto_bussola_deserto",
+		"kitsune_999": "amuleto_sino_raposa",
+	}
+	var unlock_by_id: Dictionary = {
+		"sylvie_lenoir": "item_franca_sylvie",
+		"samir_vasconcelos": "item_bushcraft_samir",
+		"kitsune_999": "mascara_raposa",
+	}
+
 	for c: Dictionary in chars:
 		var prof: CharacterProfile = CharacterProfile.new()
 		prof.id = String(c["id"])
@@ -127,6 +169,27 @@ func _gen_characters() -> void:
 		prof.monetization_focus = String(c["monet"])
 		prof.personal_goal = String(c["goal"])
 		prof.accent_color = c["color"] as Color
+		# C03.2: campos do Lote C
+		if abilities_by_id.has(prof.id):
+			var ab: Array[String] = []
+			for a: String in abilities_by_id[prof.id]:
+				ab.append(a)
+			prof.ability_ids = ab
+		if exclude_by_id.has(prof.id):
+			var ex: Array[String] = []
+			for a2: String in exclude_by_id[prof.id]:
+				ex.append(a2)
+			prof.is_special = true
+			prof.ability_ids = AbilityCatalog.without(ex)
+		if masks_by_id.has(prof.id):
+			var mk: Array[String] = []
+			for a3: String in masks_by_id[prof.id]:
+				mk.append(a3)
+			prof.aligned_special_masks = mk
+		if amulet_by_id.has(prof.id):
+			prof.amulet_id = String(amulet_by_id[prof.id])
+		if unlock_by_id.has(prof.id):
+			prof.unlock_item_id = String(unlock_by_id[prof.id])
 		ResourceSaver.save(prof, "res://data/characters/%s.tres" % prof.id)
 
 
