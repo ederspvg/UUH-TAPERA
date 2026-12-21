@@ -47,8 +47,8 @@
 * [x] `03.3` Implementar `ProhibitionSystem.gd` (1–9) e `ForumSmartphoneUI` — **concluída [UPD-075]:** literais + autoload registrado; sonda provou escalada advertência→multa R$1.000, evasão de máscara e bypass por intimidação (Sylvie); fórum instancia limpo
 * [~] `03.4` Implementar `CharacterSelectUI.tscn` + validar Portão A & B + Commit & Push (`v1.03.0`) — **implementação concluída [UPD-075]:** Portão A 16/16 (91 asserts); Portão B UI com 19 controles + screenshot (9 botões + preview 3D corrigido: outline/albedo/yaw medidos, Clara de frente braços caídos). **Ressalva: FPS UI steady-state 30,8 < 45 nesta máquina (audit FAIL só por isso) — otimização pendente; tag `v1.03.0` com ela**
 
-## Sprint 04 — `Z01_CidadeTapera` Real: Hub Osasco Cyberpunk Neon
-* [ ] `04.1` Implementar `TerrainLoader.gd` e `FloraScatter.gd`
+## Sprint 04 — `Z01_CidadeTapera` Real: Hub Osasco Cyberpunk Neon — **EM ANDAMENTO**
+* [x] `04.1` Implementar `TerrainLoader.gd` e `FloraScatter.gd` — **concluída [UPD-079]:** literais + `InteractableTrigger`/`EavesdropZone`; crash nativo do `Terrain3D.get_height` contornado via fallback do heightmap; prova visual diurna (relevo/estrada/mata MultiMesh sob o céu do ciclo)
 * [ ] `04.2` Construir `Z01_CidadeTapera.tscn`
 * [ ] `04.3` Implementar `HubNPC.gd` + `HubOverlayUI.gd` (RPG Social)
 * [ ] `04.4` Validar Portão A & B + Commit & Push (`v1.04.0`)
