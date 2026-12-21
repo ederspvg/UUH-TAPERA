@@ -4,7 +4,9 @@ extends SceneTree
 
 const KIT := "res://assets/models/kits/rodoviaria_tapera/"
 const FLORA := "res://assets/models/flora/"
-const LAMP := "res://assets/models/kits/cidade_osasco/streetlamp_neon.glb"
+const LAMP := "res://assets/models/kits/cenji_street/Streetlight_Modern.glb"  # Cenji (uso comercial, ver CENJI_LICENSE.txt)
+const CENJI := "res://assets/models/kits/cenji_street/"  # Cenji (uso comercial, ver CENJI_LICENSE.txt)
+const VEH := "res://assets/models/kits/reodesuxz_vehicles/"  # reodesuxz (uso comercial, ver REODESUXZ_LICENSE.txt)
 
 var _created: Array[Node] = []
 var _seed: int = 1986
@@ -79,7 +81,7 @@ func _apply_noir_vegetation(root: Node) -> void:
 	var flat_img := Image.create(4, 4, false, Image.FORMAT_RGB8)
 	flat_img.fill(Color(1, 1, 1))
 	var flat_white: Texture2D = ImageTexture.create_from_image(flat_img)
-	var prefixes: Array[String] = ["ForestTree", "SideTree", "PlanterPalm", "PlanterShrub", "Banana", "Ivy", "CrackTuft"]
+	var prefixes: Array[String] = ["ForestTree", "SideTree", "PlanterPalm", "PlanterShrub", "Banana", "Ivy", "CrackTuft", "StreetLamp", "Bench", "TrashBin", "Cone", "Vehicle"]
 	var targets: Array = []
 	for node in root.find_children("*", "Node3D", true, false):
 		for p in prefixes:
@@ -197,20 +199,34 @@ func _initialize() -> void:
 	for i in range(6):
 		var bx := -15.0 + float(i % 3) * 7.0
 		var bz := -15.5 - float(i / 3) * 2.2
-		_inst(root, KIT + "waiting_bench.glb", "Bench%d" % i, Vector3(bx, 0.17, bz), PI)
+		_inst(root, CENJI + "Bench_Transit.glb", "Bench%d" % i, Vector3(bx, 0.17, bz), PI)
 	_inst(root, KIT + "sign_pylon.glb", "SignPylon", Vector3(4.5, 0.02, -8.2), 0.3)
 
 	# narrativa visual barata: posters na fachada, lixeiras, cones, pocas
 	for i in range(3):
 		_inst(root, KIT + "poster_panel.glb", "Poster%d" % i, Vector3(-14.5 + float(i) * 6.5, 1.55, -13.02))
 	for i in range(2):
-		_inst(root, KIT + "trash_bin.glb", "TrashBin%d" % i, Vector3(-15.5 + float(i) * 13.0, 0.02, -8.6), float(i) * 1.2)
+		_inst(root, CENJI + "Trash_Bin_Public.glb", "TrashBin%d" % i, Vector3(-15.5 + float(i) * 13.0, 0.02, -8.6), float(i) * 1.2)
 	for i in range(4):
-		_inst(root, KIT + "traffic_cone.glb", "Cone%d" % i, Vector3(-16.0 + float(i) * 5.2, 0.03, -7.6), float(i) * 0.8)
+		_inst(root, CENJI + "Traffic_Cone_Worn.glb", "Cone%d" % i, Vector3(-16.0 + float(i) * 5.2, 0.03, -7.6), float(i) * 0.8)
+	var puddle_mat := StandardMaterial3D.new()
+	puddle_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	puddle_mat.albedo_color = Color(0.05, 0.12, 0.18, 0.82)
+	puddle_mat.metallic = 0.85
+	puddle_mat.roughness = 0.08
 	for i in range(6):
 		var pud := _inst(root, KIT + "puddle.glb", "Puddle%d" % i, Vector3(_randf(-18.0, 10.0), 0.045, _randf(-9.0, -1.5)), _randf(0.0, 6.28))
 		if pud != null:
 			pud.scale = Vector3(_randf(0.9, 1.8), 1.0, _randf(0.6, 1.1))
+			for mi_node in pud.find_children("*", "MeshInstance3D", true, false):
+				(mi_node as MeshInstance3D).material_override = puddle_mat
+
+	# veiculos liberados (reodesuxz): onibus na plataforma, sedan/pickup estacionados, moto/scooter
+	_inst(root, VEH + "city_bus.glb", "VehicleBus", Vector3(-13.0, 0.03, -4.6), PI * 0.5)
+	_inst(root, VEH + "car_sedan.glb", "VehicleSedan", Vector3(9.5, 0.03, -4.9), PI * 0.5 + 0.06)
+	_inst(root, VEH + "pickup_truck.glb", "VehiclePickup", Vector3(17.5, 0.03, -5.4), PI * 0.5 - 0.05)
+	_inst(root, VEH + "motorbike.glb", "VehicleMotorbike", Vector3(-17.5, 0.02, -8.4), 1.1)
+	_inst(root, VEH + "scooter.glb", "VehicleScooter", Vector3(5.8, 0.02, -7.5), 2.2)
 
 	# marcador de escala 1,7 m junto a plataforma
 	var cap := MeshInstance3D.new()
