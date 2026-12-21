@@ -1,0 +1,29 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://models/clara_lopez_rigged.glb" id="1_glb"]
+[ext_resource type="Script" path="res://scripts/character_rig_controller.gd" id="2_ctrl"]
+[ext_resource type="Material" path="res://materials/clara_lopez_active_shader.tres" id="3_mat"]
+
+[node name="clara_lopez" instance=ExtResource("1_glb")]
+script = ExtResource("2_ctrl")
+
+[node name="Kit_01" type="Node3D" parent="."]
+visible = true
+
+[node name="Socket_DSLR_Camera_with_Tactical_Flash" type="BoneAttachment3D" parent="Skeleton3D"]
+bone_name = "RightHand"
+
+[node name="Socket_Directional_Shotgun_Microphone" type="BoneAttachment3D" parent="Skeleton3D"]
+bone_name = "UpperChest"
+
+[node name="Socket_Crossbody_Messenger_Bag" type="BoneAttachment3D" parent="Skeleton3D"]
+bone_name = "UpperChest"
+
+[node name="Socket_Utility_Belt_with_Recorder" type="BoneAttachment3D" parent="Skeleton3D"]
+bone_name = "Hips"
+
+[node name="Socket_Fingerless_Tactical_Gloves" type="BoneAttachment3D" parent="Skeleton3D"]
+bone_name = "RightHand"
+
+[node name="Socket_Pendant_Necklace" type="BoneAttachment3D" parent="Skeleton3D"]
+bone_name = "Neck"

@@ -1,0 +1,29 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://models/dimitri_guerra_rigged.glb" id="1_glb"]
+[ext_resource type="Script" path="res://scripts/character_rig_controller.gd" id="2_ctrl"]
+[ext_resource type="Material" path="res://materials/dimitri_guerra_active_shader.tres" id="3_mat"]
+
+[node name="dimitri_guerra" instance=ExtResource("1_glb")]
+script = ExtResource("2_ctrl")
+
+[node name="Kit_01" type="Node3D" parent="."]
+visible = true
+
+[node name="Socket_Heavy_Tactical_Flashlight" type="BoneAttachment3D" parent="Skeleton3D"]
+bone_name = "RightHand"
+
+[node name="Socket_Climbing_Carabiners___Harness" type="BoneAttachment3D" parent="Skeleton3D"]
+bone_name = "Hips"
+
+[node name="Socket_EMF_EVP_Detector_Box" type="BoneAttachment3D" parent="Skeleton3D"]
+bone_name = "UpperChest"
+
+[node name="Socket_Combat_Wraps___Gloves" type="BoneAttachment3D" parent="Skeleton3D"]
+bone_name = "LeftHand"
+
+[node name="Socket_Drop_Leg_Holster___Pouches" type="BoneAttachment3D" parent="Skeleton3D"]
+bone_name = "Hips"
+
+[node name="Socket_Rugged_Hunting_Knife___Sheath" type="BoneAttachment3D" parent="Skeleton3D"]
+bone_name = "Hips"

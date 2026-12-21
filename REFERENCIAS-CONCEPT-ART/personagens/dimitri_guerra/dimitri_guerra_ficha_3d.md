@@ -4,16 +4,16 @@
 
 > [!WARNING]
 > **⚠ DISTORÇÃO VISÍVEL NO PREVIEW 3D (3 de 6 peças):** As peças abaixo apresentaram distorção geométrica ao aplicar o fit baricêntrico `.mhclo` no viewport 3D (mantidas por escolha manual do usuário):
-> - **Hairstyle Curly 2 (alpha 7 adaptation)** (`NID: 477` · basemesh informativo: `hm08`): Malha esticada no encaixe (aresta máx 22.5 cm · 5.9× mediana) · 15.4% das arestas > 2× mediana após fit (malha irregular)
+> - **Hairstyle Curly 2 (alpha 7 adaptation)** (`NID: 477` · basemesh informativo: `hm08`): Malha esticada no encaixe (aresta máx 22.4 cm · 5.9× mediana) · 15.5% das arestas > 2× mediana após fit (malha irregular)
+> - **Elvs Male trouser with Chain1** (`NID: 1805` · basemesh informativo: `hm08`): Malha esticada no encaixe (aresta máx 7.2 cm · 29.9× mediana) · 35.8% das arestas > 2× mediana após fit (malha irregular)
 > - **Elvs Male Trench Coat1** (`NID: 1815` · basemesh informativo: `hm08`): 17.0% das arestas > 2× mediana após fit (malha irregular)
-> - **Elvs Male trouser with Chain1** (`NID: 1805` · basemesh informativo: `hm08`): Malha esticada no encaixe (aresta máx 7.1 cm · 30.3× mediana) · 36.0% das arestas > 2× mediana após fit (malha irregular)
 
 ## 1. Identidade, Gênero & Base 3D
 
 | Campo | Valor |
 | :--- | :--- |
 | **Nome do Personagem / Projeto** | DIMITRI-GUERRA |
-| **Código do Projeto** | `proj_1797778010029` |
+| **Código do Projeto** | `proj_1797791869769` |
 | **Gênero do Modelo** | **Homem** (`male`) · MPFB2 `Gender = 1.00` |
 | **Altura Total** | 1.83 m (183 cm) |
 | **Família Anatômica** | Noir Graphic (The Wolf Among Us / Alan Wake / Arcane) (`noir_graphic`) |
@@ -22,7 +22,7 @@
 | **Malha Base 3D** | MakeHuman / MPFB2 Base Oficial (CC0 · 19.158 vértices · 53 ossos) — https://github.com/makehumancommunity/makehuman |
 | **Cor da Pele** | `#D8A988` |
 | **Roupa Base (Somente Preview)** | Sem Roupa Base (Pele Pura) (`none`) · Cor `#22252B` — _sem malha externa_ |
-| **Exportado em (UTC)** | `2026-12-20T17:12:29.053Z` |
+| **Exportado em (UTC)** | `2026-12-20T19:07:41.017Z` |
 
 ## 2. Olhos — Packs MPFB2 Reais & Heterocromia Calibrada por Disco
 
@@ -32,7 +32,7 @@
 
 | Olho | Malha | Pack MPFB2 | Textura / `.mhmat` | Cor Alvo (Hex) | Disco Íris (%) | Diâmetro em 1024² |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Olho Esquerdo** | `eye_l` | `system_eye_materials01` | `brown_dark_eye.png` / `brown_dark_eye.mhmat` | `#4C3628` | `52%` | `245 px` |
+| **Olho Esquerdo** | `eye_l` | `system_eye_materials01` | `brown_dark_eye.png` / `brown_dark_eye.mhmat` | `#12024B` | `52%` | `245 px` |
 | **Olho Direito** | `eye_r` | `system_eye_materials02` | `gold_predator_eye.png` / `gold_predator_eye.mhmat` | `#EAB308` | `52%` | `245 px` |
 
 ## 3. Cabelo / Penteado
@@ -41,16 +41,16 @@
 - **Nome:** Hairstyle Curly 2 (alpha 7 adaptation)
 - **Código (MakeHuman NID):** `477`
 - **Basemesh (selo informativo `.mhclo`):** `hm08`
-- **Status do Target / Encaixe no Preview 3D:** **⚠ Distorção visível no preview** — Malha esticada no encaixe (aresta máx 22.5 cm · 5.9× mediana) · 15.4% das arestas > 2× mediana após fit (malha irregular)
+- **Status do Target / Encaixe no Preview 3D:** **⚠ Distorção visível no preview** — Malha esticada no encaixe (aresta máx 22.4 cm · 5.9× mediana) · 15.5% das arestas > 2× mediana após fit (malha irregular)
 - **Qualidade da Malha-Fonte (`.obj`):** **⚠ malha suspeita — testar no preview** — Arestas gigantes no .obj (máx 1.682 · 5.6× mediana)
 - **Autor:** punkduck
 - **Licença:** CC-BY
 - **Estatísticas da Malha-Fonte (`.obj`):** `3266` vértices · `3013` faces · `6026` tris
   - **BBox (X/Y/Z em unidades `.obj`):** X:[-1.70, 1.78] (Δ3.48) · Y:[3.52, 8.30] (Δ4.78) · Z:[-1.46, 1.97] (Δ3.44)
   - **Arestas (`.obj`):** mediana `0.3003` · máxima `1.682` (`5.6×` mediana) · **`10.64%` acima de 2× mediana**
-- **Cor Alvo Escolhida:** `#928B8B` (Tint Multiplicativo)
+- **Cor Alvo Escolhida:** `#2A3F93` (Tint Multiplicativo)
 - **Média do Difuso Original:** `#252422` · RGB `[0.143, 0.14, 0.134]` (fonte: `png_pixels`)
-- **Multiplicador RGB (Tint p/ Blender/Godot):** `[3.993, 3.882, 4]` → `Color(3.993, 3.882, 4.000, 1.0)`
+- **Multiplicador RGB (Tint p/ Blender/Godot):** `[1.149, 1.76, 4]` → `Color(1.149, 1.760, 4.000, 1.0)`
 - **Página Oficial (NID):** https://www.makehumancommunity.org/node/477
 - **URL `.mhclo`:** http://files.makehumancommunity.org/sites/default/files/clothes/1665/1674271247/curly2.mhclo · SHA-256: `da1d4bd71b937b131c5d8efc15de260b538ec09f8686bbcde818518da8fe5619`
 - **URL `.obj`:** http://files.makehumancommunity.org/sites/default/files/clothes/1665/1020309784/curly2.obj · SHA-256: `3c6e35022e4071defdc1b9a5513d91a737673f0901af0dac9d5e2f4dbc00c65e`
@@ -63,40 +63,18 @@
 
 | Slot | Nome | NID | Basemesh (info) | Status Target (Preview 3D) | Malha-Fonte (`.obj`) | Autor | Licença | Tris | Cor Alvo | Tint Multiplicativo RGB |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | ---: | :--- | :--- |
-| Cabelo / Penteado | Hairstyle Curly 2 (alpha 7 adaptation) | `477` | `hm08` | **⚠ Distorção visível no preview** | ⚠ malha suspeita — testar no preview | punkduck | CC-BY | `6026` | `#928B8B` | `[3.993, 3.882, 4]` |
-| Casaco / Jaqueta | Elvs Male Trench Coat1 | `1815` | `hm08` | **⚠ Distorção visível no preview** | ⚠ malha suspeita — testar no preview | Elvaerwyn | CC-BY | `19924` | `#181B22` | `[0.147, 0.25, 0.459]` |
+| Cabelo / Penteado | Hairstyle Curly 2 (alpha 7 adaptation) | `477` | `hm08` | **⚠ Distorção visível no preview** | ⚠ malha suspeita — testar no preview | punkduck | CC-BY | `6026` | `#2A3F93` | `[1.149, 1.76, 4]` |
 | Calça / Saia | Elvs Male trouser with Chain1 | `1805` | `hm08` | **⚠ Distorção visível no preview** | ⚠ malha suspeita — testar no preview | Elvaerwyn | CC-BY | `14484` | `#2E3440` | `[0.82, 0.885, 0.972]` |
 | Calçado / Botas | Ankle Boots Male | `1743` | `hm08` | **Encaixe OK ✓** | ⚠ malha suspeita — testar no preview | MargaretToigo | CC0 | `4120` | `#4A3428` | `[0.901, 0.691, 0.58]` |
 | Blusa / Camisa | Male Crude T-Shirt | `1416` | `hm08` | **Encaixe OK ✓** | regular | Elvaerwyn | CC0 | `2068` | `#E5E7EB` | `[1.386, 1.398, 1.423]` |
-| Barba / Bigode | Faun beard | `2356` | `hm08` | **Encaixe OK ✓** | regular | culturalibre | CC0 | `10432` | `#928B8B` | `[3.06, 4, 4]` |
+| Barba / Bigode | Faun beard | `2356` | `hm08` | **Encaixe OK ✓** | regular | culturalibre | CC0 | `10432` | `#2A3F93` | `[0.88, 4, 4]` |
+| Casaco / Jaqueta | Elvs Male Trench Coat1 | `1815` | `hm08` | **⚠ Distorção visível no preview** | ⚠ malha suspeita — testar no preview | Elvaerwyn | CC-BY | `19924` | `#000B38` | `[0, 0.102, 0.757]` |
 
 ### Manifesto Completo de Target 3D, Estatísticas `.obj`, URLs, SHA-256 & Tint por Peça
 
-#### Casaco / Jaqueta — Elvs Male Trench Coat1 (`NID: 1815`)
-- **Status do Target / Encaixe no Preview 3D:** **⚠ Distorção visível no preview** — 17.0% das arestas > 2× mediana após fit (malha irregular)
-  - **Métricas Pós-Fit (metros):** BBox `1.19×1.43×0.50 m` · aresta med `2.26 cm` · máx `8.65 cm` · `>2×med: 16.97%` · penetração corpo `0%` · tris degenerados `0%`
-- **Basemesh (selo informativo `.mhclo`):** `hm08`
-- **Autor:** Elvaerwyn · **Licença:** CC-BY · **z_depth:** `61`
-- **Qualidade da Malha-Fonte (`.obj`):** **⚠ malha suspeita — testar no preview** — 19.0% das arestas > 2× a mediana (malha irregular)
-- **Estatísticas da Malha-Fonte (`.obj`):** `10127` vértices · `9962` faces · `19924` triângulos
-  - **BBox (X/Y/Z em unidades `.obj`):** X:[-7.39, 7.40] (Δ14.78) · Y:[-6.52, 6.94] (Δ13.46) · Z:[-2.56, 1.72] (Δ4.28)
-  - **Comprimento de Arestas (`.obj`):** mediana `0.1739` · máxima `0.6236` (`3.59×` mediana) · **`19.01%` de arestas acima de 2× a mediana**
-- **Cor Alvo Escolhida:** `#181B22` (Tint Multiplicativo)
-- **Média do Difuso Original:** `#A36C4A` · RGB `[0.639, 0.424, 0.29]` (fonte: `mhmat_diffuse_color`)
-- **Multiplicador RGB (Tint):** `[0.147, 0.25, 0.459]` → Godot: `Color(0.147, 0.250, 0.459, 1.0)`
-- **Página NID:** https://www.makehumancommunity.org/node/1815
-- **Arquivo `.mhclo`:** http://files.makehumancommunity.org/sites/default/files/clothes/2512/1210216429/mens_trench_coat_elv1.mhclo
-  - **SHA-256 (`.mhclo`):** `b5786c05b0e62730199bc59d79c7d45b9be408f760bb274d6637ccaf3f03e029`
-- **Arquivo `.obj`:** http://files.makehumancommunity.org/sites/default/files/clothes/2512/2708597/mens_trench_coat_elv1.obj
-  - **SHA-256 (`.obj`):** `de7472d3bd1eed8098d28432daf432477a742991531f6aa83877c5e83f256f99`
-- **Arquivo `.mhmat`:** http://files.makehumancommunity.org/sites/default/files/clothes/2512/1771718739/mens_trench_coat_elv1.mhmat
-  - **SHA-256 (`.mhmat`):** `ffb8728dc6859d33a9497e0e54ff384213710f263521ca7819cddba7afeffde5`
-- **Textura Difusa:** http://files.makehumancommunity.org/sites/default/files/clothes/2512/333012365/trench1.jpg
-  - **SHA-256 (difuso):** `e6f24008b08632d8922fcddbcd24a507ade7511e990e3fb4c92abd9f3c31fae3`
-
 #### Calça / Saia — Elvs Male trouser with Chain1 (`NID: 1805`)
-- **Status do Target / Encaixe no Preview 3D:** **⚠ Distorção visível no preview** — Malha esticada no encaixe (aresta máx 7.1 cm · 30.3× mediana) · 36.0% das arestas > 2× mediana após fit (malha irregular)
-  - **Métricas Pós-Fit (metros):** BBox `0.56×1.09×0.28 m` · aresta med `0.23 cm` · máx `7.10 cm` · `>2×med: 35.97%` · penetração corpo `0.72%` · tris degenerados `0%`
+- **Status do Target / Encaixe no Preview 3D:** **⚠ Distorção visível no preview** — Malha esticada no encaixe (aresta máx 7.2 cm · 29.9× mediana) · 35.8% das arestas > 2× mediana após fit (malha irregular)
+  - **Métricas Pós-Fit (metros):** BBox `0.56×1.09×0.28 m` · aresta med `0.24 cm` · máx `7.21 cm` · `>2×med: 35.84%` · penetração corpo `0.72%` · tris degenerados `0%`
 - **Basemesh (selo informativo `.mhclo`):** `hm08`
 - **Autor:** Elvaerwyn · **Licença:** CC-BY · **z_depth:** `47`
 - **Qualidade da Malha-Fonte (`.obj`):** **⚠ malha suspeita — testar no preview** — Arestas gigantes no .obj (máx 0.641 · 31.6× mediana) · 35.1% das arestas > 2× a mediana (malha irregular)
@@ -140,7 +118,7 @@
 
 #### Blusa / Camisa — Male Crude T-Shirt (`NID: 1416`)
 - **Status do Target / Encaixe no Preview 3D:** **Encaixe OK ✓**
-  - **Métricas Pós-Fit (metros):** BBox `0.67×0.55×0.29 m` · aresta med `2.78 cm` · máx `6.67 cm` · `>2×med: 1.68%` · penetração corpo `0%` · tris degenerados `0%`
+  - **Métricas Pós-Fit (metros):** BBox `0.68×0.56×0.29 m` · aresta med `2.79 cm` · máx `6.94 cm` · `>2×med: 1.81%` · penetração corpo `0%` · tris degenerados `0%`
 - **Basemesh (selo informativo `.mhclo`):** `hm08`
 - **Autor:** Elvaerwyn · **Licença:** CC0 · **z_depth:** `50`
 - **Qualidade da Malha-Fonte (`.obj`):** **regular**
@@ -169,9 +147,9 @@
 - **Estatísticas da Malha-Fonte (`.obj`):** `5218` vértices · `5216` faces · `10432` triângulos
   - **BBox (X/Y/Z em unidades `.obj`):** X:[-0.67, 0.67] (Δ1.34) · Y:[6.90, 7.77] (Δ0.87) · Z:[0.55, 1.59] (Δ1.04)
   - **Comprimento de Arestas (`.obj`):** mediana `0.0199` · máxima `0.1021` (`5.12×` mediana) · **`2.78%` de arestas acima de 2× a mediana**
-- **Cor Alvo Escolhida:** `#928B8B` (Tint Multiplicativo)
+- **Cor Alvo Escolhida:** `#2A3F93` (Tint Multiplicativo)
 - **Média do Difuso Original:** `#300900` · RGB `[0.187, 0.034, 0]` (fonte: `png_pixels`)
-- **Multiplicador RGB (Tint):** `[3.06, 4, 4]` → Godot: `Color(3.060, 4.000, 4.000, 1.0)`
+- **Multiplicador RGB (Tint):** `[0.88, 4, 4]` → Godot: `Color(0.880, 4.000, 4.000, 1.0)`
 - **Página NID:** https://www.makehumancommunity.org/node/2356
 - **Arquivo `.mhclo`:** http://files.makehumancommunity.org/sites/default/files/clothes/4881/1599606850/faun_beard.mhclo
   - **SHA-256 (`.mhclo`):** `a13f5810f1dbf6c18146a1107758bb6b4fd10b9cac1c8106afea43bd384bca0a`
@@ -182,6 +160,28 @@
 - **Textura Difusa:** http://files.makehumancommunity.org/sites/default/files/clothes/4881/22363408/brown.png
   - **SHA-256 (difuso):** `74e9328fc5dc5149c3cb3b0deac362a6cc15738bd81fd9a053f14debcaa28543`
 
+#### Casaco / Jaqueta — Elvs Male Trench Coat1 (`NID: 1815`)
+- **Status do Target / Encaixe no Preview 3D:** **⚠ Distorção visível no preview** — 17.0% das arestas > 2× mediana após fit (malha irregular)
+  - **Métricas Pós-Fit (metros):** BBox `1.19×1.43×0.50 m` · aresta med `2.26 cm` · máx `8.65 cm` · `>2×med: 16.97%` · penetração corpo `0%` · tris degenerados `0%`
+- **Basemesh (selo informativo `.mhclo`):** `hm08`
+- **Autor:** Elvaerwyn · **Licença:** CC-BY · **z_depth:** `61`
+- **Qualidade da Malha-Fonte (`.obj`):** **⚠ malha suspeita — testar no preview** — 19.0% das arestas > 2× a mediana (malha irregular)
+- **Estatísticas da Malha-Fonte (`.obj`):** `10127` vértices · `9962` faces · `19924` triângulos
+  - **BBox (X/Y/Z em unidades `.obj`):** X:[-7.39, 7.40] (Δ14.78) · Y:[-6.52, 6.94] (Δ13.46) · Z:[-2.56, 1.72] (Δ4.28)
+  - **Comprimento de Arestas (`.obj`):** mediana `0.1739` · máxima `0.6236` (`3.59×` mediana) · **`19.01%` de arestas acima de 2× a mediana**
+- **Cor Alvo Escolhida:** `#000B38` (Tint Multiplicativo)
+- **Média do Difuso Original:** `#A36C4A` · RGB `[0.639, 0.424, 0.29]` (fonte: `mhmat_diffuse_color`)
+- **Multiplicador RGB (Tint):** `[0, 0.102, 0.757]` → Godot: `Color(0.000, 0.102, 0.757, 1.0)`
+- **Página NID:** https://www.makehumancommunity.org/node/1815
+- **Arquivo `.mhclo`:** http://files.makehumancommunity.org/sites/default/files/clothes/2512/1210216429/mens_trench_coat_elv1.mhclo
+  - **SHA-256 (`.mhclo`):** `b5786c05b0e62730199bc59d79c7d45b9be408f760bb274d6637ccaf3f03e029`
+- **Arquivo `.obj`:** http://files.makehumancommunity.org/sites/default/files/clothes/2512/2708597/mens_trench_coat_elv1.obj
+  - **SHA-256 (`.obj`):** `de7472d3bd1eed8098d28432daf432477a742991531f6aa83877c5e83f256f99`
+- **Arquivo `.mhmat`:** http://files.makehumancommunity.org/sites/default/files/clothes/2512/1771718739/mens_trench_coat_elv1.mhmat
+  - **SHA-256 (`.mhmat`):** `ffb8728dc6859d33a9497e0e54ff384213710f263521ca7819cddba7afeffde5`
+- **Textura Difusa:** http://files.makehumancommunity.org/sites/default/files/clothes/2512/333012365/trench1.jpg
+  - **SHA-256 (difuso):** `e6f24008b08632d8922fcddbcd24a507ade7511e990e3fb4c92abd9f3c31fae3`
+
 ## 5. Orçamento de Polígonos (Teto Godot 4.8: 10.000 tris)
 
 - **Total de Triângulos (Peças MakeHuman Equipadas):** **`57.054 tris`** (`29.295` vértices)
@@ -190,37 +190,26 @@
 | Peça | NID | Vértices | Faces | Triângulos | % do Teto (10k) | Decimate Sugerido (Blender) |
 | :--- | :--- | ---: | ---: | ---: | ---: | :--- |
 | Hairstyle Curly 2 (alpha 7 adaptation) | `477` | 3266 | 3013 | **6026** | 60.3% | `ratio = 0.16` (→ ~964 tris) |
-| Elvs Male Trench Coat1 | `1815` | 10127 | 9962 | **19924** | 199.2% | `ratio = 0.16` (→ ~3188 tris) |
 | Elvs Male trouser with Chain1 | `1805` | 7505 | 7242 | **14484** | 144.8% | `ratio = 0.16` (→ ~2317 tris) |
 | Ankle Boots Male | `1743` | 2084 | 2060 | **4120** | 41.2% | `ratio = 0.16` (→ ~659 tris) |
 | Male Crude T-Shirt | `1416` | 1095 | 1034 | **2068** | 20.7% | `ratio = 0.16` (→ ~331 tris) |
 | Faun beard | `2356` | 5218 | 5216 | **10432** | 104.3% | `ratio = 0.16` (→ ~1669 tris) |
+| Elvs Male Trench Coat1 | `1815` | 10127 | 9962 | **19924** | 199.2% | `ratio = 0.16` (→ ~3188 tris) |
 
 ## 6. Kits de Roupa & Acessórios do Projeto (Status de Malha)
 
 > Regra de transparência do pipeline: todo item procedural do estúdio sem arquivo `.obj`/`.glb`/`.mhclo` externo é explicitamente marcado como **`sem malha — apenas nome/cor`** para evitar peças fantasmas no gerador.
 
-### Kit Conceitual Selecionado: Dimitri Guerra - Outfit Kit: Urbex Investigator (`kit_proj_1797778010029_1`)
-
-| Peça | Código | Slot | Cor Principal | Cor Secundária | Fonte de Malha |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| Shearling-Lined Leather Jacket | `g_outer` | `outerwear` | `#302F2D` | `#E6DECB` | **sem malha — apenas nome/cor** (substituir por `.mhclo` hm09 na Seção 4) |
-| Henley Shirt with Tie | `g_torso` | `torso` | `#E8E6DF` | `#2C2A29` | **sem malha — apenas nome/cor** (substituir por `.mhclo` hm09 na Seção 4) |
-| Cargo Pants with Knee Pads | `g_legs` | `legs` | `#6B5D4D` | `#383129` | **sem malha — apenas nome/cor** (substituir por `.mhclo` hm09 na Seção 4) |
-| Utility Belt with Pouch | `g_belt` | `belt` | `#523C2D` | `#2B2A29` | **sem malha — apenas nome/cor** (substituir por `.mhclo` hm09 na Seção 4) |
-| Hand Wraps / Bandages | `g_gloves` | `gloves` | `#D6CCB8` | `#B5AA94` | **sem malha — apenas nome/cor** (substituir por `.mhclo` hm09 na Seção 4) |
-| Combat Boots | `g_boots` | `footwear` | `#38322C` | `#1F1C18` | **sem malha — apenas nome/cor** (substituir por `.mhclo` hm09 na Seção 4) |
-
 ### Acessórios & Equipamentos do Projeto
 
 | Estado | Nome | Código | Categoria | Osso | Cor Principal | Cor Detalhe | URL / Fonte de Malha |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| Oculto | Heavy Tactical Flashlight | `acc_proj_1797778010029_1` | `weapon` | `RightHand` | `#2B2B2B` | `#1A1A1A` | **sem malha — apenas nome/cor** (placeholder procedural no preview) |
-| Oculto | Climbing Carabiners & Harness | `acc_proj_1797778010029_2` | `bag` | `Hips` | `#63665A` | `#3E4235` | **sem malha — apenas nome/cor** (placeholder procedural no preview) |
-| Oculto | EMF/EVP Detector Box | `acc_proj_1797778010029_3` | `bag` | `UpperChest` | `#2C2D2C` | `#141514` | **sem malha — apenas nome/cor** (placeholder procedural no preview) |
-| Oculto | Combat Wraps & Gloves | `acc_proj_1797778010029_4` | `bag` | `LeftHand` | `#D3C8B5` | `#3D3D3D` | **sem malha — apenas nome/cor** (placeholder procedural no preview) |
-| Oculto | Drop-Leg Holster & Pouches | `acc_proj_1797778010029_5` | `holster` | `Hips` | `#4A453C` | `#2C2822` | **sem malha — apenas nome/cor** (placeholder procedural no preview) |
-| Oculto | Rugged Hunting Knife & Sheath | `acc_proj_1797778010029_6` | `weapon` | `Hips` | `#8C5830` | `#2E251A` | **sem malha — apenas nome/cor** (placeholder procedural no preview) |
+| Oculto | Heavy Tactical Flashlight | `acc_proj_1797791869769_0` | `weapon` | `RightHand` | `#2B2B2B` | `#1A1A1A` | **sem malha — apenas nome/cor** (placeholder procedural no preview) |
+| Oculto | Climbing Carabiners & Harness | `acc_proj_1797791869769_1` | `bag` | `Hips` | `#63665A` | `#3E4235` | **sem malha — apenas nome/cor** (placeholder procedural no preview) |
+| Oculto | EMF/EVP Detector Box | `acc_proj_1797791869769_2` | `bag` | `UpperChest` | `#2C2D2C` | `#141514` | **sem malha — apenas nome/cor** (placeholder procedural no preview) |
+| Oculto | Combat Wraps & Gloves | `acc_proj_1797791869769_3` | `bag` | `LeftHand` | `#D3C8B5` | `#3D3D3D` | **sem malha — apenas nome/cor** (placeholder procedural no preview) |
+| Oculto | Drop-Leg Holster & Pouches | `acc_proj_1797791869769_4` | `holster` | `Hips` | `#4A453C` | `#2C2822` | **sem malha — apenas nome/cor** (placeholder procedural no preview) |
+| Oculto | Rugged Hunting Knife & Sheath | `acc_proj_1797791869769_5` | `weapon` | `Hips` | `#8C5830` | `#2E251A` | **sem malha — apenas nome/cor** (placeholder procedural no preview) |
 
 ## 7. Morfologia Mapeada para o MPFB2 (Correspondência Real vs Decorativo)
 
@@ -240,8 +229,8 @@
 | Largura do Quadril | `hip_width` | `0.92` | Target (.target) | `hip/hip-scale-horiz-decr|incr` | `-0.286` | Ajuste horizontal da bacia |
 | Volume dos Glúteos | `glute_volume` | `1.13` | Target (.target) | `buttocks/buttocks-volume-decr|incr` | `0.289` | Projeção posterior dos glúteos |
 | Comprimento dos Braços | `arm_length` | `1.04` | Target (.target) | `armslegs/upperarm-length + lowerarm-length` | `0.160` | Dividir igualmente entre upperarm e lowerarm |
-| Espessura dos Braços | `arm_thickness` | `1.34` | Target (.target) | `armslegs/upperarm-scale-depth + lowerarm-scale-depth` | `0.756` | Volume muscular/gordura dos braços |
-| Espessura das Pernas | `leg_thickness` | `1.32` | Target (.target) | `armslegs/upperleg-scale-depth + lowerleg-scale-depth` | `0.711` | Volume de coxas e panturrilhas |
+| Espessura dos Braços | `arm_thickness` | `1.2` | Target (.target) | `armslegs/upperarm-scale-depth + lowerarm-scale-depth` | `0.444` | Volume muscular/gordura dos braços |
+| Espessura das Pernas | `leg_thickness` | `1.08` | Target (.target) | `armslegs/upperleg-scale-depth + lowerleg-scale-depth` | `0.178` | Volume de coxas e panturrilhas |
 | Tamanho das Mãos | `hand_scale` | `1.04` | Target (.target) | `armslegs/l-hand-scale + r-hand-scale` | `0.073` | Aplicar simetricamente em esquerda e direita |
 | Tamanho dos Pés | `foot_scale` | `1.02` | Target (.target) | `armslegs/l-foot-scale + r-foot-scale` | `0.040` | Aplicar simetricamente em esquerda e direita |
 | Comprimento do Pescoço | `neck_length` | `1.02` | Target (.target) | `neck/neck-scale-vert-decr|incr` | `0.057` | Altura cervical |
@@ -281,7 +270,7 @@
 
 - **Expressões Faciais:** Piscar `0.00` · Boca Aberta `0.10` · Sorriso `0.00` · Raiva/Tensão `0.95` · Susto `0.00` · Sorriso Irônico `0.04`
 - **Iluminação da Cena (Preview):** Azimute `-52°` · Elevação `58°` · Intensidade `1.35` · Cor `#FFB86B` · Ambiente `0.24`
-- **Animação Ativa no Viewport:** `Idle_Breathing`
+- **Animação Ativa no Viewport:** `Walk_Cycle`
 - **Clipes Selecionados para Exportação (21):** `Idle_Breathing`, `Walk_Cycle`, `Run_Cycle`, `Sprint_Panic_Flee`, `Crouch_Idle`, `Crouch_Walk`, `Jump_Action`, `Combat_Roll`, `Climb_Ladder`, `Climb_Wall_Ledge`, `Swim_Surface_Freestyle`, `Dive_Underwater_Swim`, `Combat_Ready`, `Melee_Punch_Combo`, `Pistol_Aim_Shoot`, `Rifle_Aim_Shoot`, `Blade_Slash_Combo`, `Drive_Car_Steer`, `Photo_Camera_Shoot`, `Smartphone_Inspect`, `Flashlight_Search`
 
 ## 9. Dados Estruturados (JSON Schema 2.1 para Importação Automática)
@@ -290,7 +279,7 @@
 {
   "schema_version": "2.1",
   "pipeline_target": "Blender 5.3 + MPFB2 + Godot 4.8 (gl_compatibility)",
-  "exported_at": "2026-12-20T17:12:29.053Z",
+  "exported_at": "2026-12-20T19:07:41.017Z",
   "fit_validation_summary": {
     "total_equipped": 6,
     "fit_ok_count": 3,
@@ -307,8 +296,18 @@
         "status": "distorcao_visivel",
         "severity": "warning",
         "reasons": [
-          "Malha esticada no encaixe (aresta máx 22.5 cm · 5.9× mediana)",
-          "15.4% das arestas > 2× mediana após fit (malha irregular)"
+          "Malha esticada no encaixe (aresta máx 22.4 cm · 5.9× mediana)",
+          "15.5% das arestas > 2× mediana após fit (malha irregular)"
+        ]
+      },
+      {
+        "nid": 1805,
+        "title": "Elvs Male trouser with Chain1",
+        "status": "distorcao_visivel",
+        "severity": "severe",
+        "reasons": [
+          "Malha esticada no encaixe (aresta máx 7.2 cm · 29.9× mediana)",
+          "35.8% das arestas > 2× mediana após fit (malha irregular)"
         ]
       },
       {
@@ -318,16 +317,6 @@
         "severity": "warning",
         "reasons": [
           "17.0% das arestas > 2× mediana após fit (malha irregular)"
-        ]
-      },
-      {
-        "nid": 1805,
-        "title": "Elvs Male trouser with Chain1",
-        "status": "distorcao_visivel",
-        "severity": "severe",
-        "reasons": [
-          "Malha esticada no encaixe (aresta máx 7.1 cm · 30.3× mediana)",
-          "36.0% das arestas > 2× mediana após fit (malha irregular)"
         ]
       }
     ]
@@ -340,7 +329,7 @@
     "suggested_decimate_ratio": 0.16
   },
   "character": {
-    "project_id": "proj_1797778010029",
+    "project_id": "proj_1797791869769",
     "name": "DIMITRI-GUERRA",
     "gender": "male",
     "gender_label_pt": "Homem",
@@ -369,7 +358,7 @@
         "pack": "system_eye_materials01",
         "texture": "brown_dark_eye.png",
         "mhmat": "brown_dark_eye.mhmat",
-        "hex": "#4C3628"
+        "hex": "#12024B"
       },
       "right": {
         "mesh": "eye_r",
@@ -387,8 +376,8 @@
       "raw_basemesh": "hm08",
       "target_fit_status": "distorcao_visivel",
       "target_fit_reasons": [
-        "Malha esticada no encaixe (aresta máx 22.5 cm · 5.9× mediana)",
-        "15.4% das arestas > 2× mediana após fit (malha irregular)"
+        "Malha esticada no encaixe (aresta máx 22.4 cm · 5.9× mediana)",
+        "15.5% das arestas > 2× mediana após fit (malha irregular)"
       ],
       "source_mesh_stats": {
         "vertexCount": 3266,
@@ -423,10 +412,10 @@
       },
       "author": "punkduck",
       "license": "CC-BY",
-      "chosen_color_hex": "#928B8B",
+      "chosen_color_hex": "#2A3F93",
       "multiplicative_tint_rgb": [
-        3.993,
-        3.882,
+        1.149,
+        1.76,
         4
       ],
       "file_hashes_sha256": {
@@ -463,29 +452,29 @@
         "label_pt": "⚠ Distorção visível no preview",
         "severity": "warning",
         "reasons": [
-          "Malha esticada no encaixe (aresta máx 22.5 cm · 5.9× mediana)",
-          "15.4% das arestas > 2× mediana após fit (malha irregular)"
+          "Malha esticada no encaixe (aresta máx 22.4 cm · 5.9× mediana)",
+          "15.5% das arestas > 2× mediana após fit (malha irregular)"
         ],
         "fitted_bbox_m": {
           "min": [
-            -0.233,
+            -0.23,
             1.345,
-            -0.204
+            -0.205
           ],
           "max": [
-            0.244,
+            0.24,
             1.88,
-            0.238
+            0.239
           ],
           "size": [
-            0.477,
+            0.471,
             0.535,
-            0.442
+            0.445
           ]
         },
-        "fitted_median_edge_m": 0.0379,
-        "fitted_max_edge_m": 0.2249,
-        "fitted_long_edge_pct": 15.43,
+        "fitted_median_edge_m": 0.0378,
+        "fitted_max_edge_m": 0.2239,
+        "fitted_long_edge_pct": 15.48,
         "penetration_pct": 0,
         "degenerate_tri_pct": 0,
         "out_of_bounds_m": 0
@@ -522,7 +511,7 @@
           "Arestas gigantes no .obj (máx 1.682 · 5.6× mediana)"
         ]
       },
-      "chosen_color_hex": "#928B8B",
+      "chosen_color_hex": "#2A3F93",
       "diffuse_avg_hex": "#252422",
       "diffuse_avg_rgb": [
         0.143,
@@ -531,8 +520,8 @@
       ],
       "diffuse_avg_source": "png_pixels",
       "multiplicative_tint_rgb": [
-        3.993,
-        3.882,
+        1.149,
+        1.76,
         4
       ],
       "use_original_texture": false,
@@ -553,110 +542,6 @@
       }
     },
     {
-      "nid": 1815,
-      "name": "Elvs Male Trench Coat1",
-      "slot": "outerwear",
-      "slot_label_pt": "Casaco / Jaqueta",
-      "raw_category": "Uniform/Armor",
-      "basemesh": "hm08",
-      "raw_basemesh": "hm08",
-      "author": "Elvaerwyn",
-      "license": "CC-BY",
-      "z_depth": 61,
-      "target_fit_preview": {
-        "status": "distorcao_visivel",
-        "label_pt": "⚠ Distorção visível no preview",
-        "severity": "warning",
-        "reasons": [
-          "17.0% das arestas > 2× mediana após fit (malha irregular)"
-        ],
-        "fitted_bbox_m": {
-          "min": [
-            -0.593,
-            0.18,
-            -0.204
-          ],
-          "max": [
-            0.594,
-            1.606,
-            0.293
-          ],
-          "size": [
-            1.187,
-            1.425,
-            0.498
-          ]
-        },
-        "fitted_median_edge_m": 0.0226,
-        "fitted_max_edge_m": 0.0865,
-        "fitted_long_edge_pct": 16.97,
-        "penetration_pct": 0,
-        "degenerate_tri_pct": 0,
-        "out_of_bounds_m": 0
-      },
-      "source_mesh_stats": {
-        "vertices": 10127,
-        "faces": 9962,
-        "triangles": 19924,
-        "edges": 20139,
-        "bbox_obj_units": {
-          "min": [
-            -7.387,
-            -6.516,
-            -2.564
-          ],
-          "max": [
-            7.396,
-            6.94,
-            1.715
-          ],
-          "size": [
-            14.782,
-            13.456,
-            4.28
-          ]
-        },
-        "median_edge_length": 0.1739,
-        "max_edge_length": 0.6236,
-        "long_edge_ratio_pct_over_2x_median": 19.01,
-        "max_to_median_ratio": 3.59,
-        "is_suspicious_source_mesh": true,
-        "suspicious_badge": "malha suspeita — testar no preview",
-        "suspicious_reasons": [
-          "19.0% das arestas > 2× a mediana (malha irregular)"
-        ]
-      },
-      "chosen_color_hex": "#181B22",
-      "diffuse_avg_hex": "#A36C4A",
-      "diffuse_avg_rgb": [
-        0.639,
-        0.424,
-        0.29
-      ],
-      "diffuse_avg_source": "mhmat_diffuse_color",
-      "multiplicative_tint_rgb": [
-        0.147,
-        0.25,
-        0.459
-      ],
-      "use_original_texture": false,
-      "file_hashes_sha256": {
-        "mhclo": "b5786c05b0e62730199bc59d79c7d45b9be408f760bb274d6637ccaf3f03e029",
-        "obj": "de7472d3bd1eed8098d28432daf432477a742991531f6aa83877c5e83f256f99",
-        "mhmat": "ffb8728dc6859d33a9497e0e54ff384213710f263521ca7819cddba7afeffde5",
-        "diffuse": "e6f24008b08632d8922fcddbcd24a507ade7511e990e3fb4c92abd9f3c31fae3"
-      },
-      "urls": {
-        "pageUrl": "https://www.makehumancommunity.org/node/1815",
-        "mhcloUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/2512/1210216429/mens_trench_coat_elv1.mhclo",
-        "objUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/2512/2708597/mens_trench_coat_elv1.obj",
-        "mhmatUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/2512/1771718739/mens_trench_coat_elv1.mhmat",
-        "diffuseUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/2512/333012365/trench1.jpg",
-        "thumbUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/2512/1521959737/mens_trench_coat_elv1.thumb",
-        "renderUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/2512/54362174/opill.png"
-      }
-    },
-    {
       "nid": 1805,
       "name": "Elvs Male trouser with Chain1",
       "slot": "bottom",
@@ -672,14 +557,14 @@
         "label_pt": "⚠ Distorção visível no preview",
         "severity": "severe",
         "reasons": [
-          "Malha esticada no encaixe (aresta máx 7.1 cm · 30.3× mediana)",
-          "36.0% das arestas > 2× mediana após fit (malha irregular)"
+          "Malha esticada no encaixe (aresta máx 7.2 cm · 29.9× mediana)",
+          "35.8% das arestas > 2× mediana após fit (malha irregular)"
         ],
         "fitted_bbox_m": {
           "min": [
             -0.275,
             0.015,
-            -0.11
+            -0.111
           ],
           "max": [
             0.287,
@@ -689,12 +574,12 @@
           "size": [
             0.562,
             1.088,
-            0.276
+            0.277
           ]
         },
-        "fitted_median_edge_m": 0.0023,
-        "fitted_max_edge_m": 0.071,
-        "fitted_long_edge_pct": 35.97,
+        "fitted_median_edge_m": 0.0024,
+        "fitted_max_edge_m": 0.0721,
+        "fitted_long_edge_pct": 35.84,
         "penetration_pct": 0.72,
         "degenerate_tri_pct": 0,
         "out_of_bounds_m": 0
@@ -882,24 +767,24 @@
         "reasons": [],
         "fitted_bbox_m": {
           "min": [
-            -0.334,
+            -0.341,
             1.008,
-            -0.118
+            -0.119
           ],
           "max": [
-            0.334,
-            1.561,
+            0.341,
+            1.563,
             0.176
           ],
           "size": [
-            0.667,
-            0.553,
-            0.294
+            0.682,
+            0.555,
+            0.295
           ]
         },
-        "fitted_median_edge_m": 0.0278,
-        "fitted_max_edge_m": 0.0667,
-        "fitted_long_edge_pct": 1.68,
+        "fitted_median_edge_m": 0.0279,
+        "fitted_max_edge_m": 0.0694,
+        "fitted_long_edge_pct": 1.81,
         "penetration_pct": 0,
         "degenerate_tri_pct": 0,
         "out_of_bounds_m": 0
@@ -1034,7 +919,7 @@
         "suspicious_badge": null,
         "suspicious_reasons": []
       },
-      "chosen_color_hex": "#928B8B",
+      "chosen_color_hex": "#2A3F93",
       "diffuse_avg_hex": "#300900",
       "diffuse_avg_rgb": [
         0.187,
@@ -1043,7 +928,7 @@
       ],
       "diffuse_avg_source": "png_pixels",
       "multiplicative_tint_rgb": [
-        3.06,
+        0.88,
         4,
         4
       ],
@@ -1063,11 +948,115 @@
         "thumbUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/4881/1732117612/faun_beard.thumb",
         "renderUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/4881/1046042903/faun beard.png"
       }
+    },
+    {
+      "nid": 1815,
+      "name": "Elvs Male Trench Coat1",
+      "slot": "outerwear",
+      "slot_label_pt": "Casaco / Jaqueta",
+      "raw_category": "Uniform/Armor",
+      "basemesh": "hm08",
+      "raw_basemesh": "hm08",
+      "author": "Elvaerwyn",
+      "license": "CC-BY",
+      "z_depth": 61,
+      "target_fit_preview": {
+        "status": "distorcao_visivel",
+        "label_pt": "⚠ Distorção visível no preview",
+        "severity": "warning",
+        "reasons": [
+          "17.0% das arestas > 2× mediana após fit (malha irregular)"
+        ],
+        "fitted_bbox_m": {
+          "min": [
+            -0.593,
+            0.18,
+            -0.204
+          ],
+          "max": [
+            0.594,
+            1.606,
+            0.293
+          ],
+          "size": [
+            1.187,
+            1.425,
+            0.498
+          ]
+        },
+        "fitted_median_edge_m": 0.0226,
+        "fitted_max_edge_m": 0.0865,
+        "fitted_long_edge_pct": 16.97,
+        "penetration_pct": 0,
+        "degenerate_tri_pct": 0,
+        "out_of_bounds_m": 0
+      },
+      "source_mesh_stats": {
+        "vertices": 10127,
+        "faces": 9962,
+        "triangles": 19924,
+        "edges": 20139,
+        "bbox_obj_units": {
+          "min": [
+            -7.387,
+            -6.516,
+            -2.564
+          ],
+          "max": [
+            7.396,
+            6.94,
+            1.715
+          ],
+          "size": [
+            14.782,
+            13.456,
+            4.28
+          ]
+        },
+        "median_edge_length": 0.1739,
+        "max_edge_length": 0.6236,
+        "long_edge_ratio_pct_over_2x_median": 19.01,
+        "max_to_median_ratio": 3.59,
+        "is_suspicious_source_mesh": true,
+        "suspicious_badge": "malha suspeita — testar no preview",
+        "suspicious_reasons": [
+          "19.0% das arestas > 2× a mediana (malha irregular)"
+        ]
+      },
+      "chosen_color_hex": "#000B38",
+      "diffuse_avg_hex": "#A36C4A",
+      "diffuse_avg_rgb": [
+        0.639,
+        0.424,
+        0.29
+      ],
+      "diffuse_avg_source": "mhmat_diffuse_color",
+      "multiplicative_tint_rgb": [
+        0,
+        0.102,
+        0.757
+      ],
+      "use_original_texture": false,
+      "file_hashes_sha256": {
+        "mhclo": "b5786c05b0e62730199bc59d79c7d45b9be408f760bb274d6637ccaf3f03e029",
+        "obj": "de7472d3bd1eed8098d28432daf432477a742991531f6aa83877c5e83f256f99",
+        "mhmat": "ffb8728dc6859d33a9497e0e54ff384213710f263521ca7819cddba7afeffde5",
+        "diffuse": "e6f24008b08632d8922fcddbcd24a507ade7511e990e3fb4c92abd9f3c31fae3"
+      },
+      "urls": {
+        "pageUrl": "https://www.makehumancommunity.org/node/1815",
+        "mhcloUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/2512/1210216429/mens_trench_coat_elv1.mhclo",
+        "objUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/2512/2708597/mens_trench_coat_elv1.obj",
+        "mhmatUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/2512/1771718739/mens_trench_coat_elv1.mhmat",
+        "diffuseUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/2512/333012365/trench1.jpg",
+        "thumbUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/2512/1521959737/mens_trench_coat_elv1.thumb",
+        "renderUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/2512/54362174/opill.png"
+      }
     }
   ],
   "project_accessories": [
     {
-      "id": "acc_proj_1797778010029_1",
+      "id": "acc_proj_1797791869769_0",
       "name": "Heavy Tactical Flashlight",
       "category": "weapon",
       "attach_bone": "RightHand",
@@ -1078,7 +1067,7 @@
       "mesh_status": "sem malha — apenas nome/cor"
     },
     {
-      "id": "acc_proj_1797778010029_2",
+      "id": "acc_proj_1797791869769_1",
       "name": "Climbing Carabiners & Harness",
       "category": "bag",
       "attach_bone": "Hips",
@@ -1089,7 +1078,7 @@
       "mesh_status": "sem malha — apenas nome/cor"
     },
     {
-      "id": "acc_proj_1797778010029_3",
+      "id": "acc_proj_1797791869769_2",
       "name": "EMF/EVP Detector Box",
       "category": "bag",
       "attach_bone": "UpperChest",
@@ -1100,7 +1089,7 @@
       "mesh_status": "sem malha — apenas nome/cor"
     },
     {
-      "id": "acc_proj_1797778010029_4",
+      "id": "acc_proj_1797791869769_3",
       "name": "Combat Wraps & Gloves",
       "category": "bag",
       "attach_bone": "LeftHand",
@@ -1111,7 +1100,7 @@
       "mesh_status": "sem malha — apenas nome/cor"
     },
     {
-      "id": "acc_proj_1797778010029_5",
+      "id": "acc_proj_1797791869769_4",
       "name": "Drop-Leg Holster & Pouches",
       "category": "holster",
       "attach_bone": "Hips",
@@ -1122,7 +1111,7 @@
       "mesh_status": "sem malha — apenas nome/cor"
     },
     {
-      "id": "acc_proj_1797778010029_6",
+      "id": "acc_proj_1797791869769_5",
       "name": "Rugged Hunting Knife & Sheath",
       "category": "weapon",
       "attach_bone": "Hips",
@@ -1146,9 +1135,9 @@
     "hip_width": 0.92,
     "glute_volume": 1.13,
     "arm_length": 1.04,
-    "arm_thickness": 1.34,
+    "arm_thickness": 1.2,
     "leg_length": 1.02,
-    "leg_thickness": 1.32,
+    "leg_thickness": 1.08,
     "hand_scale": 1.04,
     "foot_scale": 1.02,
     "muscle_definition": 0.84,
@@ -1176,7 +1165,7 @@
     "hair_accent_hex": "#40352E",
     "hair_style": "bald",
     "hair_volume": 1.05,
-    "eye_left_hex": "#4C3628",
+    "eye_left_hex": "#12024b",
     "eye_right_hex": "#EAB308",
     "eye_left_pack": "system_eye_materials01",
     "eye_left_texture": "brown_dark_eye.png",
@@ -1277,17 +1266,17 @@
     },
     {
       "studio_key": "arm_thickness",
-      "studio_value": 1.34,
+      "studio_value": 1.2,
       "status": "mpfb_target",
       "mpfb_parameter": "armslegs/upperarm-scale-depth + lowerarm-scale-depth",
-      "mpfb_value": "0.756"
+      "mpfb_value": "0.444"
     },
     {
       "studio_key": "leg_thickness",
-      "studio_value": 1.32,
+      "studio_value": 1.08,
       "status": "mpfb_target",
       "mpfb_parameter": "armslegs/upperleg-scale-depth + lowerleg-scale-depth",
-      "mpfb_value": "0.711"
+      "mpfb_value": "0.178"
     },
     {
       "studio_key": "hand_scale",
@@ -1511,20 +1500,40 @@
       "bands": 3,
       "shadow_threshold": 0.44,
       "shadow_smoothness": 0.06,
-      "shadow_color_hex": "#31022F",
+      "shadow_color_hex": "#1A2438",
       "rim_color_hex": "#895893",
-      "rim_intensity": 0.36,
+      "rim_intensity": 0.72,
       "rim_power": 3.2,
-      "hatch_density": 20,
+      "hatch_density": 14,
       "hatch_strength": 0.32,
       "hatch_fade_start": 2.5,
       "hatch_fade_end": 9.5,
-      "outline_thickness": 0.011,
+      "outline_thickness": 0.035,
       "outline_color_hex": "#22002E",
       "specular_strength": 0.25,
       "preserve_dark_blacks": 1,
       "black_luma_ceiling": 0.085
+    },
+    "studio_uniforms": {
+      "bands": 3,
+      "outlineThickness": 2.2,
+      "outlineColor": "#22002E",
+      "shadowTint": "#1A2438",
+      "rimIntensity": 0.72,
+      "rimColor": "#895893",
+      "hatchDensity": 14,
+      "hatchStrength": 0.32,
+      "halftoneScale": 0,
+      "quantizeSteps": 0,
+      "specularStrength": 0.25
     }
+  },
+  "studio_extras": {
+    "selected_kit_index": 0,
+    "kit_garment_colors": {},
+    "lighting_mood": "noir_night",
+    "viewport_brightness": 1.12,
+    "sculpt_deltas": {}
   },
   "scene_light": {
     "azimuthDeg": -52,
@@ -1535,7 +1544,7 @@
     "showLampGizmo": true
   },
   "animations": {
-    "active_clip": "Idle_Breathing",
+    "active_clip": "Walk_Cycle",
     "active_makehuman_bvh": null,
     "export_clips": [
       "Idle_Breathing",
@@ -1575,10 +1584,10 @@
 | `bands` | `3` | Quantidade de bandas posterizadas de luz/sombra |
 | `shadow_threshold` | `0.44` | Limiar de corte entre luz e sombra |
 | `shadow_smoothness` | `0.06` | Suavidade da transição da borda de sombra |
-| `shadow_color` | `#31022F` | Tint frio/noir da área sombreada |
-| `rim_color` / `rim_intensity` | `#895893` · `0.36` | Recorte de silhueta Fresnel colorido |
-| `hatch_strength` / `hatch_density` | `0.32` · `20` | Hachura de nanquim na sombra (com fade `2.5m..9.5m`) |
-| `outline_thickness` / `outline_color` | `0.011` · `#22002E` | Contorno inverted-hull no `next_pass` |
+| `shadow_color` | `#1A2438` | Tint frio/noir da área sombreada |
+| `rim_color` / `rim_intensity` | `#895893` · `0.72` | Recorte de silhueta Fresnel colorido |
+| `hatch_strength` / `hatch_density` | `0.32` · `14` | Hachura de nanquim na sombra (com fade `2.5m..9.5m`) |
+| `outline_thickness` / `outline_color` | `0.035` · `#22002E` | Contorno inverted-hull no `next_pass` |
 | `preserve_dark_blacks` / `black_luma_ceiling` | `1` · `0.085` | Impede que pupilas (#040406) e pretos profundos lavem ou acinzentem |
 
 ### Código-Fonte Completo — `res://shaders/uuh_noir_toon.gdshader`
@@ -1606,17 +1615,17 @@ uniform float normal_scale : hint_range(0.0, 2.0) = 0.75;
 uniform float bands : hint_range(2.0, 5.0, 1.0) = 3.0;
 uniform float shadow_threshold : hint_range(0.05, 0.95) = 0.440;
 uniform float shadow_smoothness : hint_range(0.005, 0.25) = 0.060;
-uniform vec3 shadow_color : source_color = vec3(0.192, 0.008, 0.184);
+uniform vec3 shadow_color : source_color = vec3(0.102, 0.141, 0.220);
 uniform float shadow_mix_strength : hint_range(0.0, 1.0) = 0.72;
 
 // --- Rim Light Colorido ---
 uniform vec3 rim_color : source_color = vec3(0.537, 0.345, 0.576);
-uniform float rim_intensity : hint_range(0.0, 1.5) = 0.360;
+uniform float rim_intensity : hint_range(0.0, 1.5) = 0.720;
 uniform float rim_power : hint_range(1.2, 6.0) = 3.20;
 
 // --- Hachura / Linhas de Nanquim (com atenuação por distância) ---
 uniform float hatch_strength : hint_range(0.0, 1.0) = 0.320;
-uniform float hatch_density : hint_range(4.0, 48.0) = 20.00;
+uniform float hatch_density : hint_range(4.0, 48.0) = 14.00;
 uniform float hatch_fade_start : hint_range(0.5, 15.0) = 2.50;
 uniform float hatch_fade_end : hint_range(2.0, 30.0) = 9.50;
 uniform vec3 ink_color : source_color = vec3(0.024, 0.027, 0.039);
@@ -1716,7 +1725,7 @@ shader_type spatial;
 // Godot 4.8 gl_compatibility — Pass de Contorno Noir (anexar como next_pass)
 render_mode unshaded, cull_front, depth_draw_opaque;
 
-uniform float outline_thickness : hint_range(0.0, 0.035) = 0.0110;
+uniform float outline_thickness : hint_range(0.0, 0.035) = 0.0350;
 uniform vec3 outline_color : source_color = vec3(0.133, 0.000, 0.180);
 uniform float distance_compensation : hint_range(0.0, 1.0) = 0.25;
 
@@ -1754,20 +1763,20 @@ func apply_noir_material(mesh_instance: MeshInstance3D, surface_idx: int, diffus
     mat.set_shader_parameter("bands", 3.0)
     mat.set_shader_parameter("shadow_threshold", 0.440)
     mat.set_shader_parameter("shadow_smoothness", 0.060)
-    mat.set_shader_parameter("shadow_color", Color(0.192, 0.008, 0.184, 1.0))
+    mat.set_shader_parameter("shadow_color", Color(0.102, 0.141, 0.220, 1.0))
     mat.set_shader_parameter("rim_color", Color(0.537, 0.345, 0.576, 1.0))
-    mat.set_shader_parameter("rim_intensity", 0.360)
-    mat.set_shader_parameter("hatch_density", 20.00)
+    mat.set_shader_parameter("rim_intensity", 0.720)
+    mat.set_shader_parameter("hatch_density", 14.00)
     mat.set_shader_parameter("hatch_strength", 0.0 if is_eye else 0.320)
     mat.set_shader_parameter("specular_strength", 0.75 if is_eye else 0.250)
     mat.set_shader_parameter("preserve_dark_blacks", 1.00)
     mat.set_shader_parameter("black_luma_ceiling", 0.085)
 
     # Contorno invertido (next_pass) — desativado nos olhos para não borrar a esclera
-    if not is_eye and 0.0110 > 0.0:
+    if not is_eye and 0.0350 > 0.0:
         var outline_mat := ShaderMaterial.new()
         outline_mat.shader = outline_shader
-        outline_mat.set_shader_parameter("outline_thickness", 0.0110)
+        outline_mat.set_shader_parameter("outline_thickness", 0.0350)
         outline_mat.set_shader_parameter("outline_color", Color(0.133, 0.000, 0.180, 1.0))
         mat.next_pass = outline_mat
 

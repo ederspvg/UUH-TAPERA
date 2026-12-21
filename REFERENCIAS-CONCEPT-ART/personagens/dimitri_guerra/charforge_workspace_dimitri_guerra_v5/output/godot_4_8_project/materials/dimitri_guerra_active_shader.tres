@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://shaders/noir_wolf_among_us.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://textures/albedo.png" id="2_albedo"]
+
+[resource]
+shader = ExtResource("1_shader")
+shader_parameter/albedo_tex = ExtResource("2_albedo")
+shader_parameter/base_tint = Color(1, 1, 1, 1)

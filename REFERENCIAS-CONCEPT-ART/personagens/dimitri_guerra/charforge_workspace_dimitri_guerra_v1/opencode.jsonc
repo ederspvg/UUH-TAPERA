@@ -1,0 +1,11 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "charforge": {
+        "type": "local",
+        "command": ["node", "./mcp_server/index.mjs"]
+      }
+    }
+  }
+}

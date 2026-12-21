@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "charforge": {
+      "command": "node",
+      "args": ["./mcp_server/index.mjs"],
+      "env": {
+        "CHARFORGE_WORKSPACE": "."
+      }
+    }
+  }
+}
