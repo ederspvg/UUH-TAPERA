@@ -226,9 +226,9 @@ func _initialize() -> void:
 		cone.height = 1.0
 		cone.radial_segments = 7
 		ridge.mesh = cone
-		ridge.position = Vector3(-20.0 + float(i) * 42.0, 0, -64.0 - float(i) * 6.0)
-		ridge.scale = Vector3(30.0, 9.0, 10.0)
-		ridge.material_override = _mat(Color(0.015, 0.04, 0.07), 1.0)
+		ridge.position = Vector3(-20.0 + float(i) * 42.0, 0, -60.0 - float(i) * 6.0)
+		ridge.scale = Vector3(30.0, 14.0, 10.0)
+		ridge.material_override = _mat(Color(0.03, 0.06, 0.09), 1.0)
 		root.add_child(ridge)
 		_track(ridge)
 

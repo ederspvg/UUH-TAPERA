@@ -480,7 +480,7 @@ def build_rodoviaria_tapera(out_dir: str, tex_dir: str) -> None:
 
     rng = _random.Random(1986)
     m_conc = make_mat_factory("M_Conc", (0.42, 0.43, 0.42, 1.0), 0.9, 0.0, tex_dir, "concrete_mold")
-    m_plaster = make_mat_factory("M_Plas", (0.60, 0.58, 0.52, 1.0), 0.9, 0.0, tex_dir, "concrete_mold")
+    m_plaster = make_mat_factory("M_Plas", (0.68, 0.65, 0.58, 1.0), 0.9, 0.0, tex_dir, "concrete_mold")
     m_iron = make_mat_factory("M_Iron", (0.16, 0.16, 0.17, 1.0), 0.5, 0.8, tex_dir, "rusted_iron")
     m_wood = make_mat_factory("M_Wood", (0.30, 0.21, 0.13, 1.0), 0.85, 0.0, tex_dir, "wood_rotten")
     m_brick = make_mat_factory("M_Brick", (0.40, 0.22, 0.17, 1.0), 0.9, 0.0, tex_dir, "brick_railway")
@@ -488,7 +488,7 @@ def build_rodoviaria_tapera(out_dir: str, tex_dir: str) -> None:
     m_mag = make_mat_factory("M_NeonMag", (0.96, 0.12, 0.58, 1.0), 0.15, 0.0, emission=(0.96, 0.12, 0.58, 1.0), emission_strength=2.4)
     m_amber = make_mat_factory("M_AmberGlow", (1.0, 0.72, 0.30, 1.0), 0.4, 0.0, emission=(1.0, 0.66, 0.25, 1.0), emission_strength=1.1)
     m_benchwood = make_mat_factory("M_BenchWood", (0.23, 0.15, 0.09, 1.0), 0.85, 0.0)
-    m_leaf = make_mat_factory("M_LeafDark", (0.05, 0.15, 0.065, 1.0), 1.0, 0.0)
+    m_leaf = make_mat_factory("M_LeafDark", (0.038, 0.115, 0.052, 1.0), 1.0, 0.0)
     m_puddle = make_mat_factory("M_Puddle", (0.02, 0.05, 0.08, 1.0), 0.06, 0.35)
     m_orange = make_mat_factory("M_ConeOrange", (0.85, 0.38, 0.06, 1.0), 0.6, 0.0)
     m_white = make_mat_factory("M_WhitePaint", (0.75, 0.75, 0.72, 1.0), 0.7, 0.0)
@@ -625,7 +625,15 @@ def build_rodoviaria_tapera(out_dir: str, tex_dir: str) -> None:
     build_and_export("traffic_cone", [m_orange, m_white], traffic_cone, os.path.join(out_base, "traffic_cone.glb"), uv_mode="box")
 
     def puddle(bm: bmesh.types.BMesh) -> None:
-        add_cone(bm, (0, 0, 0.012), 0.85, 0.85, 0.024, 0, segments=18)
+        ret = bmesh.ops.create_cone(bm, cap_ends=True, segments=11, radius1=0.85, radius2=0.85, depth=0.024)
+        for v in ret["verts"]:
+            ang = math.atan2(v.co.y, v.co.x)
+            k = 1.0 + 0.22 * math.sin(3.0 * ang + 1.3) + 0.12 * math.sin(7.0 * ang)
+            v.co.x *= k * 1.35
+            v.co.y *= k * 0.78
+            v.co.z += 0.012
+        for f in set(f for v in ret["verts"] for f in v.link_faces):
+            f.material_index = 0
     build_and_export("puddle", [m_puddle], puddle, os.path.join(out_base, "puddle.glb"), uv_mode="box")
 
     def backdrop_tree(bm: bmesh.types.BMesh) -> None:
@@ -645,6 +653,7 @@ def build_rodoviaria_tapera(out_dir: str, tex_dir: str) -> None:
             v.co = (p.x + loc[0], p.y + loc[1], p.z + loc[2])
         for f in set(f for v in ret["verts"] for f in v.link_faces):
             f.material_index = mat_idx
+            f.smooth = True
 
     def add_cone_tilt(bm, loc, radius1, radius2, depth, mat_idx, rot_euler, segments=8):
         rot = Matrix.Rotation(rot_euler[2], 4, "Z") @ Matrix.Rotation(rot_euler[1], 4, "Y") @ Matrix.Rotation(rot_euler[0], 4, "X")
@@ -688,7 +697,7 @@ def build_rodoviaria_tapera(out_dir: str, tex_dir: str) -> None:
         add_cone(bm, (0, 0, 1.9), 0.07, 0.13, 3.8, 0, segments=7)
         for k in range(7):
             ang = k * (6.283 / 7.0)
-            add_cone_tilt(bm, (0.95 * math.cos(ang) * 0.62, 0.95 * math.sin(ang) * 0.62, 3.95), 0.015, 0.06, 2.1, 1, (math.radians(62), 0.0, ang + 1.5708), segments=5)
+            add_cone_tilt(bm, (0.95 * math.cos(ang) * 0.62, 0.95 * math.sin(ang) * 0.62, 3.95), 0.03, 0.11, 2.1, 1, (math.radians(62), 0.0, ang + 1.5708), segments=6)
 
     build_and_export("palm_tree", [m_wood, m_leaf], palm, os.path.join(out_base, "palm_tree.glb"), uv_mode="box")
 
