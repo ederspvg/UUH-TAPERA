@@ -48,23 +48,28 @@ def glass_texture():
 def puddle_texture():
     s = 512
     rng = random.Random(4242)
-    img = Image.new("RGBA", (s, s), (7, 16, 26, 255))
+    img = Image.new("RGBA", (s, s), (18, 38, 56, 255))
     draw = ImageDraw.Draw(img, "RGBA")
-    # manchas suaves de ceu/vidro na superficie
-    for _ in range(26):
+    # manchas claras de ceu/reflexo difuso na superficie
+    for _ in range(30):
         x, y = rng.uniform(0, s), rng.uniform(0, s)
         rx, ry = rng.uniform(40, 130), rng.uniform(16, 44)
-        col = rng.choice([(18, 44, 66, 120), (14, 36, 56, 120), (22, 56, 78, 110)])
+        col = rng.choice([(34, 68, 96, 150), (26, 56, 82, 150), (42, 84, 112, 140), (30, 62, 88, 150)])
         draw.ellipse([x - rx, y - ry, x + rx, y + ry], fill=col)
-    # feixes verticais de reflexo (neon/ambar) ao longo de V
-    streaks = [(90, 200, 230), (230, 80, 190), (250, 190, 110), (120, 230, 240)]
-    for _ in range(16):
+    # ondulacoes concentricas fracas (chuva/gotejamento)
+    for _ in range(9):
+        cx, cy = rng.uniform(60, s - 60), rng.uniform(60, s - 60)
+        for rr in (16, 30, 46):
+            draw.ellipse([cx - rr, cy - rr * 0.55, cx + rr, cy + rr * 0.55], outline=(150, 200, 220, 55), width=3)
+    # feixes verticais longos de reflexo de neon (brilhantes, alpha alto)
+    streaks = [(120, 225, 250), (250, 110, 210), (255, 205, 130), (150, 240, 255)]
+    for _ in range(20):
         x = rng.uniform(20, s - 20)
-        y0 = rng.uniform(0, s * 0.55)
-        ln = rng.uniform(120, 330)
-        wd = rng.uniform(5, 13)
+        y0 = rng.uniform(0, s * 0.45)
+        ln = rng.uniform(180, 420)
+        wd = rng.uniform(7, 16)
         c = rng.choice(streaks)
-        draw.line([(x, y0), (x + rng.uniform(-14, 14), y0 + ln)], fill=c + (110,), width=int(wd))
+        draw.line([(x, y0), (x + rng.uniform(-10, 10), y0 + ln)], fill=c + (180,), width=int(wd))
     img = img.filter(ImageFilter.GaussianBlur(2.0))
     # alfa suave nas bordas (todo o tile esmaece nas bordas p/ nao cortar seco)
     alpha = Image.new("L", (s, s), 255)

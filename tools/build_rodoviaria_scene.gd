@@ -240,19 +240,30 @@ func _initialize() -> void:
 	puddle_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	var puddle_tex := load("res://assets/textures/puddle_streak_albedo.png") as Texture2D
 	puddle_mat.albedo_texture = puddle_tex
-	puddle_mat.albedo_color = Color(1.0, 1.0, 1.0, 0.88)
-	puddle_mat.metallic = 0.7
-	puddle_mat.roughness = 0.12
+	puddle_mat.albedo_color = Color(1.0, 1.0, 1.0, 0.95)
+	puddle_mat.metallic = 0.55
+	puddle_mat.roughness = 0.15
 	puddle_mat.emission_enabled = true
-	puddle_mat.emission = Color(0.05, 0.16, 0.22)
+	puddle_mat.emission = Color(0.55, 0.82, 0.98)
 	puddle_mat.emission_texture = puddle_tex
-	puddle_mat.emission_energy_multiplier = 0.9
+	puddle_mat.emission_energy_multiplier = 1.1
+	var puddle_streak_mat := StandardMaterial3D.new()
+	puddle_streak_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	puddle_streak_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	puddle_streak_mat.albedo_color = Color(0.55, 0.90, 1.0, 0.42)
 	for i in range(6):
-		var pud := _inst(root, KIT + "puddle.glb", "Puddle%d" % i, Vector3(_randf(-18.0, 10.0), 0.045, _randf(-9.0, -1.5)), _randf(0.0, 6.28))
+		var pud_pos := Vector3(_randf(-18.0, 10.0), 0.034, _randf(-9.0, -1.5))
+		var pud_rot: float = _randf(0.0, 6.28)
+		var pud := _inst(root, KIT + "puddle.glb", "Puddle%d" % i, pud_pos, pud_rot)
 		if pud != null:
-			pud.scale = Vector3(_randf(0.9, 1.8), 1.0, _randf(0.6, 1.1))
+			var psx: float = _randf(0.9, 1.8)
+			var psz: float = _randf(0.6, 1.1)
+			pud.scale = Vector3(psx, 1.0, psz)
 			for mi_node in pud.find_children("*", "MeshInstance3D", true, false):
 				(mi_node as MeshInstance3D).material_override = puddle_mat
+			# feixe de reflexo SOBRE cada poco, alongado na direcao da camera hero (SE)
+			var pstreak := _box(root, "PuddleStreak%d" % i, pud_pos + Vector3(0.45, 0.014, 0.65), Vector3(0.20, 0.008, 2.1 * psz), puddle_streak_mat)
+			pstreak.rotation.y = 0.58 + pud_rot * 0.15
 
 	# reflexos falsos nas pocas: feixes emissivos alongados sob letreiro/cobertura/poste
 	var streak_specs := [
