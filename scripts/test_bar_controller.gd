@@ -11,6 +11,7 @@ const TARGET := Vector3(0.0, 1.1, 0.0)
 
 var _char_pivot: Node3D
 var _dim_pivot: Node3D
+var _clara_pivot: Node3D
 var _cam: Camera3D
 var _key: SpotLight3D
 var _rim: SpotLight3D
@@ -22,10 +23,10 @@ var _outline_mat: ShaderMaterial
 
 var _az: float = 0.7
 var _el: float = 0.85
-var _dist: float = 3.4
+var _dist: float = 5.2
 # Camera orbitavel: arrastar orbita (azimute+altura), roda aproxima ate o rosto,
 # T/G sobem/descem o alvo da camera, clique duplo reseta a vista.
-var _cam_az: float = 0.65
+var _cam_az: float = 0.15
 var _cam_el: float = 0.32
 var _cam_target: Vector3 = TARGET
 var _preset: int = 1
@@ -44,6 +45,7 @@ const PRESETS := {
 func _ready() -> void:
 	_char_pivot = get_node_or_null("CharPivot") as Node3D
 	_dim_pivot = get_node_or_null("DimitriPivot") as Node3D
+	_clara_pivot = get_node_or_null("ClaraPivot") as Node3D
 	_cam = get_node_or_null("Camera3D") as Camera3D
 	_key = get_node_or_null("LightRig/KeyLight") as SpotLight3D
 	_rim = get_node_or_null("LightRig/RimLight") as SpotLight3D
@@ -64,6 +66,8 @@ func _apply_shader_to_char() -> void:
 		roots.append(_char_pivot)
 	if _dim_pivot != null:
 		roots.append(_dim_pivot)
+	if _clara_pivot != null:
+		roots.append(_clara_pivot)
 	if roots.is_empty():
 		return
 	var toon: Shader = load(SHADER_PATH) as Shader
@@ -153,9 +157,9 @@ func _update_cam() -> void:
 
 
 func _reset_cam() -> void:
-	_cam_az = 0.65
+	_cam_az = 0.15
 	_cam_el = 0.32
-	_dist = 3.4
+	_dist = 5.2
 	_cam_target = TARGET
 	_update_cam()
 
