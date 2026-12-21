@@ -489,6 +489,10 @@ def build_rodoviaria_tapera(out_dir: str, tex_dir: str) -> None:
     m_amber = make_mat_factory("M_AmberGlow", (1.0, 0.72, 0.30, 1.0), 0.4, 0.0, emission=(1.0, 0.66, 0.25, 1.0), emission_strength=1.1)
     m_benchwood = make_mat_factory("M_BenchWood", (0.23, 0.15, 0.09, 1.0), 0.85, 0.0)
     m_leaf = make_mat_factory("M_LeafDark", (0.85, 0.95, 0.85, 1.0), 1.0, 0.0, tex_dir, "canopy_leaves")
+    m_palm = make_mat_factory("M_PalmFrond", (0.85, 0.95, 0.85, 1.0), 1.0, 0.0, tex_dir, "palm_frond")
+    m_ivy = make_mat_factory("M_IvyLeaf", (0.85, 0.95, 0.85, 1.0), 1.0, 0.0, tex_dir, "ivy_leaf")
+    m_grass = make_mat_factory("M_GrassBlade", (0.85, 0.95, 0.85, 1.0), 1.0, 0.0, tex_dir, "grass_blade")
+    m_banana = make_mat_factory("M_BananaLeaf", (0.85, 0.95, 0.85, 1.0), 1.0, 0.0, tex_dir, "banana_leaf")
     m_puddle = make_mat_factory("M_Puddle", (0.02, 0.05, 0.08, 1.0), 0.06, 0.35)
     m_orange = make_mat_factory("M_ConeOrange", (0.85, 0.38, 0.06, 1.0), 0.6, 0.0)
     m_white = make_mat_factory("M_WhitePaint", (0.75, 0.75, 0.72, 1.0), 0.7, 0.0)
@@ -700,6 +704,7 @@ def build_rodoviaria_tapera(out_dir: str, tex_dir: str) -> None:
         bend_x = (variant - 2) * 0.20
         bend_y = 0.14 if variant == 2 else -0.10
         add_curved_trunk(bm, trunk_h, 0.20, 0.09, bend_x, bend_y, mat_idx=0, segs=3)
+        branch_ends = []
         for k in range(3):
             ang = k * 2.1 + variant * 0.7
             t0 = r.uniform(0.62, 0.8)
@@ -709,16 +714,24 @@ def build_rodoviaria_tapera(out_dir: str, tex_dir: str) -> None:
             end = mid + direction * r.uniform(0.45, 0.7) + Vector((0, 0, 0.28))
             add_segment(bm, start, mid, 0.07, 0.045, 0, segments=6)
             add_segment(bm, mid, end, 0.045, 0.022, 0, segments=6)
-        blobs = 4 + variant
-        for i in range(blobs):
-            ang = r.uniform(0.0, 6.28)
-            rad = r.uniform(0.0, 1.15)
+            branch_ends.append(end)
+        # copas ANCORADAS nas pontas dos galhos + 2 no topo do tronco (sem flutuar)
+        for end in branch_ends:
             add_blob(
                 bm,
-                (rad * _random.Random(i * 3 + variant).uniform(-1, 1), rad * r.uniform(-0.8, 0.8), trunk_h + 1.15 + r.uniform(0.0, 1.0)),
-                (r.uniform(1.15, 1.7), r.uniform(1.0, 1.5), r.uniform(0.65, 0.95)),
+                (end.x, end.y, end.z + 0.30),
+                (r.uniform(1.05, 1.45), r.uniform(0.95, 1.3), r.uniform(0.60, 0.85)),
                 1,
-                (0.0, 0.0, ang),
+                (0.0, 0.0, r.uniform(0.0, 6.28)),
+            )
+        top_pt = Vector((bend_x, bend_y, trunk_h))
+        for i in range(2):
+            add_blob(
+                bm,
+                (top_pt.x + r.uniform(-0.4, 0.4), top_pt.y + r.uniform(-0.35, 0.35), trunk_h + 0.75 + i * 0.55),
+                (r.uniform(1.2, 1.6), r.uniform(1.05, 1.4), r.uniform(0.65, 0.9)),
+                1,
+                (0.0, 0.0, r.uniform(0.0, 6.28)),
             )
 
     for vi in (1, 2, 3):
@@ -736,7 +749,7 @@ def build_rodoviaria_tapera(out_dir: str, tex_dir: str) -> None:
             add_segment(bm, top, mid, 0.045, 0.03, 1, segments=6)
             add_segment(bm, mid, tip, 0.03, 0.012, 1, segments=6)
 
-    build_and_export("palm_tree", [m_wood, m_leaf], palm, os.path.join(out_base, "palm_tree.glb"), uv_mode="box")
+    build_and_export("palm_tree", [m_wood, m_palm], palm, os.path.join(out_base, "palm_tree.glb"), uv_mode="box")
 
     def banana(bm: bmesh.types.BMesh) -> None:
         add_curved_trunk(bm, 1.6, 0.16, 0.10, 0.12, 0.06, mat_idx=0, segs=2)
@@ -744,7 +757,7 @@ def build_rodoviaria_tapera(out_dir: str, tex_dir: str) -> None:
             ang = k * (6.283 / 6.0) + 0.3
             add_blob(bm, (1.05 * math.cos(ang) * 0.7, 1.05 * math.sin(ang) * 0.7, 1.95), (0.95, 0.16, 0.05), 1, (math.radians(-38), 0.0, ang))
 
-    build_and_export("banana_plant", [m_wood, m_leaf], banana, os.path.join(out_base, "banana_plant.glb"), uv_mode="box")
+    build_and_export("banana_plant", [m_wood, m_banana], banana, os.path.join(out_base, "banana_plant.glb"), uv_mode="box")
 
     def ivy_panel(bm: bmesh.types.BMesh) -> None:
         add_box(bm, (0, 0, 1.1), (3.0, 0.05, 2.2), 0)
@@ -752,7 +765,7 @@ def build_rodoviaria_tapera(out_dir: str, tex_dir: str) -> None:
         for _i in range(14):
             add_blob(bm, (r.uniform(-1.35, 1.35), -0.07, r.uniform(0.25, 1.95)), (r.uniform(0.22, 0.42), 0.05, r.uniform(0.18, 0.34)), r.choice([1, 1, 2]), (0.0, 0.0, r.uniform(0.0, 3.0)))
 
-    build_and_export("ivy_panel", [m_puddle, m_leaf, m_graf_cyan], ivy_panel, os.path.join(out_base, "ivy_panel.glb"), uv_mode="box")
+    build_and_export("ivy_panel", [m_puddle, m_ivy, m_graf_cyan], ivy_panel, os.path.join(out_base, "ivy_panel.glb"), uv_mode="box")
 
     def crack_tuft(bm: bmesh.types.BMesh) -> None:
         add_cone(bm, (0, 0, 0.02), 0.30, 0.34, 0.04, 0, segments=10)
@@ -761,7 +774,7 @@ def build_rodoviaria_tapera(out_dir: str, tex_dir: str) -> None:
             ang = k * 1.05 + 0.4
             add_cone_tilt(bm, (0.10 * math.cos(ang), 0.10 * math.sin(ang), 0.16), 0.008, 0.022, 0.34, 1, (r.uniform(-0.45, -0.2), r.uniform(-0.2, 0.2), ang), segments=5)
 
-    build_and_export("crack_tuft", [m_wood, m_leaf], crack_tuft, os.path.join(out_base, "crack_tuft.glb"), uv_mode="box")
+    build_and_export("crack_tuft", [m_wood, m_grass], crack_tuft, os.path.join(out_base, "crack_tuft.glb"), uv_mode="box")
 
     def flower_shrub(bm: bmesh.types.BMesh) -> None:
         add_blob(bm, (0, 0, 0.55), (0.75, 0.65, 0.5), 0)
