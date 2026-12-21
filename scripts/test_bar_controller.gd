@@ -1,8 +1,9 @@
 extends Node3D
 ## Cena de teste do shader UUH Noir (bar-rock underground).
-## Controles: arrastar o mouse gira o personagem, roda do mouse ajusta o zoom,
-## Q/E orbitam as luzes-chave, R/F sobem/descem a elevação, 1-5 presets de luz,
-## H alterna tinta/hachura, O alterna outline, P salva screenshot em user://.
+## Controles: arrastar orbita a camera (azimute+altura), roda da zoom ate o rosto,
+## T/G movem o alvo da camera, clique duplo reseta a vista, Q/E orbitam as luzes,
+## R/F sobem/descem a elevacao delas, 1-5 presets de luz, H tinta/hachura,
+## O outline, P salva screenshot em user://.
 
 const SHADER_PATH := "res://assets/shaders/uuh_noir_toon.gdshader"
 const OUTLINE_PATH := "res://assets/shaders/uuh_noir_outline.gdshader"
@@ -21,6 +22,11 @@ var _outline_mat: ShaderMaterial
 var _az: float = 0.7
 var _el: float = 0.85
 var _dist: float = 3.4
+# Camera orbitavel: arrastar orbita (azimute+altura), roda aproxima ate o rosto,
+# T/G sobem/descem o alvo da camera, clique duplo reseta a vista.
+var _cam_az: float = 0.65
+var _cam_el: float = 0.32
+var _cam_target: Vector3 = TARGET
 var _preset: int = 1
 var _ink_on: bool = true
 var _outline_on: bool = true
@@ -127,9 +133,21 @@ func _update_lights() -> void:
 func _update_cam() -> void:
 	if _cam == null:
 		return
-	var pos := TARGET + Vector3(sin(0.65), 0.42, cos(0.65)).normalized() * _dist + Vector3(0.0, 0.35, 0.0)
-	_cam.global_position = pos
-	_cam.look_at(TARGET, Vector3.UP)
+	var offset := Vector3(
+		cos(_cam_el) * sin(_cam_az),
+		sin(_cam_el),
+		cos(_cam_el) * cos(_cam_az)
+	) * _dist
+	_cam.global_position = _cam_target + offset
+	_cam.look_at(_cam_target, Vector3.UP)
+
+
+func _reset_cam() -> void:
+	_cam_az = 0.65
+	_cam_el = 0.32
+	_dist = 3.4
+	_cam_target = TARGET
+	_update_cam()
 
 
 func _apply_preset(idx: int) -> void:
@@ -167,22 +185,25 @@ func _refresh_hud() -> void:
 	if _hud == null:
 		return
 	var pname: String = PRESETS[_preset]["name"]
-	_hud.text = "UUH Noir — cena de teste (bar underground)\nPreset luz [%d] %s | tinta %s | outline %s\nArraste: gira o personagem | Roda: zoom\nQ/E: orbitam as luzes | R/F: altura das luzes\n1-5: presets de luz | H: tinta/hachura | O: outline | P: screenshot" % [
+	_hud.text = "UUH Noir — cena de teste (bar underground)\nPreset luz [%d] %s | tinta %s | outline %s\nArraste: orbita a camera | Roda: zoom (ate o rosto)\nT/G: alvo da camera sobe/desce | Clique duplo: reseta a vista\nQ/E: orbitam as luzes | R/F: altura das luzes\n1-5: presets de luz | H: tinta/hachura | O: outline | P: screenshot" % [
 		_preset, pname, "ON" if _ink_on else "OFF", "ON" if _outline_on else "OFF"
 	]
 
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
-		if _char_pivot != null:
-			_char_pivot.rotation.y += event.relative.x * 0.01
+		_cam_az += event.relative.x * 0.01
+		_cam_el = clampf(_cam_el - event.relative.y * 0.008, -0.25, 1.45)
+		_update_cam()
 	elif event is InputEventMouseButton and event.pressed:
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
-			_dist = clampf(_dist - 0.3, 1.2, 6.0)
+			_dist = clampf(_dist - 0.25, 0.35, 6.0)
 			_update_cam()
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-			_dist = clampf(_dist + 0.3, 1.2, 6.0)
+			_dist = clampf(_dist + 0.25, 0.35, 6.0)
 			_update_cam()
+		elif event.button_index == MOUSE_BUTTON_LEFT and event.double_click:
+			_reset_cam()
 	elif event is InputEventKey and event.pressed and not event.echo:
 		match event.keycode:
 			KEY_1, KEY_2, KEY_3, KEY_4, KEY_5:
@@ -200,6 +221,12 @@ func _input(event: InputEvent) -> void:
 			KEY_F:
 				_el = clampf(_el - 0.12, 0.08, 1.35)
 				_update_lights()
+			KEY_T:
+				_cam_target.y = clampf(_cam_target.y + 0.12, 0.2, 1.85)
+				_update_cam()
+			KEY_G:
+				_cam_target.y = clampf(_cam_target.y - 0.12, 0.2, 1.85)
+				_update_cam()
 			KEY_H:
 				_toggle_ink()
 				_refresh_hud()
