@@ -54,11 +54,12 @@ def clear_scene() -> None:
 
 
 def dynamic_import_mpfb(module_tail: str, class_name: str):
+    # UPD-077: addon_utils.enable falhava silencioso nesta maquina; bpy.ops funciona (provado).
     try:
-        import addon_utils
         for ext in ("bl_ext.blender_org.mpfb", "bl_ext.user_default.mpfb", "mpfb"):
             try:
-                addon_utils.enable(ext, default_set=False, persistent=False)
+                bpy.ops.preferences.addon_enable(module=ext)
+                break
             except Exception:
                 pass
     except Exception:
