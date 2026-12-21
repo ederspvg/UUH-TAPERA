@@ -488,7 +488,7 @@ def build_rodoviaria_tapera(out_dir: str, tex_dir: str) -> None:
     m_mag = make_mat_factory("M_NeonMag", (0.96, 0.12, 0.58, 1.0), 0.15, 0.0, emission=(0.96, 0.12, 0.58, 1.0), emission_strength=2.4)
     m_amber = make_mat_factory("M_AmberGlow", (1.0, 0.72, 0.30, 1.0), 0.4, 0.0, emission=(1.0, 0.66, 0.25, 1.0), emission_strength=1.1)
     m_benchwood = make_mat_factory("M_BenchWood", (0.23, 0.15, 0.09, 1.0), 0.85, 0.0)
-    m_leaf = make_mat_factory("M_LeafDark", (0.038, 0.115, 0.052, 1.0), 1.0, 0.0)
+    m_leaf = make_mat_factory("M_LeafDark", (0.85, 0.95, 0.85, 1.0), 1.0, 0.0, tex_dir, "canopy_leaves")
     m_puddle = make_mat_factory("M_Puddle", (0.02, 0.05, 0.08, 1.0), 0.06, 0.35)
     m_orange = make_mat_factory("M_ConeOrange", (0.85, 0.38, 0.06, 1.0), 0.6, 0.0)
     m_white = make_mat_factory("M_WhitePaint", (0.75, 0.75, 0.72, 1.0), 0.7, 0.0)
@@ -664,20 +664,51 @@ def build_rodoviaria_tapera(out_dir: str, tex_dir: str) -> None:
         for f in set(f for v in ret["verts"] for f in v.link_faces):
             f.material_index = mat_idx
 
+    def add_segment(bm, p1, p2, r1, r2, mat_idx, segments=7):
+        """Frustum entre dois pontos (base p/ troncos/galhos curvados em segmentos)."""
+        a = Vector(p1)
+        b = Vector(p2)
+        d = b - a
+        length = d.length
+        if length < 1e-5:
+            return
+        mid = (a + b) * 0.5
+        rot = Vector((0.0, 0.0, 1.0)).rotation_difference(d.normalized()).to_matrix().to_4x4()
+        ret = bmesh.ops.create_cone(bm, cap_ends=True, segments=segments, radius1=r1, radius2=r2, depth=length)
+        for v in ret["verts"]:
+            p = rot @ v.co
+            v.co = (p.x + mid.x, p.y + mid.y, p.z + mid.z)
+        for f in set(f for v in ret["verts"] for f in v.link_faces):
+            f.material_index = mat_idx
+
+    def add_curved_trunk(bm, height, r_bottom, r_top, bend_x, bend_y, mat_idx=0, segs=3):
+        pts = []
+        for i in range(segs + 1):
+            t = i / segs
+            pts.append(Vector((bend_x * t * t, bend_y * t * t, height * t)))
+        for i in range(segs):
+            t0 = i / segs
+            t1 = (i + 1) / segs
+            r1 = r_bottom + (r_top - r_bottom) * t0
+            r2 = r_bottom + (r_top - r_bottom) * t1
+            add_segment(bm, pts[i], pts[i + 1], r1, r2, mat_idx)
+        return pts
+
     def broadleaf(bm: bmesh.types.BMesh, variant: int) -> None:
         r = _random.Random(1986 + variant * 77)
         trunk_h = 2.2 + variant * 0.25
-        add_cone(bm, (0, 0, trunk_h * 0.5), 0.13, 0.20, trunk_h, 0, segments=7)
+        bend_x = (variant - 2) * 0.20
+        bend_y = 0.14 if variant == 2 else -0.10
+        add_curved_trunk(bm, trunk_h, 0.20, 0.09, bend_x, bend_y, mat_idx=0, segs=3)
         for k in range(3):
             ang = k * 2.1 + variant * 0.7
-            bx = r.uniform(0.5, 0.9)
-            add_cone_tilt(
-                bm,
-                (bx * 0.55 * (1 if k % 2 == 0 else -0.7), bx * 0.4 * (1 if k == 1 else -0.6), trunk_h + 0.55),
-                0.05, 0.09, 1.5, 0,
-                (r.uniform(-0.5, -0.25), r.uniform(0.2, 0.5) * (1 if k % 2 == 0 else -1), ang),
-                segments=6,
-            )
+            t0 = r.uniform(0.62, 0.8)
+            start = Vector((bend_x * t0 * t0, bend_y * t0 * t0, trunk_h * t0))
+            direction = Vector((math.cos(ang), math.sin(ang), 0.0))
+            mid = start + direction * r.uniform(0.55, 0.8) + Vector((0, 0, 0.38))
+            end = mid + direction * r.uniform(0.45, 0.7) + Vector((0, 0, 0.28))
+            add_segment(bm, start, mid, 0.07, 0.045, 0, segments=6)
+            add_segment(bm, mid, end, 0.045, 0.022, 0, segments=6)
         blobs = 4 + variant
         for i in range(blobs):
             ang = r.uniform(0.0, 6.28)
@@ -694,15 +725,21 @@ def build_rodoviaria_tapera(out_dir: str, tex_dir: str) -> None:
         build_and_export(f"broadleaf_tree_v{vi}", [m_wood, m_leaf], lambda bm, v=vi: broadleaf(bm, v), os.path.join(out_base, f"broadleaf_tree_v{vi}.glb"), uv_mode="box")
 
     def palm(bm: bmesh.types.BMesh) -> None:
-        add_cone(bm, (0, 0, 1.9), 0.07, 0.13, 3.8, 0, segments=7)
-        for k in range(7):
-            ang = k * (6.283 / 7.0)
-            add_cone_tilt(bm, (0.95 * math.cos(ang) * 0.62, 0.95 * math.sin(ang) * 0.62, 3.95), 0.03, 0.11, 2.1, 1, (math.radians(62), 0.0, ang + 1.5708), segments=6)
+        pts = add_curved_trunk(bm, 3.8, 0.17, 0.09, 0.38, 0.10, mat_idx=0, segs=4)
+        top = pts[-1]
+        add_blob(bm, (top.x, top.y, top.z + 0.05), (0.24, 0.24, 0.20), 0)
+        for k in range(8):
+            ang = k * (6.283 / 8.0) + 0.35
+            direction = Vector((math.cos(ang), math.sin(ang), 0.0))
+            mid = top + direction * 0.85 + Vector((0, 0, 0.48))
+            tip = mid + direction * 1.0 - Vector((0, 0, 0.62))
+            add_segment(bm, top, mid, 0.045, 0.03, 1, segments=6)
+            add_segment(bm, mid, tip, 0.03, 0.012, 1, segments=6)
 
     build_and_export("palm_tree", [m_wood, m_leaf], palm, os.path.join(out_base, "palm_tree.glb"), uv_mode="box")
 
     def banana(bm: bmesh.types.BMesh) -> None:
-        add_cone(bm, (0, 0, 0.8), 0.09, 0.14, 1.6, 0, segments=7)
+        add_curved_trunk(bm, 1.6, 0.16, 0.10, 0.12, 0.06, mat_idx=0, segs=2)
         for k in range(6):
             ang = k * (6.283 / 6.0) + 0.3
             add_blob(bm, (1.05 * math.cos(ang) * 0.7, 1.05 * math.sin(ang) * 0.7, 1.95), (0.95, 0.16, 0.05), 1, (math.radians(-38), 0.0, ang))

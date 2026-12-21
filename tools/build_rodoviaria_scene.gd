@@ -65,6 +65,67 @@ func _inst(parent: Node, path: String, name: String, pos: Vector3, rot_y: float 
 	return _track(inst) as Node3D
 
 
+func _apply_noir_vegetation(root: Node) -> void:
+	## Aplica o par uuh_noir (mesmo dos personagens) SOMENTE na vegetacao geometrica opaca.
+	## Samambaias (alpha) ficam com o material original — o noir e opaco e viraria quadros pretos.
+	var toon: Shader = load("res://assets/shaders/uuh_noir_toon.gdshader") as Shader
+	var outline: Shader = load("res://assets/shaders/uuh_noir_outline.gdshader") as Shader
+	if toon == null:
+		push_error("uuh_noir_toon nao carregou")
+		return
+	var outline_mat := ShaderMaterial.new()
+	outline_mat.shader = outline
+	outline_mat.set_shader_parameter("outline_width", 0.0015)
+	var flat_img := Image.create(4, 4, false, Image.FORMAT_RGB8)
+	flat_img.fill(Color(1, 1, 1))
+	var flat_white: Texture2D = ImageTexture.create_from_image(flat_img)
+	var prefixes: Array[String] = ["ForestTree", "SideTree", "PlanterPalm", "PlanterShrub", "Banana", "Ivy", "CrackTuft"]
+	var targets: Array = []
+	for node in root.find_children("*", "Node3D", true, false):
+		for p in prefixes:
+			if node.name.begins_with(p):
+				targets.append(node)
+				break
+	var applied: int = 0
+	for tnode in targets:
+		for node in (tnode as Node).find_children("*", "MeshInstance3D", true, false):
+			var mi := node as MeshInstance3D
+			if mi == null or mi.mesh == null:
+				continue
+			for s in range(mi.mesh.get_surface_count()):
+				var original: Material = mi.mesh.surface_get_material(s)
+				var mat := ShaderMaterial.new()
+				mat.shader = toon
+				mat.next_pass = outline_mat
+				mat.set_shader_parameter("rim_color", Color(0.95, 0.62, 0.25, 1.0))
+				mat.set_shader_parameter("rim_intensity", 1.3)
+				mat.set_shader_parameter("shadow_threshold", 0.34)
+				mat.set_shader_parameter("shadow_smoothness", 0.05)
+				mat.set_shader_parameter("hatch_strength", 0.85)
+				mat.set_shader_parameter("hatch_scale", 1.0)
+				mat.set_shader_parameter("hatch_width", 0.20)
+				mat.set_shader_parameter("ink_strength", 0.55)
+				mat.set_shader_parameter("eye_readability", 0.0)
+				var albedo_tex: Texture2D = flat_white
+				var rough_tex: Texture2D = flat_white
+				var tint := Color(1, 1, 1, 1)
+				if original is StandardMaterial3D:
+					var std := original as StandardMaterial3D
+					if std.albedo_texture != null:
+						albedo_tex = std.albedo_texture
+					if std.roughness_texture != null:
+						rough_tex = std.roughness_texture
+					if std.normal_texture != null:
+						mat.set_shader_parameter("normal_texture", std.normal_texture)
+					tint = std.albedo_color
+				mat.set_shader_parameter("albedo_texture", albedo_tex)
+				mat.set_shader_parameter("roughness_texture", rough_tex)
+				mat.set_shader_parameter("albedo_tint", tint)
+				mi.set_surface_override_material(s, mat)
+				applied += 1
+	print("NOIR VEG applied surfaces=", applied, " targets=", targets.size())
+
+
 func _initialize() -> void:
 	var root := Node3D.new()
 	root.name = "TestRodoviariaTapera"
@@ -278,6 +339,8 @@ func _initialize() -> void:
 	var cam_tgt := Vector3(-7.0, 2.3, -15.0)
 	cam.transform = Transform3D(Basis.looking_at((cam_tgt - cam_pos).normalized(), Vector3.UP), cam_pos)
 	cam.current = true
+
+	_apply_noir_vegetation(root)
 
 	for n in _created:
 		if n != root:
