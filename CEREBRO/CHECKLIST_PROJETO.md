@@ -35,10 +35,11 @@
 * [ ] `01.4` Instalar `tests/visual_audit.gd`, criar `AssetShowcase.tscn` + `test_sprint01_assets_v2.gd`, validar Portão A & B, Commit Inicial & Push (`v1.01.0`)
 
 ## Sprint 02 — Core Base & `Player.gd` Definitivo — **EM ANDAMENTO**
-* [~] `02.1` Implementar `EventBus.gd`, `SettingsManager.gd`, `StateMachine.gd` + `State.gd` e os 4 estados (`Idle`, `Walk`, `Sprint`, `Crouch`) — **criada e provada [UPD-068]:** autoloads registrados no `project.godot`, FSM genérica validada por probe (init/transição/estado-inexistente), settings com roundtrip save/load; os 4 estados do Player foram criados literais do sprint e **aguardam a classe `Player` (02.2) para parse/runtime**
-* [ ] `02.2` Implementar `Player.gd` & `Player.tscn` (câmera 360° OTS, 1ª pessoa, lanterna, fisiologia HP/Estamina/Fome/Sede/Sangramento/Tosse)
-* [ ] `02.3` Conectar `AnimationPlayer` real dos `.glb`/`.fbx` com `LOOP_LINEAR`
-* [ ] `02.4` Validar em `PlayerPlayground.tscn` (Portão A + B) + Commit & Push (`v1.02.0`)
+* [x] `02.1` Implementar `EventBus.gd`, `SettingsManager.gd`, `StateMachine.gd` + `State.gd` e os 4 estados (`Idle`, `Walk`, `Sprint`, `Crouch`) — **criada e provada [UPD-068] e exercitada em runtime na 02.2/02.4 [UPD-069]:** autoloads registrados no `project.godot`, FSM genérica validada por probe (init/transição/estado-inexistente), settings com roundtrip save/load; transições Idle↔Walk↔Sprint↔Crouch provadas pelo GUT da 02.4
+* [x] `02.2` Implementar `Player.gd` & `Player.tscn` (câmera 360° OTS, 1ª pessoa, lanterna, fisiologia HP/Estamina/Fome/Sede/Sangramento/Tosse) — **concluída [UPD-069]:** scripts literais do `SPRINT-02.MD` extraídos das fences; probe confirmou câmera real a 2,24 m atrás do pivô, `Idle` tocando e Clara completa no `VisualRoot`
+* [x] `02.3` Conectar `AnimationPlayer` real dos `.glb`/`.fbx` com `LOOP_LINEAR` — **concluída [UPD-069]:** lista real da `clara_lopez.fbx` contém `Idle/Walk/Run/Crouch/Injured_Limp/Aim_Flashlight` (+ variantes `Human_rig|*`); loop forçado nos nomes com `Idle/Walk/Run/Crouch/Injured/Aim` conforme o sprint
+* [x] `02.4` Validar em `PlayerPlayground.tscn` (Portão A + B) + Commit & Push (`v1.02.0`) — **Portão A GUT 3/3 (15 asserts) verde 2x; Portão B `[AUDIT PASS]` com 3 prints conferidos (hotel neon à frente / locomotiva atrás após giro 180° / caminhada animada) [UPD-069]. Push+tag `v1.02.0` aguardando aprovação explícita do Mestre**
+* [ ] `C02.x` **Adendo Lote C do Sprint 02** (fisiologia estendida/humor, verbos de investigação, portas por habilidade, forma bestial, trio `CompanionFollower` + testes `test_sprint02_lotec.gd`) — **pendente por decisão de escopo desta sessão: aplicar antes de fechar/taggear a Sprint 02 ou como commit `feat(sprint-02)` seguinte, sem renumerar**
 
 ## Sprint 03 — Sistemas UUH, 9 Personagens, Fórum & Proibição 1–9
 * [ ] `03.1` Criar Resources e os 9 perfis `.tres` (`clara_lopez` a `kitsune_999`)

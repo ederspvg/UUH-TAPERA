@@ -1,0 +1,75 @@
+extends Node3D
+
+func _ready() -> void:
+	var env: Environment = Environment.new()
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color(0.02, 0.03, 0.06)
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color(0.14, 0.18, 0.28)
+	env.ambient_light_energy = 0.36
+	env.fog_enabled = true
+	env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
+	env.fog_light_color = Color(0.06, 0.09, 0.15)
+	env.fog_density = 0.030
+
+	var we: WorldEnvironment = WorldEnvironment.new()
+	we.environment = env
+	add_child(we)
+
+	var moon: DirectionalLight3D = DirectionalLight3D.new()
+	moon.rotation_degrees = Vector3(-40.0, 35.0, 0.0)
+	moon.light_color = Color(0.55, 0.70, 0.92)
+	moon.light_energy = 0.65
+	moon.shadow_enabled = true
+	add_child(moon)
+
+	var body: StaticBody3D = StaticBody3D.new()
+	var col: CollisionShape3D = CollisionShape3D.new()
+	var box: BoxShape3D = BoxShape3D.new()
+	box.size = Vector3(60.0, 1.0, 60.0)
+	col.shape = box
+	col.position = Vector3(0.0, -0.5, 0.0)
+	body.add_child(col)
+
+	var mi: MeshInstance3D = MeshInstance3D.new()
+	var plane: PlaneMesh = PlaneMesh.new()
+	plane.size = Vector2(60.0, 60.0)
+	mi.mesh = plane
+	var mat: StandardMaterial3D = StandardMaterial3D.new()
+	mat.albedo_texture = load("res://assets/textures/cobble_road_albedo.png") as Texture2D
+	mat.normal_enabled = true
+	mat.normal_texture = load("res://assets/textures/cobble_road_normal.png") as Texture2D
+	mat.uv1_scale = Vector3(16.0, 16.0, 1.0)
+	mi.material_override = mat
+	body.add_child(mi)
+	add_child(body)
+
+	# Estruturas reais frente e trás para comprovar giro 360° da câmera
+	_place("res://assets/models/kits/cidade_osasco/osasco_hotel_neon.glb", Vector3(0.0, 0.0, -13.0), 0.0)
+	_place("res://assets/models/kits/ferrovia/locomotive_abandoned.glb", Vector3(0.0, 0.0, 13.0), PI * 0.5)
+	_place("res://assets/models/kits/cidade_osasco/streetlamp_neon.glb", Vector3(-3.8, 0.0, -4.5), 0.0)
+	_place("res://assets/models/flora/tree_atlantic_v1.glb", Vector3(6.8, 0.0, -6.5), 0.3)
+	_place("res://assets/models/flora/tree_atlantic_v2.glb", Vector3(-7.0, 0.0, 5.5), 1.1)
+
+	var neon: OmniLight3D = OmniLight3D.new()
+	neon.position = Vector3(-3.8, 4.2, -3.5)
+	neon.light_color = Color(0.12, 0.92, 0.86)
+	neon.light_energy = 2.4
+	neon.omni_range = 15.0
+	add_child(neon)
+
+	var ps: PackedScene = load("res://scenes/player/Player.tscn") as PackedScene
+	var player_inst: Node3D = ps.instantiate() as Node3D
+	player_inst.name = "Player"
+	player_inst.position = Vector3(0.0, 0.1, 0.0)
+	add_child(player_inst)
+
+
+func _place(path: String, pos: Vector3, rot_y: float) -> void:
+	var ps: PackedScene = load(path) as PackedScene
+	if ps == null:
+		return
+	var node: Node3D = ps.instantiate() as Node3D
+	node.position = pos
+	node.rotation.y = rot_y
+	add_child(node)
