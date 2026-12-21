@@ -96,7 +96,63 @@ def add_gable_roof(bm: bmesh.types.BMesh, width: float, depth: float, z_base: fl
         f.material_index = mat_idx
 
 
-def build_and_export(name: str, mat_factories: list, builder_fn, filepath: str) -> None:
+def apply_box_uv(mesh: bpy.types.Mesh, scale: float = 0.4) -> None:
+    """UV projetado por eixo dominante da face, com escala em metros (sem esticar)."""
+    uv_layer = mesh.uv_layers.new(name="UVMap")
+    for poly in mesh.polygons:
+        n = poly.normal
+        axis = max(range(3), key=lambda i: abs(n[i]))
+        for li in poly.loop_indices:
+            co = mesh.vertices[mesh.loops[li].vertex_index].co
+            if axis == 0:
+                u, v = co.y, co.z
+            elif axis == 1:
+                u, v = co.x, co.z
+            else:
+                u, v = co.x, co.y
+            uv_layer.data[li].uv = (u * scale, v * scale)
+
+
+def add_wall_openings(bm, y, width, height, thickness, openings, mat_idx, damage=None):
+    """Parede (eixo X, frente -Y) com aberturas retangulares (centro_x, base_z, largura, altura).
+
+    Grade pelas bordas das aberturas: celulas dentro de abertura (ou do retangulo de
+    dano) sao omitidas — sem sobreposicao de vergas/peitoris.
+    """
+    xs = {-width / 2.0, width / 2.0}
+    zs = {0.0, float(height)}
+    rects = list(openings) + ([damage] if damage else [])
+    for ox, oz, ow, oh in rects:
+        xs.add(ox - ow / 2.0)
+        xs.add(ox + ow / 2.0)
+        zs.add(float(oz))
+        zs.add(float(oz + oh))
+    xs = sorted(xs)
+    zs = sorted(zs)
+
+    def inside(cx, cz, rects_):
+        return any(abs(cx - ox) < ow / 2.0 and oz - 0.001 <= cz < oz + oh for ox, oz, ow, oh in rects_)
+
+    for i in range(len(xs) - 1):
+        for j in range(len(zs) - 1):
+            cx = (xs[i] + xs[i + 1]) / 2.0
+            cz = (zs[j] + zs[j + 1]) / 2.0
+            if inside(cx, cz, rects):
+                continue
+            add_box(bm, (cx, y, cz), (xs[i + 1] - xs[i], thickness, zs[j + 1] - zs[j]), mat_idx)
+
+
+def add_cone(bm, loc, radius1, radius2, depth, mat_idx, segments=10):
+    ret = bmesh.ops.create_cone(bm, cap_ends=True, segments=segments, radius1=radius1, radius2=radius2, depth=depth)
+    for v in ret["verts"]:
+        v.co.x += loc[0]
+        v.co.y += loc[1]
+        v.co.z += loc[2]
+    for f in set(f for v in ret["verts"] for f in v.link_faces):
+        f.material_index = mat_idx
+
+
+def build_and_export(name: str, mat_factories: list, builder_fn, filepath: str, uv_mode: str = "smart") -> None:
     reset_scene()
     mesh = bpy.data.meshes.new(name)
     obj = bpy.data.objects.new(name, mesh)
@@ -109,12 +165,16 @@ def build_and_export(name: str, mat_factories: list, builder_fn, filepath: str) 
     bm.to_mesh(mesh)
     bm.free()
 
-    bpy.context.view_layer.objects.active = obj
-    obj.select_set(True)
-    bpy.ops.object.mode_set(mode="EDIT")
-    bpy.ops.mesh.select_all(action="SELECT")
-    bpy.ops.uv.smart_project(angle_limit=math.radians(66.0), island_margin=0.02)
-    bpy.ops.object.mode_set(mode="OBJECT")
+    if uv_mode == "box":
+        apply_box_uv(mesh)
+        obj.select_set(True)  # exportador usa use_selection=True
+    else:
+        bpy.context.view_layer.objects.active = obj
+        obj.select_set(True)
+        bpy.ops.object.mode_set(mode="EDIT")
+        bpy.ops.mesh.select_all(action="SELECT")
+        bpy.ops.uv.smart_project(angle_limit=math.radians(66.0), island_margin=0.02)
+        bpy.ops.object.mode_set(mode="OBJECT")
 
     os.makedirs(os.path.dirname(os.path.abspath(filepath)), exist_ok=True)
     bpy.ops.export_scene.gltf(filepath=os.path.abspath(filepath), export_format="GLB", use_selection=True, export_apply=True)
@@ -418,12 +478,21 @@ def build_rodoviaria_tapera(out_dir: str, tex_dir: str) -> None:
 
     rng = _random.Random(1986)
     m_conc = make_mat_factory("M_Conc", (0.42, 0.43, 0.42, 1.0), 0.9, 0.0, tex_dir, "concrete_mold")
-    m_plaster = make_mat_factory("M_Plas", (0.55, 0.52, 0.46, 1.0), 0.9, 0.0, tex_dir, "gothic_plaster")
+    m_plaster = make_mat_factory("M_Plas", (0.60, 0.58, 0.52, 1.0), 0.9, 0.0, tex_dir, "concrete_mold")
     m_iron = make_mat_factory("M_Iron", (0.16, 0.16, 0.17, 1.0), 0.5, 0.8, tex_dir, "rusted_iron")
     m_wood = make_mat_factory("M_Wood", (0.30, 0.21, 0.13, 1.0), 0.85, 0.0, tex_dir, "wood_rotten")
     m_brick = make_mat_factory("M_Brick", (0.40, 0.22, 0.17, 1.0), 0.9, 0.0, tex_dir, "brick_railway")
     m_cyan = make_mat_factory("M_NeonCyan", (0.05, 0.95, 0.92, 1.0), 0.15, 0.0, emission=(0.05, 0.95, 0.92, 1.0), emission_strength=2.6)
     m_mag = make_mat_factory("M_NeonMag", (0.96, 0.12, 0.58, 1.0), 0.15, 0.0, emission=(0.96, 0.12, 0.58, 1.0), emission_strength=2.4)
+    m_amber = make_mat_factory("M_AmberGlow", (1.0, 0.72, 0.30, 1.0), 0.4, 0.0, emission=(1.0, 0.66, 0.25, 1.0), emission_strength=1.1)
+    m_benchwood = make_mat_factory("M_BenchWood", (0.23, 0.15, 0.09, 1.0), 0.85, 0.0)
+    m_leaf = make_mat_factory("M_LeafDark", (0.05, 0.15, 0.065, 1.0), 1.0, 0.0)
+    m_puddle = make_mat_factory("M_Puddle", (0.02, 0.05, 0.08, 1.0), 0.06, 0.35)
+    m_orange = make_mat_factory("M_ConeOrange", (0.85, 0.38, 0.06, 1.0), 0.6, 0.0)
+    m_white = make_mat_factory("M_WhitePaint", (0.75, 0.75, 0.72, 1.0), 0.7, 0.0)
+    m_graf_mag = make_mat_factory("M_GrafMag", (0.75, 0.10, 0.45, 1.0), 0.6, 0.0, emission=(0.75, 0.10, 0.45, 1.0), emission_strength=0.35)
+    m_graf_cyan = make_mat_factory("M_GrafCyan", (0.05, 0.65, 0.75, 1.0), 0.6, 0.0, emission=(0.05, 0.65, 0.75, 1.0), emission_strength=0.35)
+    m_graf_yel = make_mat_factory("M_GrafYel", (0.85, 0.65, 0.08, 1.0), 0.6, 0.0)
     out_base = os.path.join(out_dir, "rodoviaria_tapera")
 
     def hall(bm: bmesh.types.BMesh) -> None:
@@ -431,18 +500,21 @@ def build_rodoviaria_tapera(out_dir: str, tex_dir: str) -> None:
         add_box(bm, (0, 4.85, 2.1), (20.0, 0.3, 4.2), 1)
         add_box(bm, (-9.85, 0, 2.1), (0.3, 10.0, 4.2), 1)
         add_box(bm, (9.85, 0, 2.1), (0.3, 10.0, 4.2), 1)
-        # front (-Y): 3 aberturas de 3,2 m separadas por pilares + verga superior
-        for px in (-8.6, -2.87, 2.87, 8.6):
-            add_box(bm, (px, -4.85, 2.1), (1.4, 0.3, 4.2), 1)
-        add_box(bm, (0, -4.85, 3.6), (20.0, 0.3, 1.2), 1)
-        add_box(bm, (0, -4.85, 2.95), (20.0, 0.34, 0.18), 2)
+        # front (-Y): parede com 3 vao de entrada limpos + faixa de letreiro neon + rodapé escuro
+        add_wall_openings(
+            bm, -4.85, 20.0, 4.2, 0.3,
+            [(-5.75, 0.0, 3.4, 3.0), (0.0, 0.0, 3.4, 3.0), (5.75, 0.0, 3.4, 3.0)],
+            1,
+        )
+        add_box(bm, (0, -5.04, 3.55), (16.0, 0.08, 0.65), 3)
+        add_box(bm, (0, -4.98, 0.28), (20.0, 0.36, 0.55), 2)
         # cobertura + platibanda
         add_box(bm, (0, 0, 4.32), (20.6, 10.6, 0.25), 0)
         add_box(bm, (0, -5.2, 4.65), (20.6, 0.25, 0.45), 1)
         add_box(bm, (0, 5.2, 4.65), (20.6, 0.25, 0.45), 1)
         # parede interna parcial (bilheteria) com passagem
         add_box(bm, (-5.5, 2.0, 1.35), (9.0, 0.25, 2.7), 1)
-    build_and_export("rodoviaria_hall-col", [m_conc, m_plaster, m_iron], hall, os.path.join(out_base, "rodoviaria_hall.glb"))
+    build_and_export("rodoviaria_hall-col", [m_conc, m_plaster, m_iron, m_cyan], hall, os.path.join(out_base, "rodoviaria_hall.glb"), uv_mode="box")
 
     def canopy(bm: bmesh.types.BMesh) -> None:
         add_box(bm, (0, 0, 0.09), (24.0, 5.0, 0.18), 0)
@@ -450,13 +522,13 @@ def build_rodoviaria_tapera(out_dir: str, tex_dir: str) -> None:
             add_box(bm, (px, -2.2, 1.79), (0.25, 0.25, 3.4), 1)
         add_box(bm, (0, 0, 3.58), (24.6, 5.6, 0.18), 1)
         add_box(bm, (0, -2.78, 3.42), (24.6, 0.08, 0.3), 2)
-    build_and_export("platform_canopy-col", [m_conc, m_iron, m_cyan], canopy, os.path.join(out_base, "platform_canopy.glb"))
+    build_and_export("platform_canopy-col", [m_conc, m_iron, m_cyan], canopy, os.path.join(out_base, "platform_canopy.glb"), uv_mode="box")
 
     def counter(bm: bmesh.types.BMesh) -> None:
         add_box(bm, (0, 0, 0.55), (3.0, 0.8, 1.1), 1)
         add_box(bm, (0, 0, 1.14), (3.2, 0.95, 0.08), 0)
         add_box(bm, (0, -0.30, 0.92), (2.7, 0.06, 0.4), 2)
-    build_and_export("ticket_counter", [m_wood, m_iron, m_cyan], counter, os.path.join(out_base, "ticket_counter.glb"))
+    build_and_export("ticket_counter", [m_benchwood, m_iron, m_cyan], counter, os.path.join(out_base, "ticket_counter.glb"), uv_mode="box")
 
     def bench(bm: bmesh.types.BMesh) -> None:
         for sx in (-1.05, 0.0, 1.05):
@@ -464,39 +536,40 @@ def build_rodoviaria_tapera(out_dir: str, tex_dir: str) -> None:
             add_box(bm, (sx, 0.26, 0.82), (0.95, 0.08, 0.55), 0)
         for lx in (-1.45, 1.45):
             add_box(bm, (lx, 0, 0.22), (0.12, 0.5, 0.45), 1)
-    build_and_export("waiting_bench", [m_wood, m_iron], bench, os.path.join(out_base, "waiting_bench.glb"))
+    build_and_export("waiting_bench", [m_benchwood, m_iron], bench, os.path.join(out_base, "waiting_bench.glb"), uv_mode="box")
 
     def pylon(bm: bmesh.types.BMesh) -> None:
         add_box(bm, (0, 0, 0.3), (1.1, 1.1, 0.6), 1)
         add_box(bm, (0, 0, 2.1), (0.45, 0.45, 3.0), 1)
         add_box(bm, (0, 0, 4.05), (2.6, 0.35, 0.9), 0)
         add_box(bm, (0, -0.20, 4.05), (2.3, 0.06, 0.55), 2)
-    build_and_export("sign_pylon", [m_mag, m_iron], pylon, os.path.join(out_base, "sign_pylon.glb"))
+    build_and_export("sign_pylon", [m_mag, m_iron], pylon, os.path.join(out_base, "sign_pylon.glb"), uv_mode="box")
 
     def facade_segment(bm: bmesh.types.BMesh, mat_idx: int, damaged: bool) -> None:
-        # painel 10 m x 6,5 m (2 pavimentos) com furos de janela/porta por segmentos
-        add_box(bm, (0, 0, 0.35), (10.0, 0.35, 0.7), mat_idx)
-        add_box(bm, (0, 0, 3.25), (10.0, 0.35, 0.5), mat_idx)
-        add_box(bm, (0, 0, 6.35), (10.0, 0.35, 0.3), mat_idx)
-        for cx in (-4.4, -2.2, 0.0, 2.2, 4.4):
-            add_box(bm, (cx + 0.62, 0, 1.95), (0.45, 0.35, 2.5), mat_idx)
-            add_box(bm, (cx + 0.62, 0, 5.1), (0.45, 0.35, 2.0), mat_idx)
-            add_box(bm, (cx, 0, 1.05), (0.8, 0.35, 0.7), mat_idx)
-            add_box(bm, (cx, 0, 2.85), (0.8, 0.35, 0.7), mat_idx)
-            add_box(bm, (cx, 0, 4.35), (0.8, 0.35, 0.7), mat_idx)
-            add_box(bm, (cx, 0, 5.95), (0.8, 0.35, 0.8), mat_idx)
+        # painel 10 m x 6,5 m (2 pavimentos): porta + janelas por grade de aberturas
+        openings = [
+            (-3.2, 0.0, 1.3, 2.5),
+            (-0.5, 1.1, 1.4, 1.4),
+            (2.2, 1.1, 1.4, 1.4),
+            (4.4, 1.1, 1.0, 1.4),
+            (-3.2, 4.0, 1.4, 1.5),
+            (-0.5, 4.0, 1.4, 1.5),
+            (2.2, 4.0, 1.4, 1.5),
+            (4.4, 4.0, 1.0, 1.5),
+        ]
+        damage = (3.9, 5.4, 2.2, 1.1) if damaged else None
+        add_wall_openings(bm, 0.0, 10.0, 6.5, 0.35, openings, mat_idx, damage=damage)
         if damaged:
-            # canto comido + bloco caido na base (degraus de perda, sem boolean)
-            add_box(bm, (4.55, -0.5, 5.6), (0.9, 0.35, 1.6), mat_idx)
-            add_box(bm, (3.6, -1.3, 0.35), (1.8, 0.9, 0.7), mat_idx)
-    build_and_export("ruin_facade_clean-col", [m_plaster], lambda bm: facade_segment(bm, 0, False), os.path.join(out_base, "ruin_facade_clean.glb"))
-    build_and_export("ruin_facade_damaged-col", [m_brick], lambda bm: facade_segment(bm, 0, True), os.path.join(out_base, "ruin_facade_damaged.glb"))
+            # laje caida encostada na base (uma peca so, sem blocos flutuantes)
+            add_box(bm, (3.4, -1.1, 0.32), (2.2, 1.1, 0.64), mat_idx)
+    build_and_export("ruin_facade_clean-col", [m_plaster], lambda bm: facade_segment(bm, 0, False), os.path.join(out_base, "ruin_facade_clean.glb"), uv_mode="box")
+    build_and_export("ruin_facade_damaged-col", [m_brick], lambda bm: facade_segment(bm, 0, True), os.path.join(out_base, "ruin_facade_damaged.glb"), uv_mode="box")
 
     def stair(bm: bmesh.types.BMesh) -> None:
         for i in range(9):
             add_box(bm, (0, -1.35 + i * 0.34, 0.16 + i * 0.34), (1.4, 0.36, 0.32), 0)
         add_box(bm, (0, 1.85, 3.05), (1.4, 0.4, 0.3), 0)
-    build_and_export("ruin_stair", [m_conc], stair, os.path.join(out_base, "ruin_stair.glb"))
+    build_and_export("ruin_stair", [m_conc], stair, os.path.join(out_base, "ruin_stair.glb"), uv_mode="box")
 
     def rubble(bm: bmesh.types.BMesh) -> None:
         for _i in range(16):
@@ -509,7 +582,7 @@ def build_rodoviaria_tapera(out_dir: str, tex_dir: str) -> None:
                 (sx, sy, sz),
                 rng.choice([0, 0, 1]),
             )
-    build_and_export("rubble_pile", [m_conc, m_brick], rubble, os.path.join(out_base, "rubble_pile.glb"))
+    build_and_export("rubble_pile", [m_conc, m_brick], rubble, os.path.join(out_base, "rubble_pile.glb"), uv_mode="box")
 
     def fence(bm: bmesh.types.BMesh) -> None:
         for px in (-1.9, -0.65, 0.65, 1.9):
@@ -518,7 +591,47 @@ def build_rodoviaria_tapera(out_dir: str, tex_dir: str) -> None:
         add_box(bm, (-1.27, 0, 0.55), (1.25, 0.05, 0.18), 1)
         add_box(bm, (1.27, 0, 1.25), (1.25, 0.05, 0.18), 1)
         add_box(bm, (0.65, -0.8, 0.08), (1.2, 0.16, 0.1), 0)
-    build_and_export("fence_broken_4m", [m_wood, m_iron], fence, os.path.join(out_base, "fence_broken_4m.glb"))
+    build_and_export("fence_broken_4m", [m_wood, m_iron], fence, os.path.join(out_base, "fence_broken_4m.glb"), uv_mode="box")
+
+    # ---- kits de narrativa visual (baratos, reutilizaveis) ----
+    def poster(bm: bmesh.types.BMesh) -> None:
+        add_box(bm, (0, 0, 0.68), (0.95, 0.05, 1.36), 0)
+        add_box(bm, (0, -0.04, 0.62), (0.78, 0.03, 1.05), 1)
+        add_box(bm, (0, -0.045, 1.18), (0.78, 0.03, 0.16), 2)
+    build_and_export("poster_panel", [m_iron, m_amber, m_cyan], poster, os.path.join(out_base, "poster_panel.glb"), uv_mode="box")
+
+    def graffiti(bm: bmesh.types.BMesh) -> None:
+        add_box(bm, (0, 0, 1.2), (4.0, 0.15, 2.4), 0)
+        for _i in range(7):
+            add_box(
+                bm,
+                (rng.uniform(-1.7, 1.7), -0.10, rng.uniform(0.5, 1.9)),
+                (rng.uniform(0.5, 1.4), 0.03, rng.uniform(0.18, 0.5)),
+                rng.choice([1, 2, 3]),
+            )
+    build_and_export("graffiti_panel", [m_conc, m_graf_mag, m_graf_cyan, m_graf_yel], graffiti, os.path.join(out_base, "graffiti_panel.glb"), uv_mode="box")
+
+    def trash_bin(bm: bmesh.types.BMesh) -> None:
+        add_cone(bm, (0, 0, 0.48), 0.27, 0.33, 0.95, 0, segments=12)
+        add_cone(bm, (0, 0, 1.0), 0.35, 0.35, 0.08, 0, segments=12)
+    build_and_export("trash_bin", [m_iron], trash_bin, os.path.join(out_base, "trash_bin.glb"), uv_mode="box")
+
+    def traffic_cone(bm: bmesh.types.BMesh) -> None:
+        add_box(bm, (0, 0, 0.03), (0.38, 0.38, 0.06), 0)
+        add_cone(bm, (0, 0, 0.34), 0.17, 0.115, 0.56, 0, segments=12)
+        add_cone(bm, (0, 0, 0.36), 0.145, 0.125, 0.14, 1, segments=12)
+    build_and_export("traffic_cone", [m_orange, m_white], traffic_cone, os.path.join(out_base, "traffic_cone.glb"), uv_mode="box")
+
+    def puddle(bm: bmesh.types.BMesh) -> None:
+        add_cone(bm, (0, 0, 0.012), 0.85, 0.85, 0.024, 0, segments=18)
+    build_and_export("puddle", [m_puddle], puddle, os.path.join(out_base, "puddle.glb"), uv_mode="box")
+
+    def backdrop_tree(bm: bmesh.types.BMesh) -> None:
+        add_cone(bm, (0, 0, 1.1), 0.11, 0.17, 2.2, 0, segments=7)
+        add_cone(bm, (0, 0, 2.9), 1.55, 0.15, 2.4, 1, segments=8)
+        add_cone(bm, (0, 0, 4.5), 1.15, 0.12, 2.0, 1, segments=8)
+        add_cone(bm, (0, 0, 5.9), 0.75, 0.05, 1.6, 1, segments=8)
+    build_and_export("backdrop_tree_lowpoly", [m_wood, m_leaf], backdrop_tree, os.path.join(out_base, "backdrop_tree_lowpoly.glb"), uv_mode="box")
 
 
 def main() -> None:

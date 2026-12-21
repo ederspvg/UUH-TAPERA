@@ -63,43 +63,51 @@ func _initialize() -> void:
 	we.name = "WorldEnvironment"
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color(0.05, 0.08, 0.14)
+	env.background_color = Color(0.008, 0.02, 0.035)
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.35, 0.42, 0.58)
-	env.ambient_light_energy = 0.9
+	env.ambient_light_color = Color(0.10, 0.22, 0.26)
+	env.ambient_light_energy = 0.5
 	env.fog_enabled = true
-	env.fog_light_color = Color(0.10, 0.14, 0.20)
-	env.fog_density = 0.006
+	env.fog_light_color = Color(0.03, 0.07, 0.09)
+	env.fog_density = 0.010
 	we.environment = env
 	root.add_child(we)
 	_track(we)
 
 	var sun := DirectionalLight3D.new()
 	sun.name = "SunDusk"
-	sun.rotation_degrees = Vector3(-38.0, -125.0, 0.0)
-	sun.light_color = Color(1.0, 0.72, 0.45)
-	sun.light_energy = 1.6
+	sun.rotation_degrees = Vector3(-48.0, 35.0, 0.0)
+	sun.light_color = Color(0.55, 0.70, 0.90)
+	sun.light_energy = 0.75
 	sun.shadow_enabled = true
 	root.add_child(sun)
 	_track(sun)
 
-	# luzes internas de teste (sagao + ruina) — blockout precisa ler o interior
-	for spec in [["HallLight", Vector3(-8, 3.2, -18), 2.2], ["RuinLight", Vector3(15, 3.0, -13), 1.4]]:
+	# luzes praticas noturnas: sagao ambar, cobertura ciano, letreiro magenta, ruina fria
+	for spec in [
+		["HallLight", Vector3(-8, 3.2, -18), Color(1.0, 0.82, 0.55), 2.6, 18.0],
+		["CanopyLight", Vector3(-8, 2.9, -10.5), Color(0.25, 0.85, 0.95), 1.3, 13.0],
+		["SignGlow", Vector3(4.5, 3.4, -8.2), Color(1.0, 0.30, 0.75), 1.1, 9.0],
+		["RuinLight", Vector3(15, 3.0, -13), Color(0.65, 0.80, 0.95), 1.0, 12.0],
+	]:
 		var omni := OmniLight3D.new()
 		omni.name = spec[0]
 		omni.position = spec[1]
-		omni.light_color = Color(1.0, 0.85, 0.62)
-		omni.light_energy = spec[2]
-		omni.omni_range = 16.0
+		omni.light_color = spec[2]
+		omni.light_energy = spec[3]
+		omni.omni_range = spec[4]
 		omni.shadow_enabled = false
 		root.add_child(omni)
 		_track(omni)
 
 	# ---- solo em camadas (tops em y=0 / 0.02 / 0.03) ----
 	_box(root, "GroundDirt", Vector3(0, -0.05, -6), Vector3(110, 0.1, 80), _mat(Color(0.16, 0.14, 0.10)))
-	_box(root, "ApronConcrete", Vector3(-8, -0.04, -13), Vector3(36, 0.12, 22), _mat(Color(0.32, 0.32, 0.31)))
-	_box(root, "RoadAsphalt", Vector3(0, -0.035, -3.5), Vector3(90, 0.13, 7), _mat(Color(0.09, 0.09, 0.10)))
-	_box(root, "Sidewalk", Vector3(0, -0.03, -6.6), Vector3(90, 0.14, 1.6), _mat(Color(0.38, 0.37, 0.35)))
+	_box(root, "ApronConcrete", Vector3(-8, -0.04, -13), Vector3(36, 0.12, 22), _mat(Color(0.30, 0.33, 0.34), 0.45))
+	_box(root, "RoadAsphalt", Vector3(0, -0.035, -3.5), Vector3(90, 0.13, 7), _mat(Color(0.07, 0.09, 0.10), 0.30))
+	_box(root, "Sidewalk", Vector3(0, -0.03, -6.6), Vector3(90, 0.14, 1.6), _mat(Color(0.36, 0.40, 0.40), 0.50))
+	_box(root, "TactileStrip", Vector3(0, 0.02, -6.15), Vector3(90, 0.03, 0.4), _mat(Color(0.45, 0.50, 0.10), 0.6))
+	for i in range(16):
+		_box(root, "RoadDash%d" % i, Vector3(-30.0 + float(i) * 4.0, 0.035, -3.5), Vector3(2.0, 0.015, 0.18), _mat(Color(0.55, 0.56, 0.52), 0.5))
 	_box(root, "LotDirt", Vector3(8.5, -0.045, -13), Vector3(17, 0.11, 15), _mat(Color(0.20, 0.16, 0.11)))
 
 	# ---- rodoviaria (centro-esquerda, fundos) ----
@@ -112,6 +120,18 @@ func _initialize() -> void:
 		var bz := -15.5 - float(i / 3) * 2.2
 		_inst(root, KIT + "waiting_bench.glb", "Bench%d" % i, Vector3(bx, 0.17, bz), PI)
 	_inst(root, KIT + "sign_pylon.glb", "SignPylon", Vector3(4.5, 0.02, -8.2), 0.3)
+
+	# narrativa visual barata: posters na fachada, lixeiras, cones, pocas
+	for i in range(3):
+		_inst(root, KIT + "poster_panel.glb", "Poster%d" % i, Vector3(-14.5 + float(i) * 6.5, 1.55, -13.02))
+	for i in range(2):
+		_inst(root, KIT + "trash_bin.glb", "TrashBin%d" % i, Vector3(-15.5 + float(i) * 13.0, 0.02, -8.6), float(i) * 1.2)
+	for i in range(4):
+		_inst(root, KIT + "traffic_cone.glb", "Cone%d" % i, Vector3(-16.0 + float(i) * 5.2, 0.03, -7.6), float(i) * 0.8)
+	for i in range(6):
+		var pud := _inst(root, KIT + "puddle.glb", "Puddle%d" % i, Vector3(_randf(-18.0, 10.0), 0.045, _randf(-9.0, -1.5)), _randf(0.0, 6.28))
+		if pud != null:
+			pud.scale = Vector3(_randf(0.9, 1.8), 1.0, _randf(0.6, 1.1))
 
 	# marcador de escala 1,7 m junto a plataforma
 	var cap := MeshInstance3D.new()
@@ -140,42 +160,49 @@ func _initialize() -> void:
 	_box(ruin, "RuinSlab2", Vector3(0, 6.55, -0.5), Vector3(9.4, 0.25, 7.0), _mat(Color(0.38, 0.36, 0.34)))
 	_inst(ruin, KIT + "ruin_stair.glb", "RuinStair", Vector3(-3.4, 0.0, 1.5), PI * 0.5)
 	_inst(ruin, KIT + "rubble_pile.glb", "RuinRubble", Vector3(1.5, 0.0, 2.5), 0.7)
+	_inst(ruin, KIT + "graffiti_panel.glb", "RuinGraffiti", Vector3(0.5, 0.35, -4.72))
+	_inst(root, KIT + "graffiti_panel.glb", "LotGraffitiWall", Vector3(8.0, 0.01, -19.5), 0.15)
 
 	# ---- terreno baldio entre terminal e ruina ----
 	for i in range(4):
 		_inst(root, KIT + "fence_broken_4m.glb", "Fence%d" % i, Vector3(1.5 + float(i) * 4.05, 0.01, -6.2), _randf(-0.06, 0.06))
 	for i in range(3):
 		_inst(root, KIT + "rubble_pile.glb", "LotRubble%d" % i, Vector3(_randf(2.5, 14.0), 0.01, _randf(-16.0, -9.0)), _randf(0.0, 3.0), _randf(0.8, 1.3))
-	for i in range(12):
+	for i in range(8):
 		_inst(root, FLORA + "fern_atlantic.glb", "LotFern%d" % i, Vector3(_randf(1.0, 17.0), 0.01, _randf(-19.0, -7.0)), _randf(0.0, 6.28), _randf(0.8, 1.6))
 
-	# ---- floresta ao fundo + laterais ----
-	var tree_paths := [FLORA + "tree_atlantic_v1.glb", FLORA + "tree_atlantic_v2.glb", FLORA + "tree_atlantic_v3.glb"]
+	# ---- floresta low-poly instanciada ao fundo + laterais (silhueta noturna) ----
 	var ti := 0
 	for row in range(3):
-		for i in range(7):
+		for i in range(9):
 			ti += 1
-			var tx := -27.0 + float(i) * 9.0 + _randf(-2.0, 2.0)
-			var tz := -27.0 - float(row) * 6.0 + _randf(-1.5, 1.5)
-			_inst(root, tree_paths[ti % 3], "ForestTree%d" % ti, Vector3(tx, 0, tz), _randf(0.0, 6.28), _randf(0.9, 1.5))
-	for i in range(4):
+			var tx := -34.0 + float(i) * 8.5 + _randf(-2.5, 2.5)
+			var tz := -28.0 - float(row) * 6.5 + _randf(-1.8, 1.8)
+			_inst(root, KIT + "backdrop_tree_lowpoly.glb", "ForestTree%d" % ti, Vector3(tx, 0, tz), _randf(0.0, 6.28), _randf(1.15, 2.1))
+	for i in range(3):
 		ti += 1
-		_inst(root, tree_paths[ti % 3], "SideTree%d" % ti, Vector3(_randf(-34.0, -30.0), 0, _randf(-14.0, 2.0)), _randf(0.0, 6.28), _randf(0.9, 1.4))
-		_inst(root, tree_paths[(ti + 1) % 3], "SideTreeR%d" % ti, Vector3(_randf(30.0, 34.0), 0, _randf(-14.0, 2.0)), _randf(0.0, 6.28), _randf(0.9, 1.4))
+		_inst(root, KIT + "backdrop_tree_lowpoly.glb", "SideTree%d" % ti, Vector3(_randf(-33.0, -29.0), 0, _randf(-14.0, 2.0)), _randf(0.0, 6.28), _randf(0.9, 1.4))
+		_inst(root, KIT + "backdrop_tree_lowpoly.glb", "SideTreeR%d" % ti, Vector3(_randf(29.0, 33.0), 0, _randf(-14.0, 2.0)), _randf(0.0, 6.28), _randf(0.9, 1.4))
 
-	# postes neon ao longo da rua
+	# postes neon ao longo da rua + cabos aereos simples entre eles
 	for i in range(4):
 		_inst(root, LAMP, "StreetLamp%d" % i, Vector3(-24.0 + float(i) * 16.0, 0.03, -6.4), PI)
+	for i in range(3):
+		var cx0 := -16.0 + float(i) * 16.0
+		var seg_a := _box(root, "CableA%d" % i, Vector3(cx0, 4.35, -6.4), Vector3(8.2, 0.035, 0.035), _mat(Color(0.02, 0.02, 0.02), 0.8))
+		seg_a.rotation.z = 0.045
+		var seg_b := _box(root, "CableB%d" % i, Vector3(cx0 + 8.0, 4.35, -6.4), Vector3(8.2, 0.035, 0.035), _mat(Color(0.02, 0.02, 0.02), 0.8))
+		seg_b.rotation.z = -0.045
 
-	# camera padrao (frontal do terminal)
+	# camera padrao: vista de chegada diagonal (hero, refe. noturnas)
 	var cam := Camera3D.new()
 	cam.name = "Camera3D"
 	cam.fov = 42.0
 	cam.far = 200.0
 	root.add_child(cam)
 	_track(cam)
-	var cam_pos := Vector3(0.0, 3.4, 18.0)
-	var cam_tgt := Vector3(0.0, 2.2, -14.0)
+	var cam_pos := Vector3(7.5, 2.1, 3.0)
+	var cam_tgt := Vector3(-7.0, 2.3, -15.0)
 	cam.transform = Transform3D(Basis.looking_at((cam_tgt - cam_pos).normalized(), Vector3.UP), cam_pos)
 	cam.current = true
 
