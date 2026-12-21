@@ -476,6 +476,8 @@ def build_rodoviaria_tapera(out_dir: str, tex_dir: str) -> None:
     """
     import random as _random
 
+    from mathutils import Matrix, Vector
+
     rng = _random.Random(1986)
     m_conc = make_mat_factory("M_Conc", (0.42, 0.43, 0.42, 1.0), 0.9, 0.0, tex_dir, "concrete_mold")
     m_plaster = make_mat_factory("M_Plas", (0.60, 0.58, 0.52, 1.0), 0.9, 0.0, tex_dir, "concrete_mold")
@@ -632,6 +634,111 @@ def build_rodoviaria_tapera(out_dir: str, tex_dir: str) -> None:
         add_cone(bm, (0, 0, 4.5), 1.15, 0.12, 2.0, 1, segments=8)
         add_cone(bm, (0, 0, 5.9), 0.75, 0.05, 1.6, 1, segments=8)
     build_and_export("backdrop_tree_lowpoly", [m_wood, m_leaf], backdrop_tree, os.path.join(out_base, "backdrop_tree_lowpoly.glb"), uv_mode="box")
+
+    # ---- vegetacao broadleaf (Mata Atlantica) + plantio urbano correto ----
+    def add_blob(bm, loc, scl, mat_idx, rot_euler=(0.0, 0.0, 0.0)):
+        rot = Matrix.Rotation(rot_euler[2], 4, "Z") @ Matrix.Rotation(rot_euler[1], 4, "Y") @ Matrix.Rotation(rot_euler[0], 4, "X")
+        ret = bmesh.ops.create_icosphere(bm, subdivisions=1, radius=1.0)
+        for v in ret["verts"]:
+            p = Vector((v.co.x * scl[0], v.co.y * scl[1], v.co.z * scl[2]))
+            p = rot @ p
+            v.co = (p.x + loc[0], p.y + loc[1], p.z + loc[2])
+        for f in set(f for v in ret["verts"] for f in v.link_faces):
+            f.material_index = mat_idx
+
+    def add_cone_tilt(bm, loc, radius1, radius2, depth, mat_idx, rot_euler, segments=8):
+        rot = Matrix.Rotation(rot_euler[2], 4, "Z") @ Matrix.Rotation(rot_euler[1], 4, "Y") @ Matrix.Rotation(rot_euler[0], 4, "X")
+        ret = bmesh.ops.create_cone(bm, cap_ends=True, segments=segments, radius1=radius1, radius2=radius2, depth=depth)
+        for v in ret["verts"]:
+            p = rot @ v.co
+            v.co = (p.x + loc[0], p.y + loc[1], p.z + loc[2])
+        for f in set(f for v in ret["verts"] for f in v.link_faces):
+            f.material_index = mat_idx
+
+    def broadleaf(bm: bmesh.types.BMesh, variant: int) -> None:
+        r = _random.Random(1986 + variant * 77)
+        trunk_h = 2.2 + variant * 0.25
+        add_cone(bm, (0, 0, trunk_h * 0.5), 0.13, 0.20, trunk_h, 0, segments=7)
+        for k in range(3):
+            ang = k * 2.1 + variant * 0.7
+            bx = r.uniform(0.5, 0.9)
+            add_cone_tilt(
+                bm,
+                (bx * 0.55 * (1 if k % 2 == 0 else -0.7), bx * 0.4 * (1 if k == 1 else -0.6), trunk_h + 0.55),
+                0.05, 0.09, 1.5, 0,
+                (r.uniform(-0.5, -0.25), r.uniform(0.2, 0.5) * (1 if k % 2 == 0 else -1), ang),
+                segments=6,
+            )
+        blobs = 4 + variant
+        for i in range(blobs):
+            ang = r.uniform(0.0, 6.28)
+            rad = r.uniform(0.0, 1.15)
+            add_blob(
+                bm,
+                (rad * _random.Random(i * 3 + variant).uniform(-1, 1), rad * r.uniform(-0.8, 0.8), trunk_h + 1.15 + r.uniform(0.0, 1.0)),
+                (r.uniform(1.15, 1.7), r.uniform(1.0, 1.5), r.uniform(0.65, 0.95)),
+                1,
+                (0.0, 0.0, ang),
+            )
+
+    for vi in (1, 2, 3):
+        build_and_export(f"broadleaf_tree_v{vi}", [m_wood, m_leaf], lambda bm, v=vi: broadleaf(bm, v), os.path.join(out_base, f"broadleaf_tree_v{vi}.glb"), uv_mode="box")
+
+    def palm(bm: bmesh.types.BMesh) -> None:
+        add_cone(bm, (0, 0, 1.9), 0.07, 0.13, 3.8, 0, segments=7)
+        for k in range(7):
+            ang = k * (6.283 / 7.0)
+            add_cone_tilt(bm, (0.95 * math.cos(ang) * 0.62, 0.95 * math.sin(ang) * 0.62, 3.95), 0.015, 0.06, 2.1, 1, (math.radians(62), 0.0, ang + 1.5708), segments=5)
+
+    build_and_export("palm_tree", [m_wood, m_leaf], palm, os.path.join(out_base, "palm_tree.glb"), uv_mode="box")
+
+    def banana(bm: bmesh.types.BMesh) -> None:
+        add_cone(bm, (0, 0, 0.8), 0.09, 0.14, 1.6, 0, segments=7)
+        for k in range(6):
+            ang = k * (6.283 / 6.0) + 0.3
+            add_blob(bm, (1.05 * math.cos(ang) * 0.7, 1.05 * math.sin(ang) * 0.7, 1.95), (0.95, 0.16, 0.05), 1, (math.radians(-38), 0.0, ang))
+
+    build_and_export("banana_plant", [m_wood, m_leaf], banana, os.path.join(out_base, "banana_plant.glb"), uv_mode="box")
+
+    def ivy_panel(bm: bmesh.types.BMesh) -> None:
+        add_box(bm, (0, 0, 1.1), (3.0, 0.05, 2.2), 0)
+        r = _random.Random(4242)
+        for _i in range(14):
+            add_blob(bm, (r.uniform(-1.35, 1.35), -0.07, r.uniform(0.25, 1.95)), (r.uniform(0.22, 0.42), 0.05, r.uniform(0.18, 0.34)), r.choice([1, 1, 2]), (0.0, 0.0, r.uniform(0.0, 3.0)))
+
+    build_and_export("ivy_panel", [m_puddle, m_leaf, m_graf_cyan], ivy_panel, os.path.join(out_base, "ivy_panel.glb"), uv_mode="box")
+
+    def crack_tuft(bm: bmesh.types.BMesh) -> None:
+        add_cone(bm, (0, 0, 0.02), 0.30, 0.34, 0.04, 0, segments=10)
+        r = _random.Random(777)
+        for k in range(6):
+            ang = k * 1.05 + 0.4
+            add_cone_tilt(bm, (0.10 * math.cos(ang), 0.10 * math.sin(ang), 0.16), 0.008, 0.022, 0.34, 1, (r.uniform(-0.45, -0.2), r.uniform(-0.2, 0.2), ang), segments=5)
+
+    build_and_export("crack_tuft", [m_wood, m_leaf], crack_tuft, os.path.join(out_base, "crack_tuft.glb"), uv_mode="box")
+
+    def flower_shrub(bm: bmesh.types.BMesh) -> None:
+        add_blob(bm, (0, 0, 0.55), (0.75, 0.65, 0.5), 0)
+        add_blob(bm, (0.45, 0.2, 0.75), (0.5, 0.45, 0.38), 0)
+        r = _random.Random(99)
+        for _i in range(8):
+            add_blob(bm, (r.uniform(-0.62, 0.62), r.uniform(-0.5, 0.35), r.uniform(0.55, 0.95)), (0.09, 0.09, 0.07), 1)
+
+    build_and_export("flower_shrub", [m_leaf, m_graf_mag], flower_shrub, os.path.join(out_base, "flower_shrub.glb"), uv_mode="box")
+
+    def skyline(bm: bmesh.types.BMesh) -> None:
+        r = _random.Random(31337)
+        x = -26.0
+        while x < 26.0:
+            w = r.uniform(3.0, 6.0)
+            h = r.uniform(5.0, 15.0)
+            d = r.uniform(3.0, 5.0)
+            add_box(bm, (x + w * 0.5, r.uniform(-1.5, 1.5), h * 0.5), (w, d, h), 0)
+            for _w2 in range(int(h * w * 0.14)):
+                add_box(bm, (x + r.uniform(0.4, w - 0.4), -d * 0.5 - 0.03, r.uniform(0.8, h - 0.6)), (0.28, 0.05, 0.22), 1)
+            x += w + r.uniform(0.3, 1.6)
+
+    build_and_export("skyline_backdrop", [m_puddle, m_amber], skyline, os.path.join(out_base, "skyline_backdrop.glb"), uv_mode="box")
 
 
 def main() -> None:

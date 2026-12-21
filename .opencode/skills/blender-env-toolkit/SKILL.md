@@ -21,11 +21,12 @@ Ordem de preferência em qualquer tarefa de ambiente:
 | Tarefa | Primeira opção | Alternativa | Estado |
 |---|---|---|---|
 | Terreno de zona (heightmap+splat p/ Terrain3D) | `gen_terrain.py` | BlenderGIS **só referência** (ver §5) | validado |
-| Flora (árvores/arbustos) | `gen_flora.py` (Sapling) | BagaPie scatter sobre GLBs de flora | validado / spike |
+| Flora (árvores/arbustos) | broadleaf low-poly própria (`broadleaf_tree_v1-3`, fundo) + Sapling/`fern_atlantic` (perto) | BagaPie scatter | validado [UPD-058] |
 | Kits arquitetônicos simples (casca, cobertura, props) | `gen_architecture.py` (BMesh) | Buildify (fachadas) | validado / candidato |
 | Interior blockout (paredes, portas, janelas, escadas) | Archimesh | BMesh manual em `gen_architecture.py` | spike oficial |
 | Scatter (entulho, pedras, tábuas, mato, hera) | BagaPie (Scatter/Array) | Python `random` com seed em script próprio | spike oficial |
-| Fachadas modulares (limpa ↔ deteriorada) | `gen_architecture.py` (variantes por material) | Buildify | validado / candidato |
+| Fachadas modulares (limpa ↔ deteriorada) | `gen_architecture.py` (`add_wall_openings` + UV box) | Buildify (dispensado por economia) | validado [UPD-057/058] |
+| Vegetação urbana (hera, tufos, samambaias) | kits próprios com zonas de plantio (só solo/base/fenda) | BagaPie | validado [UPD-058] |
 | Skyline/ruína distante low-poly | caixas + materiais próprios | Procedural/Abandoned City Generator | candidato, sem produto identificado |
 | Props prontos de biblioteca | **só asset aprovado** (§6) | modelar em BMesh | travado por licença |
 

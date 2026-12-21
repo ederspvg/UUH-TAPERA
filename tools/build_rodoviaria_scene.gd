@@ -22,6 +22,17 @@ func _mat(color: Color, rough: float = 0.95) -> StandardMaterial3D:
 	return m
 
 
+func _tex_mat(path: String, tint: Color, rough: float = 0.6) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	var tex := load(path) as Texture2D
+	if tex != null:
+		m.albedo_texture = tex
+	m.albedo_color = tint
+	m.roughness = rough
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	return m
+
+
 func _track(n: Node) -> Node:
 	_created.append(n)
 	return n
@@ -62,8 +73,15 @@ func _initialize() -> void:
 	var we := WorldEnvironment.new()
 	we.name = "WorldEnvironment"
 	var env := Environment.new()
-	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color(0.008, 0.02, 0.035)
+	env.background_mode = Environment.BG_SKY
+	var sky := Sky.new()
+	var sky_mat := ProceduralSkyMaterial.new()
+	sky_mat.sky_top_color = Color(0.01, 0.03, 0.08)
+	sky_mat.sky_horizon_color = Color(0.10, 0.16, 0.20)
+	sky_mat.ground_bottom_color = Color(0.01, 0.015, 0.02)
+	sky_mat.ground_horizon_color = Color(0.06, 0.10, 0.13)
+	sky.sky_material = sky_mat
+	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.10, 0.22, 0.26)
 	env.ambient_light_energy = 0.5
@@ -168,21 +186,76 @@ func _initialize() -> void:
 		_inst(root, KIT + "fence_broken_4m.glb", "Fence%d" % i, Vector3(1.5 + float(i) * 4.05, 0.01, -6.2), _randf(-0.06, 0.06))
 	for i in range(3):
 		_inst(root, KIT + "rubble_pile.glb", "LotRubble%d" % i, Vector3(_randf(2.5, 14.0), 0.01, _randf(-16.0, -9.0)), _randf(0.0, 3.0), _randf(0.8, 1.3))
-	for i in range(8):
-		_inst(root, FLORA + "fern_atlantic.glb", "LotFern%d" % i, Vector3(_randf(1.0, 17.0), 0.01, _randf(-19.0, -7.0)), _randf(0.0, 6.28), _randf(0.8, 1.6))
+	# samambaias SOMENTE em solo/sombra: base da ruina, lote leste e borda da mata
+	for i in range(4):
+		_inst(root, FLORA + "fern_atlantic.glb", "RuinFern%d" % i, Vector3(_randf(10.5, 19.5), 0.01, _randf(-11.5, -9.8)), _randf(0.0, 6.28), _randf(0.7, 1.1))
+	for i in range(3):
+		_inst(root, FLORA + "fern_atlantic.glb", "LotFern%d" % i, Vector3(_randf(12.0, 17.0), 0.01, _randf(-18.0, -11.0)), _randf(0.0, 6.28), _randf(0.8, 1.3))
+	for i in range(3):
+		_inst(root, FLORA + "fern_atlantic.glb", "EdgeFern%d" % i, Vector3(_randf(-22.0, 22.0), 0.0, _randf(-25.0, -22.5)), _randf(0.0, 6.28), _randf(0.9, 1.4))
 
-	# ---- floresta low-poly instanciada ao fundo + laterais (silhueta noturna) ----
+	# ---- bananeiras em margens de solo (lote/ruina) ----
+	for i in range(4):
+		var bx: float = [3.0, 13.5, 19.5, -19.0][i]
+		var bz: float = [-17.0, -12.5, -18.5, -12.0][i]
+		_inst(root, KIT + "banana_plant.glb", "Banana%d" % i, Vector3(bx, 0.01, bz), _randf(0.0, 6.28), _randf(0.9, 1.3))
+
+	# ---- mata broadleaf ao fundo + laterais (massas sobrepostas, nao fileira) ----
+	var broad_paths := [KIT + "broadleaf_tree_v1.glb", KIT + "broadleaf_tree_v2.glb", KIT + "broadleaf_tree_v3.glb"]
 	var ti := 0
 	for row in range(3):
 		for i in range(9):
 			ti += 1
-			var tx := -34.0 + float(i) * 8.5 + _randf(-2.5, 2.5)
-			var tz := -28.0 - float(row) * 6.5 + _randf(-1.8, 1.8)
-			_inst(root, KIT + "backdrop_tree_lowpoly.glb", "ForestTree%d" % ti, Vector3(tx, 0, tz), _randf(0.0, 6.28), _randf(1.15, 2.1))
+			var tx := -34.0 + float(i) * 8.5 + _randf(-2.8, 2.8)
+			var tz := -29.0 - float(row) * 7.0 + _randf(-2.0, 2.0)
+			_inst(root, broad_paths[ti % 3], "ForestTree%d" % ti, Vector3(tx, 0, tz), _randf(0.0, 6.28), _randf(1.25, 2.2))
 	for i in range(3):
 		ti += 1
-		_inst(root, KIT + "backdrop_tree_lowpoly.glb", "SideTree%d" % ti, Vector3(_randf(-33.0, -29.0), 0, _randf(-14.0, 2.0)), _randf(0.0, 6.28), _randf(0.9, 1.4))
-		_inst(root, KIT + "backdrop_tree_lowpoly.glb", "SideTreeR%d" % ti, Vector3(_randf(29.0, 33.0), 0, _randf(-14.0, 2.0)), _randf(0.0, 6.28), _randf(0.9, 1.4))
+		_inst(root, broad_paths[ti % 3], "SideTree%d" % ti, Vector3(_randf(-33.0, -29.0), 0, _randf(-14.0, 2.0)), _randf(0.0, 6.28), _randf(1.1, 1.7))
+		_inst(root, broad_paths[(ti + 1) % 3], "SideTreeR%d" % ti, Vector3(_randf(29.0, 33.0), 0, _randf(-14.0, 2.0)), _randf(0.0, 6.28), _randf(1.1, 1.7))
+
+	# ---- fundo distante: skyline ficticio + serra em silhueta ----
+	_inst(root, KIT + "skyline_backdrop.glb", "SkylineFar", Vector3(-6, 0, -54), 0.05, 2.3)
+	_inst(root, KIT + "skyline_backdrop.glb", "SkylineFarL", Vector3(-38, 0, -47), 0.35, 1.6)
+	for i in range(2):
+		var ridge := MeshInstance3D.new()
+		ridge.name = "Ridge%d" % i
+		var cone := CylinderMesh.new()
+		cone.top_radius = 0.0
+		cone.bottom_radius = 1.0
+		cone.height = 1.0
+		cone.radial_segments = 7
+		ridge.mesh = cone
+		ridge.position = Vector3(-20.0 + float(i) * 42.0, 0, -64.0 - float(i) * 6.0)
+		ridge.scale = Vector3(30.0, 9.0, 10.0)
+		ridge.material_override = _mat(Color(0.015, 0.04, 0.07), 1.0)
+		root.add_child(ridge)
+		_track(ridge)
+
+	# ---- plantadores da plataforma: palmeiras/arbustos SOMENTE em canteiros ----
+	for i in range(3):
+		var px := -18.0 + float(i) * 10.0
+		_box(root, "Planter%d" % i, Vector3(px, 0.22, -7.7), Vector3(1.7, 0.45, 0.55), _mat(Color(0.16, 0.12, 0.08), 1.0))
+	if true:
+		_inst(root, KIT + "palm_tree.glb", "PlanterPalmL", Vector3(-18.0, 0.45, -7.7), 0.4, 0.85)
+		_inst(root, KIT + "flower_shrub.glb", "PlanterShrub", Vector3(-8.0, 0.45, -7.7), 1.2, 0.9)
+		_inst(root, KIT + "palm_tree.glb", "PlanterPalmR", Vector3(2.0, 0.45, -7.7), 2.4, 0.8)
+
+	# ---- hera encostada nas paredes da ruina + tufos em rachaduras/bases ----
+	_inst(root, KIT + "ivy_panel.glb", "IvyFacade", Vector3(18.6, 0.01, -10.72))
+	_inst(root, KIT + "ivy_panel.glb", "IvySide", Vector3(9.95, 0.01, -16.0), PI * 0.5)
+	var tuft_spots := [
+		Vector3(-16.5, 0.03, -12.9), Vector3(-9.0, 0.03, -12.9), Vector3(-1.5, 0.03, -12.9), Vector3(6.0, 0.03, -12.9),
+		Vector3(3.0, 0.03, -6.05), Vector3(7.0, 0.03, -6.05), Vector3(11.0, 0.03, -6.05), Vector3(15.0, 0.03, -6.05),
+		Vector3(11.5, 0.02, -10.6), Vector3(19.0, 0.02, -10.6), Vector3(13.0, 0.04, -8.2), Vector3(17.0, 0.04, -7.4),
+	]
+	for i in range(tuft_spots.size()):
+		_inst(root, KIT + "crack_tuft.glb", "CrackTuft%d" % i, tuft_spots[i], _randf(0.0, 6.28), _randf(0.8, 1.25))
+
+	# ---- paralelepipedos diante da ruina (lenguagem Paranapiacaba) ----
+	var cobble_mat := _tex_mat("res://assets/textures/cobble_road_albedo.png", Color(0.75, 0.78, 0.80), 0.55)
+	cobble_mat.uv1_scale = Vector3(9.0, 3.0, 1.0)
+	_box(root, "CobblePatch", Vector3(15, 0.005, -8.4), Vector3(13, 0.05, 4.2), cobble_mat)
 
 	# postes neon ao longo da rua + cabos aereos simples entre eles
 	for i in range(4):
