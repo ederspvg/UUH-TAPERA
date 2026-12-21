@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/ItemData.gd" id="1_6tsoy"]
+
+[resource]
+script = ExtResource("1_6tsoy")
+id = "rope"
+display_name = "Corda Reforçada (15m)"
+category = "equipment"
+price = 95
+sell_value = 45
+description = "Descida segura em galerias e poços profundos."
+stackable = false

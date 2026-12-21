@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="CharacterProfile" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/CharacterProfile.gd" id="1_sqmci"]
+
+[resource]
+script = ExtResource("1_sqmci")
+id = "sylvie_lenoir"
+codename = "SceptiqueParis"
+full_name = "Sylvie Lenoir"
+origin_tag = "França (Especial 1)"
+archetype = "Youtuber Cética & Contatos"
+bio = "Youtuber francesa cética decidida a provar que a Usina Atlântica não passa de boato. Seus contatos jornalísticos intimidam e burlam vigias."
+model_path = "res://assets/models/characters/sylvie_lenoir.fbx"
+starting_money = 480
+starting_items = Array[String](["camera_dslr", "flashlight_tactical", "medkit", "battery_pack"])
+intimidation_bonus = 0.75
+monetization_focus = "Monetiza séries céticas / desmascaramentos no exterior e reportagens especiais."
+personal_goal = "Desmascarar (ou comprovar) o Projeto Militar da Usina Atlântica (Z05)."
+accent_color = Color(0.18, 0.78, 0.85, 1)

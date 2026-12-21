@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/ItemData.gd" id="1_bk7m4"]
+
+[resource]
+script = ExtResource("1_bk7m4")
+id = "climbing_hook"
+display_name = "Gancho de Escalada"
+category = "equipment"
+price = 220
+sell_value = 110
+description = "Permite atalhos verticais em pontes, poços e muros."
+stackable = false

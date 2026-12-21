@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/ItemData.gd" id="1_n7rjy"]
+
+[resource]
+script = ExtResource("1_n7rjy")
+id = "tent"
+display_name = "Barraca Tática"
+category = "equipment"
+price = 260
+sell_value = 120
+description = "Permite acampar na mata para recuperar forças (risco noturno)."
+stackable = false

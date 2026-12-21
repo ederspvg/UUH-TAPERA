@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/ItemData.gd" id="1_b328r"]
+
+[resource]
+script = ExtResource("1_b328r")
+id = "crowbar"
+display_name = "Pé-de-Cabra"
+category = "equipment"
+price = 110
+sell_value = 55
+description = "Força portas emperradas e caixotes ferroviários."
+stackable = false

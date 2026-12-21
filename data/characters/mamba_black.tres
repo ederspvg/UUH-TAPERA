@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="CharacterProfile" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/CharacterProfile.gd" id="1_aedsv"]
+
+[resource]
+script = ExtResource("1_aedsv")
+id = "mamba_black"
+codename = "Mamba_Black"
+full_name = "Mamba_Black"
+origin_tag = "Arredores de Tapera (SP)"
+archetype = "Punk & Grafiteiro"
+bio = "Jovem afro, punk e grafiteiro. Mergulhou no Urbex em busca desesperada de Laura, sua amada exploradora desaparecida."
+model_path = "res://assets/models/characters/mamba_black.fbx"
+starting_money = 170
+starting_items = Array[String](["crowbar", "flashlight_tactical", "mask_disguise"])
+stamina_mult = 1.12
+stealth_mult = 0.85
+intimidation_bonus = 0.25
+uv_vision = true
+monetization_focus = "Vende mapas clandestinos grafitados e peças saqueadas de armazéns ferroviários."
+personal_goal = "Seguir as tags UV deixadas por Laura até descobrir seu paradeiro."
+accent_color = Color(0.9, 0.22, 0.65, 1)

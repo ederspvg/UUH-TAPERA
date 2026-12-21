@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/ItemData.gd" id="1_yfh05"]
+
+[resource]
+script = ExtResource("1_yfh05")
+id = "battery_pack"
+display_name = "Bateria / Pilhas"
+price = 30
+sell_value = 12
+description = "Recarrega +50% da lanterna."

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="CharacterProfile" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/CharacterProfile.gd" id="1_th0t4"]
+
+[resource]
+script = ExtResource("1_th0t4")
+id = "lucrecia_vasquez"
+codename = "RetratosSombrios"
+full_name = "Lucrécia Vasquez"
+origin_tag = "Arredores de Tapera (SP)"
+archetype = "Fotógrafa Clandestina"
+bio = "Autora do blog RETRATOSDEUMMUNDOSOMBRIO. Uma foto tirada ao acaso revelou uma pista sobre algo que julgava perdido para sempre."
+model_path = "res://assets/models/characters/lucrecia_vasquez.fbx"
+starting_money = 230
+starting_items = Array[String](["camera_dslr", "flashlight_tactical", "mask_disguise"])
+stamina_mult = 0.95
+stealth_mult = 0.85
+intimidation_bonus = 0.05
+uv_vision = true
+monetization_focus = "Vende fotografias artísticas de alta raridade no Fórum UUH (+40% em troféus fotográficos)."
+personal_goal = "Revelar os vestígios ocultos no Casarão e nas instalações submersas da Usina."
+accent_color = Color(0.75, 0.25, 0.52, 1)

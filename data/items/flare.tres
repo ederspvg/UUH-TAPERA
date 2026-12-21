@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/ItemData.gd" id="1_0ym2d"]
+
+[resource]
+script = ExtResource("1_0ym2d")
+id = "flare"
+display_name = "Sinalizador Vermelho"
+price = 60
+sell_value = 25
+description = "Afugenta Chupa-Cabras e animais na escuridão."

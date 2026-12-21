@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="CharacterProfile" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/CharacterProfile.gd" id="1_uajc0"]
+
+[resource]
+script = ExtResource("1_uajc0")
+id = "raimundo_silva"
+codename = "SombraSilenciosa"
+full_name = "Raimundo Silva"
+origin_tag = "Arredores de Tapera (SP)"
+archetype = "Explorador Furtivo (Mudo)"
+bio = "Adolescente mudo que faz Urbex escondido. Comunica-se por gestos, bloco de notas e mensagens no smartphone, passando sem ser ouvido."
+model_path = "res://assets/models/characters/raimundo_silva.fbx"
+starting_money = 130
+starting_items = Array[String](["flashlight_tactical", "pocket_knife", "water_bottle"])
+stamina_mult = 1.15
+stealth_mult = 0.55
+is_mute = true
+monetization_focus = "Coleta e vende pequenas relíquias e componentes eletrônicos esquecidos em dutos."
+personal_goal = "Mapear rotas ocultas do Casarão até a Usina Atlântica sem nunca ser fichado."
+accent_color = Color(0.45, 0.72, 0.9, 1)

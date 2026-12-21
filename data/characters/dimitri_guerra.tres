@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="CharacterProfile" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/CharacterProfile.gd" id="1_yvc03"]
+
+[resource]
+script = ExtResource("1_yvc03")
+id = "dimitri_guerra"
+codename = "LoboSolitario"
+full_name = "Dimitri Guerra"
+origin_tag = "Arredores de Tapera (SP)"
+archetype = "Bushcraft & Caçador"
+bio = "Mordido há anos nos arredores de Tapera. Suspeita que foi um lobisomem e sofre surtos problemáticos em noites de Lua Cheia."
+model_path = "res://assets/models/characters/dimitri_guerra.fbx"
+starting_money = 200
+starting_items = Array[String](["pocket_knife", "flashlight_tactical", "tent", "food_ration", "water_bottle"])
+stamina_mult = 1.25
+stealth_mult = 0.9
+intimidation_bonus = 0.35
+cursed_full_moon = true
+monetization_focus = "Vende amostras raras da mata e relatórios de rastreamento no mercado do Fórum UUH."
+personal_goal = "Descobrir a verdade sobre a criatura que o atacou entre a mata e a Usina Atlântica."
+accent_color = Color(0.32, 0.58, 0.28, 1)

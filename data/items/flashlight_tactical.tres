@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/ItemData.gd" id="1_ymvll"]
+
+[resource]
+script = ExtResource("1_ymvll")
+id = "flashlight_tactical"
+display_name = "Lanterna Tática"
+category = "equipment"
+price = 70
+sell_value = 35
+description = "Ilumina a neblina e zonas subterrâneas."
+stackable = false

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/ItemData.gd" id="1_h2wdk"]
+
+[resource]
+script = ExtResource("1_h2wdk")
+id = "water_bottle"
+display_name = "Água Mineral (1L)"
+price = 18
+sell_value = 8
+description = "Restaura +50 de Sede e ajuda a apagar pequenos focos de fogo."

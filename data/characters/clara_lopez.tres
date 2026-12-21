@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="CharacterProfile" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/CharacterProfile.gd" id="1_pvkga"]
+
+[resource]
+script = ExtResource("1_pvkga")
+id = "clara_lopez"
+codename = "DarkCityBR"
+full_name = "Clara Lopez"
+origin_tag = "Arredores de Tapera (SP)"
+archetype = "Youtuber / Documentarista"
+bio = "Criadora do canal Dark City Brasil. Obcecada em filmar a lendária cripta de um vampiro colonial nas catacumbas de Tapera."
+model_path = "res://assets/models/characters/clara_lopez.fbx"
+starting_money = 240
+starting_items = Array[String](["camera_dslr", "flashlight_tactical", "battery_pack"])
+stealth_mult = 0.95
+intimidation_bonus = 0.1
+monetization_focus = "Monetiza vídeos e gravações de anomalias postados no canal/Fórum UUH (+35% bônus em vídeos)."
+personal_goal = "Encontrar e filmar a Cripta do Vampiro Colonial no fundo das Catacumbas (Z04)."
+accent_color = Color(0.85, 0.18, 0.25, 1)

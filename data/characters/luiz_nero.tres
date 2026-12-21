@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="CharacterProfile" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/CharacterProfile.gd" id="1_oiw2v"]
+
+[resource]
+script = ExtResource("1_oiw2v")
+id = "luiz_nero"
+codename = "ArquivoNero"
+full_name = "Luiz Nero"
+origin_tag = "Arredores de Tapera (SP)"
+archetype = "Investigador Paranormal"
+bio = "27 anos, influenciado por Arquivo X e Supernatural. Uma fantasma apareceu para ele e deixou uma pista rumo ao coração sombrio de Tapera."
+model_path = "res://assets/models/characters/luiz_nero.fbx"
+starting_money = 210
+starting_items = Array[String](["flashlight_tactical", "flare", "battery_pack"])
+stealth_mult = 0.95
+intimidation_bonus = 0.1
+uv_vision = true
+monetization_focus = "Vende gravações EVP e dossiês paranormais verificados no Fórum UUH."
+personal_goal = "Seguir o aviso da fantasma até as criptas médias e arquivos da Usina Atlântica."
+accent_color = Color(0.22, 0.55, 0.95, 1)

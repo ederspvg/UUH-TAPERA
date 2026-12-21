@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/ItemData.gd" id="1_us2dv"]
+
+[resource]
+script = ExtResource("1_us2dv")
+id = "mask_disguise"
+display_name = "Máscara de Disfarce & Filtro"
+category = "equipment"
+price = 140
+sell_value = 60
+description = "Dificulta identificação por vigias e filtra gás tóxico."
+stackable = false

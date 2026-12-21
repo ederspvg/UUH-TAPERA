@@ -1,27 +1,11 @@
 extends Node3D
 
 func _ready() -> void:
-	var env: Environment = Environment.new()
-	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color(0.02, 0.03, 0.06)
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.14, 0.18, 0.28)
-	env.ambient_light_energy = 0.36
-	env.fog_enabled = true
-	env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
-	env.fog_light_color = Color(0.06, 0.09, 0.15)
-	env.fog_density = 0.030
-
-	var we: WorldEnvironment = WorldEnvironment.new()
-	we.environment = env
-	add_child(we)
-
-	var moon: DirectionalLight3D = DirectionalLight3D.new()
-	moon.rotation_degrees = Vector3(-40.0, 35.0, 0.0)
-	moon.light_color = Color(0.55, 0.70, 0.92)
-	moon.light_energy = 0.65
-	moon.shadow_enabled = true
-	add_child(moon)
+	# Ceu/sol do TimeCycleManager (UPD-074): 10h diurno fixo p/ legibilidade dos prints.
+	var tcm: Node = get_node_or_null("/root/TimeCycleManager")
+	if tcm != null:
+		tcm.call("ensure_world_environment", self)
+		tcm.call("set_visual_time", 10, 0, true)  # Period.DIA
 
 	var body: StaticBody3D = StaticBody3D.new()
 	var col: CollisionShape3D = CollisionShape3D.new()

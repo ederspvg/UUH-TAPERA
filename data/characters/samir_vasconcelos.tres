@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="CharacterProfile" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/CharacterProfile.gd" id="1_wx6rt"]
+
+[resource]
+script = ExtResource("1_wx6rt")
+id = "samir_vasconcelos"
+codename = "Samir_Nocturne"
+full_name = "Samir Vasconcelos"
+origin_tag = "Externo (Especial 2)"
+archetype = "Sobrevivencialista Contratado"
+bio = "Filho da cientista Clarice com o ex-agente Karim; criado como cobaia do soro mutagênico na Serra do Mar. Contratado no fórum UUH para o cofre subterrâneo — sem saber que a cobaia nr013 é ele."
+model_path = "res://assets/models/characters/samir_vasconcelos.fbx"
+starting_money = 320
+starting_items = Array[String](["pocket_knife", "flashlight_tactical", "tent", "rope", "filter_cartridge", "medkit"])
+stamina_mult = 1.22
+stealth_mult = 0.8
+intimidation_bonus = 0.45
+has_climbing_hook = true
+monetization_focus = "Recebe pagamentos pesados de contrato anônimo ao entregar itens/códigos do cofre."
+personal_goal = "Reunir as chaves e abrir o Cofre Subterrâneo Selado na Usina Atlântica."
+accent_color = Color(0.85, 0.65, 0.25, 1)

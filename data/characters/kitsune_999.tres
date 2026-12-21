@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="CharacterProfile" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/CharacterProfile.gd" id="1_sm27r"]
+
+[resource]
+script = ExtResource("1_sm27r")
+id = "kitsune_999"
+codename = "Kitsune_999"
+full_name = "Kitsune_999"
+origin_tag = "Rede Elite UUH (Especial 3)"
+archetype = "Caçadora de Troféus / Ninja Streetwear"
+bio = "Usa máscara de raposa (versões Oni/Hannya), tênis silenciosos e gancho de escalada. Obcecada em completar 100% dos Troféus UUH e saquear tesouros."
+model_path = "res://assets/models/characters/kitsune_999.fbx"
+starting_money = 350
+starting_items = Array[String](["climbing_hook", "rope", "mask_disguise", "crowbar", "flashlight_tactical"])
+stamina_mult = 1.2
+stealth_mult = 0.65
+intimidation_bonus = 0.3
+has_oni_mask = true
+has_climbing_hook = true
+monetization_focus = "Vende tesouros antigos saqueados e recebe prêmios máximos por Troféus UUH."
+personal_goal = "Conquistar 100% da lista oficial de Troféus das Ruínas de Tapera."
+accent_color = Color(0.95, 0.2, 0.35, 1)

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/ItemData.gd" id="1_y1e0d"]
+
+[resource]
+script = ExtResource("1_y1e0d")
+id = "camera_dslr"
+display_name = "Câmera Fotográfica DSLR"
+category = "equipment"
+price = 180
+sell_value = 90
+description = "Registra fotos de troféus e dispara flash tático."
+stackable = false
