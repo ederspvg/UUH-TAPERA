@@ -89,6 +89,7 @@ func _apply_noir_vegetation(root: Node) -> void:
 				targets.append(node)
 				break
 	var applied: int = 0
+	var rough_cache: Dictionary = {}
 	for tnode in targets:
 		for node in (tnode as Node).find_children("*", "MeshInstance3D", true, false):
 			var mi := node as MeshInstance3D
@@ -96,6 +97,11 @@ func _apply_noir_vegetation(root: Node) -> void:
 				continue
 			for s in range(mi.mesh.get_surface_count()):
 				var original: Material = mi.mesh.surface_get_material(s)
+				# Vidro/farois ficam com o material original: o noir (opaco, rough ~1)
+				# mataria o especular/reflexo — causa raiz do "vidro sem efeito".
+				var rname: String = original.resource_name.to_lower() if original != null else ""
+				if rname.contains("glass") or rname.contains("headlight") or rname.contains("taillight"):
+					continue
 				var mat := ShaderMaterial.new()
 				mat.shader = toon
 				mat.next_pass = outline_mat
@@ -117,6 +123,15 @@ func _apply_noir_vegetation(root: Node) -> void:
 						albedo_tex = std.albedo_texture
 					if std.roughness_texture != null:
 						rough_tex = std.roughness_texture
+					else:
+						# textura cinza chapada com o roughness ESCALAR original (paint/vidro nao viram rough=1)
+						var rk: String = str(snappedf(std.roughness, 0.05))
+						if not rough_cache.has(rk):
+							var gimg := Image.create(4, 4, false, Image.FORMAT_RGB8)
+							var gv: float = clampf(std.roughness, 0.0, 1.0)
+							gimg.fill(Color(gv, gv, gv))
+							rough_cache[rk] = ImageTexture.create_from_image(gimg)
+						rough_tex = rough_cache[rk]
 					if std.normal_texture != null:
 						mat.set_shader_parameter("normal_texture", std.normal_texture)
 					tint = std.albedo_color
@@ -181,6 +196,18 @@ func _initialize() -> void:
 		root.add_child(omni)
 		_track(omni)
 
+	# probe de reflexao sobre rua/plataforma: da brilho real a pocoes, vidro e paint metalico
+	# (sem ele, no gl_compatibility metalico so reflete o ceu escuro e vira mancha preta)
+	var probe := ReflectionProbe.new()
+	probe.name = "ReflectionProbe"
+	probe.position = Vector3(-6, 2.5, -9)
+	probe.size = Vector3(20, 5, 12)
+	probe.update_mode = ReflectionProbe.UPDATE_ONCE
+	probe.intensity = 1.0
+	probe.max_distance = 60.0
+	root.add_child(probe)
+	_track(probe)
+
 	# ---- solo em camadas (tops em y=0 / 0.02 / 0.03) ----
 	_box(root, "GroundDirt", Vector3(0, -0.05, -6), Vector3(110, 0.1, 80), _mat(Color(0.16, 0.14, 0.10)))
 	_box(root, "ApronConcrete", Vector3(-8, -0.04, -13), Vector3(36, 0.12, 22), _mat(Color(0.30, 0.33, 0.34), 0.45))
@@ -211,12 +238,12 @@ func _initialize() -> void:
 		_inst(root, CENJI + "Traffic_Cone_Worn.glb", "Cone%d" % i, Vector3(-16.0 + float(i) * 5.2, 0.03, -7.6), float(i) * 0.8)
 	var puddle_mat := StandardMaterial3D.new()
 	puddle_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	puddle_mat.albedo_color = Color(0.05, 0.12, 0.18, 0.82)
-	puddle_mat.metallic = 0.85
-	puddle_mat.roughness = 0.08
+	puddle_mat.albedo_color = Color(0.10, 0.22, 0.32, 0.85)
+	puddle_mat.metallic = 1.0
+	puddle_mat.roughness = 0.05
 	puddle_mat.emission_enabled = true
 	puddle_mat.emission = Color(0.02, 0.09, 0.13)
-	puddle_mat.emission_energy_multiplier = 0.6
+	puddle_mat.emission_energy_multiplier = 0.25
 	for i in range(6):
 		var pud := _inst(root, KIT + "puddle.glb", "Puddle%d" % i, Vector3(_randf(-18.0, 10.0), 0.045, _randf(-9.0, -1.5)), _randf(0.0, 6.28))
 		if pud != null:
