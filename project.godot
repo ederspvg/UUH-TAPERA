@@ -15,6 +15,11 @@ run/main_scene="res://scenes/TerrenoSpike_Z01.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 config/icon="res://icon.svg"
 
+[autoload]
+
+EventBus="*res://scenes/autoloads/EventBus.gd"
+SettingsManager="*res://scenes/autoloads/SettingsManager.gd"
+
 [display]
 
 window/size/viewport_width=1280
