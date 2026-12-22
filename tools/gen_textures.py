@@ -110,8 +110,8 @@ def generate_preset(preset: str, size: int, seed: int) -> tuple[np.ndarray, np.n
         stain = np.clip((fbm2 - 0.66) * 2.4, 0.0, 1.0) * 0.5
         graffiti = np.clip((fbm2 - 0.82) * 3.0, 0.0, 1.0) * 0.35
         height = (1.0 - panel_seam) * (0.62 + 0.28 * fbm1) + panel_seam * 0.30
-        # Cinza neutro: canais iguais (a quantizacao do pipeline noir nao cria patches de cor)
-        gray = 0.32 + 0.10 * fbm1 - 0.05 * stain
+        # Cinza neutro suave (sem posterizar — ver bypass no fim do gerador, UPD-085)
+        gray = 0.38 + 0.12 * fbm1 - 0.08 * stain
         base = np.stack([gray, gray, gray], axis=-1)
         base[..., 1] = np.clip(base[..., 1] + 0.03 * graffiti, 0.0, 1.0)
         base = base * (1.0 - panel_seam[:, :, None] * 0.35)
@@ -220,8 +220,12 @@ def generate_preset(preset: str, size: int, seed: int) -> tuple[np.ndarray, np.n
     else:
         raise ValueError(f"Preset desconhecido: {preset}")
 
-    base, height = apply_noir_european_ink(base, height, size, mood=mood)
-    albedo_u8 = np.clip(base * 255.0, 0, 255).astype(np.uint8)
+    if preset == "osasco_neon_wall":
+        # UPD-085: parede de concreto lisa — o posterizado do pipeline noir manchava de roxo
+        albedo_u8 = np.clip(base * 255.0, 0, 255).astype(np.uint8)
+    else:
+        base, height = apply_noir_european_ink(base, height, size, mood=mood)
+        albedo_u8 = np.clip(base * 255.0, 0, 255).astype(np.uint8)
     normal_u8 = height_to_normal(height, strength=5.4)
     rough_u8 = np.clip(rough * 255.0, 0, 255).astype(np.uint8)
     return albedo_u8, normal_u8, rough_u8

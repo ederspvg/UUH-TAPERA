@@ -96,6 +96,12 @@ func _spawn_building_on_lot(parent: Node3D, lot_name: String) -> void:
 	_spawn_building(parent, lot_name, String(lot.get("glb", "")), cx, cz, deg_to_rad(float(lot.get("rot_y_deg", 0.0))), Vector3(float(col[0]), float(col[1]), float(col[2])))
 
 
+# UPD-085 (correcao do Mestre): terminal PC NAO fica na calcada — PCs publicos so em
+# interiores (Lan House/biblioteca/cafes), que ainda nao foram construidos. O prop e o
+# gatilho de calcada foram removidos; o acesso ao forum segue pelo smartphone [TAB] e o
+# servico sessao_lanhouse permanece no catalogo. Retorna quando houver interior de Lan House.
+
+
 func _build_city_osasco() -> void:
 	var root_b: Node3D = Node3D.new()
 	root_b.name = "CityBuildings"
@@ -106,7 +112,7 @@ func _build_city_osasco() -> void:
 	_spawn_building_on_lot(root_b, "Loja_Urbana_Neon")
 	_spawn_building_on_lot(root_b, "Casa_Tapera_01")
 	_spawn_building_on_lot(root_b, "Casa_Tapera_02")
-	_spawn_building_on_lot(root_b, "PC_Terminal_UUH")
+	# (sem PC na calcada — ver nota em _fix_pc_screen removido, UPD-085)
 
 	# Postes no alinhamento da calcada da Avenida (passo da planta, lados alternados)
 	var lamp_colors: Array[Color] = [Color(0.08, 0.92, 0.88), Color(0.92, 0.16, 0.62)]
@@ -128,7 +134,6 @@ func _build_city_osasco() -> void:
 	# Gatilhos Interativos
 	_create_trigger(root_b, "HotelTrigger", Vector3(-6.5, 0.0, 1.0), "[E] Hospedagem Tapera (Alugar / Dormir)", func(_a: Node, _p: Dictionary) -> void: hub_ui.open_lodging_hotel(), Color(0.10, 0.92, 0.88))
 	_create_trigger(root_b, "ShopTrigger", Vector3(6.5, 0.0, -2.0), "[E] Loja de Equipamentos & Suprimentos", func(_a: Node, _p: Dictionary) -> void: hub_ui.open_shop(), Color(0.95, 0.18, 0.60))
-	_create_trigger(root_b, "PCTerminalTrigger", Vector3(-5.9, 0.0, 4.2), "[E] Acessar Site/Fórum UUH no PC", func(_a: Node, _p: Dictionary) -> void: forum_ui.open_phone(player_node), Color(0.18, 0.95, 0.35))
 	_create_trigger(root_b, "ExitToMorroVelho", Vector3(0.0, 0.0, -30.0), "[E] Seguir para o Antigo Casarão do Morro Velho (Z02)", func(_a: Node, _p: Dictionary) -> void: _go_zone("res://scenes/world/zones/Z02_CasaraoMorroVelho.tscn"), Color(0.95, 0.25, 0.18))
 	_create_trigger(root_b, "ExitToEstacao", Vector3(16.0, 0.0, -28.0), "[E] Atalho para a Velha Estação de Trem (Z03)", func(_a: Node, _p: Dictionary) -> void: _go_zone("res://scenes/world/zones/Z03_EstacaoFerroviaria.tscn"), Color(0.95, 0.65, 0.20))
 
@@ -341,10 +346,7 @@ func _add_trail_pois() -> void:
 
 	# SpawnRodoviaria: chegada de todos (o Player ja nasce aqui em _spawn_player_and_uis)
 	_poi_marker(root_p, "SpawnRodoviaria", "LOC_SW_RODOVIARIA", 0.0, 12.0)
-	# LanHousePC: reaproveita o PC ja existente, so ganha o mapa_id
-	var pc: Node = get_node_or_null("CityBuildings/PC_Terminal_UUH")
-	if pc != null:
-		pc.set_meta("mapa_id", "COM_SW_LANHOUSE_CYBERTAPERA")
+	# LanHousePC: removido da calcada (UPD-085) — volta como prop de interior da Lan House
 
 	# GossipShopping: grupo de idosos espionavel no estacionamento
 	var gossip: EavesdropZone = EavesdropZone.new()

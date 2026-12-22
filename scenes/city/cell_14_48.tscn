@@ -1,0 +1,100 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_u6al7"]
+albedo_color = Color(0.28, 0.28, 0.3, 1)
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="BoxMesh_tkp85"]
+size = Vector3(44.6, 0.08, 9)
+
+[sub_resource type="BoxMesh" id="BoxMesh_tdvo1"]
+size = Vector3(19.62, 0.08, 9)
+
+[sub_resource type="BoxMesh" id="BoxMesh_m80v1"]
+size = Vector3(25.58, 0.08, 9)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_13jel"]
+albedo_color = Color(0.3, 0.38, 0.45, 1)
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="BoxMesh_coflb"]
+size = Vector3(24.81, 12, 32.62)
+
+[sub_resource type="BoxMesh" id="BoxMesh_01i5s"]
+size = Vector3(21.29, 9, 32.62)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bxeo0"]
+size = Vector3(15.09, 9, 11.74)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bm3ou"]
+size = Vector3(23.33, 10, 11.74)
+
+[sub_resource type="BoxMesh" id="BoxMesh_a3en1"]
+size = Vector3(11.55, 11, 11.74)
+
+[sub_resource type="BoxMesh" id="BoxMesh_06i5l"]
+size = Vector3(21.13, 12, 11.75)
+
+[sub_resource type="BoxMesh" id="BoxMesh_y1rcv"]
+size = Vector3(18.25, 9, 11.75)
+
+[sub_resource type="BoxMesh" id="BoxMesh_od5ro"]
+size = Vector3(10.59, 10, 11.75)
+
+[node name="Cell_14_48" type="Node3D" unique_id=1225581504]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1775, 0, -75)
+
+[node name="Rua_0" type="MeshInstance3D" parent="." unique_id=1221180480]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0.04, -8.02)
+material_override = SubResource("StandardMaterial3D_u6al7")
+mesh = SubResource("BoxMesh_tkp85")
+
+[node name="Rua_1" type="MeshInstance3D" parent="." unique_id=852864436]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.49, 0.04, 24.47)
+material_override = SubResource("StandardMaterial3D_u6al7")
+mesh = SubResource("BoxMesh_tdvo1")
+
+[node name="Rua_2" type="MeshInstance3D" parent="." unique_id=1429891959]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.51, 0.04, 24.47)
+material_override = SubResource("StandardMaterial3D_u6al7")
+mesh = SubResource("BoxMesh_m80v1")
+
+[node name="Lote_6827" type="MeshInstance3D" parent="." unique_id=717751773]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.565, 6, -28.83)
+material_override = SubResource("StandardMaterial3D_13jel")
+mesh = SubResource("BoxMesh_coflb")
+
+[node name="Lote_6828" type="MeshInstance3D" parent="." unique_id=642401616]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.485, 4.5, -28.83)
+material_override = SubResource("StandardMaterial3D_13jel")
+mesh = SubResource("BoxMesh_01i5s")
+
+[node name="Lote_6840" type="MeshInstance3D" parent="." unique_id=1677705795]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -23.425, 4.5, 2.35)
+material_override = SubResource("StandardMaterial3D_13jel")
+mesh = SubResource("BoxMesh_bxeo0")
+
+[node name="Lote_6841" type="MeshInstance3D" parent="." unique_id=706547743]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.215, 5, 2.35)
+material_override = SubResource("StandardMaterial3D_13jel")
+mesh = SubResource("BoxMesh_bm3ou")
+
+[node name="Lote_6842" type="MeshInstance3D" parent="." unique_id=1624974998]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.225, 5.5, 2.35)
+material_override = SubResource("StandardMaterial3D_13jel")
+mesh = SubResource("BoxMesh_a3en1")
+
+[node name="Lote_6843" type="MeshInstance3D" parent="." unique_id=983245310]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.405, 6, 14.095)
+material_override = SubResource("StandardMaterial3D_13jel")
+mesh = SubResource("BoxMesh_06i5l")
+
+[node name="Lote_6844" type="MeshInstance3D" parent="." unique_id=138597921]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.715, 4.5, 14.095)
+material_override = SubResource("StandardMaterial3D_13jel")
+mesh = SubResource("BoxMesh_y1rcv")
+
+[node name="Lote_6845" type="MeshInstance3D" parent="." unique_id=14065303]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.705, 5, 14.095)
+material_override = SubResource("StandardMaterial3D_13jel")
+mesh = SubResource("BoxMesh_od5ro")

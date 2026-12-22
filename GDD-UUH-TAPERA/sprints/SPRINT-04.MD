@@ -1160,7 +1160,7 @@ Itens de humor (`GDD.MD` §4.5) entram nos catálogos existentes: isotônicos/á
 | `Biblioteca` | `LOC_NW_BIBLIOTECA` (15..18, 15..17) | NPC Bibliotecária-Chefe: interagir lê registros (TR-02 Sub1, TR-03 Passo 1, TR-01 Sub5, TR-05…) via `investigate_read` (C02.2) |
 | `Cemiterio_Cova337` | `LOC_NW_CEMITERIO`, cova 337 | `investigate_search` → cápsula (prop `CapsulaMetal.glb` do Adendo FERRAMENTAS) → `tr01_capsule` |
 | `Mausoleu_Cova09` | cripta sob a Igreja (Z −1 local) | Portão de horário: de dia só com flag da Sub-trama 3 (`tr01_mausoleum_day`); à noite livre. Dentro: bilhete → `tr01_bilhete` |
-| `LanHousePC` | `COM_SW_LANHOUSE_CYBERTAPERA` (15,55) | PCs que abrem o `ForumSmartphoneUI` (TR-04 Passo 1, TR-11) — reaproveitar o PC já existente com `mapa_id` |
+| `LanHousePC` | **interior** da Lan House CyberTapera `COM_SW_LANHOUSE_CYBERTAPERA` (15,55) | PC(s) **dentro do estabelecimento** (Lan House, biblioteca, cafés — nunca na calçada/via) que abrem o `ForumSmartphoneUI` (TR-04 Passo 1, TR-11) — tarefa `TRM1` do checklist. **Errata (Mestre, UPD-085):** o PC colocado na calçada da Z01 foi um erro de posicionamento meu; terminal público não foi riscado do projeto — fica obrigatório nos interiores corretos |
 | `EscolaVazia` | prédio escolar desativado (borda Z01) | TR-22: sala/secretaria/telhado; foto de turma = `PhotoTarget` |
 | `DriveInPeriferia` | drive-in desativado (periferia SW) | TR-23: tambor lacrado (não abre — foto) + galpão |
 | `CasaConfiscada` | imóvel isolado (periferia) | TR-13: perímetro proibição 2+ com câmeras; interior = 2 cômodos reutilizando o kit `casa_farmp` |
