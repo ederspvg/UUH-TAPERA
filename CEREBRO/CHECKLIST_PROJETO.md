@@ -56,6 +56,7 @@
 * [x] `C04.2` POIs de trilha Z01 com `mapa_id` — **concluída [UPD-081]:** SpawnRodoviaria, GossipShopping (+2 idosos), Biblioteca (+Bibliotecária), Cemiterio_Cova337, Mausoleu_Cova09, LanHousePC, EscolaVazia+PhotoTarget, DriveIn, CasaConfiscada, RelogioMatriz, Bueiros A/B. **Resíduo:** Biblioteca só exterior (sem interior/investigate_read)
 * [x] `C04.3` Portões de horário/flag — **concluída [UPD-081]:** mausoléu dia-só-com-flag/noite-livre, Anúbis por carta, Casa perímetro proibição 2 (sensor fino fica p/ Sprint-06)
 * [x] `C04.4` Testes do adendo — **concluída [UPD-081]:** GUT 31/31 (164 asserts, novo `test_sprint04_lotec`); Portão B audit PASS (105 meshes) + 4 capturas diurnas dos POIs
+* [x] `PL1` Planta baixa da Z01 (vias por classe/lotes por testada/cemitério com critério) — **concluída [UPD-082]:** `z01_cityplan.json` + splat RGBA por classe (asfalto novo/gasto/calçada), prédios e postes por alinhamento, cemitério em fileiras com cerca/portão/mausoléu no eixo, janelas de vidro e letreiro do hotel reposicionado; GUT 31/31, audit PASS (150 meshes), 3 prints conferidos
 
 ## Sprint 05 — `Z02_CasaraoMorroVelho` Real: Desafio Inicial
 * [ ] `05.1` Construir `Z02_CasaraoMorroVelho.tscn` sobre terreno `z02_morro_velho`

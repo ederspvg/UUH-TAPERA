@@ -1,0 +1,143 @@
+{
+  "planta": "Z01_CidadeTapera (hub 256m) — derivada do mapa-level-design-tapera.json (POIs/comercios/hospedagens remapeados do setor SW) + malha viaria desenhada (UPD-082). Coordenadas em metros, origem no centro do hub, x leste+, z sul+.",
+  "world_size": 256.0,
+  "streets": [
+    {
+      "id": "AVENIDA_CENTRAL",
+      "classe": "asfalto_novo",
+      "largura_m": 11.0,
+      "points": [[0, -128], [0, 128]],
+      "calcadas": {"lados": "ambos", "largura_m": 2.5}
+    },
+    {
+      "id": "RUA_RESIDENCIAL_NORTE",
+      "classe": "asfalto_gasto",
+      "largura_m": 8.0,
+      "points": [[-128, -24], [128, -24]],
+      "calcadas": {"lados": "sul", "largura_m": 2.0}
+    },
+    {
+      "id": "RUA_RESIDENCIAL_SUL",
+      "classe": "asfalto_gasto",
+      "largura_m": 8.0,
+      "points": [[-128, 34], [128, 34]],
+      "calcadas": {"lados": "norte", "largura_m": 2.0}
+    },
+    {
+      "id": "VIELA_OESTE",
+      "classe": "asfalto_gasto",
+      "largura_m": 4.5,
+      "points": [[-18, 34], [-18, -24]],
+      "calcadas": {"lados": "leste", "largura_m": 1.5}
+    },
+    {
+      "id": "BECO_CEMITERIO",
+      "classe": "asfalto_gasto",
+      "largura_m": 4.0,
+      "points": [[-18, 14], [-6.5, 14]],
+      "calcadas": null
+    }
+  ],
+  "lots": {
+    "Hotel_Osasco_Neon": {
+      "glb": "res://assets/models/kits/cidade_osasco/osasco_hotel_neon.glb",
+      "mapa_id": "HSP_SW_SUITE_EXECUTIVA_PC",
+      "testada": [-8.0, 1.0],
+      "frente": [1, 0],
+      "rot_y_deg": 90.0,
+      "recuo_m": 3.5,
+      "colisao": [11.2, 6.4, 8.8]
+    },
+    "Loja_Urbana_Neon": {
+      "glb": "res://assets/models/kits/cidade_osasco/osasco_shop_neon.glb",
+      "mapa_id": "COM_SW_FERRAGENS_SOBREVIVENCIA",
+      "testada": [8.0, -2.0],
+      "frente": [-1, 0],
+      "rot_y_deg": -90.0,
+      "recuo_m": 2.2,
+      "colisao": [8.2, 4.2, 6.8]
+    },
+    "Casa_Tapera_01": {
+      "glb": "res://assets/models/kits/cidade_osasco/house_paranapiacaba.glb",
+      "mapa_id": "LOC_CASA_RESIDENCIAL_W1",
+      "testada": [-8.0, -8.0],
+      "frente": [1, 0],
+      "rot_y_deg": 90.0,
+      "recuo_m": 2.5,
+      "colisao": [7.4, 4.2, 7.6]
+    },
+    "Casa_Tapera_02": {
+      "glb": "res://assets/models/kits/cidade_osasco/house_paranapiacaba.glb",
+      "mapa_id": "LOC_CASA_RESIDENCIAL_E1",
+      "testada": [8.0, -16.5],
+      "frente": [-1, 0],
+      "rot_y_deg": -90.0,
+      "recuo_m": 2.5,
+      "colisao": [7.4, 4.2, 7.6]
+    },
+    "PC_Terminal_UUH": {
+      "glb": "res://assets/models/kits/usina_atlantica/retro_computer_terminal.glb",
+      "mapa_id": "COM_SW_LANHOUSE_CYBERTAPERA",
+      "testada": [-6.8, 4.2],
+      "frente": [1, 0],
+      "rot_y_deg": 63.0,
+      "recuo_m": 0.0,
+      "colisao": [1.5, 1.4, 1.0]
+    },
+    "Biblioteca": {
+      "glb": "res://assets/models/kits/cidade_osasco/house_paranapiacaba.glb",
+      "mapa_id": "LOC_NW_BIBLIOTECA",
+      "testada": [-15.75, -14.0],
+      "frente": [-1, 0],
+      "rot_y_deg": -90.0,
+      "recuo_m": 3.8,
+      "colisao": [7.4, 4.2, 7.6]
+    },
+    "EscolaVazia": {
+      "glb": "res://assets/models/kits/cidade_osasco/house_paranapiacaba.glb",
+      "mapa_id": "LOC_ESCOLA_VAZIA",
+      "testada": [-20.25, -2.0],
+      "frente": [1, 0],
+      "rot_y_deg": 90.0,
+      "recuo_m": 4.5,
+      "colisao": [9.0, 4.2, 7.6]
+    },
+    "CasaConfiscada": {
+      "glb": "res://assets/models/kits/cidade_osasco/house_paranapiacaba.glb",
+      "mapa_id": "LOC_CASA_CONFISCADA",
+      "testada": [18.0, -28.0],
+      "frente": [0, 1],
+      "rot_y_deg": 0.0,
+      "recuo_m": 3.5,
+      "colisao": [7.4, 4.2, 7.6]
+    }
+  },
+  "lamps": {
+    "rua": "AVENIDA_CENTRAL",
+    "passo_m": 12.0,
+    "recuo_da_borda_m": 1.2,
+    "z_de": -60.0,
+    "z_ate": 60.0
+  },
+  "cemetery": {
+    "mapa_id": "LOC_NW_CEMITERIO",
+    "eixo_x": -11.0,
+    "caminho_largura_m": 2.2,
+    "fileiras_offset_x": [-2.8, -1.6, 1.6, 2.8],
+    "z_de": 10.8,
+    "z_ate": 18.4,
+    "passo_entre_covas_m": 1.25,
+    "cerca": {"x_de": -15.3, "x_ate": -6.7, "z_de": 9.6, "z_ate": 20.6, "portao_x": [-11.9, -10.1], "lado_portao": "norte"},
+    "mausoleu": {"x": -11.0, "z": 20.8, "mapa_id": "LOC_NW_MAUSOLEU_COVA09"},
+    "cova337": {"fileira_offset_x": 1.6, "z": 14.0}
+  },
+  "pois": [
+    {"no": "SpawnRodoviaria", "mapa_id": "LOC_SW_RODOVIARIA", "x": 0.0, "z": 12.0},
+    {"no": "GossipShopping", "mapa_id": "LOC_SW_SHOPPING", "x": 8.0, "z": -6.0},
+    {"no": "PhotoTarget", "mapa_id": "LOC_ESCOLA_VAZIA_SALA", "x": -24.75, "z": 0.5},
+    {"no": "DriveInPeriferia", "mapa_id": "LOC_DRIVEIN_PERIFERIA", "x": 20.0, "z": 14.0},
+    {"no": "RelogioMatriz", "mapa_id": "LOC_RELÓGIO_MATRIZ", "x": -15.8, "z": -10.0},
+    {"no": "BueiroEsgoto_A", "mapa_id": "LOC_BUEIROESGOTO_A", "x": 6.0, "z": 8.0},
+    {"no": "BueiroEsgoto_B", "mapa_id": "LOC_BUEIROESGOTO_B", "x": 10.0, "z": 10.0}
+  ]
+}

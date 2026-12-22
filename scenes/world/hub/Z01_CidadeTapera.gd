@@ -8,9 +8,11 @@ var hub_ui: HubOverlayUI = null
 var forum_ui: ForumSmartphoneUI = null
 var _world_env: WorldEnvironment = null
 var _sky_light: DirectionalLight3D = null
+var cityplan: Dictionary = {} ## UPD-082: planta baixa (assets/terrain/z01_cityplan.json)
 
 
 func _ready() -> void:
+	_load_cityplan()
 	_setup_atmosphere()
 	_build_terrain_and_flora()
 	_build_city_osasco()
@@ -67,37 +69,66 @@ func _build_terrain_and_flora() -> void:
 	flora_scatter.scatter_from_meta(terrain_loader)
 
 
+func _load_cityplan() -> void:
+	# UPD-082: planta baixa da cidade (vias/lotes/cemiterio) — fonte unica de posicionamento.
+	var path: String = "res://assets/terrain/z01_cityplan.json"
+	if not FileAccess.file_exists(path):
+		push_warning("[Z01] cityplan ausente: " + path)
+		return
+	var parsed: Variant = JSON.parse_string(FileAccess.open(path, FileAccess.READ).get_as_text())
+	if parsed is Dictionary:
+		cityplan = parsed as Dictionary
+
+
+func _spawn_building_on_lot(parent: Node3D, lot_name: String) -> void:
+	# Centro do lote = testada (nosse da calcada) - frente * recuo; rotacao da planta.
+	var lots: Dictionary = cityplan.get("lots", {}) as Dictionary
+	if not lots.has(lot_name):
+		push_warning("[Z01] lote ausente na planta: " + lot_name)
+		return
+	var lot: Dictionary = lots[lot_name] as Dictionary
+	var testada: Array = lot.get("testada", [0.0, 0.0]) as Array
+	var frente: Array = lot.get("frente", [1.0, 0.0]) as Array
+	var recuo: float = float(lot.get("recuo_m", 0.0))
+	var cx: float = float(testada[0]) - float(frente[0]) * recuo
+	var cz: float = float(testada[1]) - float(frente[1]) * recuo
+	var col: Array = lot.get("colisao", [4.0, 4.0, 4.0]) as Array
+	_spawn_building(parent, lot_name, String(lot.get("glb", "")), cx, cz, deg_to_rad(float(lot.get("rot_y_deg", 0.0))), Vector3(float(col[0]), float(col[1]), float(col[2])))
+
+
 func _build_city_osasco() -> void:
 	var root_b: Node3D = Node3D.new()
 	root_b.name = "CityBuildings"
 	add_child(root_b)
 
-	# Hotel / Hospedagem Cyberpunk Neon à esquerda
-	_spawn_building(root_b, "Hotel_Osasco_Neon", "res://assets/models/kits/cidade_osasco/osasco_hotel_neon.glb", -11.5, 1.0, PI * 0.5, Vector3(11.2, 6.4, 8.8))
-	# Loja Urbana Neon à direita
-	_spawn_building(root_b, "Loja_Urbana_Neon", "res://assets/models/kits/cidade_osasco/osasco_shop_neon.glb", 10.2, -2.0, -PI * 0.5, Vector3(8.2, 4.2, 6.8))
-	# Casas periféricas completando a rua de Tapera
-	_spawn_building(root_b, "Casa_Tapera_01", "res://assets/models/kits/cidade_osasco/house_paranapiacaba.glb", -10.5, -14.5, PI * 0.5, Vector3(7.4, 4.2, 7.6))
-	_spawn_building(root_b, "Casa_Tapera_02", "res://assets/models/kits/cidade_osasco/house_paranapiacaba.glb", 10.5, -16.5, -PI * 0.5, Vector3(7.4, 4.2, 7.6))
-	# Terminal PC Público na calçada do Hotel (acesso ao site UUH!)
-	_spawn_building(root_b, "PC_Terminal_UUH", "res://assets/models/kits/cidade_osasco/streetlamp_neon.glb" if false else "res://assets/models/kits/usina_atlantica/retro_computer_terminal.glb", -5.8, 3.8, PI * 0.35, Vector3(1.5, 1.4, 1.0))
+	# UPD-082: predios por LOTE da planta (testada na calcada + recuo + frente p/ a rua)
+	_spawn_building_on_lot(root_b, "Hotel_Osasco_Neon")
+	_spawn_building_on_lot(root_b, "Loja_Urbana_Neon")
+	_spawn_building_on_lot(root_b, "Casa_Tapera_01")
+	_spawn_building_on_lot(root_b, "Casa_Tapera_02")
+	_spawn_building_on_lot(root_b, "PC_Terminal_UUH")
 
-	# Postes Neon Ciano & Magenta alternados na neblina
+	# Postes no alinhamento da calcada da Avenida (passo da planta, lados alternados)
 	var lamp_colors: Array[Color] = [Color(0.08, 0.92, 0.88), Color(0.92, 0.16, 0.62)]
+	var lamp_cfg: Dictionary = cityplan.get("lamps", {}) as Dictionary
+	var lamp_step: float = float(lamp_cfg.get("passo_m", 12.0))
+	var lamp_off: float = 5.5 + float(lamp_cfg.get("recuo_da_borda_m", 1.2))
+	var lz: float = float(lamp_cfg.get("z_de", -60.0))
 	var l_idx: int = 0
-	for lz: float in [-24.0, -12.0, 0.0, 12.0]:
-		var lx: float = -4.2 if l_idx % 2 == 0 else 4.2
+	while lz <= float(lamp_cfg.get("z_ate", 60.0)) + 0.01:
+		var lx: float = -lamp_off if l_idx % 2 == 0 else lamp_off
 		_spawn_neon_lamp(root_b, lx, lz, -PI * 0.5 if lx < 0.0 else PI * 0.5, lamp_colors[l_idx % 2])
 		l_idx += 1
+		lz += lamp_step
 
-	# Cerca ao fundo norte (-Z) separando da Serra
-	for fx: float in [-14.0, -10.0, -6.0, 6.0, 10.0, 14.0]:
-		_spawn_building(root_b, "Fence_%d" % int(fx), "res://assets/models/kits/cidade_osasco/fence_4m.glb", fx, -30.0, 0.0, Vector3(4.0, 1.6, 0.4))
+	# Cerca ao fundo norte (-Z) separando da Serra (atrás da Rua Residencial Norte, vão na avenida)
+	for fx: float in [-22.0, -18.0, -14.0, -10.0, 10.0, 14.0, 18.0, 22.0]:
+		_spawn_building(root_b, "Fence_%d" % int(fx), "res://assets/models/kits/cidade_osasco/fence_4m.glb", fx, -38.0, 0.0, Vector3(4.0, 1.6, 0.4))
 
 	# Gatilhos Interativos
-	_create_trigger(root_b, "HotelTrigger", Vector3(-6.0, 0.0, 1.0), "[E] Hospedagem Tapera (Alugar / Dormir)", func(_a: Node, _p: Dictionary) -> void: hub_ui.open_lodging_hotel(), Color(0.10, 0.92, 0.88))
-	_create_trigger(root_b, "ShopTrigger", Vector3(5.8, 0.0, -2.0), "[E] Loja de Equipamentos & Suprimentos", func(_a: Node, _p: Dictionary) -> void: hub_ui.open_shop(), Color(0.95, 0.18, 0.60))
-	_create_trigger(root_b, "PCTerminalTrigger", Vector3(-5.2, 0.0, 4.4), "[E] Acessar Site/Fórum UUH no PC", func(_a: Node, _p: Dictionary) -> void: forum_ui.open_phone(player_node), Color(0.18, 0.95, 0.35))
+	_create_trigger(root_b, "HotelTrigger", Vector3(-6.5, 0.0, 1.0), "[E] Hospedagem Tapera (Alugar / Dormir)", func(_a: Node, _p: Dictionary) -> void: hub_ui.open_lodging_hotel(), Color(0.10, 0.92, 0.88))
+	_create_trigger(root_b, "ShopTrigger", Vector3(6.5, 0.0, -2.0), "[E] Loja de Equipamentos & Suprimentos", func(_a: Node, _p: Dictionary) -> void: hub_ui.open_shop(), Color(0.95, 0.18, 0.60))
+	_create_trigger(root_b, "PCTerminalTrigger", Vector3(-5.9, 0.0, 4.2), "[E] Acessar Site/Fórum UUH no PC", func(_a: Node, _p: Dictionary) -> void: forum_ui.open_phone(player_node), Color(0.18, 0.95, 0.35))
 	_create_trigger(root_b, "ExitToMorroVelho", Vector3(0.0, 0.0, -30.0), "[E] Seguir para o Antigo Casarão do Morro Velho (Z02)", func(_a: Node, _p: Dictionary) -> void: _go_zone("res://scenes/world/zones/Z02_CasaraoMorroVelho.tscn"), Color(0.95, 0.25, 0.18))
 	_create_trigger(root_b, "ExitToEstacao", Vector3(16.0, 0.0, -28.0), "[E] Atalho para a Velha Estação de Trem (Z03)", func(_a: Node, _p: Dictionary) -> void: _go_zone("res://scenes/world/zones/Z03_EstacaoFerroviaria.tscn"), Color(0.95, 0.65, 0.20))
 
@@ -335,43 +366,88 @@ func _add_trail_pois() -> void:
 	)
 	root_p.add_child(gossip)
 
-	# Biblioteca (NW compacto): predio kit + Bibliotecaria-Chefe (leitura via dialogo do HubNPC)
-	_spawn_building(root_p, "Biblioteca", "res://assets/models/kits/cidade_osasco/house_paranapiacaba.glb", -13.0, -14.0, 0.4, Vector3(7.4, 4.2, 7.6))
+	# Biblioteca (UPD-082): lote com testada na Viela Oeste + Bibliotecaria-Chefe (leitura via dialogo do HubNPC)
+	_spawn_building_on_lot(root_p, "Biblioteca")
 	var bib: Node = get_node_or_null("TrailPOIs/Biblioteca")
 	if bib != null:
 		bib.set_meta("mapa_id", "LOC_NW_BIBLIOTECA")
 
-	# Cemiterio: lapides + capsula metalica na cova 337
-	var cem: Node3D = _poi_marker(root_p, "Cemiterio_Cova337", "LOC_NW_CEMITERIO", -11.0, 14.0)
-	for i: int in range(5):
-		_box_prop(cem, "Lapide_%d" % i, Vector3(0.5, 0.9, 0.12), Vector3(-1.2 + float(i) * 0.6, 0.45, -0.4 + 0.15 * float(i % 2)), stone)
+	# Cemiterio (UPD-082): fileiras com criterio — caminho central N-S, 4 linhas de covas a
+	# passo padrao (1,25 m), lapides voltadas p/ o caminho, jitter minimo deterministico,
+	# cerca de pedra com portao sul; cova 337 = linha leste +1,6 em z~14 (capsula ao lado).
+	var cem_cfg: Dictionary = cityplan.get("cemetery", {}) as Dictionary
+	var eixo_x: float = float(cem_cfg.get("eixo_x", -11.0))
+	var cem: Node3D = _poi_marker(root_p, "Cemiterio_Cova337", "LOC_NW_CEMITERIO", eixo_x, 14.0)
+	var slab_seq: int = 0
+	for off_v: Variant in (cem_cfg.get("fileiras_offset_x", [-2.8, -1.6, 1.6, 2.8]) as Array):
+		var ox: float = float(off_v)
+		var gz: float = float(cem_cfg.get("z_de", 10.8))
+		var gz_end: float = float(cem_cfg.get("z_ate", 18.4))
+		while gz <= gz_end + 0.01:
+			slab_seq += 1
+			var wx2: float = eixo_x + ox + sin(float(slab_seq) * 127.1) * 0.04
+			var wz2: float = gz + sin(float(slab_seq) * 311.7) * 0.04
+			var slab: MeshInstance3D = _box_prop(root_p, "Lapide_%d" % slab_seq, Vector3(0.55, 0.95, 0.12), Vector3(wx2, terrain_loader.get_ground_height(wx2, wz2) + 0.42, wz2), stone)
+			slab.rotation.y = (PI * 0.5 if ox > 0.0 else -PI * 0.5) + sin(float(slab_seq) * 74.7) * 0.03
+			gz += float(cem_cfg.get("passo_entre_covas_m", 1.25))
+	var cerca: Dictionary = cem_cfg.get("cerca", {}) as Dictionary
+	var fx0: float = float(cerca.get("x_de", -15.3))
+	var fx1: float = float(cerca.get("x_ate", -6.7))
+	var fz0: float = float(cerca.get("z_de", 9.6))
+	var fz1: float = float(cerca.get("z_ate", 20.6))
+	var portao: Array = cerca.get("portao_x", [-11.9, -10.1]) as Array
+	var seg_n: int = 0
+	var seg_pos: float = fx0 + 1.5
+	while seg_pos < fx1:
+		if not (seg_pos > float(portao[0]) - 1.5 and seg_pos < float(portao[1]) + 1.5):
+			seg_n += 1
+			_box_prop(root_p, "CemCercaS_%d" % seg_n, Vector3(3.0, 0.8, 0.22), Vector3(seg_pos, terrain_loader.get_ground_height(seg_pos, fz0) + 0.4, fz0), dark_stone)
+		seg_pos += 3.0
+	seg_pos = fx0 + 1.5
+	while seg_pos < fx1:
+		seg_n += 1
+		_box_prop(root_p, "CemCercaN_%d" % seg_n, Vector3(3.0, 0.8, 0.22), Vector3(seg_pos, terrain_loader.get_ground_height(seg_pos, fz1) + 0.4, fz1), dark_stone)
+		seg_pos += 3.0
+	var seg_z: float = fz0 + 1.5
+	while seg_z < fz1:
+		seg_n += 1
+		var wl: MeshInstance3D = _box_prop(root_p, "CemCercaW_%d" % seg_n, Vector3(3.0, 0.8, 0.22), Vector3(fx0, terrain_loader.get_ground_height(fx0, seg_z) + 0.4, seg_z), dark_stone)
+		wl.rotation.y = PI * 0.5
+		seg_n += 1
+		var we: MeshInstance3D = _box_prop(root_p, "CemCercaE_%d" % seg_n, Vector3(3.0, 0.8, 0.22), Vector3(fx1, terrain_loader.get_ground_height(fx1, seg_z) + 0.4, seg_z), dark_stone)
+		we.rotation.y = PI * 0.5
+		seg_z += 3.0
+	var cova_cfg: Dictionary = cem_cfg.get("cova337", {}) as Dictionary
+	var cova_z: float = float(cova_cfg.get("z", 14.0))
 	var cap: MeshInstance3D = MeshInstance3D.new()
 	cap.name = "CapsulaMetal"
 	var cap_mesh: CapsuleMesh = CapsuleMesh.new()
 	cap_mesh.radius = 0.09
 	cap_mesh.height = 0.34
 	cap.mesh = cap_mesh
-	cap.position = Vector3(0.0, 0.12, 0.25)
+	var cap_x: float = eixo_x + float(cova_cfg.get("fileira_offset_x", 1.6)) + 0.55
+	cap.position = Vector3(cap_x, terrain_loader.get_ground_height(cap_x, cova_z) + 0.12, cova_z)
 	cap.rotation_degrees = Vector3(0.0, 0.0, 90.0)
 	cap.material_override = metal
-	cem.add_child(cap)
-	_create_trigger(root_p, "Cova337Trigger", Vector3(-11.0, 0.0, 14.6), "[E] Revistar a cova 337", func(_a: Node, _p: Dictionary) -> void: interact_cova337(), Color(0.55, 0.85, 0.95))
+	root_p.add_child(cap)
+	_create_trigger(root_p, "Cova337Trigger", Vector3(eixo_x + 0.9, 0.0, cova_z + 0.9), "[E] Revistar a cova 337", func(_a: Node, _p: Dictionary) -> void: interact_cova337(), Color(0.55, 0.85, 0.95))
 
-	# Mausoleu_Cova09: cripta escura sob a igreja (portao de horario, C04.3)
-	var mau: Node3D = _poi_marker(root_p, "Mausoleu_Cova09", "LOC_NW_MAUSOLEU_COVA09", -13.0, 16.5)
+	# Mausoleu_Cova09 (UPD-082): no eixo norte do caminho, abertura voltada p/ o sul (portao de horario, C04.3)
+	var mau_cfg: Dictionary = cem_cfg.get("mausoleu", {}) as Dictionary
+	var mau: Node3D = _poi_marker(root_p, "Mausoleu_Cova09", String(mau_cfg.get("mapa_id", "LOC_NW_MAUSOLEU_COVA09")), float(mau_cfg.get("x", -11.0)), float(mau_cfg.get("z", 20.8)))
 	_box_prop(mau, "CriptaTeto", Vector3(3.2, 0.4, 3.6), Vector3(0.0, 2.4, 0.0), dark_stone)
 	_box_prop(mau, "CriptaParedeL", Vector3(0.3, 2.4, 3.6), Vector3(-1.6, 1.2, 0.0), dark_stone)
 	_box_prop(mau, "CriptaParedeR", Vector3(0.3, 2.4, 3.6), Vector3(1.6, 1.2, 0.0), dark_stone)
-	_box_prop(mau, "CriptaParedeF", Vector3(3.2, 2.4, 0.3), Vector3(0.0, 1.2, -1.8), dark_stone)
-	_create_trigger(root_p, "MausoleuTrigger", Vector3(-13.0, 0.0, 18.6), "[E] Entrar no mausoléu (cova 9)", func(_a: Node, _p: Dictionary) -> void: interact_mausoleum(), Color(0.65, 0.55, 0.95))
+	_box_prop(mau, "CriptaParedeF", Vector3(3.2, 2.4, 0.3), Vector3(0.0, 1.2, 1.8), dark_stone)
+	_create_trigger(root_p, "MausoleuTrigger", Vector3(eixo_x, 0.0, float(mau_cfg.get("z", 20.8)) - 2.4), "[E] Entrar no mausoléu (cova 9)", func(_a: Node, _p: Dictionary) -> void: interact_mausoleum(), Color(0.65, 0.55, 0.95))
 
 	# EscolaVazia (TR-22) + PhotoTarget; DriveInPeriferia (TR-23); CasaConfiscada (TR-13, perimetro N2)
-	_spawn_building(root_p, "EscolaVazia", "res://assets/models/kits/cidade_osasco/house_paranapiacaba.glb", -20.0, -2.0, 0.2, Vector3(9.0, 4.2, 7.6))
+	_spawn_building_on_lot(root_p, "EscolaVazia")
 	var esc: Node = get_node_or_null("TrailPOIs/EscolaVazia")
 	if esc != null:
 		esc.set_meta("mapa_id", "LOC_ESCOLA_VAZIA")
-	_poi_marker(root_p, "PhotoTarget", "LOC_ESCOLA_VAZIA_SALA", -20.0, 0.5)
-	_create_trigger(root_p, "EscolaTrigger", Vector3(-20.0, 0.0, 1.5), "[E] Revistar a escola vazia", func(_a: Node, _p: Dictionary) -> void: hub_ui.show_overheard_notice("Sala de aula empoeirada. Uma foto de turma antiga cai da pasta (TR-22 por registrar)."), Color(0.85, 0.75, 0.40))
+	_poi_marker(root_p, "PhotoTarget", "LOC_ESCOLA_VAZIA_SALA", -24.75, 0.5)
+	_create_trigger(root_p, "EscolaTrigger", Vector3(-20.8, 0.0, 0.8), "[E] Revistar a escola vazia", func(_a: Node, _p: Dictionary) -> void: hub_ui.show_overheard_notice("Sala de aula empoeirada. Uma foto de turma antiga cai da pasta (TR-22 por registrar)."), Color(0.85, 0.75, 0.40))
 
 	var drv: Node3D = _poi_marker(root_p, "DriveInPeriferia", "LOC_DRIVEIN_PERIFERIA", 20.0, 14.0)
 	_box_prop(drv, "Telao", Vector3(6.0, 3.0, 0.25), Vector3(0.0, 2.2, -2.0), dark_stone)
@@ -388,14 +464,14 @@ func _add_trail_pois() -> void:
 		drv.add_child(drum)
 	_create_trigger(root_p, "DriveInTrigger", Vector3(20.0, 0.0, 15.2), "[E] Examinar o tambor lacrado", func(_a: Node, _p: Dictionary) -> void: hub_ui.show_overheard_notice("Tambor lacrado — não abre. Fotografe para o fórum (TR-23)."), Color(0.85, 0.55, 0.30))
 
-	_spawn_building(root_p, "CasaConfiscada", "res://assets/models/kits/cidade_osasco/house_paranapiacaba.glb", 18.0, -18.0, -0.3, Vector3(7.4, 4.2, 7.6))
+	_spawn_building_on_lot(root_p, "CasaConfiscada")
 	var casa: Node = get_node_or_null("TrailPOIs/CasaConfiscada")
 	if casa != null:
 		casa.set_meta("mapa_id", "LOC_CASA_CONFISCADA")
-	_create_trigger(root_p, "CasaConfiscadaPerimetro", Vector3(18.0, 0.0, -14.5), "[E] Perímetro da casa confiscada", func(_a: Node, _p: Dictionary) -> void: _casa_perimeter_check(), Color(0.95, 0.30, 0.20))
+	_create_trigger(root_p, "CasaConfiscadaPerimetro", Vector3(18.0, 0.0, -27.0), "[E] Perímetro da casa confiscada", func(_a: Node, _p: Dictionary) -> void: _casa_perimeter_check(), Color(0.95, 0.30, 0.20))
 
 	# RelogioMatriz: torre sineira entre as casas
-	var rel: Node3D = _poi_marker(root_p, "RelogioMatriz", "LOC_RELÓGIO_MATRIZ", -16.0, -10.0)
+	var rel: Node3D = _poi_marker(root_p, "RelogioMatriz", "LOC_RELÓGIO_MATRIZ", -15.8, -10.0)
 	_box_prop(rel, "Torre", Vector3(2.2, 9.0, 2.2), Vector3(0.0, 4.5, 0.0), stone)
 	var clock: MeshInstance3D = MeshInstance3D.new()
 	clock.name = "RelogioFace"
@@ -427,7 +503,7 @@ func _add_trail_pois() -> void:
 
 	# NPCs dos POIs (Bibliotecaria + 2 idosos da fofoca) — modelo placeholder por papel
 	_add_poi_npc(root_p, "NPC_Bibliotecaria", "bibliotecaria_chefe", "Bibliotecária-Chefe",
-		"res://assets/models/characters/lucrecia_vasquez.fbx", Vector2(-12.2, -12.0),
+		"res://assets/models/characters/lucrecia_vasquez.fbx", Vector2(-15.0, -12.6), # UPD-082: na testada da Biblioteca (calçada da Viela)
 		"clue_biblioteca_registros", "Registros da biblioteca: o mausoléu da cova 9 fica no fundo do cemitério; a cova 337 guarda uma cápsula.",
 		["Posso te mostrar os registros do cemitério e da vila, se quiser.", "A cova 337... ninguém cavou aquilo direito em anos."])
 	_add_poi_npc(root_p, "NPC_DonaCida", "dona_cida", "Dona Cida",

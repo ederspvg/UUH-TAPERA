@@ -45,6 +45,10 @@ func build_terrain() -> Node:
 	var rf_height: Image = Image.create(region_pixels, region_pixels, false, Image.FORMAT_RF)
 	var rf_control: Image = Image.create(region_pixels, region_pixels, false, Image.FORMAT_RF)
 	var has_util: bool = ClassDB.class_exists(&"Terrain3DUtil")
+	var splat_has_alpha: bool = false ## UPD-082: sem has_alpha() no Image do 4.8 — formato RGBA8/LA8 indica canal A valido
+	if s_src != null:
+		var sfmt: int = s_src.get_format()
+		splat_has_alpha = sfmt == Image.FORMAT_RGBA8 or sfmt == Image.FORMAT_LA8
 
 	for y: int in range(region_pixels):
 		for x: int in range(region_pixels):
@@ -53,14 +57,20 @@ func build_terrain() -> Node:
 
 			var ctrl_float: float = 0.0
 			if s_src != null and has_util:
+				# UPD-082 planta baixa: splat RGBA por classe de rua —
+				# G=asfalto novo(1), B=asfalto gasto(2), A=calcada(3); vence o canal dominante.
+				# Splat antigo RGB (sem alpha): A ignorado (has_alpha) e vale o dominante G/B.
 				var sp: Color = s_src.get_pixel(x, y)
-				var base_id: int = 0
 				var over_id: int = 1
-				var blend_val: int = clampi(int(round(sp.g * 255.0)), 0, 255)
-				if sp.b > sp.g and sp.b > 0.25:
+				var best: float = sp.g
+				if sp.b > best:
 					over_id = 2
-					blend_val = clampi(int(round(sp.b * 255.0)), 0, 255)
-				var bits: int = Terrain3DUtil.enc_base(base_id) | Terrain3DUtil.enc_overlay(over_id) | Terrain3DUtil.enc_blend(blend_val) | Terrain3DUtil.enc_auto(false)
+					best = sp.b
+				if splat_has_alpha and sp.a > best:
+					over_id = 3
+					best = sp.a
+				var blend_val: int = clampi(int(round(best * 255.0)), 0, 255)
+				var bits: int = Terrain3DUtil.enc_base(0) | Terrain3DUtil.enc_overlay(over_id) | Terrain3DUtil.enc_blend(blend_val) | Terrain3DUtil.enc_auto(false)
 				ctrl_float = Terrain3DUtil.as_float(bits)
 			rf_control.set_pixel(x, y, Color(ctrl_float, 0.0, 0.0, 1.0))
 
@@ -94,10 +104,13 @@ func _configure_assets(t3d: Node) -> void:
 		t3d.set(&"assets", _shared_assets)
 		return
 	var assets_obj: Object = ClassDB.instantiate(&"Terrain3DAssets") as Object
+	# UPD-082: slots por classe da planta — 0 Mata, 1 Asfalto Novo (avenida),
+	# 2 Asfalto Gasto (residencial/viela/beco), 3 Calcada de concreto.
 	var slots: Array[Array] = [
 		["Mata", "res://assets/textures/forest_mud_albedo.png", "res://assets/textures/forest_mud_normal.png", 0.14],
-		["Estrada", "res://assets/textures/cobble_road_albedo.png", "res://assets/textures/cobble_road_normal.png", 0.22],
-		["Rocha", "res://assets/textures/concrete_mold_albedo.png", "res://assets/textures/concrete_mold_normal.png", 0.18],
+		["AsfaltoNovo", "res://assets/textures/asphalt_new_albedo.png", "res://assets/textures/asphalt_new_normal.png", 0.25],
+		["AsfaltoGasto", "res://assets/textures/asphalt_worn_albedo.png", "res://assets/textures/asphalt_worn_normal.png", 0.25],
+		["Calcada", "res://assets/textures/sidewalk_albedo.png", "res://assets/textures/sidewalk_normal.png", 0.30],
 	]
 	var tex_list: Array = []
 	for idx: int in range(slots.size()):
