@@ -1,0 +1,12 @@
+{
+  "seed": 20261221,
+  "versao": 1,
+  "comentario": "Parametros editaveis da geracao da planta baixa (UPD-083). Ajustar aqui e rodar: python tools/gen_cityplan.py — o diff no Git mostra o impacto no level design.",
+  "quarteirao_max_m": {"COM": 70, "URB": 85, "HSP": 80, "SHP": 120, "ROD": 120, "BIB": 90},
+  "rua_interna_largura_m": {"COM": 9, "URB": 7, "HSP": 8, "SHP": 10, "ROD": 10, "BIB": 8},
+  "lote_frente_m": {"COM": [15, 25], "URB": [9, 16], "HSP": [12, 20], "SHP": [18, 30], "ROD": [18, 30], "BIB": [14, 22]},
+  "recuo_m": {"COM": 1.5, "URB": 2.5, "HSP": 3.0, "SHP": 4.0, "ROD": 4.0, "BIB": 4.0},
+  "uso_por_zona": {"COM": "comercial", "URB": "residencial", "HSP": "hospedagem", "SHP": "comercial", "ROD": "transporte", "BIB": "civico"},
+  "organico_perto_de": ["CEM", "CAS"],
+  "organico_jitter_m": 4.0
+}
