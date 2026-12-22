@@ -102,6 +102,20 @@ func _spawn_building_on_lot(parent: Node3D, lot_name: String) -> void:
 # servico sessao_lanhouse permanece no catalogo. Retorna quando houver interior de Lan House.
 
 
+func _manhole_lid(parent: Node3D, mat: Material) -> void:
+	# UPD-087: tampa rasa de ferro texturizada (o disco chapado de pedra lia como puck artificial)
+	var hole: MeshInstance3D = MeshInstance3D.new()
+	hole.name = "Boca"
+	var hm: CylinderMesh = CylinderMesh.new()
+	hm.top_radius = 0.45
+	hm.bottom_radius = 0.45
+	hm.height = 0.05
+	hole.mesh = hm
+	hole.position = Vector3(0.0, 0.03, 0.0)
+	hole.material_override = mat
+	parent.add_child(hole)
+
+
 func _build_city_osasco() -> void:
 	var root_b: Node3D = Node3D.new()
 	root_b.name = "CityBuildings"
@@ -529,21 +543,40 @@ func _add_trail_pois() -> void:
 	clock.material_override = metal
 	rel.add_child(clock)
 
-	# Bueiros de esgoto (descidas locais TR-05)
-	for bname: String in ["BueiroEsgoto_A", "BueiroEsgoto_B"]:
-		var bx: float = 6.0 if bname.ends_with("_A") else 10.0
-		var bz: float = 8.0 if bname.ends_with("_A") else 10.0
-		var bu: Node3D = _poi_marker(root_p, bname, "LOC_" + bname.to_upper(), bx, bz)
-		var hole: MeshInstance3D = MeshInstance3D.new()
-		hole.name = "Boca"
-		var hm: CylinderMesh = CylinderMesh.new()
-		hm.top_radius = 0.7
-		hm.bottom_radius = 0.7
-		hm.height = 0.15
-		hole.mesh = hm
-		hole.position = Vector3(0.0, 0.08, 0.0)
-		hole.material_override = dark_stone
-		bu.add_child(hole)
+	# Bueiros (UPD-087): tampa de ferro TEXTURIZADA, sempre CENTRALIZADA no eixo da pista —
+	# nunca na calcada. Descidas TR-05 (A/B) no eixo, fora da rede; rede metrica a cada passo_m no eixo.
+	var manhole_mat: StandardMaterial3D = StandardMaterial3D.new()
+	var manhole_tex: Texture2D = load("res://assets/textures/manhole_iron_albedo.png") as Texture2D
+	if manhole_tex != null:
+		manhole_mat.albedo_texture = manhole_tex
+	var manhole_nrm: Texture2D = load("res://assets/textures/manhole_iron_normal.png") as Texture2D
+	if manhole_nrm != null:
+		manhole_mat.normal_texture = manhole_nrm
+	manhole_mat.roughness = 0.55
+	manhole_mat.metallic = 0.75
+	var bue_cfg: Dictionary = cityplan.get("bueiros", {}) as Dictionary
+	var descidas: Dictionary = bue_cfg.get("descidas", {"BueiroEsgoto_A": [0.0, 8.0], "BueiroEsgoto_B": [0.0, -14.0]}) as Dictionary
+	for bname_v: Variant in descidas.keys():
+		var bname: String = String(bname_v)
+		var bp: Array = descidas[bname_v] as Array
+		var bu: Node3D = _poi_marker(root_p, bname, "LOC_" + bname.to_upper(), float(bp[0]), float(bp[1]))
+		_manhole_lid(bu, manhole_mat)
+	var passo_b: float = float(bue_cfg.get("passo_m", 30.0))
+	var desvio_b: float = float(bue_cfg.get("desvio_pista_m", 0.0)) ## UPD-087 errata: centralizado no eixo da pista (desvio 0)
+	var gz_b: float = float(bue_cfg.get("z_de", -60.0))
+	var gi_b: int = 0
+	while gz_b <= float(bue_cfg.get("z_ate", 60.0)) + 0.01:
+		var gx_b: float = desvio_b if gi_b % 2 == 0 else -desvio_b
+		var clash: bool = false
+		for dk_v: Variant in descidas.keys():
+			var dp: Array = descidas[dk_v] as Array
+			if absf(float(dp[0]) - gx_b) < 7.0 and absf(float(dp[1]) - gz_b) < 7.0:
+				clash = true
+		if not clash:
+			var net: Node3D = _poi_marker(root_p, "BueiroRede_%d" % gi_b, "LOC_BUEIRO_REDE", gx_b, gz_b)
+			_manhole_lid(net, manhole_mat)
+		gi_b += 1
+		gz_b += passo_b
 
 	# NPCs dos POIs (Bibliotecaria + 2 idosos da fofoca) — modelo placeholder por papel
 	_add_poi_npc(root_p, "NPC_Bibliotecaria", "bibliotecaria_chefe", "Bibliotecária-Chefe",

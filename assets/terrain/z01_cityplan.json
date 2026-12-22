@@ -103,6 +103,14 @@
       "colisao": [7.4, 4.2, 7.6]
     }
   },
+  "bueiros": {
+    "comentario": "UPD-087: tampas CENTRALIZADAS no eixo da pista (nunca na calcada), rede regular a cada passo_m sobre o eixo (desvio_pista_m=0); descidas TR-05 tambem no eixo, fora da rede. Mesma metrica no bake das celulas da cidade.",
+    "passo_m": 30.0,
+    "desvio_pista_m": 0.0,
+    "z_de": -60.0,
+    "z_ate": 60.0,
+    "descidas": {"BueiroEsgoto_A": [0.0, 8.0], "BueiroEsgoto_B": [0.0, -14.0]}
+  },
   "lamps": {
     "rua": "AVENIDA_CENTRAL",
     "passo_m": 12.0,
