@@ -1,0 +1,120 @@
+{
+  "building_id": "casa_br_terrea",
+  "title": "Casa brasileira terrea — sala, cozinha, 2 quartos, banheiro e varanda",
+  "source_planta": "C:\\DEV\\GITHUB\\UUH-TAPERA\\data\\buildings\\casa_br_terrea.planta.json",
+  "glb": "res://assets/models/kits/goblin/casa_br_terrea.glb",
+  "seed": 42,
+  "bounds_m": {
+    "x": [
+      -4.5,
+      4.5
+    ],
+    "z": [
+      -3.5,
+      3.5
+    ],
+    "y": [
+      0.0,
+      4.5
+    ]
+  },
+  "floors": [
+    {
+      "level": 0,
+      "name": "Terreo",
+      "elevation_y": 0.0,
+      "ceiling_height": 2.8,
+      "rooms": [
+        "quarto1",
+        "quarto2",
+        "corredor",
+        "banheiro",
+        "corredor2",
+        "sala",
+        "cozinha",
+        "lavanderia",
+        "varanda"
+      ]
+    }
+  ],
+  "roof": {
+    "type": "duas_aguas",
+    "material": "barro",
+    "end_wall_material": "brick",
+    "height": 1.7,
+    "parapet_height": 0.0
+  },
+  "sockets": [
+    {
+      "id": "entrance_main",
+      "type": "door_link",
+      "floor_level": 0,
+      "x": 0.0,
+      "z": 3.5
+    },
+    {
+      "id": "room_0_quarto1",
+      "type": "trigger",
+      "x": -2.35,
+      "z": -2.0,
+      "label": "Quarto 1"
+    },
+    {
+      "id": "room_0_quarto2",
+      "type": "trigger",
+      "x": 1.25,
+      "z": -2.4,
+      "label": "Quarto 2"
+    },
+    {
+      "id": "room_0_corredor",
+      "type": "trigger",
+      "x": 1.25,
+      "z": -0.7,
+      "label": "Corredor"
+    },
+    {
+      "id": "room_0_banheiro",
+      "type": "trigger",
+      "x": 3.6,
+      "z": -2.35,
+      "label": "Banheiro"
+    },
+    {
+      "id": "room_0_corredor2",
+      "type": "trigger",
+      "x": 3.6,
+      "z": -0.55,
+      "label": "Area de distribuicao"
+    },
+    {
+      "id": "room_0_sala",
+      "type": "trigger",
+      "x": -2.35,
+      "z": 0.75,
+      "label": "Sala"
+    },
+    {
+      "id": "room_0_cozinha",
+      "type": "trigger",
+      "x": 1.25,
+      "z": 0.95,
+      "label": "Cozinha"
+    },
+    {
+      "id": "room_0_lavanderia",
+      "type": "trigger",
+      "x": 3.6,
+      "z": 1.05,
+      "label": "Lavanderia"
+    },
+    {
+      "id": "room_0_varanda",
+      "type": "trigger",
+      "x": 0.0,
+      "z": 2.75,
+      "label": "Varanda"
+    }
+  ],
+  "warnings": []
+}

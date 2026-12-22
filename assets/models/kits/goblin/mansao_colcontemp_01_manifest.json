@@ -1,0 +1,427 @@
+{
+  "building_id": "mansao_colcontemp_01",
+  "title": "Casarão Híbrido Paulista Colonial-Contemporâneo (teste GoblinConstructor)",
+  "source_planta": "C:\\DEV\\GITHUB\\UUH-TAPERA\\data\\buildings\\mansao_colcontemp_01.planta.json",
+  "glb": "res://assets/models/kits/goblin/mansao_colcontemp_01.glb",
+  "seed": 1200,
+  "bounds_m": {
+    "x": [
+      -12.2,
+      12.2
+    ],
+    "z": [
+      -14.0,
+      14.0
+    ],
+    "y": [
+      -3.0,
+      9.0
+    ]
+  },
+  "floors": [
+    {
+      "level": -1,
+      "name": "Subsolo — garagem, adega e servico",
+      "elevation_y": -3.0,
+      "ceiling_height": 3.0,
+      "rooms": [
+        "garagem",
+        "hall_b",
+        "adega",
+        "suite_servico",
+        "maquinas"
+      ]
+    },
+    {
+      "level": 0,
+      "name": "Térreo — colonial + contemporâneo + jardins",
+      "elevation_y": 0.0,
+      "ceiling_height": 3.6,
+      "rooms": [
+        "varanda",
+        "foyer",
+        "biblioteca",
+        "hall_escada",
+        "living",
+        "cozinha",
+        "lavabo",
+        "escada_servico",
+        "transicao",
+        "corredor_leste",
+        "espelho_oeste",
+        "deck_oeste_sul",
+        "deck_sul",
+        "piscina",
+        "borda_oeste",
+        "borda_leste",
+        "deck_norte",
+        "jardim_oeste",
+        "quadra",
+        "jardim_frente_oeste",
+        "caminho",
+        "jardim_frente_leste"
+      ]
+    },
+    {
+      "level": 1,
+      "name": "Pavimento superior",
+      "elevation_y": 3.6,
+      "ceiling_height": 3.2,
+      "rooms": [
+        "suite_master",
+        "galeria",
+        "ponte",
+        "suite_oeste",
+        "tv_room",
+        "hall_l1",
+        "escritorio",
+        "suite_leste",
+        "quarto3",
+        "varanda_sup"
+      ]
+    }
+  ],
+  "roof": {
+    "type": "hibrido",
+    "material": "barro",
+    "end_wall_material": "brick",
+    "height": 2.2,
+    "parapet_height": 0.45
+  },
+  "external_instances": [
+    {
+      "type": "car",
+      "glb": "res://assets/models/kits/reodesuxz_vehicles/car_sedan.glb",
+      "floor_level": -1,
+      "x": -8.0,
+      "y": -3.0,
+      "z": 1.0,
+      "rot_y": 1.57,
+      "scale": 1.0
+    },
+    {
+      "type": "car",
+      "glb": "res://assets/models/kits/reodesuxz_vehicles/car_sedan.glb",
+      "floor_level": -1,
+      "x": -8.0,
+      "y": -3.0,
+      "z": 5.5,
+      "rot_y": 1.57,
+      "scale": 1.0
+    },
+    {
+      "type": "motorcycle",
+      "glb": "res://assets/models/kits/reodesuxz_vehicles/motorbike.glb",
+      "floor_level": -1,
+      "x": -3.0,
+      "y": -3.0,
+      "z": 8.0,
+      "rot_y": 1.57,
+      "scale": 1.0
+    }
+  ],
+  "sockets": [
+    {
+      "id": "room_-1_garagem",
+      "type": "trigger",
+      "x": -5.0,
+      "z": 3.0,
+      "label": "Garagem 4-5 carros"
+    },
+    {
+      "id": "room_-1_hall_b",
+      "type": "trigger",
+      "x": 3.0,
+      "z": 3.0,
+      "label": "Hall de distribuição"
+    },
+    {
+      "id": "room_-1_adega",
+      "type": "trigger",
+      "x": 8.0,
+      "z": -1.0,
+      "label": "Adega / depósito NW"
+    },
+    {
+      "id": "room_-1_suite_servico",
+      "type": "trigger",
+      "x": 8.0,
+      "z": 4.0,
+      "label": "Suíte de serviço"
+    },
+    {
+      "id": "room_-1_maquinas",
+      "type": "trigger",
+      "x": 8.0,
+      "z": 8.0,
+      "label": "Casa de máquinas"
+    },
+    {
+      "id": "entrance_main",
+      "type": "door_link",
+      "floor_level": 0,
+      "x": 0.0,
+      "z": 8.0
+    },
+    {
+      "id": "room_0_varanda",
+      "type": "trigger",
+      "x": 0.0,
+      "z": 9.0,
+      "label": "Alpendre frontal"
+    },
+    {
+      "id": "room_0_foyer",
+      "type": "trigger",
+      "x": -7.5,
+      "z": 6.0,
+      "label": "Foyer colonial"
+    },
+    {
+      "id": "room_0_biblioteca",
+      "type": "trigger",
+      "x": -1.5,
+      "z": 6.0,
+      "label": "Biblioteca/Escritório"
+    },
+    {
+      "id": "room_0_hall_escada",
+      "type": "trigger",
+      "x": 3.0,
+      "z": 2.0,
+      "label": "Hall + escada E1"
+    },
+    {
+      "id": "room_0_living",
+      "type": "trigger",
+      "x": -5.0,
+      "z": 0.0,
+      "label": "Sala contemporânea (pé-direito duplo)"
+    },
+    {
+      "id": "room_0_cozinha",
+      "type": "trigger",
+      "x": 8.0,
+      "z": -2.0,
+      "label": "Cozinha integrada"
+    },
+    {
+      "id": "room_0_lavabo",
+      "type": "trigger",
+      "x": 6.5,
+      "z": 1.0,
+      "label": "Lavabo"
+    },
+    {
+      "id": "room_0_escada_servico",
+      "type": "trigger",
+      "x": 9.5,
+      "z": 2.0,
+      "label": "Escada de serviço E2"
+    },
+    {
+      "id": "room_0_transicao",
+      "type": "trigger",
+      "x": 8.0,
+      "z": 6.0,
+      "label": "Transição colonial-contemporânea"
+    },
+    {
+      "id": "room_0_corredor_leste",
+      "type": "trigger",
+      "x": 11.6,
+      "z": 3.0,
+      "label": "Corredor de serviço leste"
+    },
+    {
+      "id": "room_0_espelho_oeste",
+      "type": "trigger",
+      "x": -11.6,
+      "z": 3.0,
+      "label": "Canal de basalto oeste"
+    },
+    {
+      "id": "room_0_deck_oeste_sul",
+      "type": "trigger",
+      "x": -8.0,
+      "z": -8.0,
+      "label": "Deck oeste-sul"
+    },
+    {
+      "id": "room_0_deck_sul",
+      "type": "trigger",
+      "x": 0.0,
+      "z": -5.5,
+      "label": "Deck da piscina"
+    },
+    {
+      "id": "room_0_piscina",
+      "type": "trigger",
+      "x": 0.0,
+      "z": -9.5,
+      "label": "Piscina"
+    },
+    {
+      "id": "room_0_borda_oeste",
+      "type": "trigger",
+      "x": -6.6,
+      "z": -9.5,
+      "label": "Borda de basalto (oeste)"
+    },
+    {
+      "id": "room_0_borda_leste",
+      "type": "trigger",
+      "x": 6.6,
+      "z": -9.5,
+      "label": "Borda de basalto (leste)"
+    },
+    {
+      "id": "room_0_deck_norte",
+      "type": "trigger",
+      "x": -0.4,
+      "z": -13.0,
+      "label": "Deck norte"
+    },
+    {
+      "id": "room_0_jardim_oeste",
+      "type": "trigger",
+      "x": -10.5,
+      "z": -9.0,
+      "label": "Jardim oeste"
+    },
+    {
+      "id": "room_0_quadra",
+      "type": "trigger",
+      "x": 9.6,
+      "z": -9.5,
+      "label": "Quadra poliesportiva"
+    },
+    {
+      "id": "room_0_jardim_frente_oeste",
+      "type": "trigger",
+      "x": -6.85,
+      "z": 12.0,
+      "label": "Jardim frontal (oeste)"
+    },
+    {
+      "id": "room_0_caminho",
+      "type": "trigger",
+      "x": 0.0,
+      "z": 12.0,
+      "label": "Caminho de São Tomé"
+    },
+    {
+      "id": "room_0_jardim_frente_leste",
+      "type": "trigger",
+      "x": 6.85,
+      "z": 12.0,
+      "label": "Jardim frontal (leste)"
+    },
+    {
+      "id": "room_1_suite_master",
+      "type": "trigger",
+      "x": -5.0,
+      "z": -2.5,
+      "label": "Suíte master (norte)"
+    },
+    {
+      "id": "room_1_galeria",
+      "type": "trigger",
+      "x": -5.0,
+      "z": 0.5,
+      "label": "Galeria mezanino sobre a sala"
+    },
+    {
+      "id": "room_1_ponte",
+      "type": "trigger",
+      "x": -4.5,
+      "z": 3.0,
+      "label": "Ponte sobre a sala"
+    },
+    {
+      "id": "room_1_suite_oeste",
+      "type": "trigger",
+      "x": -7.5,
+      "z": 6.0,
+      "label": "Suíte oeste"
+    },
+    {
+      "id": "room_1_tv_room",
+      "type": "trigger",
+      "x": -1.5,
+      "z": 6.0,
+      "label": "Sala de TV"
+    },
+    {
+      "id": "room_1_hall_l1",
+      "type": "trigger",
+      "x": 3.0,
+      "z": 2.0,
+      "label": "Hall + escada E1"
+    },
+    {
+      "id": "room_1_escritorio",
+      "type": "trigger",
+      "x": 8.0,
+      "z": -2.0,
+      "label": "Escritório"
+    },
+    {
+      "id": "room_1_suite_leste",
+      "type": "trigger",
+      "x": 8.0,
+      "z": 2.0,
+      "label": "Suíte leste"
+    },
+    {
+      "id": "room_1_quarto3",
+      "type": "trigger",
+      "x": 8.0,
+      "z": 6.0,
+      "label": "Quarto 3"
+    },
+    {
+      "id": "room_1_varanda_sup",
+      "type": "trigger",
+      "x": 0.0,
+      "z": 9.0,
+      "label": "Terraço sobre o alpendre"
+    },
+    {
+      "id": "stair_e1_b",
+      "type": "door_link",
+      "from_level": -1,
+      "to_level": 0,
+      "x": 3.7,
+      "z": 2.0
+    },
+    {
+      "id": "stair_e1_up",
+      "type": "door_link",
+      "from_level": 0,
+      "to_level": 1,
+      "x": 3.7,
+      "z": 2.0
+    },
+    {
+      "id": "stair_e2_b",
+      "type": "door_link",
+      "from_level": -1,
+      "to_level": 0,
+      "x": 8.0,
+      "z": 8.0
+    },
+    {
+      "id": "stair_e2_up",
+      "type": "door_link",
+      "from_level": 0,
+      "to_level": 1,
+      "x": 9.5,
+      "z": 2.0
+    }
+  ],
+  "warnings": [
+    "nivel 1 parede f_norte: screen mansao_brise sobrepoe abertura window",
+    "nivel 1 parede f_norte: screen mansao_brise sobrepoe abertura window"
+  ]
+}

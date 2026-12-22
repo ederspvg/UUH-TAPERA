@@ -1,0 +1,595 @@
+{
+  "schema_version": 1,
+  "building_id": "sobrado_tijolo_01",
+  "title": "Urbex Underground Hunters: Nas Ruínas de Tapera",
+  "seed": 4048,
+  "features": [
+    "caixa_dagua",
+    "antena",
+    "toldo_porta",
+    "ac_externo",
+    "grades_janelas"
+  ],
+  "roof": {
+    "type": "laje",
+    "material": "concreto",
+    "end_wall_material": "brick",
+    "height": 0.3,
+    "parapet_height": 1.2
+  },
+  "stairs": [
+    {
+      "id": "stair_ground_to_upper",
+      "from_level": 0,
+      "to_level": 1,
+      "x": -3.5,
+      "z": 1.0,
+      "width": 1.2,
+      "length": 3.0,
+      "dir": "north"
+    }
+  ],
+  "floors": [
+    {
+      "level": 0,
+      "name": "Terreo",
+      "ceiling_height": 2.8,
+      "rooms": [
+        {
+          "id": "r_sala_cozinha",
+          "label": "Sala e Cozinha Americana",
+          "type": "sala",
+          "rect": {
+            "x": -4.0,
+            "z": 0.0,
+            "w": 5.0,
+            "d": 6.0
+          },
+          "floor_material": "tile"
+        },
+        {
+          "id": "r_banheiro_terreo",
+          "label": "Banheiro Social",
+          "type": "banheiro",
+          "rect": {
+            "x": 1.0,
+            "z": 0.0,
+            "w": 2.0,
+            "d": 2.5
+          },
+          "floor_material": "tile"
+        },
+        {
+          "id": "r_lavanderia",
+          "label": "Lavanderia",
+          "type": "lavanderia",
+          "rect": {
+            "x": 1.0,
+            "z": 2.5,
+            "w": 3.0,
+            "d": 3.5
+          },
+          "floor_material": "concrete"
+        },
+        {
+          "id": "r_garagem",
+          "label": "Garagem Recuada",
+          "type": "estacionamento",
+          "rect": {
+            "x": -4.0,
+            "z": 6.0,
+            "w": 8.0,
+            "d": 4.0
+          },
+          "floor_material": "wet_asphalt"
+        }
+      ],
+      "walls": [
+        {
+          "id": "w_g_front",
+          "x1": -4.0,
+          "z1": 10.0,
+          "x2": 4.0,
+          "z2": 10.0,
+          "thickness": 0.2,
+          "material": "brick",
+          "openings": [
+            {
+              "type": "gate",
+              "offset_m": 4.0,
+              "width": 3.0,
+              "height": 2.4,
+              "sill": 0.0,
+              "main": true,
+              "style": "metal"
+            }
+          ],
+          "height": 2.8
+        },
+        {
+          "id": "w_g_left",
+          "x1": -4.0,
+          "z1": 0.0,
+          "x2": -4.0,
+          "z2": 10.0,
+          "thickness": 0.2,
+          "material": "brick",
+          "openings": [
+            {
+              "type": "window",
+              "offset_m": 3.0,
+              "width": 1.5,
+              "height": 1.2,
+              "sill": 0.9,
+              "style": "grades"
+            }
+          ],
+          "height": 2.8
+        },
+        {
+          "id": "w_g_right",
+          "x1": 4.0,
+          "z1": 0.0,
+          "x2": 4.0,
+          "z2": 10.0,
+          "thickness": 0.2,
+          "material": "brick",
+          "openings": [
+            {
+              "type": "window",
+              "offset_m": 7.5,
+              "width": 1.0,
+              "height": 1.0,
+              "sill": 1.0,
+              "style": "grades"
+            }
+          ],
+          "height": 2.8
+        },
+        {
+          "id": "w_g_back",
+          "x1": -4.0,
+          "z1": 0.0,
+          "x2": 4.0,
+          "z2": 0.0,
+          "thickness": 0.2,
+          "material": "brick",
+          "openings": [
+            {
+              "type": "door",
+              "offset_m": 2.5,
+              "width": 0.9,
+              "height": 2.1,
+              "sill": 0.0,
+              "style": "wood"
+            }
+          ],
+          "height": 2.8
+        },
+        {
+          "id": "w_g_div1",
+          "x1": 1.0,
+          "z1": 0.0,
+          "x2": 1.0,
+          "z2": 6.0,
+          "thickness": 0.15,
+          "material": "brick",
+          "openings": [
+            {
+              "type": "door",
+              "offset_m": 1.2,
+              "width": 0.8,
+              "height": 2.1,
+              "sill": 0.0,
+              "style": "wood"
+            }
+          ],
+          "height": 2.8
+        },
+        {
+          "id": "w_g_div2",
+          "x1": 1.0,
+          "z1": 2.5,
+          "x2": 4.0,
+          "z2": 2.5,
+          "thickness": 0.15,
+          "material": "brick",
+          "openings": [
+            {
+              "type": "door",
+              "offset_m": 1.5,
+              "width": 0.8,
+              "height": 2.1,
+              "sill": 0.0,
+              "style": "wood"
+            }
+          ],
+          "height": 2.8
+        }
+      ],
+      "assets": [
+        {
+          "type": "motorcycle",
+          "room": "r_garagem",
+          "x": 0.0,
+          "z": 8.0,
+          "rot_y": 0.0,
+          "scale": 1.0
+        },
+        {
+          "type": "sofa",
+          "room": "r_sala_cozinha",
+          "x": -2.5,
+          "z": 1.5,
+          "rot_y": 90.0,
+          "scale": 1.0
+        },
+        {
+          "type": "tv",
+          "room": "r_sala_cozinha",
+          "x": -3.8,
+          "z": 4.0,
+          "rot_y": 270.0,
+          "scale": 1.0
+        },
+        {
+          "type": "stove",
+          "room": "r_sala_cozinha",
+          "x": -2.0,
+          "z": 0.3,
+          "rot_y": 0.0,
+          "scale": 1.0
+        },
+        {
+          "type": "sink",
+          "room": "r_sala_cozinha",
+          "x": -0.5,
+          "z": 0.3,
+          "rot_y": 0.0,
+          "scale": 1.0
+        },
+        {
+          "type": "sink",
+          "room": "r_banheiro_terreo",
+          "x": 1.5,
+          "z": 0.3,
+          "rot_y": 0.0,
+          "scale": 1.0
+        },
+        {
+          "type": "counter",
+          "room": "r_lavanderia",
+          "x": 2.5,
+          "z": 5.5,
+          "rot_y": 180.0,
+          "scale": 1.0
+        },
+        {
+          "type": "lamp_post",
+          "room": "r_garagem",
+          "x": 3.5,
+          "z": 9.5,
+          "rot_y": 0.0,
+          "scale": 1.0
+        }
+      ],
+      "elevation_y": 0.0
+    },
+    {
+      "level": 1,
+      "name": "Andar Superior",
+      "ceiling_height": 2.8,
+      "rooms": [
+        {
+          "id": "r_quarto_1",
+          "label": "Quarto Principal com Suite",
+          "type": "quarto",
+          "rect": {
+            "x": -4.0,
+            "z": 0.0,
+            "w": 4.0,
+            "d": 4.5
+          },
+          "floor_material": "wood"
+        },
+        {
+          "id": "r_suite",
+          "label": "Suite",
+          "type": "banheiro",
+          "rect": {
+            "x": -4.0,
+            "z": 4.5,
+            "w": 2.0,
+            "d": 2.5
+          },
+          "floor_material": "tile"
+        },
+        {
+          "id": "r_quarto_2",
+          "label": "Quarto 2",
+          "type": "quarto",
+          "rect": {
+            "x": 0.0,
+            "z": 0.0,
+            "w": 4.0,
+            "d": 4.5
+          },
+          "floor_material": "wood"
+        },
+        {
+          "id": "r_banheiro_superior",
+          "label": "Banheiro Social Superior",
+          "type": "banheiro",
+          "rect": {
+            "x": 0.0,
+            "z": 4.5,
+            "w": 2.0,
+            "d": 2.5
+          },
+          "floor_material": "tile"
+        },
+        {
+          "id": "r_varanda",
+          "label": "Varanda Frontal",
+          "type": "varanda",
+          "rect": {
+            "x": -4.0,
+            "z": 7.0,
+            "w": 8.0,
+            "d": 2.2
+          },
+          "floor_material": "concrete"
+        }
+      ],
+      "walls": [
+        {
+          "id": "w_u_front",
+          "x1": -4.0,
+          "z1": 9.2,
+          "x2": 4.0,
+          "z2": 9.2,
+          "thickness": 0.2,
+          "material": "brick",
+          "openings": [
+            {
+              "type": "window",
+              "offset_m": 2.0,
+              "width": 1.2,
+              "height": 1.2,
+              "sill": 0.8,
+              "style": "standard"
+            },
+            {
+              "type": "window",
+              "offset_m": 6.0,
+              "width": 1.2,
+              "height": 1.2,
+              "sill": 0.8,
+              "style": "standard"
+            }
+          ],
+          "height": 2.8
+        },
+        {
+          "id": "w_u_left",
+          "x1": -4.0,
+          "z1": 0.0,
+          "x2": -4.0,
+          "z2": 9.2,
+          "thickness": 0.2,
+          "material": "brick",
+          "openings": [
+            {
+              "type": "window",
+              "offset_m": 2.0,
+              "width": 1.0,
+              "height": 1.2,
+              "sill": 0.9,
+              "style": "standard"
+            }
+          ],
+          "height": 2.8
+        },
+        {
+          "id": "w_u_right",
+          "x1": 4.0,
+          "z1": 0.0,
+          "x2": 4.0,
+          "z2": 9.2,
+          "thickness": 0.2,
+          "material": "brick",
+          "openings": [
+            {
+              "type": "window",
+              "offset_m": 2.0,
+              "width": 1.0,
+              "height": 1.2,
+              "sill": 0.9,
+              "style": "standard"
+            }
+          ],
+          "height": 2.8
+        },
+        {
+          "id": "w_u_back",
+          "x1": -4.0,
+          "z1": 0.0,
+          "x2": 4.0,
+          "z2": 0.0,
+          "thickness": 0.2,
+          "material": "brick",
+          "openings": [],
+          "height": 2.8
+        },
+        {
+          "id": "w_u_div1",
+          "x1": 0.0,
+          "z1": 0.0,
+          "x2": 0.0,
+          "z2": 7.0,
+          "thickness": 0.15,
+          "material": "plaster",
+          "openings": [
+            {
+              "type": "door",
+              "offset_m": 2.0,
+              "width": 0.8,
+              "height": 2.1,
+              "sill": 0.0,
+              "style": "wood"
+            }
+          ],
+          "height": 2.8
+        },
+        {
+          "id": "w_u_div2",
+          "x1": -4.0,
+          "z1": 4.5,
+          "x2": 2.0,
+          "z2": 4.5,
+          "thickness": 0.15,
+          "material": "plaster",
+          "openings": [
+            {
+              "type": "door",
+              "offset_m": 1.0,
+              "width": 0.8,
+              "height": 2.1,
+              "sill": 0.0,
+              "style": "wood"
+            },
+            {
+              "type": "door",
+              "offset_m": 4.5,
+              "width": 0.8,
+              "height": 2.1,
+              "sill": 0.0,
+              "style": "wood"
+            }
+          ],
+          "height": 2.8
+        },
+        {
+          "id": "w_u_div3",
+          "x1": -2.0,
+          "z1": 4.5,
+          "x2": -2.0,
+          "z2": 7.0,
+          "thickness": 0.15,
+          "material": "plaster",
+          "openings": [
+            {
+              "type": "door",
+              "offset_m": 1.2,
+              "width": 0.8,
+              "height": 2.1,
+              "sill": 0.0,
+              "style": "wood"
+            }
+          ],
+          "height": 2.8
+        },
+        {
+          "id": "w_u_div4",
+          "x1": 0.0,
+          "z1": 4.5,
+          "x2": 0.0,
+          "z2": 7.0,
+          "thickness": 0.15,
+          "material": "plaster",
+          "openings": [
+            {
+              "type": "door",
+              "offset_m": 1.2,
+              "width": 0.8,
+              "height": 2.1,
+              "sill": 0.0,
+              "style": "wood"
+            }
+          ],
+          "height": 2.8
+        },
+        {
+          "id": "w_u_varanda_access",
+          "x1": -4.0,
+          "z1": 7.0,
+          "x2": 4.0,
+          "z2": 7.0,
+          "thickness": 0.2,
+          "material": "brick",
+          "openings": [
+            {
+              "type": "door",
+              "offset_m": 2.0,
+              "width": 0.9,
+              "height": 2.1,
+              "sill": 0.0,
+              "style": "wood"
+            },
+            {
+              "type": "door",
+              "offset_m": 6.0,
+              "width": 0.9,
+              "height": 2.1,
+              "sill": 0.0,
+              "style": "wood"
+            }
+          ],
+          "height": 2.8
+        }
+      ],
+      "assets": [
+        {
+          "type": "bed",
+          "room": "r_quarto_1",
+          "x": -2.5,
+          "z": 2.0,
+          "rot_y": 0.0,
+          "scale": 1.0
+        },
+        {
+          "type": "wardrobe",
+          "room": "r_quarto_1",
+          "x": -3.5,
+          "z": 0.5,
+          "rot_y": 90.0,
+          "scale": 1.0
+        },
+        {
+          "type": "bed",
+          "room": "r_quarto_2",
+          "x": 2.0,
+          "z": 2.0,
+          "rot_y": 0.0,
+          "scale": 1.0
+        },
+        {
+          "type": "sink",
+          "room": "r_suite",
+          "x": -3.5,
+          "z": 6.5,
+          "rot_y": 0.0,
+          "scale": 1.0
+        },
+        {
+          "type": "sink",
+          "room": "r_banheiro_superior",
+          "x": 0.5,
+          "z": 6.5,
+          "rot_y": 0.0,
+          "scale": 1.0
+        },
+        {
+          "type": "water_tank",
+          "room": "r_varanda",
+          "x": 3.0,
+          "z": 8.5,
+          "rot_y": 0.0,
+          "scale": 1.0
+        }
+      ],
+      "elevation_y": 2.8
+    }
+  ],
+  "entrance_room_id": "r_sala_cozinha"
+}

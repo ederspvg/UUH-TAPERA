@@ -106,11 +106,13 @@ func _configure_assets(t3d: Node) -> void:
 	var assets_obj: Object = ClassDB.instantiate(&"Terrain3DAssets") as Object
 	# UPD-082: slots por classe da planta — 0 Mata, 1 Asfalto Novo (avenida),
 	# 2 Asfalto Gasto (residencial/viela/beco), 3 Calcada de concreto.
+	# UPD-090: slots 2/3 adotam as texturas do Mestre processadas no [UPD-089]
+	# (asphalt_cracked / sidewalk_slab; uv_scale mantido — laje ~0,8 m na calcada).
 	var slots: Array[Array] = [
 		["Mata", "res://assets/textures/forest_mud_albedo.png", "res://assets/textures/forest_mud_normal.png", 0.14],
 		["AsfaltoNovo", "res://assets/textures/asphalt_new_albedo.png", "res://assets/textures/asphalt_new_normal.png", 0.25],
-		["AsfaltoGasto", "res://assets/textures/asphalt_worn_albedo.png", "res://assets/textures/asphalt_worn_normal.png", 0.25],
-		["Calcada", "res://assets/textures/sidewalk_albedo.png", "res://assets/textures/sidewalk_normal.png", 0.30],
+		["AsfaltoGasto", "res://assets/textures/asphalt_cracked_albedo.png", "res://assets/textures/asphalt_cracked_normal.png", 0.25],
+		["Calcada", "res://assets/textures/sidewalk_slab_albedo.png", "res://assets/textures/sidewalk_slab_normal.png", 0.30],
 	]
 	var tex_list: Array = []
 	for idx: int in range(slots.size()):

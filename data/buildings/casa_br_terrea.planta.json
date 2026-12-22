@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "building_id": "casa_br_terrea",
+  "title": "Casa brasileira terrea — sala, cozinha, 2 quartos, banheiro e varanda",
+  "seed": 42,
+  "entrance_room_id": "varanda",
+  "features": ["toldo_porta", "ac_externo", "antena"],
+  "roof": {"type": "duas_aguas", "material": "barro", "end_wall_material": "brick", "height": 1.7, "parapet_height": 0.0},
+  "stairs": [],
+  "floors": [
+    {
+      "level": 0,
+      "name": "Terreo",
+      "ceiling_height": 2.8,
+      "rooms": [
+        {"id": "quarto1", "label": "Quarto 1", "type": "quarto", "rect": {"x": -4.5, "z": -3.5, "w": 4.3, "d": 3.0}, "floor_material": "concrete"},
+        {"id": "quarto2", "label": "Quarto 2", "type": "quarto", "rect": {"x": -0.2, "z": -3.5, "w": 2.9, "d": 2.2}, "floor_material": "concrete"},
+        {"id": "corredor", "label": "Corredor", "type": "corredor", "rect": {"x": -0.2, "z": -1.3, "w": 2.9, "d": 1.2}, "floor_material": "concrete"},
+        {"id": "banheiro", "label": "Banheiro", "type": "banheiro", "rect": {"x": 2.7, "z": -3.5, "w": 1.8, "d": 2.3}, "floor_material": "tile"},
+        {"id": "corredor2", "label": "Area de distribuicao", "type": "corredor", "rect": {"x": 2.7, "z": -1.2, "w": 1.8, "d": 1.3}, "floor_material": "concrete"},
+        {"id": "sala", "label": "Sala", "type": "sala", "rect": {"x": -4.5, "z": -0.5, "w": 4.3, "d": 2.5}, "floor_material": "concrete"},
+        {"id": "cozinha", "label": "Cozinha", "type": "cozinha", "rect": {"x": -0.2, "z": -0.1, "w": 2.9, "d": 2.1}, "floor_material": "tile"},
+        {"id": "lavanderia", "label": "Lavanderia", "type": "servico", "rect": {"x": 2.7, "z": 0.1, "w": 1.8, "d": 1.9}, "floor_material": "concrete"},
+        {"id": "varanda", "label": "Varanda", "type": "varanda", "rect": {"x": -4.5, "z": 2.0, "w": 9.0, "d": 1.5}, "floor_material": "concrete"}
+      ],
+      "walls": [
+        {"id": "w_norte_1", "label": "Fachada norte (quarto1)", "x1": -4.5, "z1": -3.5, "x2": -0.2, "z2": -3.5, "thickness": 0.25, "material": "brick", "openings": [{"type": "window", "offset_m": 2.1, "width": 1.4, "height": 1.2, "sill": 1.0, "style": "glass_dark"}]},
+        {"id": "w_norte_2", "label": "Fachada norte (quarto2/banheiro)", "x1": -0.2, "z1": -3.5, "x2": 4.5, "z2": -3.5, "thickness": 0.25, "material": "brick", "openings": [{"type": "window", "offset_m": 1.4, "width": 1.2, "height": 1.1, "sill": 1.05, "style": "glass_dark"}, {"type": "window", "offset_m": 3.8, "width": 0.7, "height": 0.8, "sill": 1.4, "style": "glass_dark"}]},
+        {"id": "w_sul", "label": "Fachada sul (varanda)", "x1": -4.5, "z1": 3.5, "x2": 4.5, "z2": 3.5, "thickness": 0.25, "material": "brick", "openings": [{"type": "door", "offset_m": 4.5, "width": 1.1, "height": 2.2, "sill": 0.0, "style": "wood", "main": true}, {"type": "window", "offset_m": 2.0, "width": 1.5, "height": 1.3, "sill": 0.9, "style": "glass_dark"}, {"type": "window", "offset_m": 7.0, "width": 1.5, "height": 1.3, "sill": 0.9, "style": "glass_dark"}]},
+        {"id": "w_oeste", "label": "Lateral oeste", "x1": -4.5, "z1": -3.5, "x2": -4.5, "z2": 3.5, "thickness": 0.25, "material": "brick", "openings": [{"type": "window", "offset_m": 1.6, "width": 1.2, "height": 1.2, "sill": 1.0, "style": "glass_dark"}, {"type": "window", "offset_m": 4.8, "width": 1.4, "height": 1.3, "sill": 0.9, "style": "glass_dark"}]},
+        {"id": "w_leste", "label": "Lateral leste", "x1": 4.5, "z1": -3.5, "x2": 4.5, "z2": 3.5, "thickness": 0.25, "material": "brick", "openings": [{"type": "window", "offset_m": 1.4, "width": 0.7, "height": 0.8, "sill": 1.4, "style": "glass_dark"}, {"type": "window", "offset_m": 5.2, "width": 1.0, "height": 1.1, "sill": 1.0, "style": "glass_dark"}]},
+        {"id": "w_q1_sala", "label": "Quarto1/Sala", "x1": -4.5, "z1": -0.5, "x2": -0.2, "z2": -0.5, "thickness": 0.2, "material": "plaster", "openings": [{"type": "door", "offset_m": 3.65, "width": 0.9, "height": 2.1, "sill": 0.0, "style": "wood"}]},
+        {"id": "w_q2_corredor", "label": "Quarto2/Corredor", "x1": -0.2, "z1": -1.3, "x2": 2.7, "z2": -1.3, "thickness": 0.2, "material": "plaster", "openings": [{"type": "door", "offset_m": 1.0, "width": 0.9, "height": 2.1, "sill": 0.0, "style": "wood"}]},
+        {"id": "w_banho_corr", "label": "Banheiro/Corredor2", "x1": 2.7, "z1": -1.2, "x2": 4.5, "z2": -1.2, "thickness": 0.2, "material": "plaster", "openings": [{"type": "door", "offset_m": 0.9, "width": 0.8, "height": 2.1, "sill": 0.0, "style": "wood"}]},
+        {"id": "w_vertical_meio", "label": "Divisoria central", "x1": -0.2, "z1": -3.5, "x2": -0.2, "z2": -1.3, "thickness": 0.2, "material": "plaster", "openings": []},
+        {"id": "w_sala_cozinha", "label": "Sala/Cozinha", "x1": -0.2, "z1": -0.5, "x2": -0.2, "z2": 2.0, "thickness": 0.2, "material": "plaster", "openings": [{"type": "door", "offset_m": 1.4, "width": 1.0, "height": 2.1, "sill": 0.0, "style": "wood"}]},
+        {"id": "w_cozinha_corr", "label": "Cozinha/Corredor", "x1": -0.2, "z1": -0.1, "x2": 2.7, "z2": -0.1, "thickness": 0.2, "material": "plaster", "openings": [{"type": "door", "offset_m": 1.3, "width": 0.9, "height": 2.1, "sill": 0.0, "style": "wood"}]},
+        {"id": "w_cozinha_lav", "label": "Cozinha/Lavanderia", "x1": 2.7, "z1": 0.1, "x2": 2.7, "z2": 2.0, "thickness": 0.2, "material": "plaster", "openings": [{"type": "door", "offset_m": 1.0, "width": 0.9, "height": 2.1, "sill": 0.0, "style": "wood"}]},
+        {"id": "w_frente_interna", "label": "Sala-Cozinha-Lavanderia/Varanda", "x1": -4.5, "z1": 2.0, "x2": 4.5, "z2": 2.0, "thickness": 0.2, "material": "plaster", "openings": [{"type": "door", "offset_m": 2.0, "width": 1.2, "height": 2.15, "sill": 0.0, "style": "wood"}, {"type": "door", "offset_m": 5.2, "width": 1.2, "height": 2.15, "sill": 0.0, "style": "wood"}, {"type": "door", "offset_m": 8.0, "width": 1.0, "height": 2.15, "sill": 0.0, "style": "wood"}]}
+      ],
+      "assets": [
+        {"type": "sofa", "room": "sala", "x": -3.4, "z": 0.6, "rot_y": 0.0},
+        {"type": "table", "room": "sala", "x": -3.4, "z": 1.4, "rot_y": 0.0},
+        {"type": "bookshelf", "room": "sala", "x": -4.1, "z": 1.1, "rot_y": 1.57},
+        {"type": "counter", "room": "cozinha", "x": 1.9, "z": 1.5, "rot_y": 0.0},
+        {"type": "stove", "room": "cozinha", "x": 0.4, "z": 1.6, "rot_y": 0.0},
+        {"type": "bed", "room": "quarto1", "x": -3.2, "z": -2.4, "rot_y": 0.0},
+        {"type": "desk_terminal", "room": "quarto1", "x": -1.0, "z": -3.0, "rot_y": 3.14},
+        {"type": "wardrobe", "room": "quarto1", "x": -4.0, "z": -1.4, "rot_y": 1.57},
+        {"type": "bed", "room": "quarto2", "x": 0.8, "z": -2.6, "rot_y": 0.0},
+        {"type": "bench", "room": "varanda", "x": -3.5, "z": 2.8, "rot_y": 0.0},
+        {"type": "crate", "room": "lavanderia", "x": 3.9, "z": 1.5, "rot_y": 0.4}
+      ]
+    }
+  ]
+}

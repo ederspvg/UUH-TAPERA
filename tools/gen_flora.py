@@ -167,7 +167,8 @@ def build_fern_clump(out_path: str, mat_leaf_fn) -> None:
 def main() -> None:
     args = parse_args()
     os.makedirs(args.out, exist_ok=True)
-    mat_bark_fn = make_mat_factory("M_Bark", (0.16, 0.13, 0.10, 1.0), 0.92, args.tex, "wood_rotten")
+    # UPD-090: casca com musgo/liquen do Mestre nos troncos (era wood_rotten)
+    mat_bark_fn = make_mat_factory("M_Bark", (0.16, 0.13, 0.10, 1.0), 0.92, args.tex, "bark_moss")
     mat_leaf_fn = make_mat_factory("M_Leaf", (0.08, 0.24, 0.12, 1.0), 0.78, args.tex, "foliage_atlantic")
 
     for variant in range(1, 4):

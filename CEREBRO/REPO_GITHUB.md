@@ -5,6 +5,7 @@
 * **Branch principal:** `main`
 * **Último commit confirmado nesta máquina (2026-12-14):** `20bf6bd Adicionado arquivo que prepara o ambiente OpenCode`
 * **Proposta/GDD de referência:** pasta `GDD-UUH-TAPERA/` (`GDD.MD`, `ESCOPO-GAME.MD`, `STATUS.MD`, `sprints/SPRINT-01.MD` … `SPRINT-09.MD`)
+* **Repositório auxiliar de assets (GOBLIN-ASSETS):** https://github.com/ederspvg/GOBLIN-ASSETS — canal do Mestre Éder para compartilhar assets e exemplos gerados/coletados por ele (texturas, referências, construções), de qualquer máquina. **Regra:** antes de testes/construções com assets do Mestre, conferir este repo (clonar/pull em pasta temporária de estudo); asset só é adotado no UUH-TAPERA após conferência de licença/proveniência e medição — nada entra direto em `assets/` sem validação.
 
 ## Regras de branch/commit
 1. **Gate humano:** NUNCA executar `git push` sem apresentar o resumo do marco e obter aprovação explícita do **Mestre Éder**.

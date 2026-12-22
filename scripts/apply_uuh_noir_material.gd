@@ -54,6 +54,10 @@ func apply_recursive(root: Node = null) -> void:
 			# Ler sempre o material da malha (nunca o override de uma aplicacao anterior,
 			# senao reaplicar perde as texturas originais).
 			var original: Material = mi.mesh.surface_get_material(s)
+			# UPD-094: superficies alpha (decal/cobogo/guilhotina/fronda em MASK)
+			# ficam de fora — o shader noir e opaco e viraria caixa preta.
+			if original is StandardMaterial3D and (original as StandardMaterial3D).transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+				continue
 			var mat := ShaderMaterial.new()
 			mat.shader = main_shader
 			mat.next_pass = outline_mat

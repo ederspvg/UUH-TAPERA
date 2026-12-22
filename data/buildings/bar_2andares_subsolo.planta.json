@@ -1,0 +1,931 @@
+{
+  "schema_version": 1,
+  "building_id": "bar_2andares_subsolo",
+  "title": "Bar noir 2 andares + subsolo clandestino + patio de motos",
+  "seed": 1986,
+  "entrance_room_id": "salao",
+  "features": [
+    "caixa_dagua",
+    "antena",
+    "ac_externo",
+    "grades_janelas"
+  ],
+  "roof": {
+    "type": "laje",
+    "material": "concreto",
+    "end_wall_material": "brick",
+    "height": 0.3,
+    "parapet_height": 0.55
+  },
+  "stairs": [
+    {
+      "id": "escada_porao",
+      "from_level": -1,
+      "to_level": 0,
+      "x": 3.5,
+      "z": 0.0,
+      "width": 2.6,
+      "length": 7.6,
+      "dir": "north"
+    },
+    {
+      "id": "escada_superior",
+      "from_level": 0,
+      "to_level": 1,
+      "x": 3.5,
+      "z": 0.0,
+      "width": 2.6,
+      "length": 7.6,
+      "dir": "south"
+    }
+  ],
+  "floors": [
+    {
+      "level": -1,
+      "name": "Porão clandestino (Z=-1)",
+      "ceiling_height": 3.2,
+      "rooms": [
+        {
+          "id": "porao",
+          "label": "Salão do porão",
+          "type": "salao",
+          "rect": {
+            "x": -8.0,
+            "z": -6.0,
+            "w": 10.0,
+            "d": 12.0
+          },
+          "floor_material": "concrete"
+        },
+        {
+          "id": "escada_b",
+          "label": "Escada do porão",
+          "type": "escada",
+          "rect": {
+            "x": 2.0,
+            "z": -4.0,
+            "w": 3.0,
+            "d": 8.0
+          },
+          "floor_material": "concrete"
+        },
+        {
+          "id": "deposito_b",
+          "label": "Depósito",
+          "type": "deposito",
+          "rect": {
+            "x": 5.0,
+            "z": -6.0,
+            "w": 3.0,
+            "d": 12.0
+          },
+          "floor_material": "concrete"
+        }
+      ],
+      "walls": [
+        {
+          "id": "b_norte",
+          "label": "Fundo norte",
+          "x1": -8.0,
+          "z1": -6.0,
+          "x2": 8.0,
+          "z2": -6.0,
+          "thickness": 0.3,
+          "material": "concrete",
+          "openings": [],
+          "height": 3.2
+        },
+        {
+          "id": "b_sul",
+          "label": "Frente sul",
+          "x1": -8.0,
+          "z1": 6.0,
+          "x2": 8.0,
+          "z2": 6.0,
+          "thickness": 0.3,
+          "material": "concrete",
+          "openings": [],
+          "height": 3.2
+        },
+        {
+          "id": "b_oeste",
+          "label": "Lateral oeste",
+          "x1": -8.0,
+          "z1": -6.0,
+          "x2": -8.0,
+          "z2": 6.0,
+          "thickness": 0.3,
+          "material": "concrete",
+          "openings": [],
+          "height": 3.2
+        },
+        {
+          "id": "b_leste",
+          "label": "Lateral leste",
+          "x1": 8.0,
+          "z1": -6.0,
+          "x2": 8.0,
+          "z2": 6.0,
+          "thickness": 0.3,
+          "material": "concrete",
+          "openings": [],
+          "height": 3.2
+        },
+        {
+          "id": "b_div1",
+          "label": "Porão/Escada",
+          "x1": 2.0,
+          "z1": -6.0,
+          "x2": 2.0,
+          "z2": 6.0,
+          "thickness": 0.25,
+          "material": "brick",
+          "openings": [
+            {
+              "type": "door",
+              "offset_m": 6.0,
+              "width": 1.0,
+              "height": 2.1,
+              "sill": 0.0,
+              "style": "metal"
+            }
+          ],
+          "height": 3.2
+        },
+        {
+          "id": "b_div2",
+          "label": "Escada/Depósito",
+          "x1": 5.0,
+          "z1": -6.0,
+          "x2": 5.0,
+          "z2": 6.0,
+          "thickness": 0.25,
+          "material": "brick",
+          "openings": [
+            {
+              "type": "door",
+              "offset_m": 6.0,
+              "width": 1.0,
+              "height": 2.1,
+              "sill": 0.0,
+              "style": "metal"
+            }
+          ],
+          "height": 3.2
+        }
+      ],
+      "assets": [
+        {
+          "type": "crate",
+          "room": "porao",
+          "x": -5.0,
+          "z": -3.0,
+          "rot_y": 0.3,
+          "scale": 1.0
+        },
+        {
+          "type": "crate",
+          "room": "porao",
+          "x": -4.2,
+          "z": -2.2,
+          "rot_y": 0.9,
+          "scale": 1.0
+        },
+        {
+          "type": "barrel",
+          "room": "porao",
+          "x": -6.5,
+          "z": 2.0,
+          "rot_y": 0.0,
+          "scale": 1.0
+        },
+        {
+          "type": "barrel",
+          "room": "deposito_b",
+          "x": 6.5,
+          "z": -4.0,
+          "rot_y": 0.0,
+          "scale": 1.0
+        },
+        {
+          "type": "counter",
+          "room": "porao",
+          "x": -2.0,
+          "z": -5.0,
+          "rot_y": 3.14,
+          "scale": 1.0
+        }
+      ],
+      "elevation_y": -3.2
+    },
+    {
+      "level": 0,
+      "name": "Térreo — bar + pátio de motos",
+      "ceiling_height": 3.6,
+      "rooms": [
+        {
+          "id": "cozinha",
+          "label": "Cozinha do bar",
+          "type": "cozinha",
+          "rect": {
+            "x": -8.0,
+            "z": -6.0,
+            "w": 10.0,
+            "d": 4.0
+          },
+          "floor_material": "tile"
+        },
+        {
+          "id": "salao",
+          "label": "Salão do bar",
+          "type": "salao",
+          "rect": {
+            "x": -8.0,
+            "z": -2.0,
+            "w": 10.0,
+            "d": 8.0
+          },
+          "floor_material": "concrete"
+        },
+        {
+          "id": "escada",
+          "label": "Caixa de escada",
+          "type": "escada",
+          "rect": {
+            "x": 2.0,
+            "z": -4.0,
+            "w": 3.0,
+            "d": 8.0
+          },
+          "floor_material": "concrete"
+        },
+        {
+          "id": "patio_motos",
+          "label": "Estacionamento de motos",
+          "type": "estacionamento",
+          "rect": {
+            "x": 5.0,
+            "z": -6.0,
+            "w": 3.0,
+            "d": 12.0
+          },
+          "floor_material": "wet_asphalt"
+        }
+      ],
+      "walls": [
+        {
+          "id": "t_norte",
+          "label": "Fundo norte",
+          "x1": -8.0,
+          "z1": -6.0,
+          "x2": 2.0,
+          "z2": -6.0,
+          "thickness": 0.3,
+          "material": "brick",
+          "openings": [
+            {
+              "type": "window",
+              "offset_m": 5.0,
+              "width": 1.6,
+              "height": 1.2,
+              "sill": 1.4,
+              "style": "glass_dark"
+            }
+          ],
+          "height": 3.6
+        },
+        {
+          "id": "t_sul_salao",
+          "label": "Fachada sul do salão",
+          "x1": -8.0,
+          "z1": 6.0,
+          "x2": 2.0,
+          "z2": 6.0,
+          "thickness": 0.3,
+          "material": "brick",
+          "openings": [
+            {
+              "type": "door",
+              "offset_m": 3.0,
+              "width": 1.4,
+              "height": 2.3,
+              "sill": 0.0,
+              "style": "wood",
+              "main": true
+            },
+            {
+              "type": "window",
+              "offset_m": 6.5,
+              "width": 2.2,
+              "height": 1.5,
+              "sill": 0.8,
+              "style": "glass_dark"
+            },
+            {
+              "type": "shutter",
+              "offset_m": 8.6,
+              "width": 1.2,
+              "height": 2.4,
+              "sill": 0.0,
+              "style": "metal"
+            }
+          ],
+          "height": 3.6
+        },
+        {
+          "id": "t_oeste",
+          "label": "Lateral oeste",
+          "x1": -8.0,
+          "z1": -6.0,
+          "x2": -8.0,
+          "z2": 6.0,
+          "thickness": 0.3,
+          "material": "brick",
+          "openings": [
+            {
+              "type": "window",
+              "offset_m": 3.0,
+              "width": 1.4,
+              "height": 1.2,
+              "sill": 1.2,
+              "style": "glass_dark"
+            },
+            {
+              "type": "window",
+              "offset_m": 8.5,
+              "width": 1.8,
+              "height": 1.4,
+              "sill": 0.9,
+              "style": "glass_dark"
+            }
+          ],
+          "height": 3.6
+        },
+        {
+          "id": "t_cozinha_salao",
+          "label": "Cozinha/Salão",
+          "x1": -8.0,
+          "z1": -2.0,
+          "x2": 2.0,
+          "z2": -2.0,
+          "thickness": 0.25,
+          "material": "plaster",
+          "openings": [
+            {
+              "type": "door",
+              "offset_m": 4.0,
+              "width": 1.4,
+              "height": 2.2,
+              "sill": 0.0,
+              "style": "wood"
+            },
+            {
+              "type": "window",
+              "offset_m": 7.5,
+              "width": 1.5,
+              "height": 1.0,
+              "sill": 1.2,
+              "style": "glass_dark"
+            }
+          ],
+          "height": 3.6
+        },
+        {
+          "id": "t_div_escada",
+          "label": "Bloco/Escada",
+          "x1": 2.0,
+          "z1": -6.0,
+          "x2": 2.0,
+          "z2": 6.0,
+          "thickness": 0.25,
+          "material": "brick",
+          "openings": [
+            {
+              "type": "door",
+              "offset_m": 3.0,
+              "width": 1.1,
+              "height": 2.2,
+              "sill": 0.0,
+              "style": "wood"
+            },
+            {
+              "type": "door",
+              "offset_m": 9.0,
+              "width": 1.1,
+              "height": 2.2,
+              "sill": 0.0,
+              "style": "wood"
+            }
+          ],
+          "height": 3.6
+        },
+        {
+          "id": "t_div_patio",
+          "label": "Escada/Pátio",
+          "x1": 5.0,
+          "z1": -6.0,
+          "x2": 5.0,
+          "z2": 6.0,
+          "thickness": 0.2,
+          "material": "metal",
+          "openings": [
+            {
+              "type": "gate",
+              "offset_m": 9.5,
+              "width": 1.6,
+              "height": 2.2,
+              "sill": 0.0,
+              "style": "metal"
+            }
+          ],
+          "height": 3.6
+        },
+        {
+          "id": "t_escada_norte",
+          "label": "Topo da caixa (norte)",
+          "x1": 2.0,
+          "z1": -4.0,
+          "x2": 5.0,
+          "z2": -4.0,
+          "thickness": 0.25,
+          "material": "brick",
+          "openings": [],
+          "height": 3.6
+        },
+        {
+          "id": "t_escada_sul",
+          "label": "Base da caixa (sul)",
+          "x1": 2.0,
+          "z1": 4.0,
+          "x2": 5.0,
+          "z2": 4.0,
+          "thickness": 0.25,
+          "material": "brick",
+          "openings": [
+            {
+              "type": "door",
+              "offset_m": 1.5,
+              "width": 1.0,
+              "height": 2.2,
+              "sill": 0.0,
+              "style": "wood"
+            }
+          ],
+          "height": 3.6
+        },
+        {
+          "id": "t_patio_norte",
+          "label": "Fundo do pátio",
+          "x1": 5.0,
+          "z1": -6.0,
+          "x2": 8.0,
+          "z2": -6.0,
+          "thickness": 0.2,
+          "material": "metal",
+          "openings": [],
+          "height": 3.6
+        },
+        {
+          "id": "t_patio_leste",
+          "label": "Lateral do pátio",
+          "x1": 8.0,
+          "z1": -6.0,
+          "x2": 8.0,
+          "z2": 6.0,
+          "thickness": 0.2,
+          "material": "metal",
+          "openings": [],
+          "height": 3.6
+        },
+        {
+          "id": "t_patio_sul",
+          "label": "Saída do pátio",
+          "x1": 5.0,
+          "z1": 6.0,
+          "x2": 8.0,
+          "z2": 6.0,
+          "thickness": 0.2,
+          "material": "metal",
+          "openings": [
+            {
+              "type": "gate",
+              "offset_m": 1.5,
+              "width": 2.2,
+              "height": 2.4,
+              "sill": 0.0,
+              "style": "metal"
+            }
+          ],
+          "height": 3.6
+        }
+      ],
+      "assets": [
+        {
+          "type": "counter",
+          "room": "salao",
+          "x": -3.0,
+          "z": 1.0,
+          "rot_y": 3.14,
+          "scale": 1.0
+        },
+        {
+          "type": "table",
+          "room": "salao",
+          "x": -5.5,
+          "z": 4.0,
+          "rot_y": 0.0,
+          "scale": 1.0
+        },
+        {
+          "type": "table",
+          "room": "salao",
+          "x": -1.0,
+          "z": 4.5,
+          "rot_y": 0.4,
+          "scale": 1.0
+        },
+        {
+          "type": "bench",
+          "room": "salao",
+          "x": -6.0,
+          "z": 0.0,
+          "rot_y": 1.57,
+          "scale": 1.0
+        },
+        {
+          "type": "neon_sign",
+          "room": "salao",
+          "x": -5.0,
+          "z": 5.6,
+          "rot_y": 3.14,
+          "scale": 1.0
+        },
+        {
+          "type": "motorcycle",
+          "room": "patio_motos",
+          "x": 6.5,
+          "z": -2.0,
+          "rot_y": 1.57,
+          "scale": 1.0
+        },
+        {
+          "type": "motorcycle",
+          "room": "patio_motos",
+          "x": 6.5,
+          "z": 1.5,
+          "rot_y": 1.57,
+          "scale": 1.0
+        },
+        {
+          "type": "crate",
+          "room": "cozinha",
+          "x": -7.0,
+          "z": -5.0,
+          "rot_y": 0.2,
+          "scale": 1.0
+        },
+        {
+          "type": "stove",
+          "room": "cozinha",
+          "x": -4.0,
+          "z": -5.2,
+          "rot_y": 3.14,
+          "scale": 1.0
+        }
+      ],
+      "elevation_y": 0.0
+    },
+    {
+      "level": 1,
+      "name": "Pavimento superior",
+      "ceiling_height": 3.2,
+      "rooms": [
+        {
+          "id": "salao_sup",
+          "label": "Salão superior / mezanino",
+          "type": "salao",
+          "rect": {
+            "x": -8.0,
+            "z": -6.0,
+            "w": 10.0,
+            "d": 12.0
+          },
+          "floor_material": "wood"
+        },
+        {
+          "id": "escada_l1",
+          "label": "Chegada da escada",
+          "type": "escada",
+          "rect": {
+            "x": 2.0,
+            "z": -4.0,
+            "w": 3.0,
+            "d": 8.0
+          },
+          "floor_material": "concrete"
+        },
+        {
+          "id": "escritorio",
+          "label": "Escritório",
+          "type": "escritorio",
+          "rect": {
+            "x": 5.0,
+            "z": -6.0,
+            "w": 3.0,
+            "d": 6.0
+          },
+          "floor_material": "concrete"
+        },
+        {
+          "id": "mezanino",
+          "label": "Mezanino",
+          "type": "salao",
+          "rect": {
+            "x": 5.0,
+            "z": 0.0,
+            "w": 3.0,
+            "d": 6.0
+          },
+          "floor_material": "wood"
+        }
+      ],
+      "walls": [
+        {
+          "id": "s_norte",
+          "label": "Fundo norte",
+          "x1": -8.0,
+          "z1": -6.0,
+          "x2": 8.0,
+          "z2": -6.0,
+          "thickness": 0.3,
+          "material": "brick",
+          "openings": [
+            {
+              "type": "window",
+              "offset_m": 4.0,
+              "width": 1.6,
+              "height": 1.2,
+              "sill": 1.2,
+              "style": "glass_dark"
+            },
+            {
+              "type": "window",
+              "offset_m": 13.5,
+              "width": 1.2,
+              "height": 1.1,
+              "sill": 1.2,
+              "style": "glass_dark"
+            }
+          ],
+          "height": 3.2
+        },
+        {
+          "id": "s_sul",
+          "label": "Frente sul",
+          "x1": -8.0,
+          "z1": 6.0,
+          "x2": 8.0,
+          "z2": 6.0,
+          "thickness": 0.3,
+          "material": "brick",
+          "openings": [
+            {
+              "type": "window",
+              "offset_m": 3.0,
+              "width": 1.8,
+              "height": 1.4,
+              "sill": 0.9,
+              "style": "glass_dark"
+            },
+            {
+              "type": "window",
+              "offset_m": 7.0,
+              "width": 1.8,
+              "height": 1.4,
+              "sill": 0.9,
+              "style": "glass_dark"
+            },
+            {
+              "type": "window",
+              "offset_m": 12.0,
+              "width": 1.4,
+              "height": 1.3,
+              "sill": 0.9,
+              "style": "glass_dark"
+            }
+          ],
+          "height": 3.2
+        },
+        {
+          "id": "s_oeste",
+          "label": "Lateral oeste",
+          "x1": -8.0,
+          "z1": -6.0,
+          "x2": -8.0,
+          "z2": 6.0,
+          "thickness": 0.3,
+          "material": "brick",
+          "openings": [
+            {
+              "type": "window",
+              "offset_m": 4.0,
+              "width": 1.4,
+              "height": 1.2,
+              "sill": 1.1,
+              "style": "glass_dark"
+            },
+            {
+              "type": "window",
+              "offset_m": 9.0,
+              "width": 1.4,
+              "height": 1.2,
+              "sill": 1.1,
+              "style": "glass_dark"
+            }
+          ],
+          "height": 3.2
+        },
+        {
+          "id": "s_div_escada",
+          "label": "Salão/Escada",
+          "x1": 2.0,
+          "z1": -6.0,
+          "x2": 2.0,
+          "z2": 6.0,
+          "thickness": 0.25,
+          "material": "brick",
+          "openings": [
+            {
+              "type": "door",
+              "offset_m": 8.0,
+              "width": 1.1,
+              "height": 2.2,
+              "sill": 0.0,
+              "style": "wood"
+            }
+          ],
+          "height": 3.2
+        },
+        {
+          "id": "s_escada_escritorio",
+          "label": "Escada/Escritório",
+          "x1": 5.0,
+          "z1": -6.0,
+          "x2": 5.0,
+          "z2": 0.0,
+          "thickness": 0.25,
+          "material": "plaster",
+          "openings": [
+            {
+              "type": "door",
+              "offset_m": 3.0,
+              "width": 1.0,
+              "height": 2.2,
+              "sill": 0.0,
+              "style": "wood"
+            }
+          ],
+          "height": 3.2
+        },
+        {
+          "id": "s_escada_mezanino",
+          "label": "Escada/Mezanino",
+          "x1": 5.0,
+          "z1": 0.0,
+          "x2": 5.0,
+          "z2": 6.0,
+          "thickness": 0.25,
+          "material": "plaster",
+          "openings": [
+            {
+              "type": "door",
+              "offset_m": 3.0,
+              "width": 1.1,
+              "height": 2.2,
+              "sill": 0.0,
+              "style": "wood"
+            }
+          ],
+          "height": 3.2
+        },
+        {
+          "id": "s_div_leste",
+          "label": "Fechamento leste",
+          "x1": 8.0,
+          "z1": -6.0,
+          "x2": 8.0,
+          "z2": 6.0,
+          "thickness": 0.3,
+          "material": "brick",
+          "openings": [
+            {
+              "type": "window",
+              "offset_m": 3.0,
+              "width": 1.0,
+              "height": 1.1,
+              "sill": 1.1,
+              "style": "glass_dark"
+            },
+            {
+              "type": "window",
+              "offset_m": 9.0,
+              "width": 1.0,
+              "height": 1.1,
+              "sill": 1.1,
+              "style": "glass_dark"
+            }
+          ],
+          "height": 3.2
+        },
+        {
+          "id": "s_escada_norte",
+          "label": "Topo da caixa (norte)",
+          "x1": 2.0,
+          "z1": -4.0,
+          "x2": 5.0,
+          "z2": -4.0,
+          "thickness": 0.25,
+          "material": "brick",
+          "openings": [],
+          "height": 3.2
+        },
+        {
+          "id": "s_escada_sul",
+          "label": "Base da caixa (sul)",
+          "x1": 2.0,
+          "z1": 4.0,
+          "x2": 5.0,
+          "z2": 4.0,
+          "thickness": 0.25,
+          "material": "brick",
+          "openings": [],
+          "height": 3.2
+        },
+        {
+          "id": "s_escritorio_mez",
+          "label": "Escritório/Mezanino",
+          "x1": 5.0,
+          "z1": 0.0,
+          "x2": 8.0,
+          "z2": 0.0,
+          "thickness": 0.25,
+          "material": "plaster",
+          "openings": [
+            {
+              "type": "door",
+              "offset_m": 1.5,
+              "width": 1.0,
+              "height": 2.2,
+              "sill": 0.0,
+              "style": "wood"
+            }
+          ],
+          "height": 3.2
+        }
+      ],
+      "assets": [
+        {
+          "type": "desk_terminal",
+          "room": "escritorio",
+          "x": 6.5,
+          "z": -5.0,
+          "rot_y": 3.14,
+          "scale": 1.0
+        },
+        {
+          "type": "bookshelf",
+          "room": "escritorio",
+          "x": 7.6,
+          "z": -3.0,
+          "rot_y": 1.57,
+          "scale": 1.0
+        },
+        {
+          "type": "table",
+          "room": "mezanino",
+          "x": 6.5,
+          "z": 3.0,
+          "rot_y": 0.0,
+          "scale": 1.0
+        },
+        {
+          "type": "sofa",
+          "room": "salao_sup",
+          "x": -4.0,
+          "z": 0.0,
+          "rot_y": 0.0,
+          "scale": 1.0
+        },
+        {
+          "type": "crate",
+          "room": "salao_sup",
+          "x": -7.0,
+          "z": -5.0,
+          "rot_y": 0.5,
+          "scale": 1.0
+        }
+      ],
+      "elevation_y": 3.6
+    }
+  ]
+}

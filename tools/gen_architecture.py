@@ -86,14 +86,20 @@ def add_box(bm: bmesh.types.BMesh, center: tuple[float, float, float], size: tup
         f.material_index = mat_idx
 
 
-def add_gable_roof(bm: bmesh.types.BMesh, width: float, depth: float, z_base: float, height: float, mat_idx: int = 1) -> None:
+def add_gable_roof(bm: bmesh.types.BMesh, width: float, depth: float, z_base: float, height: float, mat_idx: int = 1, end_mat_idx: int | None = None) -> None:
+    # UPD-091 (correcao do Mestre): os triangulos frontais/traseiros sao VERTICAIS
+    # (empena de alvenaria/madeira) — so as duas aguas levam a textura de cobertura.
+    # end_mat_idx omitido = comportamento antigo (todos de cobertura).
     hw, hd = width * 0.5, depth * 0.5
     v1, v2 = bm.verts.new((-hw, -hd, z_base)), bm.verts.new((hw, -hd, z_base))
     v3, v4 = bm.verts.new((hw, hd, z_base)), bm.verts.new((-hw, hd, z_base))
     r1, r2 = bm.verts.new((0.0, -hd, z_base + height)), bm.verts.new((0.0, hd, z_base + height))
-    for verts in ((v1, v2, r1), (v3, v4, r2), (v1, r1, r2, v4), (v2, v3, r2, r1), (v1, v4, v3, v2)):
+    end_idx = mat_idx if end_mat_idx is None else end_mat_idx
+    for verts, mi in (((v1, v2, r1), end_idx), ((v3, v4, r2), end_idx),
+                      ((v1, r1, r2, v4), mat_idx), ((v2, v3, r2, r1), mat_idx),
+                      ((v1, v4, v3, v2), mat_idx)):
         f = bm.faces.new(verts)
-        f.material_index = mat_idx
+        f.material_index = mi
 
 
 def apply_box_uv(mesh: bpy.types.Mesh, scale: float = 0.4) -> None:
@@ -183,7 +189,10 @@ def build_and_export(name: str, mat_factories: list, builder_fn, filepath: str, 
 
 def build_cidade_osasco(out_dir: str, tex_dir: str) -> None:
     m_wall = make_mat_factory("M_Osasco", (0.18, 0.19, 0.24, 1.0), 0.72, 0.0, tex_dir, "osasco_neon_wall")
-    m_brick = make_mat_factory("M_Brick", (0.38, 0.18, 0.16, 1.0), 0.85, 0.0, tex_dir, "brick_railway")
+    # UPD-090: tijolo do Mestre ([UPD-089] brick_red_wall) no corpo das casas
+    m_brick = make_mat_factory("M_Brick", (0.38, 0.18, 0.16, 1.0), 0.85, 0.0, tex_dir, "brick_red_wall")
+    m_roof_terra = make_mat_factory("M_RoofTerra", (0.42, 0.24, 0.18, 1.0), 0.85, 0.0, tex_dir, "roof_terracotta")
+    m_wood_old = make_mat_factory("M_WoodOld", (0.30, 0.24, 0.20, 1.0), 0.85, 0.0, tex_dir, "wood_old_planks")
     m_iron = make_mat_factory("M_Iron", (0.14, 0.14, 0.16, 1.0), 0.50, 0.8, tex_dir, "rusted_iron")
     # UPD-084: emissivos 3.0/2.8 clipavam p/ branco no Compatibility — 1.4/1.15 preserva a cor do neon
     m_cyan = make_mat_factory("M_NeonCyan", (0.05, 0.95, 0.92, 1.0), 0.15, 0.0, emission=(0.05, 0.95, 0.92, 1.0), emission_strength=1.4)
@@ -228,20 +237,25 @@ def build_cidade_osasco(out_dir: str, tex_dir: str) -> None:
     def house(bm: bmesh.types.BMesh) -> None:
         add_box(bm, (0, 0, 0.25), (7.4, 7.6, 0.5), 2)
         add_box(bm, (0, 0.4, 2.1), (6.6, 5.4, 3.2), 1)
-        add_gable_roof(bm, 7.6, 6.4, 3.7, 1.7, 2)
-        add_box(bm, (0, -2.85, 0.45), (6.8, 1.6, 0.18), 1)
+        # UPD-090: telhado de barro do Mestre (era ferro) + alpendre/deck de madeira velha
+        # UPD-091: empenas triangulares em tijolo (mat 1), so as aguas com telha (mat 7)
+        add_gable_roof(bm, 7.6, 6.4, 3.7, 1.7, 7, end_mat_idx=1)
+        add_box(bm, (0, -2.85, 0.45), (6.8, 1.6, 0.18), 8)
         # UPD-084: escada de acesso ao piso elevado (casa antiga estilo Paranapiacaba) — sem pulo da calcada
-        add_box(bm, (0, -3.88, 0.27), (1.8, 0.45, 0.18), 1)
-        add_box(bm, (0, -4.33, 0.09), (1.8, 0.45, 0.18), 1)
-        add_box(bm, (0, -4.78, 0.06), (1.8, 0.45, 0.12), 1)
-        add_box(bm, (0, -2.32, 1.6), (1.1, 0.12, 2.2), 2)
+        # UPD-091 (correcao do Mestre): escada frontal lancava 5,0 m e invadia calcada/asfalto
+        # (alcance > recuo do lote) — escada LATERAL colada na frente, descendo ao longo
+        # da fachada; saida a <=0,35 m da borda da plataforma (recuo do lote assume o resto).
+        for sx, stop in ((1.26, 0.42), (0.84, 0.30), (0.42, 0.18), (0.0, 0.06)):
+            add_box(bm, (sx, -3.97, stop * 0.5), (0.42, 0.35, stop), 8)
+        add_box(bm, (0, -2.32, 1.6), (1.1, 0.12, 2.2), 8)
         for wx in (-2.0, 2.0):
             # UPD-082: janela esquerda vidro escuro, direita acesa quente (era emissivo branco)
             add_box(bm, (wx, -2.34, 2.0), (0.95, 0.10, 0.95), 5 if wx < 0 else 6)
             # UPD-086: esquadrias cruzadas sobre o vidro
             add_box(bm, (wx, -2.42, 2.0), (0.07, 0.06, 0.95), 2)
             add_box(bm, (wx, -2.42, 2.0), (0.95, 0.06, 0.07), 2)
-    build_and_export("house_paranapiacaba", [m_wall, m_brick, m_iron, m_cyan, m_mag, m_glass_dark, m_glass_lit], house, os.path.join(out_dir, "cidade_osasco", "house_paranapiacaba.glb"))
+    # UPD-090 (sonda): uv box (escala de mundo) — no smart, tijolo/telha saiam gigantes
+    build_and_export("house_paranapiacaba", [m_wall, m_brick, m_iron, m_cyan, m_mag, m_glass_dark, m_glass_lit, m_roof_terra, m_wood_old], house, os.path.join(out_dir, "cidade_osasco", "house_paranapiacaba.glb"), uv_mode="box")
 
     def lamp(bm: bmesh.types.BMesh) -> None:
         add_box(bm, (0, 0, 0.2), (0.4, 0.4, 0.4), 0)
@@ -260,8 +274,10 @@ def build_cidade_osasco(out_dir: str, tex_dir: str) -> None:
 
 def build_casarao_morro(out_dir: str, tex_dir: str) -> None:
     m_plaster = make_mat_factory("M_Plaster", (0.34, 0.28, 0.26, 1.0), 0.88, 0.0, tex_dir, "gothic_plaster")
-    m_wood = make_mat_factory("M_Wood", (0.24, 0.16, 0.11, 1.0), 0.85, 0.0, tex_dir, "wood_rotten")
+    # UPD-090: madeira velha do Mestre no casarão (era wood_rotten procedural)
+    m_wood = make_mat_factory("M_Wood", (0.24, 0.16, 0.11, 1.0), 0.85, 0.0, tex_dir, "wood_old_planks")
     m_iron = make_mat_factory("M_Iron", (0.20, 0.14, 0.12, 1.0), 0.55, 0.75, tex_dir, "rusted_iron")
+    m_roof_zinc = make_mat_factory("M_RoofZinc", (0.30, 0.28, 0.27, 1.0), 0.60, 0.6, tex_dir, "roof_zinc_rust")
     m_bone = make_mat_factory("M_Bone", (0.72, 0.68, 0.58, 1.0), 0.75, 0.0)
     m_spark = make_mat_factory("M_Spark", (1.0, 0.45, 0.10, 1.0), 0.2, 0.0, emission=(1.0, 0.45, 0.10, 1.0), emission_strength=3.0)
 
@@ -275,11 +291,13 @@ def build_casarao_morro(out_dir: str, tex_dir: str) -> None:
         add_box(bm, (0.0, -6.0, 3.65), (2.4, 0.35, 1.5), 0)
         add_box(bm, (-1.8, 1.5, 2.2), (0.25, 8.5, 4.4), 1)
         add_box(bm, (2.2, 2.2, 2.2), (7.6, 0.25, 4.4), 1)
-        add_gable_roof(bm, 13.0, 13.0, 4.4, 3.2, 2)
+        # UPD-090: cobertura de zinco enferrujado do Mestre (era ferro generico)
+        # UPD-091: empenas em reboco (mat 0), so as aguas em zinco (mat 3)
+        add_gable_roof(bm, 13.0, 13.0, 4.4, 3.2, 3, end_mat_idx=0)
         for cx in (-4.8, -1.8, 1.8, 4.8):
             add_box(bm, (cx, -7.4, 2.0), (0.24, 0.24, 4.0), 1)
         add_box(bm, (0, -6.8, 4.15), (12.4, 2.0, 0.25), 2)
-    build_and_export("mansion_morro_velho", [m_plaster, m_wood, m_iron], mansion, os.path.join(out_dir, "casarao_morro", "mansion_morro_velho.glb"))
+    build_and_export("mansion_morro_velho", [m_plaster, m_wood, m_iron, m_roof_zinc], mansion, os.path.join(out_dir, "casarao_morro", "mansion_morro_velho.glb"), uv_mode="box")
 
     def painting(bm: bmesh.types.BMesh) -> None:
         add_box(bm, (0, 0, 0), (1.3, 0.08, 1.6), 1)
@@ -308,6 +326,8 @@ def build_ferrovia(out_dir: str, tex_dir: str) -> None:
     m_brick = make_mat_factory("M_Brick", (0.4, 0.2, 0.16, 1.0), 0.85, 0.0, tex_dir, "brick_railway")
     m_iron = make_mat_factory("M_Iron", (0.20, 0.15, 0.13, 1.0), 0.52, 0.8, tex_dir, "rusted_iron")
     m_wood = make_mat_factory("M_Wood", (0.25, 0.18, 0.12, 1.0), 0.85, 0.0, tex_dir, "wood_rotten")
+    # UPD-090: telhado de fibrocimento do Mestre no galpão (era ferro)
+    m_roof_fibro = make_mat_factory("M_RoofFibro", (0.45, 0.45, 0.44, 1.0), 0.85, 0.0, tex_dir, "roof_fibrocement")
     m_headlight = make_mat_factory("M_Headlight", (1.0, 0.82, 0.45, 1.0), 0.15, 0.0, emission=(1.0, 0.82, 0.45, 1.0), emission_strength=1.5)
 
     def station(bm: bmesh.types.BMesh) -> None:
@@ -316,7 +336,8 @@ def build_ferrovia(out_dir: str, tex_dir: str) -> None:
             add_box(bm, (px, -2.1, 2.4), (0.22, 0.22, 3.2), 1)
             add_box(bm, (px, 2.1, 2.4), (0.22, 0.22, 3.2), 1)
             add_box(bm, (px, 0.0, 3.9), (0.16, 4.4, 0.18), 1)
-        add_gable_roof(bm, 8.4, 5.8, 4.0, 1.4, 2)
+        # UPD-091: empenas da cobertura da estacao em tijolo (mat 0)
+        add_gable_roof(bm, 8.4, 5.8, 4.0, 1.4, 2, end_mat_idx=0)
     build_and_export("station_canopy_8m", [m_brick, m_iron, m_wood], station, os.path.join(out_dir, "ferrovia", "station_canopy_8m.glb"))
 
     def overpass(bm: bmesh.types.BMesh) -> None:
@@ -373,8 +394,10 @@ def build_ferrovia(out_dir: str, tex_dir: str) -> None:
         add_box(bm, (-3.85, 0, 2.2), (0.3, 8.0, 4.4), 0)
         add_box(bm, (3.85, 0, 2.2), (0.3, 8.0, 4.4), 0)
         add_box(bm, (0, 3.85, 2.2), (8.0, 0.3, 4.4), 0)
-        add_gable_roof(bm, 8.4, 8.4, 4.4, 1.5, 1)
-    build_and_export("warehouse_8x8", [m_brick, m_iron], warehouse, os.path.join(out_dir, "ferrovia", "warehouse_8x8.glb"))
+        # UPD-091: empenas do galpao em tijolo (mat 0), aguas em fibrocimento (mat 2)
+        add_gable_roof(bm, 8.4, 8.4, 4.4, 1.5, 2, end_mat_idx=0)
+    # UPD-090: galpão fica em smart — em box o brick_railway saturava laranja no piso
+    build_and_export("warehouse_8x8", [m_brick, m_iron, m_roof_fibro], warehouse, os.path.join(out_dir, "ferrovia", "warehouse_8x8.glb"))
 
 
 def build_galeria_catacumba(out_dir: str, tex_dir: str) -> None:
@@ -504,8 +527,12 @@ def build_rodoviaria_tapera(out_dir: str, tex_dir: str) -> None:
     m_conc = make_mat_factory("M_Conc", (0.42, 0.43, 0.42, 1.0), 0.9, 0.0, tex_dir, "concrete_mold")
     m_plaster = make_mat_factory("M_Plas", (0.68, 0.65, 0.58, 1.0), 0.9, 0.0, tex_dir, "concrete_mold")
     m_iron = make_mat_factory("M_Iron", (0.16, 0.16, 0.17, 1.0), 0.5, 0.8, tex_dir, "rusted_iron")
-    m_wood = make_mat_factory("M_Wood", (0.30, 0.21, 0.13, 1.0), 0.85, 0.0, tex_dir, "wood_rotten")
+    # UPD-090: madeira velha do Mestre na cerca quebrada (era wood_rotten)
+    m_wood = make_mat_factory("M_Wood", (0.30, 0.21, 0.13, 1.0), 0.85, 0.0, tex_dir, "wood_old_planks")
     m_brick = make_mat_factory("M_Brick", (0.40, 0.22, 0.17, 1.0), 0.9, 0.0, tex_dir, "brick_railway")
+    m_brick_red = make_mat_factory("M_BrickRed", (0.40, 0.22, 0.17, 1.0), 0.9, 0.0, tex_dir, "brick_red_wall")
+    m_graf_wall = make_mat_factory("M_GrafWall", (0.55, 0.54, 0.52, 1.0), 0.9, 0.0, tex_dir, "wall_graffiti_hero")
+    m_roof_zinc = make_mat_factory("M_RoofZinc", (0.30, 0.28, 0.27, 1.0), 0.60, 0.6, tex_dir, "roof_zinc_rust")
     m_cyan = make_mat_factory("M_NeonCyan", (0.05, 0.95, 0.92, 1.0), 0.15, 0.0, emission=(0.05, 0.95, 0.92, 1.0), emission_strength=2.6)
     m_mag = make_mat_factory("M_NeonMag", (0.96, 0.12, 0.58, 1.0), 0.15, 0.0, emission=(0.96, 0.12, 0.58, 1.0), emission_strength=2.4)
     m_amber = make_mat_factory("M_AmberGlow", (1.0, 0.72, 0.30, 1.0), 0.4, 0.0, emission=(1.0, 0.66, 0.25, 1.0), emission_strength=1.1)
@@ -548,9 +575,10 @@ def build_rodoviaria_tapera(out_dir: str, tex_dir: str) -> None:
         add_box(bm, (0, 0, 0.09), (24.0, 5.0, 0.18), 0)
         for px in (-10.5, -6.3, -2.1, 2.1, 6.3, 10.5):
             add_box(bm, (px, -2.2, 1.79), (0.25, 0.25, 3.4), 1)
-        add_box(bm, (0, 0, 3.58), (24.6, 5.6, 0.18), 1)
+        # UPD-090: cobertura da plataforma em zinco enferrujado do Mestre
+        add_box(bm, (0, 0, 3.58), (24.6, 5.6, 0.18), 3)
         add_box(bm, (0, -2.78, 3.42), (24.6, 0.08, 0.3), 2)
-    build_and_export("platform_canopy-col", [m_conc, m_iron, m_cyan], canopy, os.path.join(out_base, "platform_canopy.glb"), uv_mode="box")
+    build_and_export("platform_canopy-col", [m_conc, m_iron, m_cyan, m_roof_zinc], canopy, os.path.join(out_base, "platform_canopy.glb"), uv_mode="box")
 
     def counter(bm: bmesh.types.BMesh) -> None:
         add_box(bm, (0, 0, 0.55), (3.0, 0.8, 1.1), 1)
@@ -591,7 +619,8 @@ def build_rodoviaria_tapera(out_dir: str, tex_dir: str) -> None:
             # laje caida encostada na base (uma peca so, sem blocos flutuantes)
             add_box(bm, (3.4, -1.1, 0.32), (2.2, 1.1, 0.64), mat_idx)
     build_and_export("ruin_facade_clean-col", [m_plaster], lambda bm: facade_segment(bm, 0, False), os.path.join(out_base, "ruin_facade_clean.glb"), uv_mode="box")
-    build_and_export("ruin_facade_damaged-col", [m_brick], lambda bm: facade_segment(bm, 0, True), os.path.join(out_base, "ruin_facade_damaged.glb"), uv_mode="box")
+    # UPD-090: fachada danificada no tijolo novo do Mestre (era brick_railway)
+    build_and_export("ruin_facade_damaged-col", [m_brick_red], lambda bm: facade_segment(bm, 0, True), os.path.join(out_base, "ruin_facade_damaged.glb"), uv_mode="box")
 
     def stair(bm: bmesh.types.BMesh) -> None:
         for i in range(9):
@@ -629,15 +658,10 @@ def build_rodoviaria_tapera(out_dir: str, tex_dir: str) -> None:
     build_and_export("poster_panel", [m_iron, m_amber, m_cyan], poster, os.path.join(out_base, "poster_panel.glb"), uv_mode="box")
 
     def graffiti(bm: bmesh.types.BMesh) -> None:
+        # UPD-090: painel unico com a textura de grafite do Mestre (sem seamless;
+        # UV smart = textura inteira por face; caiem os retangulos coloridos falsos)
         add_box(bm, (0, 0, 1.2), (4.0, 0.15, 2.4), 0)
-        for _i in range(7):
-            add_box(
-                bm,
-                (rng.uniform(-1.7, 1.7), -0.10, rng.uniform(0.5, 1.9)),
-                (rng.uniform(0.5, 1.4), 0.03, rng.uniform(0.18, 0.5)),
-                rng.choice([1, 2, 3]),
-            )
-    build_and_export("graffiti_panel", [m_conc, m_graf_mag, m_graf_cyan, m_graf_yel], graffiti, os.path.join(out_base, "graffiti_panel.glb"), uv_mode="box")
+    build_and_export("graffiti_panel", [m_graf_wall], graffiti, os.path.join(out_base, "graffiti_panel.glb"))
 
     def trash_bin(bm: bmesh.types.BMesh) -> None:
         add_cone(bm, (0, 0, 0.48), 0.27, 0.33, 0.95, 0, segments=12)

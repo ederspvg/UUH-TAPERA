@@ -1,0 +1,2192 @@
+{
+  "schema_version": 1,
+  "building_id": "mansao_colcontemp_01",
+  "title": "Casarão Híbrido Paulista Colonial-Contemporâneo (teste GoblinConstructor)",
+  "seed": 1200,
+  "entrance_room_id": "varanda",
+  "features": [
+    "caixa_dagua",
+    "antena",
+    "ac_externo",
+    "grades_janelas"
+  ],
+  "plinth": {
+    "height": 0.5,
+    "material": "basalt"
+  },
+  "decals": [
+    {
+      "id": "decal_caveira_oeste",
+      "texture": "mansao_decal_caveira",
+      "floor_level": 0,
+      "wall_id": "g_oeste",
+      "offset_m": 6.4,
+      "width": 3.4,
+      "height": 3.2,
+      "y_center": 2.0
+    },
+    {
+      "id": "frag_top",
+      "texture": "mansao_frag_top",
+      "floor_level": 1,
+      "wall_id": "f_sul",
+      "offset_m": 11.0,
+      "width": 4.4,
+      "height": 1.15,
+      "y_center": 2.35
+    },
+    {
+      "id": "frag_mid",
+      "texture": "mansao_frag_mid",
+      "floor_level": 1,
+      "wall_id": "f_sul",
+      "offset_m": 16.5,
+      "width": 2.6,
+      "height": 1.0,
+      "y_center": 1.35
+    },
+    {
+      "id": "frag_bot_l",
+      "texture": "mansao_frag_bot_l",
+      "floor_level": 1,
+      "wall_id": "f_sul",
+      "offset_m": 1.2,
+      "width": 2.2,
+      "height": 1.45,
+      "y_center": 1.5
+    },
+    {
+      "id": "frag_bot_r",
+      "texture": "mansao_frag_bot_r",
+      "floor_level": 1,
+      "wall_id": "f_sul",
+      "offset_m": 20.8,
+      "width": 2.2,
+      "height": 1.45,
+      "y_center": 1.5
+    }
+  ],
+  "roof": {
+    "type": "hibrido",
+    "material": "barro",
+    "end_wall_material": "brick",
+    "height": 2.2,
+    "parapet_height": 0.45
+  },
+  "stairs": [
+    {
+      "id": "e1_b",
+      "from_level": -1,
+      "to_level": 0,
+      "x": 3.7,
+      "z": 2,
+      "width": 2.6,
+      "length": 9.0,
+      "dir": "south"
+    },
+    {
+      "id": "e1_up",
+      "from_level": 0,
+      "to_level": 1,
+      "x": 3.7,
+      "z": 2,
+      "width": 2.6,
+      "length": 9.0,
+      "dir": "north"
+    },
+    {
+      "id": "e2_b",
+      "from_level": -1,
+      "to_level": 0,
+      "x": 8,
+      "z": 8,
+      "width": 1.6,
+      "length": 3.4,
+      "dir": "north"
+    },
+    {
+      "id": "e2_up",
+      "from_level": 0,
+      "to_level": 1,
+      "x": 9.5,
+      "z": 2,
+      "width": 1.6,
+      "length": 3.4,
+      "dir": "south"
+    }
+  ],
+  "floors": [
+    {
+      "level": -1,
+      "name": "Subsolo — garagem, adega e servico",
+      "ceiling_height": 3.0,
+      "rooms": [
+        {
+          "id": "garagem",
+          "label": "Garagem 4-5 carros",
+          "type": "garagem",
+          "rect": {
+            "x": -11.0,
+            "z": -4.0,
+            "w": 12.0,
+            "d": 14.0
+          },
+          "floor_material": "garage"
+        },
+        {
+          "id": "hall_b",
+          "label": "Hall de distribuição",
+          "type": "corredor",
+          "rect": {
+            "x": 1.0,
+            "z": -4.0,
+            "w": 4.0,
+            "d": 14.0
+          },
+          "floor_material": "concrete"
+        },
+        {
+          "id": "adega",
+          "label": "Adega / depósito NW",
+          "type": "deposito",
+          "rect": {
+            "x": 5.0,
+            "z": -4.0,
+            "w": 6.0,
+            "d": 6.0
+          },
+          "floor_material": "concrete"
+        },
+        {
+          "id": "suite_servico",
+          "label": "Suíte de serviço",
+          "type": "quarto",
+          "rect": {
+            "x": 5.0,
+            "z": 2.0,
+            "w": 6.0,
+            "d": 4.0
+          },
+          "floor_material": "wood"
+        },
+        {
+          "id": "maquinas",
+          "label": "Casa de máquinas",
+          "type": "servico",
+          "rect": {
+            "x": 5.0,
+            "z": 6.0,
+            "w": 6.0,
+            "d": 4.0
+          },
+          "floor_material": "garage"
+        }
+      ],
+      "walls": [
+        {
+          "id": "b_norte",
+          "label": "Fundo norte",
+          "x1": -11,
+          "z1": -4,
+          "x2": 11,
+          "z2": -4,
+          "thickness": 0.25,
+          "material": "concrete",
+          "openings": [
+            {
+              "type": "window",
+              "offset_m": 3.0,
+              "width": 1.2,
+              "height": 0.8,
+              "sill": 2.0,
+              "style": "grade"
+            },
+            {
+              "type": "window",
+              "offset_m": 9.0,
+              "width": 1.2,
+              "height": 0.8,
+              "sill": 2.0,
+              "style": "grade"
+            },
+            {
+              "type": "window",
+              "offset_m": 18.0,
+              "width": 1.2,
+              "height": 0.8,
+              "sill": 2.0,
+              "style": "grade"
+            }
+          ],
+          "height": 3.0
+        },
+        {
+          "id": "b_sul",
+          "label": "Frente sul",
+          "x1": -11,
+          "z1": 10,
+          "x2": 11,
+          "z2": 10,
+          "thickness": 0.25,
+          "material": "concrete",
+          "openings": [
+            {
+              "type": "window",
+              "offset_m": 5.0,
+              "width": 1.2,
+              "height": 0.8,
+              "sill": 2.0,
+              "style": "grade"
+            },
+            {
+              "type": "window",
+              "offset_m": 16.0,
+              "width": 1.2,
+              "height": 0.8,
+              "sill": 2.0,
+              "style": "grade"
+            }
+          ],
+          "height": 3.0
+        },
+        {
+          "id": "b_oeste",
+          "label": "Lateral oeste",
+          "x1": -11,
+          "z1": -4,
+          "x2": -11,
+          "z2": 10,
+          "thickness": 0.25,
+          "material": "concrete",
+          "openings": [
+            {
+              "type": "window",
+              "offset_m": 4.0,
+              "width": 1.2,
+              "height": 0.8,
+              "sill": 2.0,
+              "style": "grade"
+            },
+            {
+              "type": "window",
+              "offset_m": 10.0,
+              "width": 1.2,
+              "height": 0.8,
+              "sill": 2.0,
+              "style": "grade"
+            }
+          ],
+          "height": 3.0
+        },
+        {
+          "id": "b_leste",
+          "label": "Lateral leste",
+          "x1": 11,
+          "z1": -4,
+          "x2": 11,
+          "z2": 10,
+          "thickness": 0.25,
+          "material": "concrete",
+          "openings": [
+            {
+              "type": "window",
+              "offset_m": 6.0,
+              "width": 1.2,
+              "height": 0.8,
+              "sill": 2.0,
+              "style": "grade"
+            }
+          ],
+          "height": 3.0
+        },
+        {
+          "id": "b_div1",
+          "label": "Garagem/Hall",
+          "x1": 1,
+          "z1": -4,
+          "x2": 1,
+          "z2": 10,
+          "thickness": 0.25,
+          "material": "brick",
+          "openings": [
+            {
+              "type": "door",
+              "offset_m": 6.0,
+              "width": 1.2,
+              "height": 2.2,
+              "sill": 0.0,
+              "style": "metal"
+            }
+          ],
+          "height": 3.0
+        },
+        {
+          "id": "b_div2",
+          "label": "Hall/Adega-Servico",
+          "x1": 5,
+          "z1": -4,
+          "x2": 5,
+          "z2": 10,
+          "thickness": 0.25,
+          "material": "brick",
+          "openings": [
+            {
+              "type": "door",
+              "offset_m": 6.0,
+              "width": 1.2,
+              "height": 2.2,
+              "sill": 0.0,
+              "style": "metal"
+            }
+          ],
+          "height": 3.0
+        },
+        {
+          "id": "b_adega_suite",
+          "label": "Adega/Suite servico",
+          "x1": 5,
+          "z1": 2,
+          "x2": 11,
+          "z2": 2,
+          "thickness": 0.25,
+          "material": "brick",
+          "openings": [
+            {
+              "type": "door",
+              "offset_m": 3.0,
+              "width": 1.0,
+              "height": 2.1,
+              "sill": 0.0,
+              "style": "wood"
+            }
+          ],
+          "height": 3.0
+        },
+        {
+          "id": "b_suite_maq",
+          "label": "Suite/Maquinas",
+          "x1": 5,
+          "z1": 6,
+          "x2": 11,
+          "z2": 6,
+          "thickness": 0.25,
+          "material": "brick",
+          "openings": [
+            {
+              "type": "door",
+              "offset_m": 3.0,
+              "width": 1.0,
+              "height": 2.1,
+              "sill": 0.0,
+              "style": "wood"
+            }
+          ],
+          "height": 3.0
+        }
+      ],
+      "assets": [
+        {
+          "type": "car",
+          "room": "garagem",
+          "x": -8.0,
+          "z": 1.0,
+          "rot_y": 1.57,
+          "scale": 1.0
+        },
+        {
+          "type": "car",
+          "room": "garagem",
+          "x": -8.0,
+          "z": 5.5,
+          "rot_y": 1.57,
+          "scale": 1.0
+        },
+        {
+          "type": "motorcycle",
+          "room": "garagem",
+          "x": -3.0,
+          "z": 8.0,
+          "rot_y": 1.57,
+          "scale": 1.0
+        },
+        {
+          "type": "crate",
+          "room": "adega",
+          "x": 7.0,
+          "z": -2.0,
+          "rot_y": 0.3,
+          "scale": 1.0
+        },
+        {
+          "type": "crate",
+          "room": "adega",
+          "x": 9.5,
+          "z": -1.0,
+          "rot_y": 0.8,
+          "scale": 1.0
+        },
+        {
+          "type": "barrel",
+          "room": "maquinas",
+          "x": 6.2,
+          "z": 9.2,
+          "rot_y": 0.0,
+          "scale": 1.0
+        },
+        {
+          "type": "barrel",
+          "room": "adega",
+          "x": 10.0,
+          "z": 0.5,
+          "rot_y": 0.0,
+          "scale": 1.0
+        },
+        {
+          "type": "bed",
+          "room": "suite_servico",
+          "x": 7.0,
+          "z": 4.0,
+          "rot_y": 0.0,
+          "scale": 1.0
+        }
+      ],
+      "elevation_y": -3.0
+    },
+    {
+      "level": 0,
+      "name": "Térreo — colonial + contemporâneo + jardins",
+      "ceiling_height": 3.6,
+      "rooms": [
+        {
+          "id": "varanda",
+          "label": "Alpendre frontal",
+          "type": "varanda",
+          "rect": {
+            "x": -11.0,
+            "z": 8.0,
+            "w": 22.0,
+            "d": 2.0
+          },
+          "floor_material": "deck"
+        },
+        {
+          "id": "foyer",
+          "label": "Foyer colonial",
+          "type": "sala",
+          "rect": {
+            "x": -11.0,
+            "z": 4.0,
+            "w": 7.0,
+            "d": 4.0
+          },
+          "floor_material": "wood"
+        },
+        {
+          "id": "biblioteca",
+          "label": "Biblioteca/Escritório",
+          "type": "escritorio",
+          "rect": {
+            "x": -4.0,
+            "z": 4.0,
+            "w": 5.0,
+            "d": 4.0
+          },
+          "floor_material": "wood"
+        },
+        {
+          "id": "hall_escada",
+          "label": "Hall + escada E1",
+          "type": "corredor",
+          "rect": {
+            "x": 1.0,
+            "z": -4.0,
+            "w": 4.0,
+            "d": 12.0
+          },
+          "floor_material": "concrete"
+        },
+        {
+          "id": "living",
+          "label": "Sala contemporânea (pé-direito duplo)",
+          "type": "sala",
+          "rect": {
+            "x": -11.0,
+            "z": -4.0,
+            "w": 12.0,
+            "d": 8.0
+          },
+          "floor_material": "tile"
+        },
+        {
+          "id": "cozinha",
+          "label": "Cozinha integrada",
+          "type": "cozinha",
+          "rect": {
+            "x": 5.0,
+            "z": -4.0,
+            "w": 6.0,
+            "d": 4.0
+          },
+          "floor_material": "tile"
+        },
+        {
+          "id": "lavabo",
+          "label": "Lavabo",
+          "type": "banheiro",
+          "rect": {
+            "x": 5.0,
+            "z": 0.0,
+            "w": 3.0,
+            "d": 2.0
+          },
+          "floor_material": "tile"
+        },
+        {
+          "id": "escada_servico",
+          "label": "Escada de serviço E2",
+          "type": "escada",
+          "rect": {
+            "x": 8.0,
+            "z": 0.0,
+            "w": 3.0,
+            "d": 4.0
+          },
+          "floor_material": "concrete"
+        },
+        {
+          "id": "transicao",
+          "label": "Transição colonial-contemporânea",
+          "type": "corredor",
+          "rect": {
+            "x": 5.0,
+            "z": 4.0,
+            "w": 6.0,
+            "d": 4.0
+          },
+          "floor_material": "wood"
+        },
+        {
+          "id": "corredor_leste",
+          "label": "Corredor de serviço leste",
+          "type": "corredor",
+          "rect": {
+            "x": 11.0,
+            "z": -4.0,
+            "w": 1.2,
+            "d": 14.0
+          },
+          "floor_material": "gravel"
+        },
+        {
+          "id": "espelho_oeste",
+          "label": "Canal de basalto oeste",
+          "type": "externo",
+          "rect": {
+            "x": -12.2,
+            "z": -4.0,
+            "w": 1.2,
+            "d": 14.0
+          },
+          "floor_material": "basalt"
+        },
+        {
+          "id": "deck_oeste_sul",
+          "label": "Deck oeste-sul",
+          "type": "deck",
+          "rect": {
+            "x": -8.8,
+            "z": -12.0,
+            "w": 1.6,
+            "d": 8.0
+          },
+          "floor_material": "deck"
+        },
+        {
+          "id": "deck_sul",
+          "label": "Deck da piscina",
+          "type": "deck",
+          "rect": {
+            "x": -7.2,
+            "z": -7.0,
+            "w": 14.4,
+            "d": 3.0
+          },
+          "floor_material": "deck"
+        },
+        {
+          "id": "piscina",
+          "label": "Piscina",
+          "type": "piscina",
+          "rect": {
+            "x": -6.0,
+            "z": -12.0,
+            "w": 12.0,
+            "d": 5.0
+          },
+          "floor_material": "pool_water",
+          "edge_material": "basalt"
+        },
+        {
+          "id": "borda_oeste",
+          "label": "Borda de basalto (oeste)",
+          "type": "deck",
+          "rect": {
+            "x": -7.2,
+            "z": -12.0,
+            "w": 1.2,
+            "d": 5.0
+          },
+          "floor_material": "basalt"
+        },
+        {
+          "id": "borda_leste",
+          "label": "Borda de basalto (leste)",
+          "type": "deck",
+          "rect": {
+            "x": 6.0,
+            "z": -12.0,
+            "w": 1.2,
+            "d": 5.0
+          },
+          "floor_material": "basalt"
+        },
+        {
+          "id": "deck_norte",
+          "label": "Deck norte",
+          "type": "deck",
+          "rect": {
+            "x": -8.0,
+            "z": -14.0,
+            "w": 15.2,
+            "d": 2.0
+          },
+          "floor_material": "deck"
+        },
+        {
+          "id": "jardim_oeste",
+          "label": "Jardim oeste",
+          "type": "externo",
+          "rect": {
+            "x": -12.2,
+            "z": -14.0,
+            "w": 3.4,
+            "d": 10.0
+          },
+          "floor_material": "gravel"
+        },
+        {
+          "id": "quadra",
+          "label": "Quadra poliesportiva",
+          "type": "quadra",
+          "rect": {
+            "x": 7.2,
+            "z": -14.0,
+            "w": 4.8,
+            "d": 9.0
+          },
+          "floor_material": "court"
+        },
+        {
+          "id": "jardim_frente_oeste",
+          "label": "Jardim frontal (oeste)",
+          "type": "externo",
+          "rect": {
+            "x": -12.2,
+            "z": 10.0,
+            "w": 10.7,
+            "d": 4.0
+          },
+          "floor_material": "gravel"
+        },
+        {
+          "id": "caminho",
+          "label": "Caminho de São Tomé",
+          "type": "externo",
+          "rect": {
+            "x": -1.5,
+            "z": 10.0,
+            "w": 3.0,
+            "d": 4.0
+          },
+          "floor_material": "sao_tome"
+        },
+        {
+          "id": "jardim_frente_leste",
+          "label": "Jardim frontal (leste)",
+          "type": "externo",
+          "rect": {
+            "x": 1.5,
+            "z": 10.0,
+            "w": 10.7,
+            "d": 4.0
+          },
+          "floor_material": "gravel"
+        }
+      ],
+      "walls": [
+        {
+          "id": "g_mureta_oeste",
+          "label": "Mureta baixa do alpendre (oeste)",
+          "x1": -11,
+          "z1": 10,
+          "x2": -0.8,
+          "z2": 10,
+          "thickness": 0.25,
+          "material": "plaster",
+          "openings": [],
+          "height": 1.0
+        },
+        {
+          "id": "g_mureta_leste",
+          "label": "Mureta baixa do alpendre (leste)",
+          "x1": 0.8,
+          "z1": 10,
+          "x2": 11,
+          "z2": 10,
+          "thickness": 0.25,
+          "material": "plaster",
+          "openings": [],
+          "height": 1.0
+        },
+        {
+          "id": "g_norte_vidro",
+          "label": "Parede de vidro da sala",
+          "x1": -11,
+          "z1": -4,
+          "x2": 1,
+          "z2": -4,
+          "thickness": 0.2,
+          "material": "concrete",
+          "openings": [
+            {
+              "type": "gate",
+              "offset_m": 2.5,
+              "width": 3.0,
+              "height": 2.7,
+              "sill": 0.0,
+              "style": "glass_dark"
+            },
+            {
+              "type": "gate",
+              "offset_m": 6.0,
+              "width": 3.0,
+              "height": 2.7,
+              "sill": 0.0,
+              "style": "glass_dark"
+            },
+            {
+              "type": "gate",
+              "offset_m": 9.5,
+              "width": 3.0,
+              "height": 2.7,
+              "sill": 0.0,
+              "style": "glass_dark"
+            }
+          ],
+          "height": 3.6
+        },
+        {
+          "id": "g_norte_b",
+          "label": "Fundo cozinha/hall",
+          "x1": 1,
+          "z1": -4,
+          "x2": 11,
+          "z2": -4,
+          "thickness": 0.25,
+          "material": "concrete",
+          "openings": [
+            {
+              "type": "window",
+              "offset_m": 3.0,
+              "width": 1.6,
+              "height": 1.4,
+              "sill": 1.0,
+              "style": "contemporanea"
+            },
+            {
+              "type": "window",
+              "offset_m": 7.5,
+              "width": 1.6,
+              "height": 1.4,
+              "sill": 1.0,
+              "style": "contemporanea"
+            }
+          ],
+          "height": 3.6
+        },
+        {
+          "id": "g_oeste",
+          "label": "Lateral oeste colonial",
+          "x1": -11,
+          "z1": -4,
+          "x2": -11,
+          "z2": 10,
+          "thickness": 0.25,
+          "material": "plaster",
+          "openings": [
+            {
+              "type": "window",
+              "offset_m": 3.0,
+              "width": 1.5,
+              "height": 1.9,
+              "sill": 0.85,
+              "style": "guilhotina"
+            },
+            {
+              "type": "window",
+              "offset_m": 9.0,
+              "width": 1.4,
+              "height": 1.9,
+              "sill": 0.85,
+              "style": "guilhotina"
+            },
+            {
+              "type": "window",
+              "offset_m": 13.0,
+              "width": 1.2,
+              "height": 1.2,
+              "sill": 1.0,
+              "style": "grade"
+            }
+          ],
+          "height": 3.6
+        },
+        {
+          "id": "g_leste",
+          "label": "Lateral leste contemporânea",
+          "x1": 11,
+          "z1": -4,
+          "x2": 11,
+          "z2": 10,
+          "thickness": 0.25,
+          "material": "concrete",
+          "openings": [
+            {
+              "type": "window",
+              "offset_m": 2.0,
+              "width": 1.4,
+              "height": 1.3,
+              "sill": 1.0,
+              "style": "contemporanea"
+            },
+            {
+              "type": "window",
+              "offset_m": 6.0,
+              "width": 1.4,
+              "height": 1.3,
+              "sill": 1.0,
+              "style": "contemporanea"
+            },
+            {
+              "type": "gate",
+              "offset_m": 12.5,
+              "width": 1.6,
+              "height": 2.2,
+              "sill": 0.0,
+              "style": "metal"
+            }
+          ],
+          "height": 3.6
+        },
+        {
+          "id": "g_varanda_interna",
+          "label": "Fachada interna da varanda",
+          "x1": -11,
+          "z1": 8,
+          "x2": 11,
+          "z2": 8,
+          "thickness": 0.25,
+          "material": "plaster",
+          "openings": [
+            {
+              "type": "door",
+              "offset_m": 3.5,
+              "width": 1.4,
+              "height": 2.2,
+              "sill": 0.0,
+              "style": "wood"
+            },
+            {
+              "type": "window",
+              "offset_m": 5.5,
+              "width": 1.3,
+              "height": 1.7,
+              "sill": 0.9,
+              "style": "guilhotina"
+            },
+            {
+              "type": "door",
+              "offset_m": 8.0,
+              "width": 1.4,
+              "height": 2.2,
+              "sill": 0.0,
+              "style": "wood"
+            },
+            {
+              "type": "door",
+              "offset_m": 11.0,
+              "width": 1.4,
+              "height": 2.3,
+              "sill": 0.0,
+              "style": "painel",
+              "main": true
+            },
+            {
+              "type": "door",
+              "offset_m": 17.0,
+              "width": 1.4,
+              "height": 2.2,
+              "sill": 0.0,
+              "style": "wood"
+            },
+            {
+              "type": "window",
+              "offset_m": 20.0,
+              "width": 1.3,
+              "height": 1.7,
+              "sill": 0.9,
+              "style": "guilhotina"
+            }
+          ],
+          "height": 3.6
+        },
+        {
+          "id": "g_foyer_living",
+          "label": "Foyer-Biblioteca/Sala",
+          "x1": -11,
+          "z1": 4,
+          "x2": 1,
+          "z2": 4,
+          "thickness": 0.25,
+          "material": "plaster",
+          "openings": [
+            {
+              "type": "door",
+              "offset_m": 9.0,
+              "width": 1.8,
+              "height": 2.3,
+              "sill": 0.0,
+              "style": "wood"
+            }
+          ],
+          "height": 3.6
+        },
+        {
+          "id": "g_foyer_bib",
+          "label": "Foyer/Biblioteca",
+          "x1": -4,
+          "z1": 4,
+          "x2": -4,
+          "z2": 8,
+          "thickness": 0.2,
+          "material": "plaster",
+          "openings": [
+            {
+              "type": "door",
+              "offset_m": 2.0,
+              "width": 1.0,
+              "height": 2.1,
+              "sill": 0.0,
+              "style": "grade"
+            }
+          ],
+          "height": 3.6
+        },
+        {
+          "id": "g_living_hall",
+          "label": "Sala/Hall escada",
+          "x1": 1,
+          "z1": -4,
+          "x2": 1,
+          "z2": 4,
+          "thickness": 0.2,
+          "material": "concrete",
+          "openings": [
+            {
+              "type": "door",
+              "offset_m": 4.0,
+              "width": 1.4,
+              "height": 2.4,
+              "sill": 0.0,
+              "style": "glass_dark"
+            }
+          ],
+          "height": 3.6
+        },
+        {
+          "id": "g_bib_hall",
+          "label": "Biblioteca/Hall",
+          "x1": 1,
+          "z1": 4,
+          "x2": 1,
+          "z2": 8,
+          "thickness": 0.2,
+          "material": "plaster",
+          "openings": [
+            {
+              "type": "door",
+              "offset_m": 2.0,
+              "width": 1.2,
+              "height": 2.2,
+              "sill": 0.0,
+              "style": "wood"
+            }
+          ],
+          "height": 3.6
+        },
+        {
+          "id": "g_hall_cozinha",
+          "label": "Hall/Cozinha",
+          "x1": 5,
+          "z1": -4,
+          "x2": 5,
+          "z2": 0,
+          "thickness": 0.2,
+          "material": "concrete",
+          "openings": [
+            {
+              "type": "door",
+              "offset_m": 2.0,
+              "width": 1.2,
+              "height": 2.2,
+              "sill": 0.0,
+              "style": "wood"
+            }
+          ],
+          "height": 3.6
+        },
+        {
+          "id": "g_hall_lavabo",
+          "label": "Hall/Lavabo",
+          "x1": 5,
+          "z1": 0,
+          "x2": 5,
+          "z2": 2,
+          "thickness": 0.2,
+          "material": "concrete",
+          "openings": [
+            {
+              "type": "door",
+              "offset_m": 1.0,
+              "width": 0.9,
+              "height": 2.1,
+              "sill": 0.0,
+              "style": "wood"
+            }
+          ],
+          "height": 3.6
+        },
+        {
+          "id": "g_hall_servico",
+          "label": "Hall/Escada serv.",
+          "x1": 5,
+          "z1": 2,
+          "x2": 5,
+          "z2": 4,
+          "thickness": 0.2,
+          "material": "concrete",
+          "openings": [
+            {
+              "type": "door",
+              "offset_m": 1.0,
+              "width": 1.0,
+              "height": 2.1,
+              "sill": 0.0,
+              "style": "wood"
+            }
+          ],
+          "height": 3.6
+        },
+        {
+          "id": "g_hall_transicao",
+          "label": "Hall/Transição",
+          "x1": 5,
+          "z1": 4,
+          "x2": 5,
+          "z2": 8,
+          "thickness": 0.2,
+          "material": "plaster",
+          "openings": [
+            {
+              "type": "door",
+              "offset_m": 2.0,
+              "width": 1.2,
+              "height": 2.2,
+              "sill": 0.0,
+              "style": "wood"
+            }
+          ],
+          "height": 3.6
+        },
+        {
+          "id": "g_cozinha_lavabo",
+          "label": "Cozinha/Lavabo",
+          "x1": 5,
+          "z1": 0,
+          "x2": 8,
+          "z2": 0,
+          "thickness": 0.2,
+          "material": "tile",
+          "openings": [
+            {
+              "type": "door",
+              "offset_m": 1.5,
+              "width": 0.9,
+              "height": 2.1,
+              "sill": 0.0,
+              "style": "wood"
+            }
+          ],
+          "height": 3.6
+        },
+        {
+          "id": "g_cozinha_servico",
+          "label": "Cozinha/Escada serv.",
+          "x1": 8,
+          "z1": 0,
+          "x2": 11,
+          "z2": 0,
+          "thickness": 0.2,
+          "material": "concrete",
+          "openings": [
+            {
+              "type": "door",
+              "offset_m": 1.5,
+              "width": 1.0,
+              "height": 2.1,
+              "sill": 0.0,
+              "style": "wood"
+            }
+          ],
+          "height": 3.6
+        },
+        {
+          "id": "g_servico_transicao",
+          "label": "Serviço/Transição",
+          "x1": 5,
+          "z1": 4,
+          "x2": 11,
+          "z2": 4,
+          "thickness": 0.2,
+          "material": "plaster",
+          "openings": [
+            {
+              "type": "door",
+              "offset_m": 4.5,
+              "width": 1.2,
+              "height": 2.2,
+              "sill": 0.0,
+              "style": "wood"
+            }
+          ],
+          "height": 3.6
+        }
+      ],
+      "assets": [
+        {
+          "type": "column",
+          "room": "varanda",
+          "x": -9.5,
+          "z": 9.3,
+          "rot_y": 0.0,
+          "h": 3.42,
+          "scale": 1.0
+        },
+        {
+          "type": "column",
+          "room": "varanda",
+          "x": -6.0,
+          "z": 9.3,
+          "rot_y": 0.0,
+          "h": 3.42,
+          "scale": 1.0
+        },
+        {
+          "type": "column",
+          "room": "varanda",
+          "x": -2.5,
+          "z": 9.3,
+          "rot_y": 0.0,
+          "h": 3.42,
+          "scale": 1.0
+        },
+        {
+          "type": "column",
+          "room": "varanda",
+          "x": -1.2,
+          "z": 9.3,
+          "rot_y": 0.0,
+          "h": 3.42,
+          "scale": 1.0
+        },
+        {
+          "type": "column",
+          "room": "varanda",
+          "x": 1.2,
+          "z": 9.3,
+          "rot_y": 0.0,
+          "h": 3.42,
+          "scale": 1.0
+        },
+        {
+          "type": "column",
+          "room": "varanda",
+          "x": 2.5,
+          "z": 9.3,
+          "rot_y": 0.0,
+          "h": 3.42,
+          "scale": 1.0
+        },
+        {
+          "type": "column",
+          "room": "varanda",
+          "x": 6.0,
+          "z": 9.3,
+          "rot_y": 0.0,
+          "h": 3.42,
+          "scale": 1.0
+        },
+        {
+          "type": "column",
+          "room": "varanda",
+          "x": 9.5,
+          "z": 9.3,
+          "rot_y": 0.0,
+          "h": 3.42,
+          "scale": 1.0
+        },
+        {
+          "type": "sofa",
+          "room": "living",
+          "x": -6.0,
+          "z": 0.0,
+          "rot_y": 0.0,
+          "scale": 1.0
+        },
+        {
+          "type": "table",
+          "room": "living",
+          "x": -6.0,
+          "z": 1.6,
+          "rot_y": 0.0,
+          "scale": 1.0
+        },
+        {
+          "type": "tv",
+          "room": "living",
+          "x": -8.0,
+          "z": -3.2,
+          "rot_y": 3.14,
+          "scale": 1.0
+        },
+        {
+          "type": "neon_sign",
+          "room": "living",
+          "x": -10.65,
+          "z": 2.8,
+          "rot_y": 1.57,
+          "scale": 1.0
+        },
+        {
+          "type": "bookshelf",
+          "room": "biblioteca",
+          "x": -3.2,
+          "z": 4.6,
+          "rot_y": 0.0,
+          "scale": 1.0
+        },
+        {
+          "type": "bookshelf",
+          "room": "biblioteca",
+          "x": -1.5,
+          "z": 4.6,
+          "rot_y": 0.0,
+          "scale": 1.0
+        },
+        {
+          "type": "desk_terminal",
+          "room": "biblioteca",
+          "x": 0.0,
+          "z": 4.9,
+          "rot_y": 3.14,
+          "scale": 1.0
+        },
+        {
+          "type": "bench",
+          "room": "foyer",
+          "x": -9.0,
+          "z": 6.0,
+          "rot_y": 0.0,
+          "scale": 1.0
+        },
+        {
+          "type": "counter",
+          "room": "cozinha",
+          "x": 8.0,
+          "z": -3.2,
+          "rot_y": 0.0,
+          "scale": 1.0
+        },
+        {
+          "type": "stove",
+          "room": "cozinha",
+          "x": 6.0,
+          "z": -3.4,
+          "rot_y": 0.0,
+          "scale": 1.0
+        },
+        {
+          "type": "sink",
+          "room": "cozinha",
+          "x": 10.0,
+          "z": -3.3,
+          "rot_y": 0.0,
+          "scale": 1.0
+        },
+        {
+          "type": "table",
+          "room": "deck_sul",
+          "x": -4.0,
+          "z": -5.5,
+          "rot_y": 0.0,
+          "scale": 1.0
+        },
+        {
+          "type": "bench",
+          "room": "deck_sul",
+          "x": 4.0,
+          "z": -5.5,
+          "rot_y": 0.0,
+          "scale": 1.0
+        },
+        {
+          "type": "lamp_post",
+          "room": "jardim_frente_oeste",
+          "x": -10.8,
+          "z": 13.2,
+          "rot_y": 0.0,
+          "scale": 1.0
+        },
+        {
+          "type": "lamp_post",
+          "room": "jardim_frente_leste",
+          "x": 10.8,
+          "z": 13.2,
+          "rot_y": 0.0,
+          "scale": 1.0
+        },
+        {
+          "type": "bench",
+          "room": "deck_norte",
+          "x": -4.0,
+          "z": -13.0,
+          "rot_y": 3.14,
+          "scale": 1.0
+        },
+        {
+          "type": "crate",
+          "room": "transicao",
+          "x": 10.0,
+          "z": 7.0,
+          "rot_y": 0.0,
+          "scale": 1.0
+        },
+        {
+          "type": "palm_tree",
+          "room": "jardim_frente_oeste",
+          "x": -8.5,
+          "z": 12.5,
+          "rot_y": 0.35,
+          "scale": 1.0
+        },
+        {
+          "type": "palm_tree",
+          "room": "jardim_frente_leste",
+          "x": 8.5,
+          "z": 12.2,
+          "rot_y": 2.27,
+          "scale": 1.0
+        },
+        {
+          "type": "palm_tree",
+          "room": "jardim_oeste",
+          "x": -9.5,
+          "z": -8.0,
+          "rot_y": 1.31,
+          "scale": 1.0
+        },
+        {
+          "type": "steps",
+          "room": "caminho",
+          "x": 0.0,
+          "z": 10.55,
+          "rot_y": 0.0,
+          "scale": 0.5
+        },
+        {
+          "type": "steps",
+          "room": "piscina",
+          "x": -5.2,
+          "z": -11.2,
+          "rot_y": 0.0,
+          "scale": 0.8,
+          "material": "basalt"
+        }
+      ],
+      "elevation_y": 0.0
+    },
+    {
+      "level": 1,
+      "name": "Pavimento superior",
+      "ceiling_height": 3.2,
+      "rooms": [
+        {
+          "id": "suite_master",
+          "label": "Suíte master (norte)",
+          "type": "quarto",
+          "rect": {
+            "x": -11.0,
+            "z": -4.0,
+            "w": 12.0,
+            "d": 3.0
+          },
+          "floor_material": "wood"
+        },
+        {
+          "id": "galeria",
+          "label": "Galeria mezanino sobre a sala",
+          "type": "corredor",
+          "rect": {
+            "x": -11.0,
+            "z": -1.0,
+            "w": 12.0,
+            "d": 3.0
+          },
+          "floor_material": "wood"
+        },
+        {
+          "id": "ponte",
+          "label": "Ponte sobre a sala",
+          "type": "corredor",
+          "rect": {
+            "x": -6.0,
+            "z": 2.0,
+            "w": 3.0,
+            "d": 2.0
+          },
+          "floor_material": "wood"
+        },
+        {
+          "id": "suite_oeste",
+          "label": "Suíte oeste",
+          "type": "quarto",
+          "rect": {
+            "x": -11.0,
+            "z": 4.0,
+            "w": 7.0,
+            "d": 4.0
+          },
+          "floor_material": "wood"
+        },
+        {
+          "id": "tv_room",
+          "label": "Sala de TV",
+          "type": "sala",
+          "rect": {
+            "x": -4.0,
+            "z": 4.0,
+            "w": 5.0,
+            "d": 4.0
+          },
+          "floor_material": "wood"
+        },
+        {
+          "id": "hall_l1",
+          "label": "Hall + escada E1",
+          "type": "corredor",
+          "rect": {
+            "x": 1.0,
+            "z": -4.0,
+            "w": 4.0,
+            "d": 12.0
+          },
+          "floor_material": "concrete"
+        },
+        {
+          "id": "escritorio",
+          "label": "Escritório",
+          "type": "escritorio",
+          "rect": {
+            "x": 5.0,
+            "z": -4.0,
+            "w": 6.0,
+            "d": 4.0
+          },
+          "floor_material": "wood"
+        },
+        {
+          "id": "suite_leste",
+          "label": "Suíte leste",
+          "type": "quarto",
+          "rect": {
+            "x": 5.0,
+            "z": 0.0,
+            "w": 6.0,
+            "d": 4.0
+          },
+          "floor_material": "wood"
+        },
+        {
+          "id": "quarto3",
+          "label": "Quarto 3",
+          "type": "quarto",
+          "rect": {
+            "x": 5.0,
+            "z": 4.0,
+            "w": 6.0,
+            "d": 4.0
+          },
+          "floor_material": "wood"
+        },
+        {
+          "id": "varanda_sup",
+          "label": "Terraço sobre o alpendre",
+          "type": "varanda",
+          "rect": {
+            "x": -11.0,
+            "z": 8.0,
+            "w": 22.0,
+            "d": 2.0
+          },
+          "floor_material": "deck"
+        }
+      ],
+      "walls": [
+        {
+          "id": "f_sul",
+          "label": "Fachada sul superior",
+          "x1": -11,
+          "z1": 10,
+          "x2": 11,
+          "z2": 10,
+          "thickness": 0.25,
+          "material": "plaster",
+          "openings": [
+            {
+              "type": "window",
+              "offset_m": 3.0,
+              "width": 1.4,
+              "height": 1.9,
+              "sill": 0.85,
+              "style": "guilhotina"
+            },
+            {
+              "type": "window",
+              "offset_m": 8.0,
+              "width": 1.4,
+              "height": 1.9,
+              "sill": 0.85,
+              "style": "guilhotina"
+            },
+            {
+              "type": "window",
+              "offset_m": 14.0,
+              "width": 1.4,
+              "height": 1.9,
+              "sill": 0.85,
+              "style": "guilhotina"
+            },
+            {
+              "type": "window",
+              "offset_m": 19.0,
+              "width": 1.4,
+              "height": 1.9,
+              "sill": 0.85,
+              "style": "guilhotina"
+            }
+          ],
+          "height": 3.2
+        },
+        {
+          "id": "f_norte",
+          "label": "Fachada norte contemporânea",
+          "x1": -11,
+          "z1": -4,
+          "x2": 11,
+          "z2": -4,
+          "thickness": 0.25,
+          "material": "concrete",
+          "openings": [
+            {
+              "type": "window",
+              "offset_m": 3.0,
+              "width": 1.8,
+              "height": 1.5,
+              "sill": 1.0,
+              "style": "contemporanea"
+            },
+            {
+              "type": "window",
+              "offset_m": 8.0,
+              "width": 1.8,
+              "height": 1.5,
+              "sill": 1.0,
+              "style": "contemporanea"
+            },
+            {
+              "type": "window",
+              "offset_m": 13.0,
+              "width": 1.8,
+              "height": 1.5,
+              "sill": 1.0,
+              "style": "contemporanea"
+            },
+            {
+              "type": "window",
+              "offset_m": 18.0,
+              "width": 1.8,
+              "height": 1.5,
+              "sill": 1.0,
+              "style": "contemporanea"
+            }
+          ],
+          "screen": {
+            "texture": "mansao_brise",
+            "width": 9.0,
+            "offset_m": 6.0,
+            "height_m": 2.3,
+            "y_center": 1.6
+          },
+          "height": 3.2
+        },
+        {
+          "id": "f_oeste",
+          "label": "Lateral oeste",
+          "x1": -11,
+          "z1": -4,
+          "x2": -11,
+          "z2": 10,
+          "thickness": 0.25,
+          "material": "plaster",
+          "openings": [
+            {
+              "type": "window",
+              "offset_m": 3.0,
+              "width": 1.5,
+              "height": 1.9,
+              "sill": 0.85,
+              "style": "guilhotina"
+            },
+            {
+              "type": "window",
+              "offset_m": 9.0,
+              "width": 1.4,
+              "height": 1.9,
+              "sill": 0.85,
+              "style": "guilhotina"
+            },
+            {
+              "type": "window",
+              "offset_m": 13.0,
+              "width": 1.2,
+              "height": 1.2,
+              "sill": 1.0,
+              "style": "glass_dark"
+            }
+          ],
+          "height": 3.2
+        },
+        {
+          "id": "f_leste",
+          "label": "Lateral leste",
+          "x1": 11,
+          "z1": -4,
+          "x2": 11,
+          "z2": 10,
+          "thickness": 0.25,
+          "material": "concrete",
+          "openings": [
+            {
+              "type": "window",
+              "offset_m": 2.0,
+              "width": 1.4,
+              "height": 1.3,
+              "sill": 1.0,
+              "style": "contemporanea"
+            },
+            {
+              "type": "window",
+              "offset_m": 6.0,
+              "width": 1.4,
+              "height": 1.3,
+              "sill": 1.0,
+              "style": "contemporanea"
+            },
+            {
+              "type": "window",
+              "offset_m": 12.0,
+              "width": 1.4,
+              "height": 1.3,
+              "sill": 1.0,
+              "style": "contemporanea"
+            }
+          ],
+          "screen": {
+            "texture": "mansao_cobogo",
+            "width": 4.2,
+            "offset_m": 9.0,
+            "height_m": 2.2,
+            "y_center": 1.5
+          },
+          "height": 3.2
+        },
+        {
+          "id": "f_master_galeria",
+          "label": "Suíte master/Galeria",
+          "x1": -11,
+          "z1": -1,
+          "x2": 1,
+          "z2": -1,
+          "thickness": 0.2,
+          "material": "plaster",
+          "openings": [
+            {
+              "type": "door",
+              "offset_m": 6.0,
+              "width": 1.1,
+              "height": 2.2,
+              "sill": 0.0,
+              "style": "wood"
+            }
+          ],
+          "height": 3.2
+        },
+        {
+          "id": "f_galeria_void_a",
+          "label": "Galeria sobre a sala (trecho oeste)",
+          "x1": -11,
+          "z1": 2,
+          "x2": -6,
+          "z2": 2,
+          "thickness": 0.15,
+          "material": "concrete",
+          "openings": [
+            {
+              "type": "gate",
+              "offset_m": 2.5,
+              "width": 4.0,
+              "height": 1.1,
+              "sill": 1.0,
+              "style": "glass_dark"
+            }
+          ],
+          "height": 3.2
+        },
+        {
+          "id": "f_galeria_ponte",
+          "label": "Galeria/Ponte",
+          "x1": -6,
+          "z1": 2,
+          "x2": -3,
+          "z2": 2,
+          "thickness": 0.2,
+          "material": "plaster",
+          "openings": [
+            {
+              "type": "door",
+              "offset_m": 1.5,
+              "width": 1.1,
+              "height": 2.2,
+              "sill": 0.0,
+              "style": "wood"
+            }
+          ],
+          "height": 3.2
+        },
+        {
+          "id": "f_galeria_void_b",
+          "label": "Galeria sobre a sala (trecho leste)",
+          "x1": -3,
+          "z1": 2,
+          "x2": 1,
+          "z2": 2,
+          "thickness": 0.15,
+          "material": "concrete",
+          "openings": [
+            {
+              "type": "gate",
+              "offset_m": 2.0,
+              "width": 3.0,
+              "height": 1.1,
+              "sill": 1.0,
+              "style": "glass_dark"
+            }
+          ],
+          "height": 3.2
+        },
+        {
+          "id": "f_ponte_suite",
+          "label": "Ponte/Suíte oeste",
+          "x1": -11,
+          "z1": 4,
+          "x2": -4,
+          "z2": 4,
+          "thickness": 0.2,
+          "material": "plaster",
+          "openings": [
+            {
+              "type": "door",
+              "offset_m": 5.8,
+              "width": 1.1,
+              "height": 2.2,
+              "sill": 0.0,
+              "style": "wood"
+            }
+          ],
+          "height": 3.2
+        },
+        {
+          "id": "f_suite_tv",
+          "label": "Suíte oeste/TV",
+          "x1": -4,
+          "z1": 4,
+          "x2": -4,
+          "z2": 8,
+          "thickness": 0.2,
+          "material": "plaster",
+          "openings": [
+            {
+              "type": "door",
+              "offset_m": 2.0,
+              "width": 1.1,
+              "height": 2.2,
+              "sill": 0.0,
+              "style": "colonial"
+            }
+          ],
+          "height": 3.2
+        },
+        {
+          "id": "f_tv_hall",
+          "label": "TV/Hall",
+          "x1": 1,
+          "z1": 4,
+          "x2": 1,
+          "z2": 8,
+          "thickness": 0.2,
+          "material": "plaster",
+          "openings": [
+            {
+              "type": "door",
+              "offset_m": 2.0,
+              "width": 1.1,
+              "height": 2.2,
+              "sill": 0.0,
+              "style": "colonial"
+            }
+          ],
+          "height": 3.2
+        },
+        {
+          "id": "f_master_hall",
+          "label": "Suíte master/Hall",
+          "x1": 1,
+          "z1": -4,
+          "x2": 1,
+          "z2": -1,
+          "thickness": 0.2,
+          "material": "concrete",
+          "openings": [
+            {
+              "type": "door",
+              "offset_m": 1.5,
+              "width": 1.1,
+              "height": 2.2,
+              "sill": 0.0,
+              "style": "wood"
+            }
+          ],
+          "height": 3.2
+        },
+        {
+          "id": "f_galeria_hall",
+          "label": "Galeria/Hall",
+          "x1": 1,
+          "z1": -1,
+          "x2": 1,
+          "z2": 2,
+          "thickness": 0.2,
+          "material": "concrete",
+          "openings": [
+            {
+              "type": "door",
+              "offset_m": 1.5,
+              "width": 1.1,
+              "height": 2.2,
+              "sill": 0.0,
+              "style": "wood"
+            }
+          ],
+          "height": 3.2
+        },
+        {
+          "id": "f_hall_escritorio",
+          "label": "Hall/Escritório",
+          "x1": 5,
+          "z1": -4,
+          "x2": 5,
+          "z2": 0,
+          "thickness": 0.2,
+          "material": "concrete",
+          "openings": [
+            {
+              "type": "door",
+              "offset_m": 2.0,
+              "width": 1.1,
+              "height": 2.2,
+              "sill": 0.0,
+              "style": "wood"
+            }
+          ],
+          "height": 3.2
+        },
+        {
+          "id": "f_hall_suite_leste",
+          "label": "Hall/Suíte leste",
+          "x1": 5,
+          "z1": 0,
+          "x2": 5,
+          "z2": 4,
+          "thickness": 0.2,
+          "material": "plaster",
+          "openings": [
+            {
+              "type": "door",
+              "offset_m": 2.0,
+              "width": 1.1,
+              "height": 2.2,
+              "sill": 0.0,
+              "style": "wood"
+            }
+          ],
+          "height": 3.2
+        },
+        {
+          "id": "f_hall_quarto3",
+          "label": "Hall/Quarto 3",
+          "x1": 5,
+          "z1": 4,
+          "x2": 5,
+          "z2": 8,
+          "thickness": 0.2,
+          "material": "plaster",
+          "openings": [
+            {
+              "type": "door",
+              "offset_m": 2.0,
+              "width": 1.1,
+              "height": 2.2,
+              "sill": 0.0,
+              "style": "wood"
+            }
+          ],
+          "height": 3.2
+        },
+        {
+          "id": "f_escritorio_suite",
+          "label": "Escritório/Suíte leste",
+          "x1": 5,
+          "z1": 0,
+          "x2": 11,
+          "z2": 0,
+          "thickness": 0.2,
+          "material": "plaster",
+          "openings": [
+            {
+              "type": "door",
+              "offset_m": 3.0,
+              "width": 1.1,
+              "height": 2.2,
+              "sill": 0.0,
+              "style": "wood"
+            }
+          ],
+          "height": 3.2
+        },
+        {
+          "id": "f_suite_quarto3",
+          "label": "Suíte leste/Quarto 3",
+          "x1": 5,
+          "z1": 4,
+          "x2": 11,
+          "z2": 4,
+          "thickness": 0.2,
+          "material": "plaster",
+          "openings": [
+            {
+              "type": "door",
+              "offset_m": 3.0,
+              "width": 1.1,
+              "height": 2.2,
+              "sill": 0.0,
+              "style": "wood"
+            }
+          ],
+          "height": 3.2
+        },
+        {
+          "id": "f_varanda_sup",
+          "label": "Suítes-TV/Varanda superior",
+          "x1": -11,
+          "z1": 8,
+          "x2": 11,
+          "z2": 8,
+          "thickness": 0.2,
+          "material": "plaster",
+          "openings": [
+            {
+              "type": "door",
+              "offset_m": 3.0,
+              "width": 1.2,
+              "height": 2.2,
+              "sill": 0.0,
+              "style": "wood"
+            },
+            {
+              "type": "window",
+              "offset_m": 5.5,
+              "width": 1.3,
+              "height": 1.7,
+              "sill": 0.9,
+              "style": "guilhotina"
+            },
+            {
+              "type": "door",
+              "offset_m": 9.0,
+              "width": 1.2,
+              "height": 2.2,
+              "sill": 0.0,
+              "style": "wood"
+            },
+            {
+              "type": "window",
+              "offset_m": 14.0,
+              "width": 1.3,
+              "height": 1.7,
+              "sill": 0.9,
+              "style": "guilhotina"
+            },
+            {
+              "type": "door",
+              "offset_m": 19.0,
+              "width": 1.2,
+              "height": 2.2,
+              "sill": 0.0,
+              "style": "wood"
+            }
+          ],
+          "height": 3.2
+        }
+      ],
+      "assets": [
+        {
+          "type": "bed",
+          "room": "suite_master",
+          "x": -8.0,
+          "z": -2.5,
+          "rot_y": 0.0,
+          "scale": 1.0
+        },
+        {
+          "type": "wardrobe",
+          "room": "suite_master",
+          "x": -10.6,
+          "z": -2.8,
+          "rot_y": 1.57,
+          "scale": 1.0
+        },
+        {
+          "type": "sink",
+          "room": "suite_master",
+          "x": -1.5,
+          "z": -3.5,
+          "rot_y": 0.0,
+          "scale": 1.0
+        },
+        {
+          "type": "sofa",
+          "room": "tv_room",
+          "x": -2.0,
+          "z": 6.0,
+          "rot_y": 0.0,
+          "scale": 1.0
+        },
+        {
+          "type": "tv",
+          "room": "tv_room",
+          "x": -3.5,
+          "z": 6.0,
+          "rot_y": 1.57,
+          "scale": 1.0
+        },
+        {
+          "type": "desk_terminal",
+          "room": "escritorio",
+          "x": 7.0,
+          "z": -3.2,
+          "rot_y": 3.14,
+          "scale": 1.0
+        },
+        {
+          "type": "bookshelf",
+          "room": "escritorio",
+          "x": 10.4,
+          "z": -2.0,
+          "rot_y": 1.57,
+          "scale": 1.0
+        },
+        {
+          "type": "bed",
+          "room": "suite_oeste",
+          "x": -9.0,
+          "z": 6.0,
+          "rot_y": 0.0,
+          "scale": 1.0
+        },
+        {
+          "type": "bed",
+          "room": "suite_leste",
+          "x": 8.0,
+          "z": 2.0,
+          "rot_y": 0.0,
+          "scale": 1.0
+        },
+        {
+          "type": "bed",
+          "room": "quarto3",
+          "x": 8.0,
+          "z": 6.0,
+          "rot_y": 0.0,
+          "scale": 1.0
+        },
+        {
+          "type": "bench",
+          "room": "galeria",
+          "x": -8.0,
+          "z": 0.5,
+          "rot_y": 0.0,
+          "scale": 1.0
+        },
+        {
+          "type": "table",
+          "room": "varanda_sup",
+          "x": -4.0,
+          "z": 9.0,
+          "rot_y": 0.0,
+          "scale": 1.0
+        }
+      ],
+      "elevation_y": 3.6
+    }
+  ]
+}

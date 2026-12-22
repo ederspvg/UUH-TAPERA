@@ -1,0 +1,136 @@
+{
+  "building_id": "sobrado_tijolo_01",
+  "title": "Urbex Underground Hunters: Nas Ruínas de Tapera",
+  "source_planta": "C:\\DEV\\GITHUB\\UUH-TAPERA\\data\\buildings\\sobrado_tijolo_01.planta.json",
+  "glb": "res://assets/models/kits/goblin/sobrado_tijolo_01.glb",
+  "seed": 4048,
+  "bounds_m": {
+    "x": [
+      -4.0,
+      4.0
+    ],
+    "z": [
+      0.0,
+      10.0
+    ],
+    "y": [
+      0.0,
+      6.8
+    ]
+  },
+  "floors": [
+    {
+      "level": 0,
+      "name": "Terreo",
+      "elevation_y": 0.0,
+      "ceiling_height": 2.8,
+      "rooms": [
+        "r_sala_cozinha",
+        "r_banheiro_terreo",
+        "r_lavanderia",
+        "r_garagem"
+      ]
+    },
+    {
+      "level": 1,
+      "name": "Andar Superior",
+      "elevation_y": 2.8,
+      "ceiling_height": 2.8,
+      "rooms": [
+        "r_quarto_1",
+        "r_suite",
+        "r_quarto_2",
+        "r_banheiro_superior",
+        "r_varanda"
+      ]
+    }
+  ],
+  "roof": {
+    "type": "laje",
+    "material": "concreto",
+    "end_wall_material": "brick",
+    "height": 0.3,
+    "parapet_height": 1.2
+  },
+  "sockets": [
+    {
+      "id": "entrance_main",
+      "type": "door_link",
+      "floor_level": 0,
+      "x": 0.0,
+      "z": 10.0
+    },
+    {
+      "id": "room_0_r_sala_cozinha",
+      "type": "trigger",
+      "x": -1.5,
+      "z": 3.0,
+      "label": "Sala e Cozinha Americana"
+    },
+    {
+      "id": "room_0_r_banheiro_terreo",
+      "type": "trigger",
+      "x": 2.0,
+      "z": 1.25,
+      "label": "Banheiro Social"
+    },
+    {
+      "id": "room_0_r_lavanderia",
+      "type": "trigger",
+      "x": 2.5,
+      "z": 4.25,
+      "label": "Lavanderia"
+    },
+    {
+      "id": "room_0_r_garagem",
+      "type": "trigger",
+      "x": 0.0,
+      "z": 8.0,
+      "label": "Garagem Recuada"
+    },
+    {
+      "id": "room_1_r_quarto_1",
+      "type": "trigger",
+      "x": -2.0,
+      "z": 2.25,
+      "label": "Quarto Principal com Suite"
+    },
+    {
+      "id": "room_1_r_suite",
+      "type": "trigger",
+      "x": -3.0,
+      "z": 5.75,
+      "label": "Suite"
+    },
+    {
+      "id": "room_1_r_quarto_2",
+      "type": "trigger",
+      "x": 2.0,
+      "z": 2.25,
+      "label": "Quarto 2"
+    },
+    {
+      "id": "room_1_r_banheiro_superior",
+      "type": "trigger",
+      "x": 1.0,
+      "z": 5.75,
+      "label": "Banheiro Social Superior"
+    },
+    {
+      "id": "room_1_r_varanda",
+      "type": "trigger",
+      "x": 0.0,
+      "z": 8.1,
+      "label": "Varanda Frontal"
+    },
+    {
+      "id": "stair_stair_ground_to_upper",
+      "type": "door_link",
+      "from_level": 0,
+      "to_level": 1,
+      "x": -3.5,
+      "z": 1.0
+    }
+  ],
+  "warnings": []
+}

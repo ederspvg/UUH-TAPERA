@@ -89,6 +89,10 @@ def street_masks(plan: dict, wx: np.ndarray, wz: np.ndarray) -> dict:
                 lat = (wx - cxg) * vx + (wz - czg) * vz
                 side_ok = side_ok | (lat > 0)
             calcada = np.maximum(calcada, band * side_ok)
+    # UPD-091 (correcao do Mestre): calcada NAO cruza asfalto — nos cruzamentos a
+    # faixa de uma rua era desenhada por cima da pista da outra. folga<0 = dentro
+    # de alguma pista (qualquer rua); suprime a calcada ai (rampa de 0,8 m na borda).
+    calcada = calcada * np.clip((folga + 0.2) / 0.8, 0.0, 1.0)
     return {"novo": novo, "gasto": gasto, "calcada": calcada, "corredor": corredor, "folga": folga}
 
 
