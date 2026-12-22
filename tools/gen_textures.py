@@ -103,17 +103,19 @@ def generate_preset(preset: str, size: int, seed: int) -> tuple[np.ndarray, np.n
         rough = np.clip(0.84 - 0.35 * mold + 0.1 * fbm2, 0.22, 0.98)
 
     elif preset == "osasco_neon_wall":
-        # Concreto urbano escuro contemporâneo com faixas de tinta/grafite vibrante
+        # UPD-084: concreto urbano escuro desgastado (painéis + manchas sutis).
+        # Antes: blobs magenta saturados do grafite — a "luz roxa espectral" das paredes.
         mood = "cyberpunk"
         panel_seam = (((x_idx % (size // 4)) < 3) | ((y_idx % (size // 2)) < 3)).astype(np.float32)
-        graffiti = np.clip((fbm2 - 0.62) * 5.0, 0.0, 1.0)
-        height = (1.0 - panel_seam) * (0.55 + 0.35 * fbm1) + panel_seam * 0.15
-        base = np.stack([
-            0.14 + 0.10 * fbm1 + 0.55 * graffiti,
-            0.15 + 0.10 * fbm1 + 0.10 * graffiti,
-            0.20 + 0.12 * fbm1 + 0.68 * graffiti,
-        ], axis=-1)
-        rough = np.clip(0.70 - 0.25 * panel_seam, 0.25, 0.95)
+        stain = np.clip((fbm2 - 0.66) * 2.4, 0.0, 1.0) * 0.5
+        graffiti = np.clip((fbm2 - 0.82) * 3.0, 0.0, 1.0) * 0.35
+        height = (1.0 - panel_seam) * (0.62 + 0.28 * fbm1) + panel_seam * 0.30
+        # Cinza neutro: canais iguais (a quantizacao do pipeline noir nao cria patches de cor)
+        gray = 0.32 + 0.10 * fbm1 - 0.05 * stain
+        base = np.stack([gray, gray, gray], axis=-1)
+        base[..., 1] = np.clip(base[..., 1] + 0.03 * graffiti, 0.0, 1.0)
+        base = base * (1.0 - panel_seam[:, :, None] * 0.35)
+        rough = np.clip(0.72 - 0.25 * panel_seam + 0.1 * stain, 0.25, 0.95)
 
     elif preset == "gothic_plaster":
         # Reboco antigo descascado para Casarão do Morro Velho e Criptas

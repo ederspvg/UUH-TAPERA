@@ -58,6 +58,7 @@
 * [x] `C04.4` Testes do adendo — **concluída [UPD-081]:** GUT 31/31 (164 asserts, novo `test_sprint04_lotec`); Portão B audit PASS (105 meshes) + 4 capturas diurnas dos POIs
 * [x] `PL1` Planta baixa da Z01 (vias por classe/lotes por testada/cemitério com critério) — **concluída [UPD-082]:** `z01_cityplan.json` + splat RGBA por classe (asfalto novo/gasto/calçada), prédios e postes por alinhamento, cemitério em fileiras com cerca/portão/mausoléu no eixo, janelas de vidro e letreiro do hotel reposicionado; GUT 31/31, audit PASS (150 meshes), 3 prints conferidos
 * [x] `PL2` Artefato da planta da cidade inteira (algoritmo + JSON particionado por célula) — **concluída [UPD-083]:** `tools/gen_cityplan.py` semeado gera `data/cityplan/` (3.292 células, 14.159 lotes c/ testada, 33 âncoras POI); determinismo por SHA, 0 lotes sem via, 0 sobreposições. **Pendente:** CityStreamer em runtime + migração do hub; fila de defeitos (lanterna, soleiras, textura de parede, letreiro) registrada no UPD-083
+* [x] `DEF1` Fila de defeitos visuais da Z01 — **concluída [UPD-084]:** lanterna nasce desligada (sem globo), soleiras contemporâneas no nível da calçada + escada nas casas antigas, textura de parede sem manchas magenta, letreiro neon sem clipar p/ branco; GUT 31/31 + prints conferidos. **A seguir:** CityStreamer (ordem do Mestre)
 
 ## Sprint 05 — `Z02_CasaraoMorroVelho` Real: Desafio Inicial
 * [ ] `05.1` Construir `Z02_CasaraoMorroVelho.tscn` sobre terreno `z02_morro_velho`

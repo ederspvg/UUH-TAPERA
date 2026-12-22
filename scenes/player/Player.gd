@@ -38,7 +38,7 @@ signal mask_state_changed(equipped: bool, filter_ratio: float)
 var camera_yaw: float = 0.0
 var camera_pitch: float = -0.10
 var is_first_person: bool = false
-var is_flashlight_on: bool = true
+var is_flashlight_on: bool = false ## UPD-084: nasce desligada (cone volumetrico visivel de dia era o "globo luminoso")
 var is_crouching: bool = false
 var is_ui_blocking: bool = false
 var _is_middle_dragging: bool = false

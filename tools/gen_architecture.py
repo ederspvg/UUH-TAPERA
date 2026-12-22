@@ -185,25 +185,27 @@ def build_cidade_osasco(out_dir: str, tex_dir: str) -> None:
     m_wall = make_mat_factory("M_Osasco", (0.18, 0.19, 0.24, 1.0), 0.72, 0.0, tex_dir, "osasco_neon_wall")
     m_brick = make_mat_factory("M_Brick", (0.38, 0.18, 0.16, 1.0), 0.85, 0.0, tex_dir, "brick_railway")
     m_iron = make_mat_factory("M_Iron", (0.14, 0.14, 0.16, 1.0), 0.50, 0.8, tex_dir, "rusted_iron")
-    m_cyan = make_mat_factory("M_NeonCyan", (0.05, 0.95, 0.92, 1.0), 0.15, 0.0, emission=(0.05, 0.95, 0.92, 1.0), emission_strength=3.0)
-    m_mag = make_mat_factory("M_NeonMag", (0.96, 0.12, 0.58, 1.0), 0.15, 0.0, emission=(0.96, 0.12, 0.58, 1.0), emission_strength=2.8)
+    # UPD-084: emissivos 3.0/2.8 clipavam p/ branco no Compatibility — 1.4/1.15 preserva a cor do neon
+    m_cyan = make_mat_factory("M_NeonCyan", (0.05, 0.95, 0.92, 1.0), 0.15, 0.0, emission=(0.05, 0.95, 0.92, 1.0), emission_strength=1.4)
+    m_mag = make_mat_factory("M_NeonMag", (0.96, 0.12, 0.58, 1.0), 0.15, 0.0, emission=(0.96, 0.12, 0.58, 1.0), emission_strength=1.15)
     m_amber = make_mat_factory("M_Amber", (1.0, 0.70, 0.25, 1.0), 0.20, 0.0, emission=(1.0, 0.70, 0.25, 1.0), emission_strength=2.0)
     # UPD-082 (critica do Mestre): vidro de verdade nas janelas — escuro reflexivo,
     # quente aceso suave e ciano de vitrine (nada de painel emissivo estourado branco).
     m_glass_dark = make_mat_factory("M_GlassDark", (0.04, 0.07, 0.11, 1.0), 0.12, 0.85, emission=(0.02, 0.05, 0.08, 1.0), emission_strength=0.35)
-    m_glass_lit = make_mat_factory("M_GlassLit", (0.30, 0.19, 0.07, 1.0), 0.35, 0.10, emission=(1.0, 0.62, 0.25, 1.0), emission_strength=0.55)
+    m_glass_lit = make_mat_factory("M_GlassLit", (0.26, 0.16, 0.06, 1.0), 0.35, 0.10, emission=(1.0, 0.62, 0.25, 1.0), emission_strength=0.45)
     m_glass_cyan = make_mat_factory("M_GlassCyan", (0.04, 0.16, 0.18, 1.0), 0.15, 0.60, emission=(0.05, 0.70, 0.75, 1.0), emission_strength=0.50)
 
     def hotel(bm: bmesh.types.BMesh) -> None:
-        add_box(bm, (0, 0, 0.25), (11.2, 8.8, 0.5), 2)
-        add_box(bm, (0, 0.2, 3.4), (10.6, 7.8, 5.8), 0)
-        add_box(bm, (0, 0.2, 6.45), (11.0, 8.2, 0.35), 2)
-        add_box(bm, (0, -3.9, 2.85), (4.2, 1.2, 0.22), 2)
-        add_box(bm, (0, -4.52, 2.85), (4.0, 0.08, 0.16), 3)
-        add_box(bm, (0, -3.72, 1.5), (1.5, 0.15, 2.4), 2)
+        # UPD-084: piso contemporaneo no nivel da calcada (soleira 0,1 m; era plataforma de 0,5 m)
+        add_box(bm, (0, 0, 0.05), (11.2, 8.8, 0.1), 2)
+        add_box(bm, (0, 0.2, 3.0), (10.6, 7.8, 5.8), 0)
+        add_box(bm, (0, 0.2, 6.05), (11.0, 8.2, 0.35), 2)
+        add_box(bm, (0, -3.9, 2.45), (4.2, 1.2, 0.22), 2)
+        add_box(bm, (0, -4.52, 2.45), (4.0, 0.08, 0.16), 3)
+        add_box(bm, (0, -3.72, 1.2), (1.5, 0.15, 2.4), 2)
         # UPD-082: letreiro vertical no eixo central (antes em x=-3.1, SOBRE a janela wx=-3.2)
-        add_box(bm, (0.0, -3.75, 4.4), (0.55, 0.18, 2.2), 4)
-        for zi, z_l in enumerate((1.9, 4.4)):
+        add_box(bm, (0.0, -3.75, 4.0), (0.55, 0.18, 2.2), 4)
+        for zi, z_l in enumerate((1.5, 4.0)):
             for wi, wx in enumerate((-3.2, -1.6, 1.6, 3.2)):
                 add_box(bm, (wx, -3.72, z_l), (1.05, 0.14, 1.15), 2)
                 # Vidro: mistura deterministica aceso-escuro (nada de emissivo unico)
@@ -212,11 +214,12 @@ def build_cidade_osasco(out_dir: str, tex_dir: str) -> None:
     build_and_export("osasco_hotel_neon", [m_wall, m_brick, m_iron, m_cyan, m_mag, m_glass_dark, m_glass_lit], hotel, os.path.join(out_dir, "cidade_osasco", "osasco_hotel_neon.glb"))
 
     def shop(bm: bmesh.types.BMesh) -> None:
-        add_box(bm, (0, 0, 0.2), (8.2, 6.8, 0.4), 2)
-        add_box(bm, (0, 0.2, 2.2), (7.8, 6.0, 3.6), 0)
-        add_box(bm, (0, 0.2, 4.1), (8.2, 6.4, 0.28), 2)
-        add_box(bm, (0, -2.85, 1.55), (4.4, 0.12, 1.9), 5)  # UPD-082: vitrine em vidro ciano (era neon puro estourado)
-        add_box(bm, (0, -2.92, 3.25), (3.8, 0.16, 0.45), 4)
+        # UPD-084: piso no nivel da calcada (soleira 0,1 m; era plataforma de 0,4 m)
+        add_box(bm, (0, 0, 0.05), (8.2, 6.8, 0.1), 2)
+        add_box(bm, (0, 0.2, 1.9), (7.8, 6.0, 3.6), 0)
+        add_box(bm, (0, 0.2, 3.84), (8.2, 6.4, 0.28), 2)
+        add_box(bm, (0, -2.85, 1.15), (4.4, 0.12, 1.9), 5)  # UPD-082: vitrine em vidro ciano (era neon puro estourado)
+        add_box(bm, (0, -2.92, 3.05), (3.8, 0.16, 0.45), 4)
     build_and_export("osasco_shop_neon", [m_wall, m_brick, m_iron, m_cyan, m_mag, m_glass_cyan], shop, os.path.join(out_dir, "cidade_osasco", "osasco_shop_neon.glb"))
 
     def house(bm: bmesh.types.BMesh) -> None:
@@ -224,6 +227,10 @@ def build_cidade_osasco(out_dir: str, tex_dir: str) -> None:
         add_box(bm, (0, 0.4, 2.1), (6.6, 5.4, 3.2), 1)
         add_gable_roof(bm, 7.6, 6.4, 3.7, 1.7, 2)
         add_box(bm, (0, -2.85, 0.45), (6.8, 1.6, 0.18), 1)
+        # UPD-084: escada de acesso ao piso elevado (casa antiga estilo Paranapiacaba) — sem pulo da calcada
+        add_box(bm, (0, -3.88, 0.27), (1.8, 0.45, 0.18), 1)
+        add_box(bm, (0, -4.33, 0.09), (1.8, 0.45, 0.18), 1)
+        add_box(bm, (0, -4.78, 0.06), (1.8, 0.45, 0.12), 1)
         add_box(bm, (0, -2.32, 1.6), (1.1, 0.12, 2.2), 2)
         for wx in (-2.0, 2.0):
             # UPD-082: janela esquerda vidro escuro, direita acesa quente (era emissivo branco)
