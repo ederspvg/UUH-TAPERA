@@ -649,6 +649,19 @@ def build_asset(bm, asset, base_y, mats, rng):
         shaft_h = max(0.4, clear_h - 0.28 - 0.3)
         add_cyl(bm, x, z, base_y + (0.28 + shaft_h / 2) * s, 0.17 * s, shaft_h * s, mats["plaster"], yaw_b=yaw_b)
         box(0, 0, (0.28 + shaft_h + 0.15), 0.56, 0.56, 0.3, mats["plaster"])
+    elif typ == "framed_art":
+        # UPD-105: quadro emoldurado + slots neon (teste de emissao com motivo diegetico:
+        # arte emoldurada com retro-iluminacao); frente = -dz local; arte = caveira
+        box(0, 0, 1.7, 2.3, 0.08, 1.6, mats["wood"])
+        box(0, -0.055, 1.7, 2.0, 0.03, 1.3, mats["alpha:mansao_decal_caveira"])
+        for sdx in (-1.02, 1.02):
+            box(sdx, -0.07, 1.7, 0.22, 0.05, 1.62, mats["wood"])
+        for dy in (0.98, 2.42):
+            box(0, -0.07, dy, 2.26, 0.05, 0.22, mats["wood"])
+        box(0, -0.1, 2.56, 2.5, 0.06, 0.07, mats["neon_mag"])
+        box(0, -0.1, 0.84, 2.5, 0.06, 0.07, mats["neon_cyan"])
+        for sdx in (-1.24, 1.24):
+            box(sdx, -0.1, 1.7, 0.07, 0.06, 1.75, mats["neon_mag"] if sdx < 0 else mats["neon_cyan"])
     elif typ == "steps":
         # UPD-096: degraus de acesso (limiar/piscina) descendo para +dz local
         for i, hh in enumerate((0.45, 0.3, 0.15)):
@@ -873,6 +886,9 @@ def main():
             if wseg.get("screen"):
                 alpha_prefixes.append(wseg["screen"]["texture"])
         pass  # palmeira UPD-100 e geometria segmentada (sem card alpha)
+    for f in data.get("floors") or []:
+        if any(a.get("type") == "framed_art" for a in f.get("assets") or []):
+            alpha_prefixes.append("mansao_decal_caveira")
     factories, mats = build_materials(tex_dir, overrides, alpha_prefixes)
     bid = data["building_id"]
     out_glb = os.path.join(os.path.abspath(args.out), f"{bid}.glb")

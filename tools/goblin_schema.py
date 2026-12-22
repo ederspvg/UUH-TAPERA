@@ -26,7 +26,7 @@ ASSET_TYPES = (
     "counter", "table", "chair", "bed", "sofa", "bookshelf", "desk_terminal",
     "crate", "barrel", "bench", "neon_sign", "motorcycle", "water_tank",
     "lamp_post", "tv", "wardrobe", "stove", "sink", "column", "palm_tree", "steps",
-    "car", "bus", "pickup", "scooter",
+    "car", "bus", "pickup", "scooter", "framed_art",
 )
 INDOOR_ASSETS = {"desk_terminal", "tv", "bed", "sofa", "wardrobe"}
 OUTDOOR_ROOM_TYPES = {"estacionamento", "patio", "rua", "externo", "outdoor"}
