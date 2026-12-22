@@ -211,6 +211,9 @@ def build_cidade_osasco(out_dir: str, tex_dir: str) -> None:
                 # Vidro: mistura deterministica aceso-escuro (nada de emissivo unico)
                 panel_mat = 6 if (wi * 7 + zi * 3) % 3 == 0 else 5
                 add_box(bm, (wx, -3.76, z_l), (0.85, 0.06, 0.95), panel_mat)
+                # UPD-086: esquadrias (montante + travessa) p/ leitura de vidro no print
+                add_box(bm, (wx, -3.80, z_l), (0.07, 0.08, 0.95), 2)
+                add_box(bm, (wx, -3.80, z_l), (0.85, 0.08, 0.07), 2)
     build_and_export("osasco_hotel_neon", [m_wall, m_brick, m_iron, m_cyan, m_mag, m_glass_dark, m_glass_lit], hotel, os.path.join(out_dir, "cidade_osasco", "osasco_hotel_neon.glb"))
 
     def shop(bm: bmesh.types.BMesh) -> None:
@@ -235,6 +238,9 @@ def build_cidade_osasco(out_dir: str, tex_dir: str) -> None:
         for wx in (-2.0, 2.0):
             # UPD-082: janela esquerda vidro escuro, direita acesa quente (era emissivo branco)
             add_box(bm, (wx, -2.34, 2.0), (0.95, 0.10, 0.95), 5 if wx < 0 else 6)
+            # UPD-086: esquadrias cruzadas sobre o vidro
+            add_box(bm, (wx, -2.42, 2.0), (0.07, 0.06, 0.95), 2)
+            add_box(bm, (wx, -2.42, 2.0), (0.95, 0.06, 0.07), 2)
     build_and_export("house_paranapiacaba", [m_wall, m_brick, m_iron, m_cyan, m_mag, m_glass_dark, m_glass_lit], house, os.path.join(out_dir, "cidade_osasco", "house_paranapiacaba.glb"))
 
     def lamp(bm: bmesh.types.BMesh) -> None:

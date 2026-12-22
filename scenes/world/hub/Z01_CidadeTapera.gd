@@ -346,7 +346,49 @@ func _add_trail_pois() -> void:
 
 	# SpawnRodoviaria: chegada de todos (o Player ja nasce aqui em _spawn_player_and_uis)
 	_poi_marker(root_p, "SpawnRodoviaria", "LOC_SW_RODOVIARIA", 0.0, 12.0)
-	# LanHousePC: removido da calcada (UPD-085) — volta como prop de interior da Lan House
+	# Lan House CyberTapera (TRM1, UPD-086): interior aberto p/ a calcada — terminais PC
+	# DENTRO do estabelecimento (nunca na calcada), balcao e gatilho do forum.
+	var lh: Node3D = _poi_marker(root_p, "LanHouse_CyberTapera", "COM_SW_LANHOUSE_CYBERTAPERA", 11.2, 9.0)
+	_box_prop(lh, "Piso", Vector3(6.8, 0.12, 7.2), Vector3(0.0, 0.06, 0.0), stone)
+	_box_prop(lh, "ParedeFundo", Vector3(0.3, 3.2, 7.2), Vector3(3.0, 1.6, 0.0), dark_stone)
+	_box_prop(lh, "ParedeNorte", Vector3(6.3, 3.2, 0.3), Vector3(0.0, 1.6, -3.45), dark_stone)
+	_box_prop(lh, "ParedeSul", Vector3(6.3, 3.2, 0.3), Vector3(0.0, 1.6, 3.45), dark_stone)
+	_box_prop(lh, "Teto", Vector3(6.9, 0.25, 7.5), Vector3(0.0, 3.3, 0.0), dark_stone)
+	_box_prop(lh, "VigaFrente", Vector3(0.3, 1.0, 7.2), Vector3(-3.0, 2.7, 0.0), dark_stone)
+	var lh_sign_mat: StandardMaterial3D = StandardMaterial3D.new()
+	lh_sign_mat.albedo_color = Color(0.05, 0.5, 0.55)
+	lh_sign_mat.emission_enabled = true
+	lh_sign_mat.emission = Color(0.1, 0.9, 0.95)
+	lh_sign_mat.emission_energy_multiplier = 1.2
+	_box_prop(lh, "Letreiro", Vector3(0.12, 0.5, 4.6), Vector3(-3.2, 2.7, 0.0), lh_sign_mat)
+	_box_prop(lh, "Balcao", Vector3(0.9, 1.0, 4.6), Vector3(1.6, 0.5, 0.0), metal)
+	var lh_light: OmniLight3D = OmniLight3D.new()
+	lh_light.name = "LuzInterior"
+	lh_light.position = Vector3(0.6, 2.6, 0.0)
+	lh_light.light_color = Color(0.45, 0.85, 0.85)
+	lh_light.light_energy = 1.3
+	lh_light.omni_range = 7.0
+	lh.add_child(lh_light)
+	var lh_col: StaticBody3D = StaticBody3D.new()
+	lh_col.name = "LanHouseColisao"
+	var lh_walls: Array = [
+		[Vector3(0.4, 3.2, 7.4), Vector3(3.0, 1.6, 0.0)],
+		[Vector3(6.4, 3.2, 0.4), Vector3(0.0, 1.6, -3.45)],
+		[Vector3(6.4, 3.2, 0.4), Vector3(0.0, 1.6, 3.45)],
+		[Vector3(0.9, 1.0, 4.6), Vector3(1.6, 0.5, 0.0)],
+	]
+	for wi: int in range(lh_walls.size()):
+		var wc: CollisionShape3D = CollisionShape3D.new()
+		var wb: BoxShape3D = BoxShape3D.new()
+		wb.size = lh_walls[wi][0] as Vector3
+		wc.shape = wb
+		wc.position = lh_walls[wi][1] as Vector3
+		lh_col.add_child(wc)
+	lh.add_child(lh_col)
+	for ti: int in range(3):
+		var tz: float = 7.5 + float(ti) * 1.5
+		_spawn_building(root_p, "LanHousePC_%d" % (ti + 1), "res://assets/models/kits/usina_atlantica/retro_computer_terminal.glb", 13.4, tz, -PI * 0.5, Vector3(1.2, 1.4, 1.0))
+	_create_trigger(root_p, "LanHouseTrigger", Vector3(11.0, 0.0, 9.0), "[E] Usar o PC da Lan House (Fórum UUH)", func(_a: Node, _p: Dictionary) -> void: forum_ui.open_phone(player_node), Color(0.18, 0.95, 0.35))
 
 	# GossipShopping: grupo de idosos espionavel no estacionamento
 	var gossip: EavesdropZone = EavesdropZone.new()
