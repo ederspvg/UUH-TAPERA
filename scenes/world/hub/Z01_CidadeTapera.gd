@@ -554,6 +554,7 @@ func _add_trail_pois() -> void:
 		manhole_mat.normal_texture = manhole_nrm
 	manhole_mat.roughness = 0.55
 	manhole_mat.metallic = 0.75
+	manhole_mat.uv1_offset = Vector3(0.28, -0.28, 0) # UPD-088: calota do CylinderMesh desloca ~0,28 UV (medido em close-up)
 	var bue_cfg: Dictionary = cityplan.get("bueiros", {}) as Dictionary
 	var descidas: Dictionary = bue_cfg.get("descidas", {"BueiroEsgoto_A": [0.0, 8.0], "BueiroEsgoto_B": [0.0, -14.0]}) as Dictionary
 	for bname_v: Variant in descidas.keys():
