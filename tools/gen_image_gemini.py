@@ -59,7 +59,8 @@ def key_present() -> bool:
 
 
 def generate_image(prompt: str, out_dir: str, filename: str, ext: str = "png",
-                   model: str = DEFAULT_MODEL, aspect_ratio: str | None = None) -> str:
+                   model: str = DEFAULT_MODEL, aspect_ratio: str | None = None,
+                   ref_image: str | None = None) -> str:
     """Gera uma imagem e salva em out_dir/filename.ext. Retorna o caminho absoluto."""
     key = load_gemini_key()
     if not key:
@@ -72,8 +73,15 @@ def generate_image(prompt: str, out_dir: str, filename: str, ext: str = "png",
     gen_cfg: dict = {"responseModalities": ["IMAGE"]}
     if aspect_ratio:
         gen_cfg["imageConfig"] = {"aspectRatio": aspect_ratio}
+    parts: list[dict] = [{"text": prompt}]
+    if ref_image:
+        # Imagem de referencia (estilo/composicao) enviada inline ao modelo
+        mime = "image/png" if ref_image.lower().endswith(".png") else "image/jpeg"
+        with open(ref_image, "rb") as fp:
+            ref_b64 = base64.b64encode(fp.read()).decode("ascii")
+        parts.append({"inlineData": {"mimeType": mime, "data": ref_b64}})
     body = {
-        "contents": [{"parts": [{"text": prompt}]}],
+        "contents": [{"parts": parts}],
         "generationConfig": gen_cfg,
     }
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
@@ -120,6 +128,7 @@ def main() -> None:
     ap.add_argument("--ext", type=str, default="png", choices=["png", "jpg", "jpeg"])
     ap.add_argument("--model", type=str, default=DEFAULT_MODEL)
     ap.add_argument("--aspect-ratio", type=str, default=None)
+    ap.add_argument("--ref-image", type=str, default=None, help="imagem de referencia de estilo (opcional)")
     args = ap.parse_args()
     if args.check_key:
         found = key_present()
@@ -129,7 +138,7 @@ def main() -> None:
     if not args.prompt:
         ap.error("--prompt e obrigatorio (ou use --check-key)")
     out = generate_image(args.prompt, args.out_dir, args.name, ext=args.ext,
-                         model=args.model, aspect_ratio=args.aspect_ratio)
+                         model=args.model, aspect_ratio=args.aspect_ratio, ref_image=args.ref_image)
     print(f"[GEMINI OK] salva em {out} ({os.path.getsize(out)} bytes, modelo={args.model})")
 
 
