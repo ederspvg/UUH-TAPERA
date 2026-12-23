@@ -1,0 +1,8 @@
+Voce ajuda a dar nomes de vias para o mapa de um jogo. A cidade e Tapera: Tapera e uma cidade ficticia brasileira na encosta da Serra do Mar/Serra Atlantica, tema noir/urbex: hub comercial no sudoeste com a Rodoviaria e a Lan House CyberTapera, centro historico no noroeste com prefeitura, biblioteca, escola municipal e o Cemiterio com Igreja Gotica, o Casarao abandonado do Morro Velho no topo de um morro, o Rio Tapera cortando a cidade de norte a sul e virando para oeste no sul, corrego e lagos nos Parques Norte e Sul (Praca da Matriz), o Ramal Ferroviario subindo a serra, comercio de beco e fliperama retro, hospedagens de beira de estrada, periferias ao sul e a leste, clima umido de mata atlantica, neblina no vale e casaroes antigos convivendo com predios novos.
+
+Gere listas de NOMES (sem repetir, em portugues, estilo de cidade brasileira do interior paulista/mata atlantica, misturando referencias de serra, rio, mata, arvores, historia local, comercio, fe, cores e elementos noir/urbex sutis):
+- "avenidas": 25 nomes completos (ex.: "Avenida Central")
+- "ruas": 60 nomes completos (ex.: "Rua das Araucarias")
+- "travessas": 40 nomes completos de travessas/ruelas/becos curtos (ex.: "Travessa do Beija-Flor")
+- "pracas": 20 nomes de pracas e parques (ex.: "Praca da Matriz", "Parque do Lago Norte")
+Responda SOMENTE com JSON valido: {"avenidas": [...], "ruas": [...], "travessas": [...], "pracas": [...]}
