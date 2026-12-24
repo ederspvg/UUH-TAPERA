@@ -1,0 +1,169 @@
+#!/usr/bin/env python3
+"""Vincula POIs do JSON do jogo aos lotes do CityGen (programa separado).
+
+Le o mapa canonico, para cada POI com coordenada procura o lote mais proximo
+de tipo_lote compativel (matriz de compatibilidade por palavra-chave), grava
+endereco (numero, rua, bairro, tipo_lote) e atualiza a coordenada para o
+centroide do lote (em celulas de 50 m, mesmo formato original).
+Casos especiais de Tapera (ex.: bairro Morro Velho por altitude) ficam aqui
+(adapta\ufffd\ufffdo --adaptar-tapera), NUNCA dentro do citygen.py generico.
+"""
+import argparse
+import json
+import math
+import os
+import sys
+
+
+def poi_point(poi):
+    c = poi.get("coordenada")
+    if isinstance(c, list) and len(c) >= 2 and all(isinstance(v, (int, float)) for v in c[:2]):
+        if max(abs(c[0]), abs(c[1])) <= 200:  # celulas de 50 m
+            return float(c[0]) * 50 + 25, float(c[1]) * 50 + 25
+        return float(c[0]), float(c[1])
+    xr, yr = poi.get("x_range"), poi.get("y_range")
+    if isinstance(xr, list) and isinstance(yr, list) and len(xr) == 2 and len(yr) == 2:
+        return ((xr[0] + xr[1]) / 2) * 50 + 25, ((yr[0] + yr[1]) / 2) * 50 + 25
+    return None
+
+
+REGRAS = [
+    ("CASARAO", {"casa_abandonada", "galpao_abandonado", "predio_residencial", "terreno_vago_especial"}),
+    ("RODOVIARIA", {"rodoviaria"}),
+    ("BIBLIOTECA", {"biblioteca"}),
+    ("CEMITERIO", {"cemiterio"}),
+    ("MUSEU", {"museu"}),
+    ("TEATRO", {"teatro_ativo", "teatro_abandonado"}),
+    ("ESTADIO", {"estadio"}),
+    ("AQUARIO", {"aquario"}),
+    ("HOSPITAL", {"hospital"}),
+    ("HOTEL", {"predio_residencial", "comercio_pequeno"}),
+    ("ALBERGUE", {"predio_residencial", "comercio_pequeno", "cortico"}),
+    ("EMPORIO", {"comercio_pequeno"}),
+    ("MERCADO", {"comercio_pequeno"}),
+    ("PREFEITURA", {"prefeitura_atual", "prefeitura_abandonada"}),
+]
+
+
+def tipos_aceitos(poi):
+    txt = (str(poi.get("id", "")) + " " + str(poi.get("nome", ""))).upper()
+    for chave, tipos in REGRAS:
+        if chave in txt:
+            return tipos, chave
+    return None, ""
+
+
+def walk_pois(obj, out):
+    if isinstance(obj, dict):
+        if "id" in obj and "nome" in obj and poi_point(obj) is not None:
+            out.append(obj)
+        for v in obj.values():
+            walk_pois(v, out)
+    elif isinstance(obj, list):
+        for v in obj:
+            walk_pois(v, out)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--mapa", default=os.path.join("GDD-UUH-TAPERA", "mapa-level-design-tapera.json"))
+    ap.add_argument("--lots", default=os.path.join("data", "citygen_spike", "marco2_lots.json"))
+    ap.add_argument("--out", default=os.path.join("data", "citygen_spike", "mapa_vinculado.json"))
+    ap.add_argument("--adaptar-tapera", action="store_true",
+                    help="renomeia para Morro Velho o bairro de maior altitude media no quadrante NW")
+    ap.add_argument("--tolerancia", type=float, default=600.0)
+    args = ap.parse_args()
+
+    with open(args.mapa, encoding="utf-8") as fp:
+        mapa = json.load(fp)
+    with open(args.lots, encoding="utf-8") as fp:
+        lots_raw = json.load(fp)
+
+    lots = []
+    for i, l in enumerate(lots_raw):
+        poly = l.get("poligono") or []
+        if not poly:
+            continue
+        cx = sum(p[0] for p in poly) / len(poly)
+        cy = sum(p[1] for p in poly) / len(poly)
+        lots.append({
+            "idx": i, "cx": cx, "cy": cy, "tipo_lote": l.get("tipo_lote", "?"),
+            "bairro": l.get("bairro", "?"), "rua": l.get("rua", "?"),
+            "numero": l.get("numero", 0), "altitude_m": float(l.get("altitude_m", 0) or 0),
+            "area": 0.0,
+        })
+    # area aproximada pelo retangulo dos vertices (suficiente p/ desempate)
+    for lt in lots:
+        poly = lots_raw[lt["idx"]].get("poligono") or []
+        xs = [p[0] for p in poly]
+        ys = [p[1] for p in poly]
+        lt["area"] = (max(xs) - min(xs)) * (max(ys) - min(ys)) if xs else 0.0
+
+    bairro_renomeado = None
+    if args.adaptar_tapera and lots:
+        por_bairro = {}
+        for lt in lots:
+            if lt["cx"] < 2500 and lt["cy"] < 2500:  # quadrante canonico NW
+                por_bairro.setdefault(lt["bairro"], []).append(lt)
+        if por_bairro:
+            melhor_bairro = max(
+                por_bairro.items(),
+                key=lambda kv: sum(x["altitude_m"] for x in kv[1]) / len(kv[1]),
+            )[0]
+            if melhor_bairro != "Morro Velho":
+                for lt in lots:
+                    if lt["bairro"] == melhor_bairro:
+                        lt["bairro"] = "Morro Velho"
+                bairro_renomeado = melhor_bairro
+                print(f"[LINK] adaptador Tapera: bairro '{melhor_bairro}' (maior altitude media no NW) -> 'Morro Velho'")
+
+    pois = []
+    walk_pois(mapa, pois)
+    vinculados = 0
+    sem_lote = []
+    for poi in pois:
+        pt = poi_point(poi)
+        if pt is None:
+            continue
+        aceitos, regra = tipos_aceitos(poi)
+        txt = (str(poi.get("id", "")) + " " + str(poi.get("nome", ""))).upper()
+        melhor = None
+        melhor_score = None
+        for lt in lots:
+            if aceitos is not None and lt["tipo_lote"] not in aceitos:
+                continue
+            d = math.hypot(lt["cx"] - pt[0], lt["cy"] - pt[1])
+            if d > args.tolerancia:
+                continue
+            score = d - min(lt["area"], 20000.0) / 100.0
+            if ("CASARAO" in txt or "MORRO" in txt) and lt["bairro"] == "Morro Velho":
+                score -= 300.0
+            if melhor_score is None or score < melhor_score:
+                melhor_score = score
+                melhor = lt
+        if melhor is None:
+            sem_lote.append(poi.get("id", "?"))
+            continue
+        poi["endereco_vinculado"] = {
+            "lote_indice": melhor["idx"],
+            "tipo_lote": melhor["tipo_lote"],
+            "bairro": melhor["bairro"],
+            "rua": melhor["rua"],
+            "numero": melhor["numero"],
+            "regra_compatibilidade": regra or "qualquer",
+            "distancia_m": round(math.hypot(melhor["cx"] - pt[0], melhor["cy"] - pt[1]), 1),
+        }
+        poi["coordenada"] = [int(melhor["cx"] // 50), int(melhor["cy"] // 50), 0]
+        poi["coordenada_metros"] = [round(melhor["cx"], 1), round(melhor["cy"], 1)]
+        vinculados += 1
+
+    with open(args.out, "w", encoding="utf-8") as fp:
+        json.dump(mapa, fp, ensure_ascii=False, indent=1)
+    print(f"[LINK] POIs encontrados={len(pois)} vinculados={vinculados} sem_lote_compativel={len(sem_lote)}")
+    if sem_lote:
+        print("[LINK] sem lote (fora do NW ou sem tipo compativel):", ", ".join(sem_lote[:20]))
+    print(f"[LINK] saida={args.out} morro_velho_de={bairro_renomeado}")
+
+
+if __name__ == "__main__":
+    main()

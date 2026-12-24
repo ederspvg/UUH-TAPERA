@@ -677,6 +677,8 @@ def main():
     ap.add_argument("--godot-terrain-dir", default="")
     ap.add_argument("--marco2", action="store_true",
                     help="estagio 5: territorios a partir das avenidas + quarteiroes com anel de contorno + conectores")
+    ap.add_argument("--contexto-cidade", default="",
+                    help="frase com palavras-chave do lugar (natureza, ferrovia, usina, personagens...) que orienta a nomeacao de bairros e ruas no estagio 7")
     ap.add_argument("--out", default="")
     args = ap.parse_args()
     sys.stdout.reconfigure(line_buffering=True)
@@ -707,7 +709,7 @@ def main():
     # ---- Estagio 2: hidrografia
     H, hydro = build_hydrography(H, mapa, seed)
     print(f"[CITYGEN][2-hidrografia] guias={len(hydro['guias'])} lagos={len(hydro['lagos'])} "
-          f"corregos_d8={len(hydro['corregos_derivados'])} | checkpoint_total={time.time() - _t_inicio_cp:.0f}s", flush=True)
+          f"corregos_d8={len(hydro['corregos_derivados'])} ({sum(float(_m.get('comprimento_m', 0)) for _m in hydro['corregos_derivados']) / 1000:.1f} km) | checkpoint_total={time.time() - _t_inicio_cp:.0f}s", flush=True)
 
     # recorte de trabalho
     ix0, iy0 = int(crop_box[0] // CELL), int(crop_box[1] // CELL)
@@ -1126,6 +1128,7 @@ def main():
         _pink_ends_g = []
         _yellow_paths_g = []
         _fine_rects_g = []
+        _open_blocks_g = set()
         _especial_candidates_g = []
         _groups_with_blocks_g = set()
         _n_cells_g = 0; _n_rect_g = 0
@@ -1216,7 +1219,7 @@ def main():
                             _ep_dx_g = _ep_pt_g.x - _cs_pink_g[_ep_o_g][0]
                             _ep_dy_g = _ep_pt_g.y - _cs_pink_g[_ep_o_g][1]
                             _ep_len_g = math.hypot(_ep_dx_g, _ep_dy_g) or 1.0
-                            _pink_ends_g.append((_ep_pt_g, (_ep_dx_g / _ep_len_g, _ep_dy_g / _ep_len_g)))
+                            _pink_ends_g.append((_ep_pt_g, (_ep_dx_g / _ep_len_g, _ep_dy_g / _ep_len_g), len(_pink_lines_g) - 1))
                     for _ep_g in (_ln_g.coords[0], _ln_g.coords[-1]):
                         _pt_ep_g = Point(_ep_g)
                         if not corridor_union.is_empty and _pt_ep_g.distance(corridor_union) < 3:
@@ -1236,7 +1239,7 @@ def main():
                             _ep_dx_g = _ep_pt_g.x - _cs_pink_g[_ep_o_g][0]
                             _ep_dy_g = _ep_pt_g.y - _cs_pink_g[_ep_o_g][1]
                             _ep_len_g = math.hypot(_ep_dx_g, _ep_dy_g) or 1.0
-                            _pink_ends_g.append((_ep_pt_g, (_ep_dx_g / _ep_len_g, _ep_dy_g / _ep_len_g)))
+                            _pink_ends_g.append((_ep_pt_g, (_ep_dx_g / _ep_len_g, _ep_dy_g / _ep_len_g), len(_pink_lines_g) - 1))
                     for _ep_g in (_ln_g.coords[0], _ln_g.coords[-1]):
                         _pt_ep_g = Point(_ep_g)
                         if not corridor_union.is_empty and _pt_ep_g.distance(corridor_union) < 3:
@@ -1264,6 +1267,9 @@ def main():
                             _bpq_parts_g = [q for q in _as_polys(_bpq_g) if q.area >= 2500]
                             if _bpq_parts_g:
                                 blocks_m2.append(max(_bpq_parts_g, key=lambda q: q.area))
+                                # UPD-149 (critica do Mestre): U/C revertido — o O fechado
+                                # com miolo sem acesso nao faz sentido; volta o condominio
+                                # cheio de predios ate o U ser desenhado com abertura real.
                                 _fine_rects_g.append(_quad_g)
                                 _groups_with_blocks_g.add(_li_g)
                                 continue
@@ -1331,7 +1337,67 @@ def main():
         # Quarteirao GRANDE (area >=6.500 m2 ou profundidade >68 m) = lote-unico
         # condominio com PREDIOS (pads), como no desenho do Mestre (fundo branco).
         # Quarteirao comum = 2 faixas frente/fundos (lotes so na borda, com testada).
-        for _bl in blocks_m2:
+        for _bi_b, _bl in enumerate(blocks_m2):
+            # UPD-148 (ordem do Mestre): quadrante ABERTO em U — lotes no perimetro
+            # com testada, miolo = patio interno (cortico) ou praca acessivel pela abertura.
+            if _bi_b in _open_blocks_g:
+                _mrr_u = _bl.minimum_rotated_rectangle
+                _mc_u = list(_mrr_u.exterior.coords)
+                _p0u_u = _mc_u[0]; _p1u_u = _mc_u[1]
+                _uu_u = (_p1u_u[0] - _p0u_u[0], _p1u_u[1] - _p0u_u[1])
+                _ul_u = math.hypot(*_uu_u) or 1.0
+                _uu_u = (_uu_u[0] / _ul_u, _uu_u[1] / _ul_u)
+                _vu_u = (-_uu_u[1], _uu_u[0])
+                def _wpt_u(_s_u, _t_u):
+                    return (_p0u_u[0] + _s_u * _uu_u[0] + _t_u * _vu_u[0],
+                            _p0u_u[1] + _s_u * _uu_u[1] + _t_u * _vu_u[1])
+                _coords_u = list(_bl.exterior.coords)
+                _ss_u = [(x - _p0u_u[0]) * _uu_u[0] + (y - _p0u_u[1]) * _uu_u[1] for x, y in _coords_u]
+                _tt_u = [(x - _p0u_u[0]) * _vu_u[0] + (y - _p0u_u[1]) * _vu_u[1] for x, y in _coords_u]
+                _smin_u, _smax_u = min(_ss_u), max(_ss_u)
+                _tmin_u, _tmax_u = min(_tt_u), max(_tt_u)
+                _depth_u = 32.0
+                if _smax_u - _smin_u > 2 * _depth_u + 20 and _tmax_u - _tmin_u > 2 * _depth_u + 15:
+                    _strips_u = [(_smin_u, _tmin_u, _smax_u, _tmin_u + _depth_u),
+                                 (_smin_u, _tmax_u - _depth_u, _smax_u, _tmax_u),
+                                 (_smin_u, _tmin_u + _depth_u, _smin_u + _depth_u, _tmax_u - _depth_u),
+                                 (_smax_u - _depth_u, _tmin_u + _depth_u, _smax_u, _tmax_u - _depth_u)]
+                    for _ss0_u, _tt0_u, _ss1_u, _tt1_u in _strips_u:
+                        _strip_poly_u = Polygon([_wpt_u(_ss0_u, _tt0_u), _wpt_u(_ss1_u, _tt0_u),
+                                                 _wpt_u(_ss1_u, _tt1_u), _wpt_u(_ss0_u, _tt1_u)])
+                        for _strip_part_u in _as_polys(_bl.intersection(_strip_poly_u)):
+                            if _strip_part_u.area < 120:
+                                continue
+                            _along_s_u = (_ss1_u - _ss0_u) >= (_tt1_u - _tt0_u)
+                            _cuts_u = [_ss0_u if _along_s_u else _tt0_u]
+                            _cur_u = _cuts_u[0]
+                            _end_u = _ss1_u if _along_s_u else _tt1_u
+                            while _cur_u < _end_u - 6:
+                                _fw_u = rng2.uniform(11, 19)
+                                if _end_u - _cur_u - _fw_u < 9:
+                                    _fw_u = _end_u - _cur_u
+                                _cur_u += _fw_u; _cuts_u.append(_cur_u)
+                            for _ci_u in range(len(_cuts_u) - 1):
+                                if _along_s_u:
+                                    _cs0_u, _cs1_u, _ct0_u, _ct1_u = _cuts_u[_ci_u], _cuts_u[_ci_u + 1], _tt0_u - 10, _tt1_u + 10
+                                else:
+                                    _cs0_u, _cs1_u, _ct0_u, _ct1_u = _ss0_u - 10, _ss1_u + 10, _cuts_u[_ci_u], _cuts_u[_ci_u + 1]
+                                _cell_u = Polygon([_wpt_u(_cs0_u, _ct0_u), _wpt_u(_cs1_u, _ct0_u),
+                                                   _wpt_u(_cs1_u, _ct1_u), _wpt_u(_cs0_u, _ct1_u)])
+                                for _lot_u in _as_polys(_strip_part_u.intersection(_cell_u)):
+                                    if _lot_u.area >= 100:
+                                        lots_m2.append((_lot_u, "residencial", []))
+                    _core_box_u = Polygon([_wpt_u(_smin_u + _depth_u, _tmin_u + _depth_u),
+                                           _wpt_u(_smax_u - _depth_u, _tmin_u + _depth_u),
+                                           _wpt_u(_smax_u - _depth_u, _tmax_u - _depth_u),
+                                           _wpt_u(_smin_u + _depth_u, _tmax_u - _depth_u)])
+                    for _core_u in _as_polys(_bl.intersection(_core_box_u)):
+                        if _core_u.area >= 900:
+                            if rng2.random() < 0.6:
+                                lots_m2.append((_core_u, "especial", []))
+                            else:
+                                lots_m2.append((_core_u, "especial", []))
+                    continue
             _is_large_b = _bl.area >= 6500 or not _bl.buffer(-34).is_empty
             if _is_large_b:
                 lots_m2.append((_bl, "condominio", _pads_for_lot(_bl)))
@@ -1368,12 +1434,25 @@ def main():
                                 continue
                             lots_m2.append((_lot_p_b, "residencial", []))
         for _ep_cand_g in _especial_candidates_g:
-            if _ep_cand_g.area >= 4500:
-                _tipo_cand_g = rng2.choice(["especial_prefeitura", "especial_teatro", "especial_galpao_abandonado",
-                                            "especial_ferro_velho", "especial_parque_diversoes"])
-            else:
-                _tipo_cand_g = rng2.choice(["especial_predios", "especial_galpao_industrial", "especial_comercial"])
-            lots_m2.append((_ep_cand_g, _tipo_cand_g, _pads_for_lot(_ep_cand_g)))
+            lots_m2.append((_ep_cand_g, "especial", _pads_for_lot(_ep_cand_g)))
+        # UPD-152 (ordem do Mestre): ZONA-DE-MATA — sobras dentro do dominio que
+        # nao viraram zona (componentes descartadas <8.000 m2 entre avenidas)
+        # viram lotes zona_mata: resto de floresta na malha, nao parque/praca.
+        _terr_raster_zm = rasterize_polys(terr_polys, W, Hh, ox, oy)
+        _zona_mask_zm = _terr_mask & ~_terr_raster_zm & ~water_mask
+        _lab_zm, _n_zm = ndimage.label(_zona_mask_zm, structure=np.ones((3, 3), dtype=int))
+        for _lz_zm in range(1, _n_zm + 1):
+            _ys_zm, _xs_zm = np.nonzero(_lab_zm == _lz_zm)
+            if len(_xs_zm) * 100.0 < 700:
+                continue
+            _comp_zm = unary_union([_box_m2(ox + ix * CELL, oy + iy * CELL, ox + ix * CELL + CELL, oy + iy * CELL + CELL)
+                                    for iy, ix in zip(_ys_zm.tolist(), _xs_zm.tolist())])
+            _poly_zm = _comp_zm.buffer(4).simplify(6, preserve_topology=True)
+            if not _poly_zm.is_valid:
+                _poly_zm = _poly_zm.buffer(0)
+            for _part_zm in _as_polys(_poly_zm):
+                if _part_zm.area >= 700:
+                    lots_m2.append((_part_zm, "zona_mata", []))
         _parks_union_g = unary_union(parks_m2) if parks_m2 else Polygon()
         # UPD-147 (ordem do Mestre): areas que seguem sem lote viram LOTES GRANDES
         # de equipamentos/complexos (predios, galpoes, prefeitura, rodoviaria,
@@ -1398,22 +1477,13 @@ def main():
                 if _part_p.area < 1200 or _part_p.buffer(-12).is_empty:
                     continue
                 if _part_p.area > 14000 and not _near_av_p:
-                    parks_m2.append(_part_p)
+                    lots_m2.append((_part_p, "zona_mata", []))
                     continue
-                if _part_p.area >= 6000 and _near_water_p and not _near_av_p:
-                    _tipo_p = "especial_parque_urbano"
-                elif _part_p.area >= 6000 and _near_av_p:
-                    _tipo_p = rng2.choice(["especial_rodoviaria", "especial_galpao_industrial",
-                                           "especial_comercial", "especial_cemiterio"])
-                elif _part_p.area >= 4500:
-                    _tipo_p = rng2.choice(["especial_prefeitura", "especial_teatro", "especial_parque_diversoes",
-                                           "especial_galpao_abandonado", "especial_ferro_velho"])
-                elif _part_p.area >= 1800:
-                    _tipo_p = rng2.choice(["especial_predios", "especial_galpao_industrial", "especial_comercial"])
-                else:
-                    _tipo_p = "especial_predio"
-                _pads_p = [] if _tipo_p in ("especial_parque_urbano", "especial_cemiterio") else _pads_for_lot(_part_p)
-                lots_m2.append((_part_p, _tipo_p, _pads_p))
+                _pads_p = _pads_for_lot(_part_p)
+                lots_m2.append((_part_p, "especial", _pads_p))
+        if parks_m2:
+            _parks_merged_g = _as_polys(unary_union([_pk_mg.buffer(1) for _pk_mg in parks_m2]).buffer(-1))
+            parks_m2 = [q for q in _parks_merged_g if q.area >= 200]
         _tree_b = _STRTreeM2(blocks_m2) if blocks_m2 else None
         rings_m2 = []
         # UPD-145 (critica do Mestre): SEM anel individual por raycast e SEM
@@ -1559,40 +1629,197 @@ def main():
             if _len_y_g > 550:
                 continue
             _yellow_paths_g.append(_path_y_g)
+        # UPD-150 (ordem do Mestre): RECONEXAO de componente isolado — quarteirao
+        # cuja rede (vermelhas+rosas+portais) nao toca avenida alguma ganha UMA
+        # ligacao pelo lado de ca ate a via principal proxima, sem cruzar agua
+        # (a ponte nao e o unico acesso de um quarteirao).
+        _node_g2 = {}
+        _par_g2 = []
+        def _node_g2f(_x_g2, _y_g2):
+            _k_g2 = (round(_x_g2 / 12), round(_y_g2 / 12))
+            if _k_g2 not in _node_g2:
+                _node_g2[_k_g2] = len(_par_g2)
+                _par_g2.append(len(_par_g2))
+            return _node_g2[_k_g2]
+        def _find_g2f(_a_g2):
+            while _par_g2[_a_g2] != _a_g2:
+                _par_g2[_a_g2] = _par_g2[_par_g2[_a_g2]]
+                _a_g2 = _par_g2[_a_g2]
+            return _a_g2
+        def _union_g2f(_a_g2, _b_g2):
+            _ra_g2, _rb_g2 = _find_g2f(_a_g2), _find_g2f(_b_g2)
+            if _ra_g2 != _rb_g2:
+                _par_g2[_ra_g2] = _rb_g2
+        def _link_g2f(_pts_g2):
+            _prev_g2 = None
+            for _x_g2, _y_g2 in _pts_g2:
+                _nd_g2 = _node_g2f(float(_x_g2), float(_y_g2))
+                if _prev_g2 is not None:
+                    _union_g2f(_prev_g2, _nd_g2)
+                _prev_g2 = _nd_g2
+        for _sa_g2, _sb_g2 in _kept_seg:
+            _link_g2f([_sa_g2, _sb_g2])
+        for _pl_g2 in _pink_lines_g:
+            _link_g2f(_pl_g2)
+        for _path_g2, _br_g2 in _connectors:
+            _link_g2f(_path_g2)
+        _av_first_g2 = []
+        for _ln_g2 in _avenue_lines_g:
+            _cs_g2 = list(_ln_g2.coords)
+            if _cs_g2:
+                _av_first_g2.append(_node_g2f(float(_cs_g2[0][0]), float(_cs_g2[0][1])))
+                _link_g2f(_cs_g2)
+        _av_roots_g2 = {_find_g2f(_n_g2) for _n_g2 in _av_first_g2}
+        _root_blocks_g2 = {}
+        for _bi_g2, _rect_g2 in enumerate(_fine_rects_g):
+            _rc_g2 = list(_rect_g2.exterior.coords)
+            if not _rc_g2:
+                continue
+            _k_g2 = (round(float(_rc_g2[0][0]) / 12), round(float(_rc_g2[0][1]) / 12))
+            if _k_g2 in _node_g2:
+                _root_blocks_g2.setdefault(_find_g2f(_node_g2[_k_g2]), []).append(_bi_g2)
+        _n_reconn_g2 = 0
+        for _root_g2, _bis_g2 in _root_blocks_g2.items():
+            if _root_g2 in _av_roots_g2:
+                continue
+            _best_iso_g2 = None
+            for _bi_g2 in _bis_g2:
+                if _bi_g2 >= len(blocks_m2):
+                    continue
+                _cen_g2 = blocks_m2[_bi_g2].centroid
+                for _ln_g2 in _avenue_lines_g:
+                    if _ln_g2.is_empty:
+                        continue
+                    _bx_g2 = _ln_g2.bounds
+                    if _cen_g2.x < _bx_g2[0] - 320 or _cen_g2.x > _bx_g2[2] + 320 or \
+                       _cen_g2.y < _bx_g2[1] - 320 or _cen_g2.y > _bx_g2[3] + 320:
+                        continue
+                    _near_g2 = _nearest_pts(_cen_g2, _ln_g2)[1]
+                    _dist_g2 = _cen_g2.distance(_near_g2)
+                    if _best_iso_g2 is None or _dist_g2 < _best_iso_g2[0]:
+                        _best_iso_g2 = (_dist_g2, _bi_g2, _near_g2)
+            if _best_iso_g2 is None or _best_iso_g2[0] > 320:
+                continue
+            _rect_iso_g2 = _fine_rects_g[_best_iso_g2[1]]
+            _perim_iso_g2 = LineString(list(_rect_iso_g2.exterior.coords))
+            _start_iso_g2 = _nearest_pts(_best_iso_g2[2], _perim_iso_g2)[1]
+            _path_iso_g2 = _astar_conn(_start_iso_g2, _best_iso_g2[2])
+            if _path_iso_g2 is None or len(_path_iso_g2) < 2:
+                continue
+            _wl_iso_g2 = LineString(_path_iso_g2).intersection(water_union).length if not water_union.is_empty else 0.0
+            _len_iso_g2 = sum(math.hypot(_pb2[0] - _pa2[0], _pb2[1] - _pa2[1])
+                              for _pa2, _pb2 in zip(_path_iso_g2, _path_iso_g2[1:]))
+            if _wl_iso_g2 >= 3 or _len_iso_g2 > 340:
+                continue
+            _connectors.append((_path_iso_g2, False))
+            _n_reconn_g2 += 1
         # UPD-146 (ordem do Mestre): PONTES onde faz sentido — ponta de rua rosa
         # de um lado, ponta alinhada do outro, travessia sobre agua <=80 m e
         # quarteiroes dos dois lados. Sem destino urbano dos dois lados, sem ponte.
+        # UPD-150: registro unico com ESPACAMENTO MINIMO entre pontes (meio a
+        # meio >=70 m, ponta a ponta >=30 m) — nunca duas nascendo/terminando
+        # no mesmo ponto ou vizinhas.
+        _accepted_br_g = []
+        for _pb0_g in _bridges_m2:
+            _pts0_g = list(_pb0_g)
+            if len(_pts0_g) >= 2:
+                _a0_g = (float(_pts0_g[0][0]), float(_pts0_g[0][1]))
+                _b0_g = (float(_pts0_g[-1][0]), float(_pts0_g[-1][1]))
+                _accepted_br_g.append((((_a0_g[0] + _b0_g[0]) / 2, (_a0_g[1] + _b0_g[1]) / 2), _a0_g, _b0_g))
+        def _accept_bridge_g(_pa_br, _pb_br):
+            _ax_br, _ay_br = float(_pa_br.x), float(_pa_br.y)
+            _bx_br, _by_br = float(_pb_br.x), float(_pb_br.y)
+            _mx_br, _my_br = (_ax_br + _bx_br) / 2, (_ay_br + _by_br) / 2
+            for (_m0_br, _a0_br, _b0_br) in _accepted_br_g:
+                if math.hypot(_mx_br - _m0_br[0], _my_br - _m0_br[1]) < 70:
+                    return False
+                if min(math.hypot(_ax_br - _a0_br[0], _ay_br - _a0_br[1]),
+                       math.hypot(_ax_br - _b0_br[0], _ay_br - _b0_br[1]),
+                       math.hypot(_bx_br - _a0_br[0], _by_br - _a0_br[1]),
+                       math.hypot(_bx_br - _b0_br[0], _by_br - _b0_br[1])) < 30:
+                    return False
+            _accepted_br_g.append(((_mx_br, _my_br), (_ax_br, _ay_br), (_bx_br, _by_br)))
+            _bridges_m2.append([(_ax_br, _ay_br), (_bx_br, _by_br)])
+            return True
         _seen_br_g = set()
-        for _i1_br_g, (_p1_br_g, _d1_br_g) in enumerate(_pink_ends_g):
+        for _i1_br_g, (_p1_br_g, _d1_br_g, _li1_br_g) in enumerate(_pink_ends_g):
             if _i1_br_g in _seen_br_g:
                 continue
             _ray_br_g = LineString([(_p1_br_g.x, _p1_br_g.y),
                                     (_p1_br_g.x + _d1_br_g[0] * 80, _p1_br_g.y + _d1_br_g[1] * 80)])
             if water_union.is_empty or _ray_br_g.intersection(water_union).length < 1:
                 continue
-            _best_br_g = None
-            for _i2_br_g, (_p2_br_g, _d2_br_g) in enumerate(_pink_ends_g):
+            _cands_br_g = []
+            for _i2_br_g, (_p2_br_g, _d2_br_g, _li2_br_g) in enumerate(_pink_ends_g):
                 if _i2_br_g <= _i1_br_g or _i2_br_g in _seen_br_g:
                     continue
                 _vx_br_g = _p2_br_g.x - _p1_br_g.x; _vy_br_g = _p2_br_g.y - _p1_br_g.y
                 _dist_br_g = math.hypot(_vx_br_g, _vy_br_g)
                 if _dist_br_g < 8 or _dist_br_g > 130:
                     continue
-                if (_d1_br_g[0] * _vx_br_g + _d1_br_g[1] * _vy_br_g) / _dist_br_g < 0.35:
+                if (_d1_br_g[0] * _vx_br_g + _d1_br_g[1] * _vy_br_g) / _dist_br_g < 0.5:
                     continue
-                if (_d2_br_g[0] * -_vx_br_g + _d2_br_g[1] * -_vy_br_g) / _dist_br_g < -0.2:
+                if (_d2_br_g[0] * -_vx_br_g + _d2_br_g[1] * -_vy_br_g) / _dist_br_g < 0.2:
                     continue
                 _seg_br_g = LineString([(_p1_br_g.x, _p1_br_g.y), (_p2_br_g.x, _p2_br_g.y)])
                 _wl_br_g = _seg_br_g.intersection(water_union).length if not water_union.is_empty else 0.0
                 if _wl_br_g < 3 or _wl_br_g > 80:
                     continue
+                _inter_br_g = _seg_br_g.intersection(water_union)
+                _parts_br_g = [_inter_br_g] if _inter_br_g.geom_type == "LineString" else \
+                    [g for g in getattr(_inter_br_g, "geoms", []) if getattr(g, "length", 0) > 0.5]
+                if len(_parts_br_g) != 1:
+                    continue
                 if not blocks_union.is_empty and (_p1_br_g.distance(blocks_union) > 100 or _p2_br_g.distance(blocks_union) > 100):
                     continue
-                if _best_br_g is None or _dist_br_g < _best_br_g[0]:
-                    _best_br_g = (_dist_br_g, _i2_br_g, _p2_br_g)
-            if _best_br_g is not None:
-                _bridges_m2.append([(_p1_br_g.x, _p1_br_g.y), (_best_br_g[2].x, _best_br_g[2].y)])
-                _seen_br_g.add(_i1_br_g); _seen_br_g.add(_best_br_g[1])
+                _cands_br_g.append((_dist_br_g, _i2_br_g, _p2_br_g))
+            _cands_br_g.sort(key=lambda _t_br: _t_br[0])
+            for _dist_br_g, _i2_br_g, _p2_br_g in _cands_br_g:
+                if _accept_bridge_g(_p1_br_g, _p2_br_g):
+                    _seen_br_g.add(_i1_br_g); _seen_br_g.add(_i2_br_g)
+                    break
+        # UPD-148: ponte em T — ponta rosa voltada a agua pousando numa rua rosa
+        # do outro lado (nao so ponta-a-ponta), travessia <=80 m sobre a agua.
+        _pink_objs_g = [LineString(_pl) for _pl in _pink_lines_g if len(_pl) >= 2]
+        for _i1_t_g, (_p1_t_g, _d1_t_g, _li1_t_g) in enumerate(_pink_ends_g):
+            if _i1_t_g in _seen_br_g:
+                continue
+            _ray_t_g = LineString([(_p1_t_g.x, _p1_t_g.y),
+                                   (_p1_t_g.x + _d1_t_g[0] * 80, _p1_t_g.y + _d1_t_g[1] * 80)])
+            if water_union.is_empty or _ray_t_g.intersection(water_union).length < 1:
+                continue
+            _cands_t_g = []
+            for _li2_t_g, _ln2_t_g in enumerate(_pink_objs_g):
+                if _li2_t_g == _li1_t_g or _ln2_t_g.is_empty:
+                    continue
+                _bx_t_g = _ln2_t_g.bounds
+                if _p1_t_g.x < _bx_t_g[0] - 140 or _p1_t_g.x > _bx_t_g[2] + 140 or \
+                   _p1_t_g.y < _bx_t_g[1] - 140 or _p1_t_g.y > _bx_t_g[3] + 140:
+                    continue
+                _near_t_g = _nearest_pts(_p1_t_g, _ln2_t_g)[1]
+                _dist_t_g = _p1_t_g.distance(_near_t_g)
+                if _dist_t_g < 8 or _dist_t_g > 140:
+                    continue
+                _vx_t_g = _near_t_g.x - _p1_t_g.x; _vy_t_g = _near_t_g.y - _p1_t_g.y
+                if (_d1_t_g[0] * _vx_t_g + _d1_t_g[1] * _vy_t_g) / _dist_t_g < 0.55:
+                    continue
+                _seg_t_g = LineString([(_p1_t_g.x, _p1_t_g.y), (_near_t_g.x, _near_t_g.y)])
+                _wl_t_g = _seg_t_g.intersection(water_union).length if not water_union.is_empty else 0.0
+                if _wl_t_g < 3 or _wl_t_g > 80:
+                    continue
+                _inter_t_g = _seg_t_g.intersection(water_union)
+                _parts_t_g = [_inter_t_g] if _inter_t_g.geom_type == "LineString" else \
+                    [g for g in getattr(_inter_t_g, "geoms", []) if getattr(g, "length", 0) > 0.5]
+                if len(_parts_t_g) != 1:
+                    continue
+                if not blocks_union.is_empty and (_p1_t_g.distance(blocks_union) > 100 or _near_t_g.distance(blocks_union) > 100):
+                    continue
+                _cands_t_g.append((_dist_t_g, _near_t_g))
+            _cands_t_g.sort(key=lambda _t_t: _t_t[0])
+            for _dist_t_g, _near_t_g in _cands_t_g:
+                if _accept_bridge_g(_p1_t_g, _near_t_g):
+                    _seen_br_g.add(_i1_t_g)
+                    break
         _simg2 = Image.new("L", (W, Hh), 0); _sd2 = ImageDraw.Draw(_simg2)
         def _draw_seg2(_a2, _b2, _wd2=1):
             _sd2.line([((_a2[0] - ox) / CELL, (_a2[1] - oy) / CELL), ((_b2[0] - ox) / CELL, (_b2[1] - oy) / CELL)],
@@ -1629,16 +1856,326 @@ def main():
                        for _pth2, _br2 in _connectors) / 1000.0
         _area_terr2 = sum(_t2.area for _t2 in terr_polys)
         _area_blk2 = sum(_b2.area for _b2 in blocks_m2)
+        # ESTAGIO 6 — tipo_lote: funcao de cada lote com cotas debitaveis derivadas
+        # de Santos (fator 0,20 = area urbanizada Tapera/Santos); cota e TETO.
+        _tipos_cfg_g = [
+            ("prefeitura_atual", 1, 6000, {"centro": .35, "avenida": .35, "frente": .30}),
+            ("prefeitura_abandonada", 1, 4000, {"centro": .25, "ruina": .35, "frente": .20, "avenida": .20}),
+            ("rodoviaria", 1, 8000, {"avenida": .50, "centro": .20, "frente": .30}),
+            ("estadio", 1, 15000, {"centro": .20, "avenida": .30, "frente": .20, "area": .30}),
+            ("aquario", 1, 6000, {"agua": .60, "avenida": .20, "frente": .20}),
+            ("shopping_ativo", 1, 10000, {"avenida": .50, "centro": .30, "frente": .20}),
+            ("shopping_abandonado", 1, 8000, {"ruina": .40, "avenida": .30, "frente": .30}),
+            ("teatro_abandonado", 1, 3000, {"ruina": .50, "centro": .30, "frente": .20}),
+            ("parque_diversoes", 1, 8000, {"avenida": .30, "centro": .20, "area": .30, "frente": .20}),
+            ("cinema", 1, 3000, {"centro": .40, "avenida": .30, "frente": .30}),
+            ("cemiterio", 1, 8000, {"alto": .35, "longe": .30, "avenida": .20, "area": .15}),
+            ("teatro_ativo", 2, 3000, {"centro": .40, "frente": .30, "avenida": .30}),
+            ("hospital", 2, 4000, {"centro": .30, "avenida": .40, "frente": .30}),
+            ("biblioteca", 4, 2500, {"centro": .30, "avenida": .30, "frente": .40}),
+            ("museu", 4, 3000, {"centro": .40, "avenida": .30, "frente": .30}),
+            ("ferro_velho", 3, 4500, {"ruina": .40, "avenida": .30, "area": .30}),
+            ("equipamento_publico", 6, 2500, {"centro": .40, "frente": .30, "avenida": .30}),
+            ("industria_abandonada", 6, 5000, {"ruina": .50, "avenida": .30, "area": .20}),
+            ("centro_esportivo", 7, 4000, {"centro": .30, "avenida": .30, "area": .40}),
+            ("industria_ativa", 12, 6000, {"avenida": .40, "area": .40, "centro": .20}),
+            ("galpao_abandonado", 15, 2500, {"ruina": .50, "avenida": .20, "area": .30}),
+            ("posto_saude", 18, 1200, {"frente": .40, "centro": .30, "avenida": .30}),
+            ("galpao_ativo", 35, 3000, {"avenida": .40, "area": .30, "frente": .30}),
+            ("escola", 75, 1800, {"frente": .40, "centro": .20, "area": .40}),
+            ("igreja", 75, 1000, {"frente": .30, "centro": .30, "area": .40}),
+            ("casa_abandonada", 30, 100, {"ruina": .70, "frente": .10, "avenida": .20}),
+            ("comercio_abandonado", 15, 120, {"ruina": .60, "frente": .20, "avenida": .20}),
+            ("cortico", 300, 150, {"centro": .40, "frente": .30, "avenida": .30}),
+            ("predio_residencial", 1500, 250, {"centro": .30, "avenida": .30, "frente": .20, "area": .20}),
+            ("comercio_pequeno", 6600, 120, {"frente": .50, "avenida": .30, "centro": .20}),
+        ]
+        _amax_tipos_g = {"casa_abandonada": 900, "comercio_abandonado": 1200, "comercio_pequeno": 1500, "cortico": 2500}
+        _fator_run_g = (_area_terr2 / 18.0e6) if _area_terr2 > 0 else 0.0
+        def _quota_run_g(_q_g):
+            return 1 if _q_g <= 2 else max(0, int(round(_q_g * _fator_run_g)))
+        _hmin_g6, _hmax_g6 = float(_hn.min()), float(_hn.max())
+        _lot_attrs_g = []
+        for _poly_a6, _uso_a6, _pads_a6 in lots_m2:
+            _cen_a6 = _poly_a6.centroid
+            _ix_a6 = min(W - 1, max(0, int((_cen_a6.x - ox) // CELL)))
+            _iy_a6 = min(Hh - 1, max(0, int((_cen_a6.y - oy) // CELL)))
+            _coords_a6 = list(_poly_a6.exterior.coords)
+            _testada_a6 = max([math.hypot(_coords_a6[_i_a6][0] - _coords_a6[_i_a6 - 1][0],
+                                         _coords_a6[_i_a6][1] - _coords_a6[_i_a6 - 1][1])
+                               for _i_a6 in range(1, len(_coords_a6))] or [0.0])
+            _dcentro_a6 = math.hypot(_cen_a6.x - WORLD_M / 2, _cen_a6.y - WORLD_M / 2)
+            _comp_a6 = {
+                "centro": max(0.0, 1.0 - _dcentro_a6 / 3500.0),
+                "longe": max(0.0, min(1.0, _dcentro_a6 / 3500.0)),
+                "avenida": 0.0 if corridor_union.is_empty else max(0.0, 1.0 - _cen_a6.distance(corridor_union) / 400.0),
+                "agua": 0.0 if water_union.is_empty else max(0.0, 1.0 - _cen_a6.distance(water_union) / 500.0),
+                "frente": min(1.0, _testada_a6 / 25.0),
+                "alto": ((_hn[_iy_a6, _ix_a6] - _hmin_g6) / (_hmax_g6 - _hmin_g6)) if _hmax_g6 > _hmin_g6 else 0.0,
+                "ruina": max(0.0, min(1.0, _dcentro_a6 / 3500.0 * 0.7 +
+                                      min(1.0, math.hypot(float(_grad_x_g[_iy_a6, _ix_a6]),
+                                                          float(_grad_y_g[_iy_a6, _ix_a6])) / 0.15) * 0.3)),
+            }
+            _lot_attrs_g.append({"area": float(_poly_a6.area), "cen": _cen_a6, "comp": _comp_a6,
+                                 "alt": float(_hn[_iy_a6, _ix_a6]), "testada": _testada_a6})
+        _tipos_lote_g = [None] * len(lots_m2)
+        for _iz6, _lt6 in enumerate(lots_m2):
+            if _lt6[1] == "zona_mata":
+                _tipos_lote_g[_iz6] = "zona_de_mata"
+        _quota_rest_g = { _n_t6: _quota_run_g(_q_t6) for _n_t6, _q_t6, _a_t6, _p_t6 in _tipos_cfg_g }
+        _ordem_t6 = sorted(_tipos_cfg_g, key=lambda _t_t6: (_quota_rest_g[_t_t6[0]], -_t_t6[2]))
+        for _nome_t6, _qfull_t6, _amin_t6, _pesos_t6 in _ordem_t6:
+            _q_t6 = _quota_rest_g[_nome_t6]
+            if _q_t6 <= 0:
+                continue
+            _wsum_t6 = sum(_pesos_t6.values()) or 1.0
+            _amax_t6 = _amax_tipos_g.get(_nome_t6)
+            _cands_t6 = []
+            for _i_t6, _at_t6 in enumerate(_lot_attrs_g):
+                if _tipos_lote_g[_i_t6] is not None or _at_t6["area"] < _amin_t6:
+                    continue
+                if _amax_t6 is not None and _at_t6["area"] > _amax_t6:
+                    continue
+                _sc_t6 = sum(_w_t6 * _at_t6["comp"].get(_k_t6, 0.0) for _k_t6, _w_t6 in _pesos_t6.items() if _k_t6 != "area") / _wsum_t6
+                _sc_t6 += (_pesos_t6.get("area", 0.0) / _wsum_t6) * min(1.0, _at_t6["area"] / (_amin_t6 * 3.0))
+                _sc_t6 += rng2.uniform(0, 0.04)
+                _cands_t6.append((_sc_t6, _i_t6))
+            _cands_t6.sort(reverse=True)
+            _n_t6 = 0
+            for _sc_t6, _i_t6 in _cands_t6:
+                if _n_t6 >= _q_t6:
+                    break
+                if _qfull_t6 <= 2 and _sc_t6 < 0.55:
+                    break
+                _tipos_lote_g[_i_t6] = _nome_t6
+                _n_t6 += 1
+            _quota_rest_g[_nome_t6] -= _n_t6
+        for _i_f6 in range(len(lots_m2)):
+            if _tipos_lote_g[_i_f6] is None:
+                _uso_f6 = lots_m2[_i_f6][1]
+                _tipos_lote_g[_i_f6] = "condominio_residencial" if _uso_f6 == "condominio" else \
+                    ("terreno_vago_especial" if _uso_f6 == "especial" else "casa")
+        _conta_tipos_g6 = collections.Counter(_tipos_lote_g)
+        print(f"[CITYGEN][6-tipos] fator_run={_fator_run_g:.3f} atribuidos={sum(1 for _t in _tipos_lote_g if _t)} "
+              f"tipos={dict(sorted(_conta_tipos_g6.items()))}", flush=True)
+        # ESTAGIO 7 — nomeacao generica orientada por palavras-chave (contexto da cidade)
+        _ctx_raw_g7 = (args.contexto_cidade or "")
+        _ctx_low_g7 = _ctx_raw_g7.lower()
+        def _ctx_has_g7(*_ks_g7):
+            return any(_k_g7 in _ctx_low_g7 for _k_g7 in _ks_g7)
+        _pool_bairro_g7 = ["Boa Vista", "Santa Clara", "Jardim Aurora", "Vila Nova", "Bela Vista",
+                           "Jardim das Palmeiras", "Vila Esperanca", "Jardim Primavera", "Vila Progresso"]
+        if _ctx_has_g7("mata", "floresta", "arvore", "árvore", "serra", "morro"):
+            _pool_bairro_g7 += ["Jatoba", "Ipe Rosa", "Cedro", "Figueira", "Jequitiba", "Jacaranda", "Pau-Brasil", "Aroeira"]
+        if _ctx_has_g7("ferrovia", "trilho", "estacao", "estação", "trem"):
+            _pool_bairro_g7 += ["Estacao Velha", "Vila Ferroviaria", "Patio Ferroviario", "Mandacaru"]
+        if _ctx_has_g7("usina", "energia", "represa", "hidrel", "barragem"):
+            _pool_bairro_g7 += ["Usina Velha", "Vila Represa", "Alto da Energia", "Barragem"]
+        if _ctx_has_g7("rio", "corrego", "córrego", "lago", "ponte", "cachoeira"):
+            _pool_bairro_g7 += ["Beira-Rio", "Largo do Lago", "Ponte Alta", "Vale Verde"]
+        if _ctx_has_g7("industrial", "fabrica", "fábrica", "galpao", "galpão", "operaria"):
+            _pool_bairro_g7 += ["Distrito Industrial", "Vila Operaria", "Patio Norte"]
+        _pool_rua_g7 = ["das Acacias", "das Palmeiras", "do Ipe", "das Hortencias", "dos Cedros",
+                        "das Figueiras", "do Jatoba", "dos Jasmins", "das Camélias", "do Alecrim",
+                        "dos Pinheiros", "das Orquideas", "do Manaca", "das Bromelias"]
+        _proper_g7 = []
+        for _w_g7 in _ctx_raw_g7.split():
+            _w_g7 = _w_g7.strip(".,;:()\"'")
+            if _w_g7[:1].isupper() and len(_w_g7) > 2 and _w_g7.lower() not in ("tapera",):
+                _proper_g7.append(_w_g7)
+        _pool_rua_g7 += ["do " + _pn_g7 for _pn_g7 in _proper_g7[:12]]
+        _rng_n7 = random.Random(seed + 4242)
+        _rng_n7.shuffle(_pool_bairro_g7)
+        _rng_n7.shuffle(_pool_rua_g7)
+        _idx_nome_b7 = [0]
+        _idx_nome_r7 = [0]
+        def _proximo_nome_g7(_pool_g7, _idx_g7):
+            _n_g7 = _pool_g7[_idx_g7[0] % len(_pool_g7)]
+            _volta_g7 = _idx_g7[0] // len(_pool_g7)
+            _idx_g7[0] += 1
+            return _n_g7 + (f" {_volta_g7 + 1}" if _volta_g7 > 0 else "")
+        _blk_alt_g7 = []
+        _blk_agua_g7 = []
+        for _bl_g7 in blocks_m2:
+            _cen_g7 = _bl_g7.centroid
+            _ix_g7 = min(W - 1, max(0, int((_cen_g7.x - ox) // CELL)))
+            _iy_g7 = min(Hh - 1, max(0, int((_cen_g7.y - oy) // CELL)))
+            _blk_alt_g7.append(float(_hn[_iy_g7, _ix_g7]))
+            _blk_agua_g7.append(9999.0 if water_union.is_empty else float(_cen_g7.distance(water_union)))
+        _par7 = list(range(len(blocks_m2)))
+        def _find7(_a7):
+            while _par7[_a7] != _a7:
+                _par7[_a7] = _par7[_par7[_a7]]
+                _a7 = _par7[_a7]
+            return _a7
+        if _tree_b is not None:
+            for _i7 in range(len(blocks_m2)):
+                _ci7 = blocks_m2[_i7].centroid
+                for _j7 in [int(_x7) for _x7 in _tree_b.query(blocks_m2[_i7].buffer(90))]:
+                    if _j7 <= _i7:
+                        continue
+                    _cj7 = blocks_m2[_j7].centroid
+                    if int(_ci7.x // 500) == int(_cj7.x // 500) and int(_ci7.y // 500) == int(_cj7.y // 500):
+                        _ra7, _rb7 = _find7(_i7), _find7(_j7)
+                        if _ra7 != _rb7:
+                            _par7[_ra7] = _rb7
+        _comps7 = {}
+        for _i7 in range(len(blocks_m2)):
+            _comps7.setdefault(_find7(_i7), []).append(_i7)
+        _comp_list7 = sorted(_comps7.values(),
+                             key=lambda _ids7: (_blk_alt_g7[_ids7[0]] if _ids7 else 0.0))
+        _alt_thr7 = sorted(_blk_alt_g7)[int(len(_blk_alt_g7) * 0.7)] if _blk_alt_g7 else 0.0
+        _bairro_por_bloco7 = [None] * len(blocks_m2)
+        _nomes_bairro_usados7 = set()
+        for _ids7 in _comp_list7:
+            _cenx7 = sum(blocks_m2[_i7].centroid.x for _i7 in _ids7) / len(_ids7)
+            _ceny7 = sum(blocks_m2[_i7].centroid.y for _i7 in _ids7) / len(_ids7)
+            _altm7 = sum(_blk_alt_g7[_i7] for _i7 in _ids7) / len(_ids7)
+            _aguam7 = sum(min(_blk_agua_g7[_i7], 2000.0) for _i7 in _ids7) / len(_ids7)
+            if _aguam7 < 250 and _ctx_has_g7("rio", "corrego", "córrego", "lago", "ponte"):
+                _base7 = _rng_n7.choice(["Beira-Rio", "Largo do Lago", "Ponte Alta", "Vale Verde"])
+            elif _altm7 >= _alt_thr7 and _ctx_has_g7("morro", "serra", "alto"):
+                _base7 = "Alto do " + _proximo_nome_g7(_pool_bairro_g7, _idx_nome_b7)
+            else:
+                _base7 = _proximo_nome_g7(_pool_bairro_g7, _idx_nome_b7)
+            _suf7 = ""
+            if _rng_n7.random() < 0.5:
+                if _cenx7 < WORLD_M / 2 - 300 and _ceny7 < WORLD_M / 2 - 300:
+                    _suf7 = " do Norte"
+                elif _cenx7 > WORLD_M / 2 + 300 and _ceny7 > WORLD_M / 2 + 300:
+                    _suf7 = " do Sul"
+                elif _cenx7 >= WORLD_M / 2 + 300:
+                    _suf7 = " do Leste"
+                elif _cenx7 <= WORLD_M / 2 - 300:
+                    _suf7 = " do Oeste"
+            _nome_b7 = _base7 + _suf7
+            _k7 = 2
+            while _nome_b7 in _nomes_bairro_usados7:
+                _nome_b7 = f"{_base7} {_k7}"
+                _k7 += 1
+            _nomes_bairro_usados7.add(_nome_b7)
+            for _i7 in _ids7:
+                _bairro_por_bloco7[_i7] = _nome_b7
+        _named_segs_g7 = []
+        def _add_named_polyline_g7(_pts_g7, _nome_g7, _gid_g7):
+            _dirx_g7, _diry_g7 = _pts_g7[-1][0] - _pts_g7[0][0], _pts_g7[-1][1] - _pts_g7[0][1]
+            _dl_g7 = math.hypot(_dirx_g7, _diry_g7) or 1.0
+            _ux_g7, _uy_g7 = _dirx_g7 / _dl_g7, _diry_g7 / _dl_g7
+            for _ia_g7 in range(len(_pts_g7) - 1):
+                _ax_g7, _ay_g7 = float(_pts_g7[_ia_g7][0]), float(_pts_g7[_ia_g7][1])
+                _bx_g7, _by_g7 = float(_pts_g7[_ia_g7 + 1][0]), float(_pts_g7[_ia_g7 + 1][1])
+                _seglen_g7 = math.hypot(_bx_g7 - _ax_g7, _by_g7 - _ay_g7)
+                _nseg_g7 = max(1, int(math.ceil(_seglen_g7 / 60.0)))
+                for _ks7 in range(_nseg_g7):
+                    _t0_g7, _t1_g7 = _ks7 / _nseg_g7, (_ks7 + 1) / _nseg_g7
+                    _named_segs_g7.append((_ax_g7 + (_bx_g7 - _ax_g7) * _t0_g7, _ay_g7 + (_by_g7 - _ay_g7) * _t0_g7,
+                                           _ax_g7 + (_bx_g7 - _ax_g7) * _t1_g7, _ay_g7 + (_by_g7 - _ay_g7) * _t1_g7,
+                                           _nome_g7, _gid_g7, _ux_g7, _uy_g7))
+        _gid7 = 0
+        for _ln_g7 in _avenue_lines_g:
+            _add_named_polyline_g7(list(_ln_g7.coords), "Avenida " + _proximo_nome_g7(_pool_rua_g7, _idx_nome_r7), _gid7)
+            _gid7 += 1
+        for _pl_g7 in _pink_lines_g:
+            if len(_pl_g7) >= 2:
+                _add_named_polyline_g7(_pl_g7, "Rua " + _proximo_nome_g7(_pool_rua_g7, _idx_nome_r7), _gid7)
+                _gid7 += 1
+        _red_groups7 = {}
+        for _sa7, _sb7 in _kept_seg:
+            _dx7, _dy7 = _sb7[0] - _sa7[0], _sb7[1] - _sa7[1]
+            _l7 = math.hypot(_dx7, _dy7) or 1.0
+            _ang7 = math.degrees(math.atan2(_dy7, _dx7)) % 180.0
+            _bk7 = int(round(_ang7 / 10.0))
+            _ar7 = math.radians(_bk7 * 10.0)
+            _off7 = ((_sa7[0] + _sb7[0]) / 2 * -math.sin(_ar7) + (_sa7[1] + _sb7[1]) / 2 * math.cos(_ar7))
+            _red_groups7.setdefault((_bk7, int(round(_off7 / 12.0))), []).append((_sa7, _sb7))
+        for _keyr7, _segsr7 in _red_groups7.items():
+            if len(_segsr7) < 2:
+                continue
+            _nome_r7 = "Rua " + _proximo_nome_g7(_pool_rua_g7, _idx_nome_r7)
+            _ar7 = math.radians(_keyr7[0] * 10.0)
+            for _sa7, _sb7 in _segsr7:
+                _named_segs_g7.append((float(_sa7[0]), float(_sa7[1]), float(_sb7[0]), float(_sb7[1]),
+                                       _nome_r7, _gid7, math.cos(_ar7), math.sin(_ar7)))
+            _gid7 += 1
+        _seg_buckets7 = {}
+        for _si7, _sg7 in enumerate(_named_segs_g7):
+            _mx7, _my7 = (_sg7[0] + _sg7[2]) / 2, (_sg7[1] + _sg7[3]) / 2
+            _seg_buckets7.setdefault((int(_mx7 // 120), int(_my7 // 120)), []).append(_si7)
+        def _dist_pseg_g7(_px7, _py7, _sg7):
+            _ax7, _ay7, _bx7, _by7 = _sg7[0], _sg7[1], _sg7[2], _sg7[3]
+            _dx7, _dy7 = _bx7 - _ax7, _by7 - _ay7
+            _l2_7 = _dx7 * _dx7 + _dy7 * _dy7 or 1.0
+            _t7 = max(0.0, min(1.0, ((_px7 - _ax7) * _dx7 + (_py7 - _ay7) * _dy7) / _l2_7))
+            _qx7, _qy7 = _ax7 + _dx7 * _t7, _ay7 + _dy7 * _t7
+            return math.hypot(_px7 - _qx7, _py7 - _qy7), _qx7, _qy7
+        _lot_rua_g7 = [None] * len(lots_m2)
+        _lot_num_g7 = [0] * len(lots_m2)
+        _lot_bairro_g7 = [None] * len(lots_m2)
+        for _il7, (_poly_l7, _uso_l7, _pads_l7) in enumerate(lots_m2):
+            _cen_l7 = _lot_attrs_g[_il7]["cen"]
+            _best7 = None
+            _bcx7, _bcy7 = int(_cen_l7.x // 120), int(_cen_l7.y // 120)
+            for _ring7 in range(0, 4):
+                _seen7 = set()
+                for _dbx7 in range(-_ring7, _ring7 + 1):
+                    for _dby7 in range(-_ring7, _ring7 + 1):
+                        if max(abs(_dbx7), abs(_dby7)) != _ring7:
+                            continue
+                        for _si7 in _seg_buckets7.get((_bcx7 + _dbx7, _bcy7 + _dby7), []):
+                            if _si7 in _seen7:
+                                continue
+                            _seen7.add(_si7)
+                            _sg7 = _named_segs_g7[_si7]
+                            _d7, _qx7, _qy7 = _dist_pseg_g7(_cen_l7.x, _cen_l7.y, _sg7)
+                            if _best7 is None or _d7 < _best7[0]:
+                                _best7 = (_d7, _sg7, _qx7, _qy7)
+                if _best7 is not None and (_ring7 >= 1 or _best7[0] < 120):
+                    break
+            if _best7 is None:
+                _lot_rua_g7[_il7] = ("Sem rua definida", -1, 0.0, 0)
+            else:
+                _sg7 = _best7[1]
+                _side7 = 1 if (_sg7[6] * (_cen_l7.y - _best7[3]) - _sg7[7] * (_cen_l7.x - _best7[2])) >= 0 else -1
+                _s7 = _cen_l7.x * _sg7[6] + _cen_l7.y * _sg7[7]
+                _lot_rua_g7[_il7] = (_sg7[4], _sg7[5], _s7, _side7)
+            _blk7 = None
+            if _tree_b is not None:
+                for _j7 in [int(_x7) for _x7 in _tree_b.query(_cen_l7)]:
+                    if blocks_m2[_j7].covers(_cen_l7):
+                        _blk7 = _j7
+                        break
+            if _blk7 is None and blocks_m2:
+                _blk7 = min(range(len(blocks_m2)),
+                            key=lambda _j7: (_cen_l7.x - blocks_m2[_j7].centroid.x) ** 2 +
+                                            (_cen_l7.y - blocks_m2[_j7].centroid.y) ** 2)
+            _lot_bairro_g7[_il7] = _bairro_por_bloco7[_blk7] if _blk7 is not None else "Centro"
+        _por_rua7 = {}
+        for _il7 in range(len(lots_m2)):
+            _nome7, _gid_l7, _s7, _side7 = _lot_rua_g7[_il7]
+            _por_rua7.setdefault((_gid_l7, _nome7), []).append((_s7, _side7, _il7))
+        for (_gid_l7, _nome7), _lst7 in _por_rua7.items():
+            _lst7.sort()
+            _rank7 = {}
+            for _s7, _side7, _il7 in _lst7:
+                _rank7[_side7] = _rank7.get(_side7, 0) + 1
+                _lot_num_g7[_il7] = 100 + 2 * _rank7[_side7] + (1 if _side7 > 0 else 2)
+        _lot_nomeacao_g7 = [{"bairro": _lot_bairro_g7[_i7], "rua": _lot_rua_g7[_i7][0],
+                             "numero": _lot_num_g7[_i7]} for _i7 in range(len(lots_m2))]
+        print(f"[CITYGEN][7-nomeacao] bairros={len(_nomes_bairro_usados7)} ruas_nomeadas={_gid7} "
+              f"contexto={'sim' if _ctx_raw_g7 else 'generico'}", flush=True)
         stats["marco2"] = {"territorios": len(terr_polys), "quarteiroes": len(blocks_m2),
                            "cobertura_territorios_pct": round(100.0 * _area_blk2 / _area_terr2, 1) if _area_terr2 > 0 else 0.0,
-                           "celulas_grade": _n_cells_g,
+                           "celulas_grade": _n_cells_g, "quadrantes_abertos_uc": len(_open_blocks_g),
                            "celulas_retangulares_pct": round(100.0 * _n_rect_g / max(1, _n_cells_g), 1),
                            "verdes_obrigatorios_celulas": _n_green_cells_g,
                            "lotes": len(lots_m2), "condominios": sum(1 for _u2 in lots_m2 if _u2[1] == "condominio"),
                            "lotes_especiais": sum(1 for _u2 in lots_m2 if _u2[1].startswith("especial")),
+                           "tipos_lote_contagem": dict(sorted(collections.Counter(_tipos_lote_g).items())),
+                           "bairros": len(_nomes_bairro_usados7),
                            "parques": len(parks_m2), "contorno_km": round(_km_contour, 1),
                            "conectores": len(_connectors), "conectores_km": round(_km_conn, 1),
                            "pontes": len(_bridges_m2), "completacoes_amarelas": len(_yellow_paths_g),
+                           "reconexoes_isolados": _n_reconn_g2,
                            "componentes_aneis": _ncomp2,
                            "lotes_servidos": f"{_served2}/{len(lots_m2)}"}
         print(f"[CITYGEN][5-marco2] {stats['marco2']} | checkpoint_total={time.time() - _t_inicio_cp:.0f}s", flush=True)
@@ -1654,24 +2191,45 @@ def main():
             _d2.polygon([T(x - ox, y - oy) for x, y in _pk2.exterior.coords], fill=(60, 160, 90, 130))
         for _bl2 in blocks_m2:
             _d2.polygon([T(x - ox, y - oy) for x, y in _bl2.exterior.coords], outline=(200, 200, 200, 120), width=1)
-        for _poly_l2, _uso_l2, _pads_l2 in lots_m2:
-            if _uso_l2.startswith("especial"):
-                _d2.polygon([T(x - ox, y - oy) for x, y in _poly_l2.exterior.coords], fill=(80, 200, 185, 140))
-                for _pad2 in _pads_l2:
-                    _d2.polygon([T(x - ox, y - oy) for x, y in _pad2.exterior.coords], fill=(255, 120, 60, 220))
-            elif _uso_l2 == "condominio":
-                _d2.polygon([T(x - ox, y - oy) for x, y in _poly_l2.exterior.coords], fill=(205, 130, 235, 130))
-                for _pad2 in _pads_l2:
-                    _d2.polygon([T(x - ox, y - oy) for x, y in _pad2.exterior.coords], fill=(255, 120, 60, 220))
+        for _il2, (_poly_l2, _uso_l2, _pads_l2) in enumerate(lots_m2):
+            _tipo_l2 = _tipos_lote_g[_il2] if _il2 < len(_tipos_lote_g) else _uso_l2
+            if _tipo_l2.endswith("_abandonado") or _tipo_l2.endswith("_abandonada"):
+                _fill_l2 = (175, 115, 75, 150)
+            elif _tipo_l2 in ("prefeitura_atual", "biblioteca", "museu", "teatro_ativo", "rodoviaria",
+                              "cemiterio", "escola", "igreja", "posto_saude", "hospital", "cinema",
+                              "centro_esportivo", "equipamento_publico"):
+                _fill_l2 = (120, 150, 235, 150)
+            elif _tipo_l2 in ("industria_ativa", "galpao_ativo", "ferro_velho", "shopping_ativo",
+                              "estadio", "aquario", "parque_diversoes"):
+                _fill_l2 = (80, 200, 185, 150)
+            elif _tipo_l2 == "comercio_pequeno":
+                _fill_l2 = (235, 200, 110, 150)
+            elif _tipo_l2 == "condominio_residencial":
+                _fill_l2 = (205, 130, 235, 140)
+            elif _tipo_l2 == "zona_de_mata":
+                _fill_l2 = (35, 95, 55, 210)
+            elif _tipo_l2 == "terreno_vago_especial":
+                _fill_l2 = (120, 125, 125, 130)
+            elif _tipo_l2 in ("predio_residencial", "cortico"):
+                _fill_l2 = (170, 170, 170, 110)
+            else:
+                _fill_l2 = None
+            if _fill_l2 is not None:
+                _d2.polygon([T(x - ox, y - oy) for x, y in _poly_l2.exterior.coords], fill=_fill_l2)
             else:
                 _d2.polygon([T(x - ox, y - oy) for x, y in _poly_l2.exterior.coords], outline=(170, 170, 170, 90), width=1)
+            for _pad2 in _pads_l2:
+                _d2.polygon([T(x - ox, y - oy) for x, y in _pad2.exterior.coords], fill=(255, 120, 60, 220))
         # UPD-141: agua desenhada por ultimo (rios, lagos e corregos D8 visiveis sobre parques)
         for _gp2 in _as_polys(water_union):
             _d2.polygon([T(x - ox, y - oy) for x, y in _gp2.exterior.coords], fill=(70, 130, 200, 110))
         for _ms3 in hydro["corregos_derivados"]:
             _pp3 = _ms3.get("pts", [])
             if len(_pp3) >= 2:
-                _d2.line([T(x - ox, y - oy) for x, y in _pp3], fill=(110, 190, 255, 230), width=2)
+                _wd3 = max(1, int(round(1 + min(3.0, float(_ms3.get("acumulacao_max_celulas", 0)) / 2500.0))))
+                _d2.line([T(x - ox, y - oy) for x, y in _pp3], fill=(190, 235, 255, 255), width=_wd3)
+                _nx3, _ny3 = T(_pp3[0][0] - ox, _pp3[0][1] - oy)
+                _d2.ellipse([_nx3 - 3, _ny3 - 3, _nx3 + 3, _ny3 + 3], fill=(255, 255, 255, 255))
         for _sa3, _sb3 in _kept_seg:
             _d2.line([T(_sa3[0] - ox, _sa3[1] - oy), T(_sb3[0] - ox, _sb3[1] - oy)], fill=(255, 170, 60, 255), width=2)
         for _path_c3, _br_c3 in _connectors:
@@ -1691,9 +2249,12 @@ def main():
                  fill=(235, 225, 200))
         _img2.save(os.path.join(out_dir, f"preview_citygen2_{args.crop}.png"))
         with open(os.path.join(out_dir, "marco2_lots.json"), "w", encoding="utf-8") as _fp2:
-            json.dump([{"uso": _u3, "poligono": [[round(float(x), 1), round(float(y), 1)] for x, y in _p3.exterior.coords[:-1]],
+            json.dump([{"uso": _u3, "tipo_lote": _tipos_lote_g[_i3],
+                        "bairro": _lot_nomeacao_g7[_i3]["bairro"], "rua": _lot_nomeacao_g7[_i3]["rua"],
+                        "numero": _lot_nomeacao_g7[_i3]["numero"], "altitude_m": round(_lot_attrs_g[_i3]["alt"], 1),
+                        "poligono": [[round(float(x), 1), round(float(y), 1)] for x, y in _p3.exterior.coords[:-1]],
                         "predios": [[[round(float(x), 1), round(float(y), 1)] for x, y in _pd3.exterior.coords[:-1]] for _pd3 in _pd3s]}
-                       for _p3, _u3, _pd3s in lots_m2], _fp2, ensure_ascii=False)
+                       for _i3, (_p3, _u3, _pd3s) in enumerate(lots_m2)], _fp2, ensure_ascii=False)
     np.save(os.path.join(out_dir, f"pheromone_{args.crop}.npy"), pher_np)
     with open(os.path.join(out_dir, "stats.json"), "w", encoding="utf-8") as fp:
         json.dump(stats, fp, ensure_ascii=False, indent=1)
