@@ -44,6 +44,7 @@ import math
 import os
 import random
 import sys
+import time
 import zlib
 
 import numpy as np
@@ -197,13 +198,17 @@ def lake_contour_pts(lake, seed):
     cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
     rx, ry = (x1 - x0) / 2, (y1 - y0) / 2
     rng = random.Random(seed ^ (zlib.crc32(str(lake.get("id", "lago")).encode()) & 0xFFFFFFFF))
-    ks = (2, 3, 5, 8); amps = (0.16, 0.11, 0.07, 0.04)
+    ks = (2, 3, 5, 8, 13); amps = (0.16, 0.11, 0.07, 0.045, 0.025)
     ph = [rng.uniform(0, 2 * math.pi) for _ in ks]
+    th0 = rng.uniform(0, math.pi); elong = rng.uniform(1.05, 1.25)
+    ca0, sa0 = math.cos(th0), math.sin(th0)
     pts = []
-    for k in range(48):
-        th = 2 * math.pi * k / 48
+    for k in range(72):
+        th = 2 * math.pi * k / 72
         rm = 1.0 + sum(a * math.sin(h * th + p) for a, h, p in zip(amps, ks, ph))
-        pts.append((cx + rx * rm * math.cos(th), cy + ry * rm * math.sin(th)))
+        lx = rx * rm * math.cos(th) * elong
+        ly = ry * rm * math.sin(th) / math.sqrt(elong)
+        pts.append((cx + lx * ca0 - ly * sa0, cy + lx * sa0 + ly * ca0))
     return pts
 
 
@@ -232,7 +237,26 @@ def build_hydrography(H, mapa, seed):
     offsets = [(dx, dz, math.hypot(dx, dz)) for dz in range(-70, 71, 10) for dx in range(-70, 71, 10)
                if math.hypot(dx, dz) <= 70]
     for g in guides:
-        pts = g["pts"]
+        pts = list(g["pts"])
+        # UPD-147 (ordem do Mestre): MEANDRO — desloca o guia perpendicularmente
+        # com senos suaves (desaparece nas pontas); rio/guia reto nao existe.
+        _seglen0_m = [math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]) for i in range(len(pts) - 1)]
+        _cum0_m = np.concatenate([[0.0], np.cumsum(_seglen0_m)])
+        _tot0_m = float(_cum0_m[-1]) or 1.0
+        _rng_m = random.Random(seed ^ (zlib.crc32(str(g.get("id", "rio")).encode()) & 0xFFFFFFFF))
+        _amp_m = 26.0 if g["depth"] >= 4 else 16.0
+        _wl_m = _rng_m.uniform(170, 260); _ph_m = _rng_m.uniform(0, 6.28); _ph2_m = _rng_m.uniform(0, 6.28)
+        _pts_m = [pts[0]]
+        for _i_m in range(1, len(pts) - 1):
+            _ax_m, _ay_m = pts[_i_m - 1]; _bx_m, _by_m = pts[_i_m + 1]
+            _tx_m, _ty_m = _bx_m - _ax_m, _by_m - _ay_m
+            _tl_m = math.hypot(_tx_m, _ty_m) or 1.0
+            _tap_m = max(0.0, min(1.0, _cum0_m[_i_m] / 150.0, (_tot0_m - _cum0_m[_i_m]) / 150.0))
+            _off_m = _tap_m * _amp_m * (math.sin(2 * math.pi * _cum0_m[_i_m] / _wl_m + _ph_m)
+                                        + 0.4 * math.sin(2 * math.pi * _cum0_m[_i_m] / (_wl_m / 2.7) + _ph2_m))
+            _pts_m.append((pts[_i_m][0] - _ty_m / _tl_m * _off_m, pts[_i_m][1] + _tx_m / _tl_m * _off_m))
+        _pts_m.append(pts[-1])
+        pts = _pts_m; g["pts"] = pts
         raw = np.array([sample_h(x, z) for x, z in pts])
         seglen = np.array([math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1])
                            for i in range(len(pts) - 1)])
@@ -249,21 +273,22 @@ def build_hydrography(H, mapa, seed):
         while s <= total:
             seg_i = min(len(pts) - 2, int(np.searchsorted(cum, s, side="right") - 1))
             tt = (s - cum[seg_i]) / (seglen[seg_i] or 1.0)
+            _half_m = g["half"] * ((0.65 + 0.35 * (s / total)) if g["depth"] >= 4 else (0.45 + 0.55 * (s / total)))
             samples.append((pts[seg_i][0] + (pts[seg_i + 1][0] - pts[seg_i][0]) * tt,
                             pts[seg_i][1] + (pts[seg_i + 1][1] - pts[seg_i][1]) * tt,
-                            float(np.interp(s, cum, target))))
+                            float(np.interp(s, cum, target)), _half_m))
             s += 10.0
-        g["perfil_m"] = [[round(float(a), 1), round(float(b), 1), round(float(c), 1)] for a, b, c in samples]
-        for (x, z, e) in samples:
+        g["perfil_m"] = [[round(float(a), 1), round(float(b), 1), round(float(c), 1)] for a, b, c, _h in samples]
+        for (x, z, e, _half_s) in samples:
             cx_i = int(x // CELL); cz_i = int(z // CELL)
             for dx, dz, dist in offsets:
                 ix = cx_i + dx // 10; iy = cz_i + dz // 10
                 if not (0 <= ix < n and 0 <= iy < n):
                     continue
-                if dist <= g["half"]:
+                if dist <= _half_s:
                     cand = e
                 else:
-                    tt2 = (dist - g["half"]) / (70.0 - g["half"])
+                    tt2 = (dist - _half_s) / (70.0 - _half_s)
                     cand = e + g["bank"] * (tt2 * tt2 * (3 - 2 * tt2))
                 if cand < H[iy, ix]:
                     H[iy, ix] = cand
@@ -319,16 +344,28 @@ def derive_streams_d8(H):
     # tracinhos a MONTANTE a partir dos outlets (maior acumulacao): segue o
     # vizinho que desagua na celula corrente de maior acumulacao (tributario
     # principal) ate a nascente — tracar a jusante morria curto no outlet.
+    # UPD-147 (ordem do Mestre): nascentes em terras altas descendo e se juntando
+    # ao rio — limiar baixo (150 cel = 1,5 ha), outlets separados no espaco,
+    # tracos longos a montante; sobreposicao alta com corrego ja tracado descarta.
     starts = np.argsort(acc)[::-1]
-    starts = [int(s) for s in starts if acc[s] >= 800][:300]
+    starts = [int(s) for s in starts if acc[s] >= 150][:400]
+    _starts_sep = []
+    for _s_sep in starts:
+        _sx_sep = _s_sep % nw; _sy_sep = _s_sep // nw
+        if all(((_sx_sep - (_o_sep % nw)) * CELL) ** 2 + ((_sy_sep - (_o_sep // nw)) * CELL) ** 2 > 120.0 ** 2
+               for _o_sep in _starts_sep):
+            _starts_sep.append(_s_sep)
+        if len(_starts_sep) >= 24:
+            break
     visited = set()
     streams = []
-    for s0 in starts:
-        if s0 in visited:
-            continue
+    for s0 in _starts_sep:
         path = []
         cur = s0
-        while cur >= 0 and cur not in visited:
+        _prev_visited_cp = set(visited)
+        _path_set = set()
+        while cur >= 0 and cur not in _path_set:
+            _path_set.add(cur)
             visited.add(cur)
             path.append((float((cur % nw) * CELL + 5), float((cur // nw) * CELL + 5)))
             _cy, _cx = int(cur // nw), int(cur % nw)
@@ -343,7 +380,8 @@ def derive_streams_d8(H):
                 break
             cur = _best_up
         path.reverse()
-        if len(path) >= 10:
+        if len(path) >= 12 and len(_path_set & _prev_visited_cp) < 0.8 * len(_path_set):
+            visited |= _path_set
             _acc_max = float(acc[s0])
             streams.append({"pts": [[round(a, 1), round(b, 1)] for a, b in path],
                             "comprimento_m": round(sum(math.hypot(path[i+1][0]-path[i][0], path[i+1][1]-path[i][1])
@@ -644,6 +682,9 @@ def main():
     sys.stdout.reconfigure(line_buffering=True)
 
     seed = args.seed or 20261229
+    _t_inicio_cp = time.time()
+    print(f"[CITYGEN][checkpoint] inicio crop={args.crop} marco2={args.marco2} reuse={args.reuse_pheromone} "
+          f"ciclos={args.cycles} agentes={args.agents} alvos={args.targets}", flush=True)
     rng = random.Random(seed)
     crop_box = (0.0, 0.0, 2500.0, 2500.0) if args.crop == "nw" else (0.0, 0.0, WORLD_M, WORLD_M)
     scale = (crop_box[2] - crop_box[0]) * (crop_box[3] - crop_box[1]) / 6.25e6
@@ -661,12 +702,12 @@ def main():
     if zones:
         H = apply_named_elevations(H, zones, seed)
     print(f"[CITYGEN][1-altitude] fonte={fonte_alt} grade={H.shape} "
-          f"cota=[{H.min():.1f},{H.max():.1f}]")
+          f"cota=[{H.min():.1f},{H.max():.1f}] | checkpoint_total={time.time() - _t_inicio_cp:.0f}s", flush=True)
 
     # ---- Estagio 2: hidrografia
     H, hydro = build_hydrography(H, mapa, seed)
     print(f"[CITYGEN][2-hidrografia] guias={len(hydro['guias'])} lagos={len(hydro['lagos'])} "
-          f"corregos_d8={len(hydro['corregos_derivados'])}")
+          f"corregos_d8={len(hydro['corregos_derivados'])} | checkpoint_total={time.time() - _t_inicio_cp:.0f}s", flush=True)
 
     # recorte de trabalho
     ix0, iy0 = int(crop_box[0] // CELL), int(crop_box[1] // CELL)
@@ -681,12 +722,10 @@ def main():
     water_parts = []
     if mapa:
         hydro_in = mapa.get("hidrografia_camada_0", {})
-        rp = hydro_in.get("rio_principal", {})
-        if rp.get("percurso_celulas"):
-            water_parts.append(LineString(_smooth_pts([cell_pt(c) for c in rp["percurso_celulas"]], 2)).buffer(15))
-        for t in hydro_in.get("tributarios", []):
-            if t.get("percurso_celulas"):
-                water_parts.append(LineString(_smooth_pts([cell_pt(c) for c in t["percurso_celulas"]], 2)).buffer(9))
+        for _gi_g, _ginfo_g in enumerate(hydro.get("guias", [])):
+            _gpts_g = [(float(_a), float(_b)) for _a, _b, _c in _ginfo_g.get("perfil_m", [])]
+            if len(_gpts_g) >= 2:
+                water_parts.append(LineString(_gpts_g).buffer(14.0 if _gi_g == 0 else 8.0))
     lake_polys = [Polygon(l["contorno_m"]) for l in hydro["lagos"]]
     for lp in lake_polys:
         water_parts.append(lp.buffer(6))
@@ -701,7 +740,7 @@ def main():
     for iy in range(Hh):
         for ix in range(W):
             dev_mask[iy, ix] = macro_at(zones, ox + ix * CELL + 5, oy + iy * CELL + 5) in DOMAIN_CODES
-    print(f"[CITYGEN][3-dominio] celulas de dominio={int(dev_mask.sum())} de {W * Hh}")
+    print(f"[CITYGEN][3-dominio] celulas de dominio={int(dev_mask.sum())} de {W * Hh} | checkpoint_total={time.time() - _t_inicio_cp:.0f}s", flush=True)
 
     # ---- Estagio 4: malha por enxame sobre o dominio
     gy, gx = np.gradient(Hc)
@@ -784,7 +823,14 @@ def main():
         if cycle > 0:
             pher = (np.asarray(pher) * 0.55).tolist()
         cycle_steps = 0
+        _cycle_t0_cp = time.time()
+        _cycle_timeout_cp = False
         for _ag in range(int(args.agents * scale)):
+            if time.time() - _cycle_t0_cp > 300:
+                print(f"[CITYGEN][checkpoint][AVISO] ciclo {cycle} excedeu 300 s no agente {_ag} "
+                      f"(passos={cycle_steps}) — encerrando o ciclo e salvando o parcial (possivel looping)", flush=True)
+                _cycle_timeout_cp = True
+                break
             # UPD-138 (ordem do Mestre): agente nasce na BORDA do mapa, nunca no centro
             _edge_pois = [p for p in pois if p[0] <= crop_box[0] + 200 or p[0] >= crop_box[2] - 200
                           or p[1] <= crop_box[1] + 200 or p[1] >= crop_box[3] - 200]
@@ -893,7 +939,8 @@ def main():
         # checkpoint por ciclo: feromonio em disco + log imediato (nunca mais progresso invisivel)
         np.save(os.path.join(out_dir, f"pheromone_cycle{cycle}.npy"), np.asarray(pher, dtype=np.float32))
         print(f"[CITYGEN][4-malha] ciclo {cycle}: POIs={len(pois)} passos={cycle_steps} "
-              f"feromonio_max={max(max(r) for r in pher):.1f} checkpoint=pheromone_cycle{cycle}.npy", flush=True)
+              f"feromonio_max={max(max(r) for r in pher):.1f} checkpoint=pheromone_cycle{cycle}.npy "
+              f"| ciclo={time.time() - _cycle_t0_cp:.0f}s total={time.time() - _t_inicio_cp:.0f}s timeout={_cycle_timeout_cp}", flush=True)
 
     pher_np = np.asarray(pher, dtype=np.float32)
     field = ndimage.gaussian_filter(pher_np, 0.8)
@@ -1079,6 +1126,7 @@ def main():
         _pink_ends_g = []
         _yellow_paths_g = []
         _fine_rects_g = []
+        _especial_candidates_g = []
         _groups_with_blocks_g = set()
         _n_cells_g = 0; _n_rect_g = 0
         _av_segs_g = []
@@ -1257,7 +1305,10 @@ def main():
                                             _groups_with_blocks_g.add(_li_g)
                                             _placed_g = True
                                     if not _placed_g and _part_g.area >= 500 and _bboxfill_g >= 0.45:
-                                        parks_m2.append(_part_g)
+                                        if _part_g.area >= 1800:
+                                            _especial_candidates_g.append(_part_g)
+                                        else:
+                                            parks_m2.append(_part_g)
         blocks_union = unary_union(blocks_m2) if blocks_m2 else Polygon()
         lots_m2 = []
         def _pads_for_lot(_lp):
@@ -1316,12 +1367,53 @@ def main():
                             if _lot_p_b.area < 80:
                                 continue
                             lots_m2.append((_lot_p_b, "residencial", []))
+        for _ep_cand_g in _especial_candidates_g:
+            if _ep_cand_g.area >= 4500:
+                _tipo_cand_g = rng2.choice(["especial_prefeitura", "especial_teatro", "especial_galpao_abandonado",
+                                            "especial_ferro_velho", "especial_parque_diversoes"])
+            else:
+                _tipo_cand_g = rng2.choice(["especial_predios", "especial_galpao_industrial", "especial_comercial"])
+            lots_m2.append((_ep_cand_g, _tipo_cand_g, _pads_for_lot(_ep_cand_g)))
         _parks_union_g = unary_union(parks_m2) if parks_m2 else Polygon()
+        # UPD-147 (ordem do Mestre): areas que seguem sem lote viram LOTES GRANDES
+        # de equipamentos/complexos (predios, galpoes, prefeitura, rodoviaria,
+        # cemiterio, ferro-velho, comercial, parques) por contexto (avenida/agua/
+        # tamanho); so vazio profundo e natural isolado segue parque.
+        # UPD-148: a sobra exclui a rede de ruas (celulas construidas + rosas
+        # bufferizadas) e exige compacidade — faixa de rua nao vira lote especial.
+        _built_union_g = unary_union(_fine_rects_g) if _fine_rects_g else Polygon()
+        _pink_union_g = unary_union([LineString(_pl) for _pl in _pink_lines_g if len(_pl) >= 2]) if _pink_lines_g else Polygon()
+        _pink_buf_g = _pink_union_g.buffer(8) if not _pink_union_g.is_empty else Polygon()
         for _terr in terr_polys:
-            _cand_p = _terr.difference(blocks_union.buffer(6)).difference(corridor_union).difference(_parks_union_g)
+            _cand_p = _terr.difference(_built_union_g.buffer(4)).difference(_pink_buf_g).difference(corridor_union).difference(_parks_union_g)
             for _part_p in _as_polys(_cand_p):
-                if _part_p.area >= 700 and not _part_p.buffer(-20).is_empty:
+                if _part_p.area < 700:
+                    continue
+                _deep_p = not _part_p.buffer(-22).is_empty
+                _near_av_p = (not corridor_union.is_empty and _part_p.distance(corridor_union) < 45)
+                _near_water_p = (not water_union.is_empty and _part_p.distance(water_union) < 60)
+                if _deep_p and _part_p.area >= 5000 and not _near_av_p:
                     parks_m2.append(_part_p)
+                    continue
+                if _part_p.area < 1200 or _part_p.buffer(-12).is_empty:
+                    continue
+                if _part_p.area > 14000 and not _near_av_p:
+                    parks_m2.append(_part_p)
+                    continue
+                if _part_p.area >= 6000 and _near_water_p and not _near_av_p:
+                    _tipo_p = "especial_parque_urbano"
+                elif _part_p.area >= 6000 and _near_av_p:
+                    _tipo_p = rng2.choice(["especial_rodoviaria", "especial_galpao_industrial",
+                                           "especial_comercial", "especial_cemiterio"])
+                elif _part_p.area >= 4500:
+                    _tipo_p = rng2.choice(["especial_prefeitura", "especial_teatro", "especial_parque_diversoes",
+                                           "especial_galpao_abandonado", "especial_ferro_velho"])
+                elif _part_p.area >= 1800:
+                    _tipo_p = rng2.choice(["especial_predios", "especial_galpao_industrial", "especial_comercial"])
+                else:
+                    _tipo_p = "especial_predio"
+                _pads_p = [] if _tipo_p in ("especial_parque_urbano", "especial_cemiterio") else _pads_for_lot(_part_p)
+                lots_m2.append((_part_p, _tipo_p, _pads_p))
         _tree_b = _STRTreeM2(blocks_m2) if blocks_m2 else None
         rings_m2 = []
         # UPD-145 (critica do Mestre): SEM anel individual por raycast e SEM
@@ -1543,12 +1635,13 @@ def main():
                            "celulas_retangulares_pct": round(100.0 * _n_rect_g / max(1, _n_cells_g), 1),
                            "verdes_obrigatorios_celulas": _n_green_cells_g,
                            "lotes": len(lots_m2), "condominios": sum(1 for _u2 in lots_m2 if _u2[1] == "condominio"),
+                           "lotes_especiais": sum(1 for _u2 in lots_m2 if _u2[1].startswith("especial")),
                            "parques": len(parks_m2), "contorno_km": round(_km_contour, 1),
                            "conectores": len(_connectors), "conectores_km": round(_km_conn, 1),
                            "pontes": len(_bridges_m2), "completacoes_amarelas": len(_yellow_paths_g),
                            "componentes_aneis": _ncomp2,
                            "lotes_servidos": f"{_served2}/{len(lots_m2)}"}
-        print(f"[CITYGEN][5-marco2] {stats['marco2']}", flush=True)
+        print(f"[CITYGEN][5-marco2] {stats['marco2']} | checkpoint_total={time.time() - _t_inicio_cp:.0f}s", flush=True)
         _img2 = Image.new("RGB", (S, S), (22, 26, 22)); _d2 = ImageDraw.Draw(_img2, "RGBA")
         for _iy2 in range(Hh):
             for _ix2 in range(W):
@@ -1562,7 +1655,11 @@ def main():
         for _bl2 in blocks_m2:
             _d2.polygon([T(x - ox, y - oy) for x, y in _bl2.exterior.coords], outline=(200, 200, 200, 120), width=1)
         for _poly_l2, _uso_l2, _pads_l2 in lots_m2:
-            if _uso_l2 == "condominio":
+            if _uso_l2.startswith("especial"):
+                _d2.polygon([T(x - ox, y - oy) for x, y in _poly_l2.exterior.coords], fill=(80, 200, 185, 140))
+                for _pad2 in _pads_l2:
+                    _d2.polygon([T(x - ox, y - oy) for x, y in _pad2.exterior.coords], fill=(255, 120, 60, 220))
+            elif _uso_l2 == "condominio":
                 _d2.polygon([T(x - ox, y - oy) for x, y in _poly_l2.exterior.coords], fill=(205, 130, 235, 130))
                 for _pad2 in _pads_l2:
                     _d2.polygon([T(x - ox, y - oy) for x, y in _pad2.exterior.coords], fill=(255, 120, 60, 220))
