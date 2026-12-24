@@ -37,6 +37,7 @@ Saida: data/citygen_spike/preview_citygen_<crop>.png, stats.json,
 """
 import argparse
 import collections
+import heapq
 import glob
 import json
 import math
@@ -174,6 +175,22 @@ def _isotonic_decreasing(y, w):
     return out
 
 
+def _smooth_pts(pts, iters=2):
+    """Chaikin aberto: guia em escada de celulas vira traco natural curvo."""
+    pts = list(pts)
+    for _ in range(iters):
+        if len(pts) < 3:
+            break
+        out = [pts[0]]
+        for i in range(len(pts) - 1):
+            ax, ay = pts[i]; bx, by = pts[i + 1]
+            out.append((0.75 * ax + 0.25 * bx, 0.75 * ay + 0.25 * by))
+            out.append((0.25 * ax + 0.75 * bx, 0.25 * ay + 0.75 * by))
+        out.append(pts[-1])
+        pts = out
+    return pts
+
+
 def lake_contour_pts(lake, seed):
     x0 = lake["x_range"][0] * 50; x1 = (lake["x_range"][1] + 1) * 50
     y0 = lake["y_range"][0] * 50; y1 = (lake["y_range"][1] + 1) * 50
@@ -206,11 +223,11 @@ def build_hydrography(H, mapa, seed):
     guides = []
     rp = hydro.get("rio_principal", {})
     if rp.get("percurso_celulas"):
-        guides.append({"id": rp.get("id", "RIO"), "pts": [cell_pt(c) for c in rp["percurso_celulas"]],
+        guides.append({"id": rp.get("id", "RIO"), "pts": _smooth_pts([cell_pt(c) for c in rp["percurso_celulas"]], 2),
                        "depth": 4.0, "half": 16.0, "bank": 9.0})
     for t in hydro.get("tributarios", []):
         if t.get("percurso_celulas"):
-            guides.append({"id": t.get("id", "TRIB"), "pts": [cell_pt(c) for c in t["percurso_celulas"]],
+            guides.append({"id": t.get("id", "TRIB"), "pts": _smooth_pts([cell_pt(c) for c in t["percurso_celulas"]], 2),
                            "depth": 2.5, "half": 8.0, "bank": 6.0})
     offsets = [(dx, dz, math.hypot(dx, dz)) for dz in range(-70, 71, 10) for dx in range(-70, 71, 10)
                if math.hypot(dx, dz) <= 70]
@@ -299,9 +316,11 @@ def derive_streams_d8(H):
         down[flat] = best
         if best >= 0:
             acc[best] += acc[flat]
-    # tracinhos a jusante a partir das celulas de maior acumulacao
+    # tracinhos a MONTANTE a partir dos outlets (maior acumulacao): segue o
+    # vizinho que desagua na celula corrente de maior acumulacao (tributario
+    # principal) ate a nascente — tracar a jusante morria curto no outlet.
     starts = np.argsort(acc)[::-1]
-    starts = [int(s) for s in starts if acc[s] >= 1500][:400]
+    starts = [int(s) for s in starts if acc[s] >= 800][:300]
     visited = set()
     streams = []
     for s0 in starts:
@@ -312,12 +331,19 @@ def derive_streams_d8(H):
         while cur >= 0 and cur not in visited:
             visited.add(cur)
             path.append((float((cur % nw) * CELL + 5), float((cur // nw) * CELL + 5)))
-            if len(path) > 4 and acc[cur] < 300:
+            _cy, _cx = int(cur // nw), int(cur % nw)
+            _best_up = -1; _best_acc_up = -1.0
+            for _dy, _dx in nbrs:
+                _ny, _nx = _cy + _dy, _cx + _dx
+                if 0 <= _nx < nw and 0 <= _ny < nh:
+                    _nidx = _ny * nw + _nx
+                    if int(down[_nidx]) == cur and acc[_nidx] > _best_acc_up:
+                        _best_acc_up = float(acc[_nidx]); _best_up = _nidx
+            if _best_up < 0 or len(path) > 800:
                 break
-            cur = int(down[cur])
-            if len(path) > 600:
-                break
-        if len(path) >= 8:
+            cur = _best_up
+        path.reverse()
+        if len(path) >= 10:
             _acc_max = float(acc[s0])
             streams.append({"pts": [[round(a, 1), round(b, 1)] for a, b in path],
                             "comprimento_m": round(sum(math.hypot(path[i+1][0]-path[i][0], path[i+1][1]-path[i][1])
@@ -595,6 +621,8 @@ def main():
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--crop", choices=["nw", "full"], default="nw")
     ap.add_argument("--cycles", type=int, default=5)
+    ap.add_argument("--reuse-pheromone", action="store_true",
+                    help="reaproveita pheromone_cycle<N-1>.npy existente e pula os ciclos do enxame (teste rapido do Marco 2)")
     ap.add_argument("--pois", type=int, default=240)
     ap.add_argument("--agents", type=int, default=30)
     ap.add_argument("--targets", type=int, default=30)
@@ -609,6 +637,8 @@ def main():
     ap.add_argument("--height-min", type=float, default=None)
     ap.add_argument("--height-max", type=float, default=None)
     ap.add_argument("--godot-terrain-dir", default="")
+    ap.add_argument("--marco2", action="store_true",
+                    help="estagio 5: territorios a partir das avenidas + quarteiroes com anel de contorno + conectores")
     ap.add_argument("--out", default="")
     args = ap.parse_args()
     sys.stdout.reconfigure(line_buffering=True)
@@ -653,10 +683,10 @@ def main():
         hydro_in = mapa.get("hidrografia_camada_0", {})
         rp = hydro_in.get("rio_principal", {})
         if rp.get("percurso_celulas"):
-            water_parts.append(LineString([cell_pt(c) for c in rp["percurso_celulas"]]).buffer(15))
+            water_parts.append(LineString(_smooth_pts([cell_pt(c) for c in rp["percurso_celulas"]], 2)).buffer(15))
         for t in hydro_in.get("tributarios", []):
             if t.get("percurso_celulas"):
-                water_parts.append(LineString([cell_pt(c) for c in t["percurso_celulas"]]).buffer(9))
+                water_parts.append(LineString(_smooth_pts([cell_pt(c) for c in t["percurso_celulas"]], 2)).buffer(9))
     lake_polys = [Polygon(l["contorno_m"]) for l in hydro["lagos"]]
     for lp in lake_polys:
         water_parts.append(lp.buffer(6))
@@ -732,11 +762,17 @@ def main():
     # do ciclo 1 e apagar checkpoints/filter de corridas anteriores — o campo
     # so persiste entre ciclos DENTRO desta simulacao.
     pher = [[0.0] * W for _ in range(Hh)]
-    for _stale_fw in glob.glob(os.path.join(out_dir, "pheromone_cycle*.npy")) + \
-            glob.glob(os.path.join(out_dir, f"pheromone_{args.crop}.npy")):
-        os.remove(_stale_fw)
-    print("[CITYGEN][4-malha] feromonio zerado antes do ciclo 1 (simulacao nova)", flush=True)
-    for cycle in range(args.cycles):
+    _reuse_pher_path = os.path.join(out_dir, f"pheromone_cycle{args.cycles - 1}.npy")
+    _reuse_pher_ok = bool(getattr(args, "reuse_pheromone", False)) and os.path.exists(_reuse_pher_path)
+    if _reuse_pher_ok:
+        pher = np.load(_reuse_pher_path).tolist()
+        print(f"[CITYGEN][4-malha] feromonio reutilizado de {_reuse_pher_path} (sem rodar ciclos)", flush=True)
+    else:
+        for _stale_fw in glob.glob(os.path.join(out_dir, "pheromone_cycle*.npy")) + \
+                glob.glob(os.path.join(out_dir, f"pheromone_{args.crop}.npy")):
+            os.remove(_stale_fw)
+        print("[CITYGEN][4-malha] feromonio zerado antes do ciclo 1 (simulacao nova)", flush=True)
+    for cycle in (range(0) if _reuse_pher_ok else range(args.cycles)):
         pois = gen_pois(rng, int(args.pois * scale))
         last_pois = pois
         if len(pois) < 30:
@@ -952,6 +988,615 @@ def main():
     os.makedirs(out_dir, exist_ok=True)
     out_png = os.path.join(out_dir, f"preview_citygen_{args.crop}.png")
     img.save(out_png)
+    if args.marco2:
+        print("[CITYGEN][5-marco2] territorios a partir das avenidas + quarteiroes...", flush=True)
+        from shapely.geometry import box as _box_m2
+        from shapely.ops import split as _shp_split, nearest_points as _nearest_pts
+        from shapely.strtree import STRtree as _STRTreeM2
+        # UPD-143 (ordem do Mestre): NOVO Marco2 = QUADRICULA por lobo. ANTES da
+        # grade, AREAS VERDES OBRIGATORIAS subtraidas: mata do lago com raio
+        # variavel por azimute (organica, nunca elipse perfeita) + corredores
+        # verdes de corrego/rio com largura modulada espacialmente.
+        _grad_y_g, _grad_x_g = np.gradient(_hn, CELL)
+        _Xg_g, _Yg_g = np.meshgrid(ox + np.arange(W) * CELL, oy + np.arange(Hh) * CELL)
+        _dist_shore_g = ndimage.distance_transform_edt(~lake_mask) * CELL
+        _lab_lk_g, _n_lk_g = ndimage.label(lake_mask, structure=np.ones((3, 3), dtype=int))
+        _lake_cents_g = []
+        for _lk_g in range(1, _n_lk_g + 1):
+            _ys_lk, _xs_lk = np.nonzero(_lab_lk_g == _lk_g)
+            if len(_xs_lk) >= 40:
+                _lake_cents_g.append((ox + float(_xs_lk.mean()) * CELL, oy + float(_ys_lk.mean()) * CELL))
+        _green_mask_g = np.zeros((Hh, W), dtype=bool)
+        if _lake_cents_g:
+            _dstack_g = []
+            _astack_g = []
+            _rstack_g = []
+            for _ci_g, (_lcx_g, _lcy_g) in enumerate(_lake_cents_g):
+                _ang_g = np.arctan2(_Yg_g - _lcy_g, _Xg_g - _lcx_g)
+                _dstack_g.append(np.hypot(_Xg_g - _lcx_g, _Yg_g - _lcy_g))
+                _astack_g.append(_ang_g)
+                _ph_g = 1.7 * (_ci_g + 1)
+                _rstack_g.append(88.0 * (1.0 + 0.30 * np.sin(3 * _ang_g + _ph_g)
+                                         + 0.18 * np.sin(7 * _ang_g + 2 * _ph_g)
+                                         + 0.12 * np.sin(11 * _ang_g + _ph_g)))
+            _dstack_g = np.stack(_dstack_g); _astack_g = np.stack(_astack_g); _rstack_g = np.stack(_rstack_g)
+            _near_lk_g = np.argmin(_dstack_g, axis=0)
+            _rad_lk_g = np.take_along_axis(_rstack_g, _near_lk_g[None, :, :], axis=0)[0]
+            _green_mask_g |= _dist_shore_g < _rad_lk_g
+        _stream_mask_g = water_mask & ~lake_mask
+        if _stream_mask_g.any():
+            _dist_stream_g = ndimage.distance_transform_edt(~_stream_mask_g) * CELL
+            _thr_stream_g = 22.0 * (1.0 + 0.30 * np.sin(_Xg_g / 170.0) + 0.20 * np.sin(_Yg_g / 130.0))
+            _green_mask_g |= _dist_stream_g < _thr_stream_g
+        _n_green_cells_g = int(_green_mask_g.sum())
+        corridor_union = unary_union([LineString([(x + ox, y + oy) for x, y in pts]).buffer(wd / 2 + 1.5)
+                                      for pts, wd in edges_w]) if edges_w else Polygon()
+        # UPD-145 (critica do Mestre): LOBO = area vazia inteira (dominio − verdes
+        # − agua), SEM recorte pela dilatacao raster das avenidas — o corredor so
+        # interrompe a linha da grade no encontro (portal), nao fragmenta o lobo.
+        _terr_mask = dev_mask & ~ndimage.binary_dilation(mask, iterations=1) & ~water_mask & ~lake_mask & ~_green_mask_g
+        _lab_t, _n_t = ndimage.label(_terr_mask, structure=np.ones((3, 3), dtype=int))
+        terr_polys = []
+        _group_polys_g = []
+        _group_cells_g = []
+        for _li in range(1, _n_t + 1):
+            _ys_t, _xs_t = np.nonzero(_lab_t == _li)
+            if len(_xs_t) * 100.0 < 8000:
+                continue
+            _comp_t = unary_union([_box_m2(ox + ix * CELL, oy + iy * CELL, ox + ix * CELL + CELL, oy + iy * CELL + CELL)
+                                   for iy, ix in zip(_ys_t.tolist(), _xs_t.tolist())])
+            _poly_t = _comp_t.buffer(8).simplify(6, preserve_topology=True)
+            if not _poly_t.is_valid:
+                _poly_t = _poly_t.buffer(0)
+            _group_polys_g.append(_poly_t)
+            _group_cells_g.append((_xs_t, _ys_t))
+            _frag_src_g = _poly_t.difference(corridor_union.buffer(2)) if not corridor_union.is_empty else _poly_t
+            for _part_t in _as_polys(_frag_src_g):
+                if _part_t.area >= 2500:
+                    terr_polys.append(_part_t)
+        rng2 = random.Random(seed + 777)
+        blocks_m2 = []; placed_u = None
+        # UPD-143 (ordem do Mestre): QUADRICULA por lobo SUBSTITUI a colagem.
+        # Cada lobo (componente apos verdes/avenidas/agua) recebe grade ortogonal
+        # propria: sentido escolhido por escore (avenidas vizinhas + encaixe do
+        # lobo + declive), passo = rua (13 m) + quarteirao (55-85 x 42-68 m) com
+        # jitter por linha. Celula retangular vira quarteirao recuado de MEIA-RUA
+        # (o anel e a linha da grade); celula nao-retangular vira praca/verde.
+        parks_m2 = []
+        _lab_gr_g, _n_gr_g = ndimage.label(_green_mask_g, structure=np.ones((3, 3), dtype=int))
+        for _lg_g in range(1, _n_gr_g + 1):
+            _ys_gr, _xs_gr = np.nonzero(_lab_gr_g == _lg_g)
+            if len(_xs_gr) * 100.0 < 20000:
+                continue
+            _comp_gr = unary_union([_box_m2(ox + ix * CELL, oy + iy * CELL, ox + ix * CELL + CELL, oy + iy * CELL + CELL)
+                                    for iy, ix in zip(_ys_gr.tolist(), _xs_gr.tolist())])
+            _poly_gr = _comp_gr.buffer(6).simplify(8, preserve_topology=True)
+            if not _poly_gr.is_valid:
+                _poly_gr = _poly_gr.buffer(0)
+            parks_m2.extend(_as_polys(_poly_gr))
+        _portal_pts_g = []
+        _pink_lines_g = []
+        _pink_ends_g = []
+        _yellow_paths_g = []
+        _fine_rects_g = []
+        _groups_with_blocks_g = set()
+        _n_cells_g = 0; _n_rect_g = 0
+        _av_segs_g = []
+        for _pts_av, _w_av in edges_w:
+            _world_av = [(x + ox, y + oy) for x, y in _pts_av]
+            for _si_av in range(len(_world_av) - 1):
+                _ax_av, _ay_av = _world_av[_si_av]; _bx_av, _by_av = _world_av[_si_av + 1]
+                _len_av = math.hypot(_bx_av - _ax_av, _by_av - _ay_av)
+                if _len_av > 1:
+                    _av_segs_g.append(((_ax_av + _bx_av) / 2, (_ay_av + _by_av) / 2,
+                                       math.atan2(_by_av - _ay_av, _bx_av - _ax_av), _len_av))
+        _avenue_lines_g = [LineString([(x + ox, y + oy) for x, y in _pts_av]) for _pts_av, _w_av in edges_w]
+        _order_g = sorted(range(len(_group_polys_g)), key=lambda _i_g: -_group_polys_g[_i_g].area)
+        for _li_g in _order_g:
+            _terr_full_g = _group_polys_g[_li_g]
+            _terr = _terr_full_g.difference(corridor_union.buffer(2)) if not corridor_union.is_empty else _terr_full_g
+            _xs_g, _ys_g = _group_cells_g[_li_g]
+            _gx_g = _grad_x_g[_ys_g, _xs_g]; _gy_g = _grad_y_g[_ys_g, _xs_g]
+            _coords_g = []
+            for _part_cg in _as_polys(_terr_full_g):
+                _coords_g.extend(list(_part_cg.exterior.coords))
+            _step_g = max(1, len(_coords_g) // 200)
+            _sample_g = _coords_g[::_step_g]
+            _near_av_g = []
+            for _seg_av_g in _av_segs_g:
+                _d_av_g = _terr.distance(Point(_seg_av_g[0], _seg_av_g[1]))
+                if _d_av_g < 140:
+                    _near_av_g.append((_d_av_g, _seg_av_g))
+            _best_g = None
+            for _deg_g in range(0, 180, 5):
+                _th_g = math.radians(_deg_g)
+                _ux_o, _uy_o = math.cos(_th_g), math.sin(_th_g)
+                _vx_o, _vy_o = -_uy_o, _ux_o
+                _ss_o = [_x_o * _ux_o + _y_o * _uy_o for _x_o, _y_o in _sample_g]
+                _tt_o = [_x_o * _vx_o + _y_o * _vy_o for _x_o, _y_o in _sample_g]
+                _fill_o = _terr.area / max(1.0, (max(_ss_o) - min(_ss_o)) * (max(_tt_o) - min(_tt_o)))
+                _av_o = 0.0; _avw_o = 0.0
+                for _d_o, (_mx_o, _my_o, _ang_o, _ln_o) in _near_av_g:
+                    _wgt_o = _ln_o * math.exp(-_d_o / 140.0)
+                    _aa_o = abs(math.cos(_ang_o - _th_g))
+                    _al_o = max(_aa_o, math.sqrt(max(0.0, 1.0 - _aa_o * _aa_o)))
+                    _av_o += _wgt_o * _al_o; _avw_o += _wgt_o
+                _av_o = ((_av_o / _avw_o) - 0.7071) / 0.2929 if _avw_o > 0 else 0.0
+                _su_o = float(abs(_gx_g * _ux_o + _gy_g * _uy_o).mean()) if len(_gx_g) else 0.0
+                _sv_o = float(abs(_gx_g * _vx_o + _gy_g * _vy_o).mean()) if len(_gx_g) else 0.0
+                _score_o = 2.2 * _av_o + 1.6 * _fill_o + 1.1 * (1.0 - min(1.0, min(_su_o, _sv_o) / 0.08))
+                if _best_g is None or _score_o > _best_g[0]:
+                    _best_g = (_score_o, _th_g)
+            _th_g = _best_g[1] + rng2.uniform(-0.55, 0.55) + \
+                (rng2.choice([-1, 1]) * rng2.uniform(0.45, 0.85) if rng2.random() < 0.30 else 0.0)
+            _ux_g, _uy_g = math.cos(_th_g), math.sin(_th_g)
+            _vx_g, _vy_g = -_uy_g, _ux_g
+            _ss_g = [_x_g * _ux_g + _y_g * _uy_g for _x_g, _y_g in _coords_g]
+            _tt_g = [_x_g * _vx_g + _y_g * _vy_g for _x_g, _y_g in _coords_g]
+            _smin_g, _smax_g = min(_ss_g), max(_ss_g)
+            _tmin_g, _tmax_g = min(_tt_g), max(_tt_g)
+            # UPD-144 (correcao do Mestre): dois niveis — passo GROSSO = ruas rosas
+            # que dividem o lobo em QUADRANTES (150-210 x 130-180 m + rua 16 m);
+            # a subdivisao fina (ruas vermelhas + lotes) acontece DENTRO do quadrante.
+            _pu_g = rng2.uniform(150, 210) + 16.0
+            _pv_g = rng2.uniform(130, 180) + 16.0
+            def _edges_g(_mn_g, _mx_g, _pitch_g):
+                _e_g = [_mn_g]
+                _v_g = _mn_g + _pitch_g
+                while _v_g < _mx_g - 24:
+                    _e_g.append(_v_g + rng2.uniform(-5, 5))
+                    _v_g += _pitch_g
+                _e_g.append(_mx_g)
+                return _e_g
+            _s_edges_g = _edges_g(_smin_g, _smax_g, _pu_g)
+            _t_edges_g = _edges_g(_tmin_g, _tmax_g, _pv_g)
+            def _wpt_g(_s_g, _t_g):
+                return (_s_g * _ux_g + _t_g * _vx_g, _s_g * _uy_g + _t_g * _vy_g)
+            _terr_buf_g = _terr
+            for _s_e_g in _s_edges_g:
+                _clip_ln_g = LineString([_wpt_g(_s_e_g, _tmin_g - 10), _wpt_g(_s_e_g, _tmax_g + 10)]).intersection(_terr_buf_g)
+                _ln_parts_g = [_clip_ln_g] if _clip_ln_g.geom_type == "LineString" else \
+                    [g for g in getattr(_clip_ln_g, "geoms", []) if g.geom_type == "LineString"]
+                for _ln_g in _ln_parts_g:
+                    if _ln_g.is_empty or len(_ln_g.coords) < 2:
+                        continue
+                    _pink_lines_g.append(list(_ln_g.coords))
+                    _cs_pink_g = list(_ln_g.coords)
+                    if len(_cs_pink_g) >= 2:
+                        for _ep_i_g, _ep_o_g in ((0, 1), (-1, -2)):
+                            _ep_pt_g = Point(_cs_pink_g[_ep_i_g])
+                            _ep_dx_g = _ep_pt_g.x - _cs_pink_g[_ep_o_g][0]
+                            _ep_dy_g = _ep_pt_g.y - _cs_pink_g[_ep_o_g][1]
+                            _ep_len_g = math.hypot(_ep_dx_g, _ep_dy_g) or 1.0
+                            _pink_ends_g.append((_ep_pt_g, (_ep_dx_g / _ep_len_g, _ep_dy_g / _ep_len_g)))
+                    for _ep_g in (_ln_g.coords[0], _ln_g.coords[-1]):
+                        _pt_ep_g = Point(_ep_g)
+                        if not corridor_union.is_empty and _pt_ep_g.distance(corridor_union) < 3:
+                            _portal_pts_g.append(_pt_ep_g)
+            for _t_e_g in _t_edges_g:
+                _clip_ln_g = LineString([_wpt_g(_smin_g - 10, _t_e_g), _wpt_g(_smax_g + 10, _t_e_g)]).intersection(_terr_buf_g)
+                _ln_parts_g = [_clip_ln_g] if _clip_ln_g.geom_type == "LineString" else \
+                    [g for g in getattr(_clip_ln_g, "geoms", []) if g.geom_type == "LineString"]
+                for _ln_g in _ln_parts_g:
+                    if _ln_g.is_empty or len(_ln_g.coords) < 2:
+                        continue
+                    _pink_lines_g.append(list(_ln_g.coords))
+                    _cs_pink_g = list(_ln_g.coords)
+                    if len(_cs_pink_g) >= 2:
+                        for _ep_i_g, _ep_o_g in ((0, 1), (-1, -2)):
+                            _ep_pt_g = Point(_cs_pink_g[_ep_i_g])
+                            _ep_dx_g = _ep_pt_g.x - _cs_pink_g[_ep_o_g][0]
+                            _ep_dy_g = _ep_pt_g.y - _cs_pink_g[_ep_o_g][1]
+                            _ep_len_g = math.hypot(_ep_dx_g, _ep_dy_g) or 1.0
+                            _pink_ends_g.append((_ep_pt_g, (_ep_dx_g / _ep_len_g, _ep_dy_g / _ep_len_g)))
+                    for _ep_g in (_ln_g.coords[0], _ln_g.coords[-1]):
+                        _pt_ep_g = Point(_ep_g)
+                        if not corridor_union.is_empty and _pt_ep_g.distance(corridor_union) < 3:
+                            _portal_pts_g.append(_pt_ep_g)
+            for _i_g in range(len(_s_edges_g) - 1):
+                for _j_g in range(len(_t_edges_g) - 1):
+                    _s0_g, _s1_g = _s_edges_g[_i_g], _s_edges_g[_i_g + 1]
+                    _t0_g, _t1_g = _t_edges_g[_j_g], _t_edges_g[_j_g + 1]
+                    if _s1_g - _s0_g < 40 or _t1_g - _t0_g < 40:
+                        continue
+                    _cell_g = Polygon([_wpt_g(_s0_g, _t0_g), _wpt_g(_s1_g, _t0_g),
+                                       _wpt_g(_s1_g, _t1_g), _wpt_g(_s0_g, _t1_g)])
+                    _den_g = (_s1_g - _s0_g) * (_t1_g - _t0_g)
+                    for _quad_g in _as_polys(_cell_g.intersection(_terr)):
+                        if _quad_g.area < 900:
+                            continue
+                        _n_cells_g += 1
+                        _fillq_g = _quad_g.area / _den_g if _den_g > 0 else 0.0
+                        _bndq_g = _quad_g.distance(_terr.boundary) < 0.6
+                        if _fillq_g >= 0.62 or (_bndq_g and _fillq_g >= 0.45):
+                            _n_rect_g += 1
+                        # quadrante-condominio ocasional (predios no miolo, desenho do Mestre)
+                        if rng2.random() < 0.10 and _fillq_g >= 0.80:
+                            _bpq_g = _quad_g.buffer(-8.0)
+                            _bpq_parts_g = [q for q in _as_polys(_bpq_g) if q.area >= 2500]
+                            if _bpq_parts_g:
+                                blocks_m2.append(max(_bpq_parts_g, key=lambda q: q.area))
+                                _fine_rects_g.append(_quad_g)
+                                _groups_with_blocks_g.add(_li_g)
+                                continue
+                        # subdivisao FINA dentro do quadrante: ruas vermelhas + lotes cinza
+                        _qcoords_g = list(_quad_g.exterior.coords)
+                        _qs_g = [_qx_g * _ux_g + _qy_g * _uy_g for _qx_g, _qy_g in _qcoords_g]
+                        _qt_g = [_qx_g * _vx_g + _qy_g * _vy_g for _qx_g, _qy_g in _qcoords_g]
+                        _pfu_g = rng2.uniform(55, 85) + 13.0
+                        _pfv_g = rng2.uniform(42, 68) + 13.0
+                        _fs_edges_g = _edges_g(min(_qs_g), max(_qs_g), _pfu_g)
+                        _ft_edges_g = _edges_g(min(_qt_g), max(_qt_g), _pfv_g)
+                        for _fi_g in range(len(_fs_edges_g) - 1):
+                            for _fj_g in range(len(_ft_edges_g) - 1):
+                                _fs0_g, _fs1_g = _fs_edges_g[_fi_g], _fs_edges_g[_fi_g + 1]
+                                _ft0_g, _ft1_g = _ft_edges_g[_fj_g], _ft_edges_g[_fj_g + 1]
+                                if _fs1_g - _fs0_g < 20 or _ft1_g - _ft0_g < 20:
+                                    continue
+                                _fcell_g = Polygon([_wpt_g(_fs0_g, _ft0_g), _wpt_g(_fs1_g, _ft0_g),
+                                                    _wpt_g(_fs1_g, _ft1_g), _wpt_g(_fs0_g, _ft1_g)])
+                                _fden_g = (_fs1_g - _fs0_g) * (_ft1_g - _ft0_g)
+                                for _part_g in _as_polys(_fcell_g.intersection(_quad_g)):
+                                    if _part_g.area < 250:
+                                        continue
+                                    # UPD-144b: classifica o PEDACO REAL no referencial (s,t)
+                                    # da grade — borda sinuosa do lobo nao rejeita mais a celula.
+                                    _pcoords_g = list(_part_g.exterior.coords)
+                                    _ps_g = [_px_g * _ux_g + _py_g * _uy_g for _px_g, _py_g in _pcoords_g]
+                                    _pt_g = [_px_g * _vx_g + _py_g * _vy_g for _px_g, _py_g in _pcoords_g]
+                                    _sr_g = max(_ps_g) - min(_ps_g); _tr_g = max(_pt_g) - min(_pt_g)
+                                    _bboxfill_g = _part_g.area / (_sr_g * _tr_g) if _sr_g > 0 and _tr_g > 0 else 0.0
+                                    _is_rect_g = _bboxfill_g >= 0.72 and min(_sr_g, _tr_g) >= 24
+                                    _placed_g = False
+                                    if _is_rect_g:
+                                        _bp_g = _part_g.buffer(-7.0)
+                                        _bp_parts_g = [q for q in _as_polys(_bp_g) if q.area >= 900]
+                                        if _bp_parts_g:
+                                            blocks_m2.append(max(_bp_parts_g, key=lambda q: q.area))
+                                            _fine_rects_g.append(_fcell_g)
+                                            _groups_with_blocks_g.add(_li_g)
+                                            _placed_g = True
+                                    if not _placed_g and _part_g.area >= 500 and _bboxfill_g >= 0.45:
+                                        parks_m2.append(_part_g)
+        blocks_union = unary_union(blocks_m2) if blocks_m2 else Polygon()
+        lots_m2 = []
+        def _pads_for_lot(_lp):
+            _coreb_l = _lp.buffer(-10)
+            if _coreb_l.is_empty:
+                return []
+            _pads_l = []
+            _mnx_l, _mny_l, _mxx_l, _mxy_l = _coreb_l.bounds
+            _gx_l = _mnx_l + 15
+            while _gx_l < _mxx_l:
+                _gy_l = _mny_l + 15
+                while _gy_l < _mxy_l:
+                    _sq_l = _box_m2(_gx_l - 9, _gy_l - 9, _gx_l + 9, _gy_l + 9)
+                    if _coreb_l.covers(_sq_l.buffer(2)):
+                        _pads_l.append(_sq_l)
+                    _gy_l += 30
+                _gx_l += 30
+            return _pads_l
+        # UPD-142 (critica do Mestre): SEM lotes no meio do quarteirao.
+        # Quarteirao GRANDE (area >=6.500 m2 ou profundidade >68 m) = lote-unico
+        # condominio com PREDIOS (pads), como no desenho do Mestre (fundo branco).
+        # Quarteirao comum = 2 faixas frente/fundos (lotes so na borda, com testada).
+        for _bl in blocks_m2:
+            _is_large_b = _bl.area >= 6500 or not _bl.buffer(-34).is_empty
+            if _is_large_b:
+                lots_m2.append((_bl, "condominio", _pads_for_lot(_bl)))
+                continue
+            _mnx_b, _mny_b, _mxx_b, _mxy_b = _bl.bounds
+            _along_x = (_mxx_b - _mnx_b) >= (_mxy_b - _mny_b)
+            _lo_b = _mny_b if _along_x else _mnx_b
+            _hi_b = _mxy_b if _along_x else _mxx_b
+            _mid_b = (_lo_b + _hi_b) / 2 + rng2.uniform(-3, 3)
+            _strip_edges = [_lo_b, min(_hi_b, _mid_b), _hi_b]
+            for _si_b in range(2):
+                if _along_x:
+                    _strip_box_b = _box_m2(_mnx_b - 10, _strip_edges[_si_b], _mxx_b + 10, _strip_edges[_si_b + 1])
+                    _alo_b, _ahi_b = _mnx_b - 10, _mxx_b + 10
+                else:
+                    _strip_box_b = _box_m2(_strip_edges[_si_b], _mny_b - 10, _strip_edges[_si_b + 1], _mxy_b + 10)
+                    _alo_b, _ahi_b = _mny_b - 10, _mxy_b + 10
+                for _strip_p_b in _as_polys(_bl.intersection(_strip_box_b)):
+                    if _strip_p_b.area < 80:
+                        continue
+                    _cuts_b = [_alo_b]; _cur_b = _alo_b
+                    while _cur_b < _ahi_b - 6:
+                        _fw_b = rng2.uniform(11, 19)
+                        if _ahi_b - _cur_b - _fw_b < 9:
+                            _fw_b = _ahi_b - _cur_b
+                        _cur_b += _fw_b; _cuts_b.append(_cur_b)
+                    for _ci_b in range(len(_cuts_b) - 1):
+                        if _along_x:
+                            _box_l_b = _box_m2(_cuts_b[_ci_b], _strip_edges[_si_b] - 10, _cuts_b[_ci_b + 1], _strip_edges[_si_b + 1] + 10)
+                        else:
+                            _box_l_b = _box_m2(_strip_edges[_si_b] - 10, _cuts_b[_ci_b], _strip_edges[_si_b + 1] + 10, _cuts_b[_ci_b + 1])
+                        for _lot_p_b in _as_polys(_strip_p_b.intersection(_box_l_b)):
+                            if _lot_p_b.area < 80:
+                                continue
+                            lots_m2.append((_lot_p_b, "residencial", []))
+        _parks_union_g = unary_union(parks_m2) if parks_m2 else Polygon()
+        for _terr in terr_polys:
+            _cand_p = _terr.difference(blocks_union.buffer(6)).difference(corridor_union).difference(_parks_union_g)
+            for _part_p in _as_polys(_cand_p):
+                if _part_p.area >= 700 and not _part_p.buffer(-20).is_empty:
+                    parks_m2.append(_part_p)
+        _tree_b = _STRTreeM2(blocks_m2) if blocks_m2 else None
+        rings_m2 = []
+        # UPD-145 (critica do Mestre): SEM anel individual por raycast e SEM
+        # mosaico colado — o anel E a linha da grade: perimetro da celula fina
+        # (rua vermelha) ou do quadrante (rua rosa), compartilhado com o vizinho.
+        for _rect_r in _fine_rects_g:
+            _simpl_r = _rect_r.simplify(2.0, preserve_topology=True)
+            for _part_r in _as_polys(_simpl_r):
+                _ring_b = list(_part_r.exterior.coords)
+                if len(_ring_b) >= 4:
+                    rings_m2.append(_ring_b)
+        _kept_seg = []; _seg_grid = {}
+        for _ring_b in rings_m2:
+            for _si_b in range(len(_ring_b) - 1):
+                _sa_b, _sb_b = _ring_b[_si_b], _ring_b[_si_b + 1]
+                _smx = (_sa_b[0] + _sb_b[0]) / 2; _smy = (_sa_b[1] + _sb_b[1]) / 2
+                _bk_b = (int(_smx // 5), int(_smy // 5))
+                _dup_b = False
+                for _dgx in (-1, 0, 1):
+                    for _dgy in (-1, 0, 1):
+                        for _kseg in _seg_grid.get((_bk_b[0] + _dgx, _bk_b[1] + _dgy), []):
+                            _ka_b, _kb_b = _kept_seg[_kseg]
+                            if math.hypot((_ka_b[0] + _kb_b[0]) / 2 - _smx, (_ka_b[1] + _kb_b[1]) / 2 - _smy) < 3.5:
+                                _v1 = (_sb_b[0] - _sa_b[0], _sb_b[1] - _sa_b[1]); _v2 = (_kb_b[0] - _ka_b[0], _kb_b[1] - _ka_b[1])
+                                _l1 = math.hypot(*_v1) or 1.0; _l2 = math.hypot(*_v2) or 1.0
+                                if abs((_v1[0] * _v2[0] + _v1[1] * _v2[1]) / (_l1 * _l2)) > 0.9:
+                                    _dup_b = True; break
+                        if _dup_b:
+                            break
+                    if _dup_b:
+                        break
+                if not _dup_b:
+                    _seg_grid.setdefault(_bk_b, []).append(len(_kept_seg))
+                    _kept_seg.append((_sa_b, _sb_b))
+        # UPD-145: REMOVIDO o sistema bloco-a-bloco (Kruskal + A* entre aneis) —
+        # as ruazinhas de conexao NAO existem no exemplo do Mestre: quem conecta
+        # e a propria grade (rosa/vermelha) cruzando os quarteiroes.
+        _par_c = list(range(len(blocks_m2)))
+        def _find_c(_a_c):
+            while _par_c[_a_c] != _a_c:
+                _par_c[_a_c] = _par_c[_par_c[_a_c]]; _a_c = _par_c[_a_c]
+            return _a_c
+        # UPD-141 (ordem do Mestre): conector NAO e reta — caminho A* no relevo
+        # (agente da avenida ao anel), suavizado; ponte so fundindo componentes.
+        _blk_mask10 = rasterize_polys(blocks_m2, W, Hh, ox, oy)
+        _park_mask10 = rasterize_polys(parks_m2, W, Hh, ox, oy)
+        def _astar_conn(_pa_c, _pb_c):
+            _sa_c = (min(W - 1, max(0, int((_pa_c.x - ox) // CELL))), min(Hh - 1, max(0, int((_pa_c.y - oy) // CELL))))
+            _sb_c = (min(W - 1, max(0, int((_pb_c.x - ox) // CELL))), min(Hh - 1, max(0, int((_pb_c.y - oy) // CELL))))
+            _mx0 = max(0, min(_sa_c[0], _sb_c[0]) - 12); _mx1 = min(W - 1, max(_sa_c[0], _sb_c[0]) + 12)
+            _my0 = max(0, min(_sa_c[1], _sb_c[1]) - 12); _my1 = min(Hh - 1, max(_sa_c[1], _sb_c[1]) + 12)
+            _open_c = [(0.0, _sa_c)]; _gs_c = {_sa_c: 0.0}; _came_c = {}
+            while _open_c:
+                _f_c, _cur_c = heapq.heappop(_open_c)
+                if _cur_c == _sb_c:
+                    break
+                _g_c = _gs_c.get(_cur_c, 1e18)
+                for _dy_c, _dx_c, _dc_c in ((1, 0, 1.0), (-1, 0, 1.0), (0, 1, 1.0), (0, -1, 1.0),
+                                            (1, 1, 1.4142), (1, -1, 1.4142), (-1, 1, 1.4142), (-1, -1, 1.4142)):
+                    _nx_c, _ny_c = _cur_c[0] + _dx_c, _cur_c[1] + _dy_c
+                    if not (_mx0 <= _nx_c <= _mx1 and _my0 <= _ny_c <= _my1):
+                        continue
+                    if (_blk_mask10[_ny_c, _nx_c] or lake_mask[_ny_c, _nx_c]) and (_nx_c, _ny_c) != _sb_c:
+                        continue
+                    _cc_c = float(cost[_ny_c, _nx_c]) + (25.0 if water_mask[_ny_c, _nx_c] else 0.0) \
+                        + (2.0 if _park_mask10[_ny_c, _nx_c] else 0.0)
+                    _ng_c = _g_c + _dc_c * _cc_c
+                    if _ng_c < _gs_c.get((_nx_c, _ny_c), 1e18):
+                        _gs_c[(_nx_c, _ny_c)] = _ng_c; _came_c[(_nx_c, _ny_c)] = _cur_c
+                        heapq.heappush(_open_c, (_ng_c + math.hypot(_sb_c[0] - _nx_c, _sb_c[1] - _ny_c), (_nx_c, _ny_c)))
+            if _sb_c not in _came_c and _sb_c != _sa_c:
+                return None
+            _cells_c = [_sb_c]; _cur_c2 = _sb_c
+            while _cur_c2 != _sa_c:
+                _cur_c2 = _came_c.get(_cur_c2, _sa_c)
+                _cells_c.append(_cur_c2)
+            _cells_c.reverse()
+            _pts_c = [(ox + _ix_c * CELL + 5, oy + _iy_c * CELL + 5) for _ix_c, _iy_c in _cells_c]
+            _pts_c = [(_pa_c.x, _pa_c.y)] + _dp_simplify(_pts_c, 10.0) + [(_pb_c.x, _pb_c.y)]
+            _out_c = []
+            for _q_c in _pts_c:
+                if not _out_c or math.hypot(_q_c[0] - _out_c[-1][0], _q_c[1] - _out_c[-1][1]) > 1.0:
+                    _out_c.append(_q_c)
+            return _out_c
+        _connectors = []; _bridges_m2 = []
+        # UPD-143: CONEXAO grade -> avenidas do enxame (hoje desconexas): portal =
+        # ponta de linha da grade dentro do corredor; stub A* organico ate o eixo.
+        _seen_stub_g = set()
+        for _pt_stub_g in _portal_pts_g:
+            _key_stub_g = (round(_pt_stub_g.x / 120), round(_pt_stub_g.y / 120))
+            if _key_stub_g in _seen_stub_g:
+                continue
+            _seen_stub_g.add(_key_stub_g)
+            if not _avenue_lines_g:
+                break
+            _best_stub_g = None
+            for _ln_av_g in _avenue_lines_g:
+                _d_stub_g = _ln_av_g.distance(_pt_stub_g)
+                if _best_stub_g is None or _d_stub_g < _best_stub_g[0]:
+                    _best_stub_g = (_d_stub_g, _ln_av_g)
+            if _best_stub_g is None or _best_stub_g[0] > 180:
+                continue
+            _near_stub_g = _nearest_pts(_pt_stub_g, _best_stub_g[1])[1]
+            _path_stub_g = _astar_conn(_pt_stub_g, _near_stub_g)
+            if _path_stub_g is None or len(_path_stub_g) < 2:
+                continue
+            _wl_stub_g = LineString(_path_stub_g).intersection(water_union).length if not water_union.is_empty else 0.0
+            if _wl_stub_g > 80:
+                continue
+            _connectors.append((_path_stub_g, _wl_stub_g > 0))
+            if _wl_stub_g > 0:
+                _bridges_m2.append(_path_stub_g)
+        # UPD-144: LINHA AMARELA do Mestre — completar via principal que termina
+        # em nada: ponta solta de avenida ligada a rua rosa mais proxima via A*.
+        _av_endpoints_g = {}
+        for _ln_av_y in _avenue_lines_g:
+            _cs_av_y = list(_ln_av_y.coords)
+            if len(_cs_av_y) < 2:
+                continue
+            for _ep_av_y in (_cs_av_y[0], _cs_av_y[-1]):
+                _key_av_y = (round(_ep_av_y[0] / 5), round(_ep_av_y[1] / 5))
+                if _key_av_y in _av_endpoints_g:
+                    _av_endpoints_g[_key_av_y][1] += 1
+                else:
+                    _av_endpoints_g[_key_av_y] = [Point(_ep_av_y), 1]
+        _pink_lines_obj_g = [LineString(_pl_g) for _pl_g in _pink_lines_g if len(_pl_g) >= 2]
+        for _pt_y_g, _cnt_y_g in _av_endpoints_g.values():
+            if _cnt_y_g != 1:
+                continue
+            _best_y_g = None
+            for _ln_pink_y_g in _pink_lines_obj_g:
+                _d_y_g = _ln_pink_y_g.distance(_pt_y_g)
+                if _best_y_g is None or _d_y_g < _best_y_g[0]:
+                    _best_y_g = (_d_y_g, _ln_pink_y_g)
+            if _best_y_g is None or _best_y_g[0] > 450:
+                continue
+            _near_y_g = _nearest_pts(_pt_y_g, _best_y_g[1])[1]
+            _path_y_g = _astar_conn(_pt_y_g, _near_y_g)
+            if _path_y_g is None or len(_path_y_g) < 2:
+                continue
+            _len_y_g = sum(math.hypot(_pb2[0] - _pa2[0], _pb2[1] - _pa2[1])
+                           for _pa2, _pb2 in zip(_path_y_g, _path_y_g[1:]))
+            if _len_y_g > 550:
+                continue
+            _yellow_paths_g.append(_path_y_g)
+        # UPD-146 (ordem do Mestre): PONTES onde faz sentido — ponta de rua rosa
+        # de um lado, ponta alinhada do outro, travessia sobre agua <=80 m e
+        # quarteiroes dos dois lados. Sem destino urbano dos dois lados, sem ponte.
+        _seen_br_g = set()
+        for _i1_br_g, (_p1_br_g, _d1_br_g) in enumerate(_pink_ends_g):
+            if _i1_br_g in _seen_br_g:
+                continue
+            _ray_br_g = LineString([(_p1_br_g.x, _p1_br_g.y),
+                                    (_p1_br_g.x + _d1_br_g[0] * 80, _p1_br_g.y + _d1_br_g[1] * 80)])
+            if water_union.is_empty or _ray_br_g.intersection(water_union).length < 1:
+                continue
+            _best_br_g = None
+            for _i2_br_g, (_p2_br_g, _d2_br_g) in enumerate(_pink_ends_g):
+                if _i2_br_g <= _i1_br_g or _i2_br_g in _seen_br_g:
+                    continue
+                _vx_br_g = _p2_br_g.x - _p1_br_g.x; _vy_br_g = _p2_br_g.y - _p1_br_g.y
+                _dist_br_g = math.hypot(_vx_br_g, _vy_br_g)
+                if _dist_br_g < 8 or _dist_br_g > 130:
+                    continue
+                if (_d1_br_g[0] * _vx_br_g + _d1_br_g[1] * _vy_br_g) / _dist_br_g < 0.35:
+                    continue
+                if (_d2_br_g[0] * -_vx_br_g + _d2_br_g[1] * -_vy_br_g) / _dist_br_g < -0.2:
+                    continue
+                _seg_br_g = LineString([(_p1_br_g.x, _p1_br_g.y), (_p2_br_g.x, _p2_br_g.y)])
+                _wl_br_g = _seg_br_g.intersection(water_union).length if not water_union.is_empty else 0.0
+                if _wl_br_g < 3 or _wl_br_g > 80:
+                    continue
+                if not blocks_union.is_empty and (_p1_br_g.distance(blocks_union) > 100 or _p2_br_g.distance(blocks_union) > 100):
+                    continue
+                if _best_br_g is None or _dist_br_g < _best_br_g[0]:
+                    _best_br_g = (_dist_br_g, _i2_br_g, _p2_br_g)
+            if _best_br_g is not None:
+                _bridges_m2.append([(_p1_br_g.x, _p1_br_g.y), (_best_br_g[2].x, _best_br_g[2].y)])
+                _seen_br_g.add(_i1_br_g); _seen_br_g.add(_best_br_g[1])
+        _simg2 = Image.new("L", (W, Hh), 0); _sd2 = ImageDraw.Draw(_simg2)
+        def _draw_seg2(_a2, _b2, _wd2=1):
+            _sd2.line([((_a2[0] - ox) / CELL, (_a2[1] - oy) / CELL), ((_b2[0] - ox) / CELL, (_b2[1] - oy) / CELL)],
+                      fill=1, width=_wd2)
+        for _sa2, _sb2 in _kept_seg:
+            _draw_seg2(_sa2, _sb2, 1)
+        for _path_c2, _br_c2 in _connectors:
+            for _si_c2 in range(len(_path_c2) - 1):
+                _draw_seg2(_path_c2[_si_c2], _path_c2[_si_c2 + 1], 1)
+        for _pts_e2, _w_e2 in edges_w:
+            for _si_e2 in range(len(_pts_e2) - 1):
+                _draw_seg2((_pts_e2[_si_e2][0] + ox, _pts_e2[_si_e2][1] + oy),
+                           (_pts_e2[_si_e2 + 1][0] + ox, _pts_e2[_si_e2 + 1][1] + oy),
+                           max(1, int(round(_w_e2 / CELL))))
+        for _pl2 in _pink_lines_g:
+            for _si_p2 in range(len(_pl2) - 1):
+                _draw_seg2(_pl2[_si_p2], _pl2[_si_p2 + 1], 1)
+        for _path_y2 in _yellow_paths_g:
+            for _si_y2 in range(len(_path_y2) - 1):
+                _draw_seg2(_path_y2[_si_y2], _path_y2[_si_y2 + 1], 1)
+        for _path_b2 in _bridges_m2:
+            for _si_b2 in range(len(_path_b2) - 1):
+                _draw_seg2(_path_b2[_si_b2], _path_b2[_si_b2 + 1], 1)
+        _dist_st2 = ndimage.distance_transform_edt(np.asarray(_simg2) == 0) * CELL
+        _served2 = 0
+        for _poly_s2, _uso_s2, _pads_s2 in lots_m2:
+            _cx_s2, _cy_s2 = _poly_s2.centroid.x, _poly_s2.centroid.y
+            _ix_s2 = min(W - 1, max(0, int((_cx_s2 - ox) // CELL))); _iy_s2 = min(Hh - 1, max(0, int((_cy_s2 - oy) // CELL)))
+            if _dist_st2[_iy_s2, _ix_s2] <= 25:
+                _served2 += 1
+        _ncomp2 = len(_groups_with_blocks_g)
+        _km_contour = sum(math.hypot(_b2[0] - _a2[0], _b2[1] - _a2[1]) for _a2, _b2 in _kept_seg) / 1000.0
+        _km_conn = sum(sum(math.hypot(_pq2[0] - _pq1[0], _pq2[1] - _pq1[1]) for _pq1, _pq2 in zip(_pth2, _pth2[1:]))
+                       for _pth2, _br2 in _connectors) / 1000.0
+        _area_terr2 = sum(_t2.area for _t2 in terr_polys)
+        _area_blk2 = sum(_b2.area for _b2 in blocks_m2)
+        stats["marco2"] = {"territorios": len(terr_polys), "quarteiroes": len(blocks_m2),
+                           "cobertura_territorios_pct": round(100.0 * _area_blk2 / _area_terr2, 1) if _area_terr2 > 0 else 0.0,
+                           "celulas_grade": _n_cells_g,
+                           "celulas_retangulares_pct": round(100.0 * _n_rect_g / max(1, _n_cells_g), 1),
+                           "verdes_obrigatorios_celulas": _n_green_cells_g,
+                           "lotes": len(lots_m2), "condominios": sum(1 for _u2 in lots_m2 if _u2[1] == "condominio"),
+                           "parques": len(parks_m2), "contorno_km": round(_km_contour, 1),
+                           "conectores": len(_connectors), "conectores_km": round(_km_conn, 1),
+                           "pontes": len(_bridges_m2), "completacoes_amarelas": len(_yellow_paths_g),
+                           "componentes_aneis": _ncomp2,
+                           "lotes_servidos": f"{_served2}/{len(lots_m2)}"}
+        print(f"[CITYGEN][5-marco2] {stats['marco2']}", flush=True)
+        _img2 = Image.new("RGB", (S, S), (22, 26, 22)); _d2 = ImageDraw.Draw(_img2, "RGBA")
+        for _iy2 in range(Hh):
+            for _ix2 in range(W):
+                _v2 = int(_hn[_iy2, _ix2])
+                _d2.rectangle([_ix2 * _cpx, _iy2 * _cpx, _ix2 * _cpx + _cpx + 1, _iy2 * _cpx + _cpx + 1],
+                              fill=(30 + _v2 // 3, 38 + _v2 // 3, 30 + _v2 // 4))
+        for _terr2 in terr_polys:
+            _d2.polygon([T(x - ox, y - oy) for x, y in _terr2.exterior.coords], outline=(150, 150, 150, 110), width=1)
+        for _pk2 in parks_m2:
+            _d2.polygon([T(x - ox, y - oy) for x, y in _pk2.exterior.coords], fill=(60, 160, 90, 130))
+        for _bl2 in blocks_m2:
+            _d2.polygon([T(x - ox, y - oy) for x, y in _bl2.exterior.coords], outline=(200, 200, 200, 120), width=1)
+        for _poly_l2, _uso_l2, _pads_l2 in lots_m2:
+            if _uso_l2 == "condominio":
+                _d2.polygon([T(x - ox, y - oy) for x, y in _poly_l2.exterior.coords], fill=(205, 130, 235, 130))
+                for _pad2 in _pads_l2:
+                    _d2.polygon([T(x - ox, y - oy) for x, y in _pad2.exterior.coords], fill=(255, 120, 60, 220))
+            else:
+                _d2.polygon([T(x - ox, y - oy) for x, y in _poly_l2.exterior.coords], outline=(170, 170, 170, 90), width=1)
+        # UPD-141: agua desenhada por ultimo (rios, lagos e corregos D8 visiveis sobre parques)
+        for _gp2 in _as_polys(water_union):
+            _d2.polygon([T(x - ox, y - oy) for x, y in _gp2.exterior.coords], fill=(70, 130, 200, 110))
+        for _ms3 in hydro["corregos_derivados"]:
+            _pp3 = _ms3.get("pts", [])
+            if len(_pp3) >= 2:
+                _d2.line([T(x - ox, y - oy) for x, y in _pp3], fill=(110, 190, 255, 230), width=2)
+        for _sa3, _sb3 in _kept_seg:
+            _d2.line([T(_sa3[0] - ox, _sa3[1] - oy), T(_sb3[0] - ox, _sb3[1] - oy)], fill=(255, 170, 60, 255), width=2)
+        for _path_c3, _br_c3 in _connectors:
+            if not _br_c3:
+                _d2.line([T(x - ox, y - oy) for x, y in _path_c3], fill=(255, 150, 195, 255), width=2)
+        for _pts_e3, _w_e3 in edges_w:
+            _d2.line([T(x, y) for x, y in _pts_e3], fill=(130, 255, 150, 255), width=2)
+        for _path_b3 in _bridges_m2:
+            _d2.line([T(x - ox, y - oy) for x, y in _path_b3], fill=(170, 90, 255, 255), width=4)
+        for _pl3 in _pink_lines_g:
+            if len(_pl3) >= 2:
+                _d2.line([T(x - ox, y - oy) for x, y in _pl3], fill=(255, 150, 195, 255), width=3)
+        for _path_y3 in _yellow_paths_g:
+            _d2.line([T(x - ox, y - oy) for x, y in _path_y3], fill=(255, 235, 80, 255), width=4)
+        _d2.rectangle([0, 0, S, 34], fill=(10, 12, 14))
+        _d2.text((12, 9), f"CITYGEN MARCO2 — {len(blocks_m2)} quarteiroes, {len(lots_m2)} lotes | anel laranja | conector amarelo | avenida verde-claro | ponte roxa",
+                 fill=(235, 225, 200))
+        _img2.save(os.path.join(out_dir, f"preview_citygen2_{args.crop}.png"))
+        with open(os.path.join(out_dir, "marco2_lots.json"), "w", encoding="utf-8") as _fp2:
+            json.dump([{"uso": _u3, "poligono": [[round(float(x), 1), round(float(y), 1)] for x, y in _p3.exterior.coords[:-1]],
+                        "predios": [[[round(float(x), 1), round(float(y), 1)] for x, y in _pd3.exterior.coords[:-1]] for _pd3 in _pd3s]}
+                       for _p3, _u3, _pd3s in lots_m2], _fp2, ensure_ascii=False)
     np.save(os.path.join(out_dir, f"pheromone_{args.crop}.npy"), pher_np)
     with open(os.path.join(out_dir, "stats.json"), "w", encoding="utf-8") as fp:
         json.dump(stats, fp, ensure_ascii=False, indent=1)
