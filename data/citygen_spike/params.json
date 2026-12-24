@@ -1,0 +1,56 @@
+{
+  "ferramenta": "tools/citygen.py",
+  "comando": "python tools/citygen.py --crop nw",
+  "seed": 20261229,
+  "recorte_m": [0, 0, 2500, 2500],
+  "estagio1_altitude": {
+    "fonte": "sintese-procedural (FBM + elevacoes CAS/CEM dos quadrantes)",
+    "height_png": "", "height_exr": "", "height_npy": "",
+    "height_min": null, "height_max": null, "height_scale": 60.0
+  },
+  "estagio4_malha_enxame": {
+    "ciclos": 10,
+    "agentes_por_ciclo": 30,
+    "alvos_por_agente": 10,
+    "pois_por_ciclo_pedidos": 240,
+    "pois_por_ciclo_gerados": "182-194 (separacao minima de 120 m satura o dominio)",
+    "obstaculos_virtuais": 24,
+    "zona_m": 500,
+    "alvos_em_zp_distintas_min": 5,
+    "distancia_minima_alvos_consecutivos_m": 800,
+    "recuo_distancia_m": [800, 600, 400, 250],
+    "nascimento": "bordas do mapa (POIs a <=200 m das margens)",
+    "passo_m": 10,
+    "rumos_cone_deg": [-70, -52, -35, -17, 0, 17, 35, 52, 70],
+    "horizonte_passos": 5,
+    "custo_terreno": "1 + 60*grade^2 (teto 30)",
+    "custo_obstaculo": "repulsor gradiente: 30 dentro, decaindo a 40 m fora",
+    "custo_agua_passo": 25,
+    "custo_lago_passo": 120,
+    "bonus_feromonio_direcao": "-4 * p/(p+4)",
+    "termo_destino": "0.35 * distancia do fim do horizonte ao waypoint",
+    "salto_entre_pois_m": 450,
+    "raio_chegada_waypoint_m": 40,
+    "raio_chegada_alvo_m": 18,
+    "teto_passos_por_perna": 1200,
+    "deposito": "so com progresso rumo ao waypoint; 1/(1+30*grade^2) por passo",
+    "tabu_redeposito": "ultimas 60 celulas do mesmo agente nao recebem deposito",
+    "evaporacao_entre_ciclos": 0.55,
+    "zeramento": "campo zerado antes do ciclo 1; checkpoints antigos apagados"
+  },
+  "extracao": {
+    "blur_sigma_celulas": 0.8,
+    "limiar_modo": "absoluto",
+    "limiar_feromonio": 0.7,
+    "poda_ilhas_min_celulas": 40
+  },
+  "resultado_rodada_30x30x5": {
+    "passos_totais": 4526826,
+    "avenidas_km": 41.73,
+    "segmentos": 592,
+    "componentes": 6,
+    "maior_componente_km": 37.99,
+    "concentracao_top1pct": 0.398
+  },
+  "nota": "Parametros da rodada aprovada pelo Mestre (UPD-139); alteracoes posteriores devem ser registradas em bloco novo."
+}
