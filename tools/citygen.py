@@ -37,14 +37,18 @@ Saida: data/citygen_spike/preview_citygen_<crop>.png, stats.json,
 """
 import argparse
 import collections
+import hashlib
 import heapq
 import glob
 import json
 import math
 import os
 import random
+import re
 import sys
 import time
+import urllib.error
+import urllib.request
 import zlib
 
 import numpy as np
@@ -685,6 +689,14 @@ def main():
                     help="voltas do circuito de destinos (destinos -> volta ao nascimento -> repete)")
     ap.add_argument("--pontes-raycast", action="store_true",
                     help="UPD-160: sem esta flag, pontes SO onde o enxame ja cruza agua (<=80 m)")
+    ap.add_argument("--sem-ia", action="store_true",
+                    help="UPD-162: nomeacao 100% deterministica (sem Ollama/Gemini)")
+    ap.add_argument("--modelo-ia", default="qwen2.5:7b",
+                    help="modelo Ollama local p/ nomeacao em lote por bairro")
+    ap.add_argument("--ia-timeout", type=float, default=180.0,
+                    help="timeout (s) por chamada Ollama de nomeacao")
+    ap.add_argument("--atualizar-canonico", action="store_true",
+                    help="UPD-162: mescla o mapa-city.json no JSON canonico (chave malha_urbana_citygen)")
     ap.add_argument("--fecho-max-m", type=float, default=600.0,
                     help="fecha pontas soltas das avenidas ate esta distancia (pareamento guloso + caminho por custo); 0 desliga")
     ap.add_argument("--preview-cada-ciclo", action="store_true",
@@ -2227,6 +2239,318 @@ def main():
         _comp_list7 = sorted(_comps7.values(),
                              key=lambda _ids7: (_blk_alt_g7[_ids7[0]] if _ids7 else 0.0))
         _alt_thr7 = sorted(_blk_alt_g7)[int(len(_blk_alt_g7) * 0.7)] if _blk_alt_g7 else 0.0
+        # UPD-162 (ordem do Mestre): nomeacao hibrida em lote por bairro, DENTRO
+        # do CityGen — contexto deterministico do mapa -> Ollama -> deterministico
+        # melhorado -> Gemini (ultimo recurso). Cache naming_ia.json por contexto.
+        _fontes_nome7 = {"ollama": 0, "deterministico": 0, "gemini": 0, "cache": 0}
+        _usados_bairro7 = set(); _usados_rua7 = set()
+        # UPD-163: dicionario congelado (tools/collect_names.py) p/ combinatoria deterministica
+        _nomes_dados7 = {}
+        _nd_path7 = os.path.join(os.path.dirname(os.path.abspath(__file__)), "names_data.json")
+        if os.path.exists(_nd_path7):
+            try:
+                with open(_nd_path7, encoding="utf-8") as _fnd7:
+                    _nomes_dados7 = json.load(_fnd7)
+            except Exception:
+                _nomes_dados7 = {}
+        _pre7 = list(_nomes_dados7.get("prenomes", [])); _sob7 = list(_nomes_dados7.get("sobrenomes", []))
+        _rng_n7.shuffle(_pre7); _rng_n7.shuffle(_sob7)
+        _pessoas7 = []
+        if _pre7 and _sob7:
+            for _ip7 in range(len(_pre7) * len(_sob7)):
+                _pessoas7.append(f"{_pre7[_ip7 % len(_pre7)]} {_sob7[(_ip7 // len(_pre7)) % len(_sob7)]}")
+        def _nome_ok7(_n7, _usados7):
+            return (isinstance(_n7, str) and 3 <= len(_n7.strip()) <= 42
+                    and not any(c.isdigit() for c in _n7)
+                    and _n7.strip().lower() not in _usados7
+                    and all(c.isalpha() or c in " -'." for c in _n7.strip()))
+        _flora7 = ["Jatobá", "Ipê", "Cedro", "Figueira", "Jequitibá", "Palmeira", "Araucária",
+                   "Pitanga", "Jabuticaba", "Aroeira", "Manacá", "Camélia", "Hortência", "Orquídea",
+                   "Bromélia", "Samambaia", "Pinheiro", "Acácia", "Jasmim", "Alecrim", "Bambu", "Jacarandá"]
+        _fauna7 = ["Beija-Flor", "Bem-te-vi", "Sabiá", "Tucano", "Preguiça", "Tatu", "Quati", "Sagui"]
+        _santos7 = ["Santa Clara", "São Benedito", "Santa Luzia", "São Jorge", "Santa Bárbara",
+                    "São Sebastião", "Santa Rita", "São Roque"]
+        _sufixos7 = ["das Acácias", "das Palmeiras", "do Ipê", "das Hortênsias", "dos Cedros",
+                     "das Figueiras", "do Jatobá", "dos Jasmíins", "das Camélias", "do Alecrim",
+                     "dos Pinheiros", "das Orquídeas", "do Manacá", "das Bromélias", "das Araucárias",
+                     "da Pitanga", "do Beija-Flor", "do Bem-te-vi", "do Sabiá", "do Tucano",
+                     "do Tatu", "da Preguiça", "do Ferreiro", "do Tecelão", "do Pescador",
+                     "do Carpinteiro", "da Feira", "do Mercado", "da Estação Velha", "do Cruzeiro",
+                     "da Lapa", "do Mirante", "da Cachoeira", "do Portal", "da Matriz", "das Quitandas",
+                     "dos Operários", "do Ramal Ferroviário", "da Ponte Velha", "do Largo",
+                     "da Vila Nova", "das Samambaias", "do Banhado", "das Jabuticabeiras"]
+        _sufixos7 += _pool_rua_g7
+        _sufixos7 += (_nomes_dados7.get("arvores", []) + _nomes_dados7.get("fauna", [])
+                      + _nomes_dados7.get("santos", []) + _nomes_dados7.get("plantas", [])
+                      + _nomes_dados7.get("natureza", [])
+                      + ["do " + _p for _p in _nomes_dados7.get("profissoes", [])])
+        _rng_suf7 = list(dict.fromkeys(_sufixos7)); _rng_n7.shuffle(_rng_suf7)
+        _street_groups7 = []
+        def _reg_street7(_tipo7, _pts7):
+            _mx7 = sum(float(_p[0]) for _p in _pts7) / len(_pts7)
+            _my7 = sum(float(_p[1]) for _p in _pts7) / len(_pts7)
+            _ln7 = sum(math.hypot(float(_pts7[_k][0]) - float(_pts7[_k - 1][0]),
+                                  float(_pts7[_k][1]) - float(_pts7[_k - 1][1])) for _k in range(1, len(_pts7)))
+            _ag7 = 9999.0 if water_union.is_empty else float(Point(_mx7, _my7).distance(water_union))
+            _street_groups7.append({"gid": len(_street_groups7), "tipo": _tipo7, "x": _mx7, "y": _my7,
+                                    "len": _ln7, "agua": _ag7})
+        for _ln7 in _avenue_lines_g:
+            _reg_street7("Avenida", list(_ln7.coords))
+        for _pl7 in _pink_lines_g:
+            if len(_pl7) >= 2:
+                _reg_street7("Rua", list(_pl7))
+        _red_pre7 = {}
+        for _sa7, _sb7 in _kept_seg:
+            _dx7, _dy7 = _sb7[0] - _sa7[0], _sb7[1] - _sa7[1]
+            _ang7 = math.degrees(math.atan2(_dy7, _dx7)) % 180.0
+            _bk7 = int(round(_ang7 / 10.0)); _ar7 = math.radians(_bk7 * 10.0)
+            _off7 = ((_sa7[0] + _sb7[0]) / 2 * -math.sin(_ar7) + (_sa7[1] + _sb7[1]) / 2 * math.cos(_ar7))
+            _red_pre7.setdefault((_bk7, int(round(_off7 / 12.0))), []).append((_sa7, _sb7))
+        for _segs7 in _red_pre7.values():
+            if len(_segs7) < 2:
+                continue
+            _reg_street7("Rua", [p for s in _segs7 for p in s])
+        _comp_ctx7 = []
+        for _ids7 in _comp_list7:
+            _cx7 = sum(blocks_m2[_i7].centroid.x for _i7 in _ids7) / len(_ids7)
+            _cy7 = sum(blocks_m2[_i7].centroid.y for _i7 in _ids7) / len(_ids7)
+            _card7 = "Centro"
+            if _cx7 < WORLD_M / 2 - 300 and _cy7 < WORLD_M / 2 - 300:
+                _card7 = "Noroeste"
+            elif _cx7 > WORLD_M / 2 + 300 and _cy7 > WORLD_M / 2 + 300:
+                _card7 = "Sudeste"
+            elif _cx7 < WORLD_M / 2 - 300 and _cy7 > WORLD_M / 2 + 300:
+                _card7 = "Sudoeste"
+            elif _cx7 > WORLD_M / 2 + 300 and _cy7 < WORLD_M / 2 - 300:
+                _card7 = "Nordeste"
+            elif _cx7 < WORLD_M / 2 - 300:
+                _card7 = "Oeste"
+            elif _cx7 > WORLD_M / 2 + 300:
+                _card7 = "Leste"
+            elif _cy7 < WORLD_M / 2 - 300:
+                _card7 = "Norte"
+            elif _cy7 > WORLD_M / 2 + 300:
+                _card7 = "Sul"
+            _comp_ctx7.append({"root": _find7(_ids7[0]), "x": _cx7, "y": _cy7,
+                               "alt": sum(_blk_alt_g7[_i7] for _i7 in _ids7) / len(_ids7),
+                               "agua": sum(min(_blk_agua_g7[_i7], 2000.0) for _i7 in _ids7) / len(_ids7),
+                               "nblocos": len(_ids7), "cardinal": _card7, "ruas": []})
+        for _sg7 in _street_groups7:
+            _melhor_c7 = min(_comp_ctx7, key=lambda _c7: (_c7["x"] - _sg7["x"]) ** 2 + (_c7["y"] - _sg7["y"]) ** 2)
+            _melhor_c7["ruas"].append(_sg7)
+        def _cand_bairros7(_ctx7):
+            _cands = []
+            if _ctx7["agua"] < 250:
+                _cands += ["Beira-Rio", "Largo do Lago", "Ponte Alta", "Vale Verde", "Margem do Lago",
+                           "Praia do Rio", "Enseada Verde", "Corrego Fundo"]
+            if _ctx7["alt"] >= _alt_thr7:
+                _cands += ["Alto do Morro", "Mirante", "Vista Alegre", "Alto da Serra", "Espigão"]
+            if _ctx_has_g7("ferrovia", "trilho", "estacao", "estação", "trem"):
+                _cands += ["Estação Velha", "Vila Ferroviária", "Pátio Ferroviário"]
+            if _ctx_has_g7("usina", "energia", "represa", "hidrel", "barragem"):
+                _cands += ["Usina Velha", "Vila Represa", "Alto da Energia"]
+            if _ctx_has_g7("industrial", "fabrica", "fábrica", "galpao", "galpão", "operaria"):
+                _cands += ["Distrito Industrial", "Vila Operária"]
+            _cands += _flora7 + ["Vila " + _f for _f in _flora7] + _fauna7 + _santos7
+            _cands += ["Vila " + _s for _s in _sob7[:40]] + list(_nomes_dados7.get("natureza", []))
+            _cands += ["Vila Nova", "Bela Vista", "Boa Vista", "Jardim Aurora", "Vila Esperança",
+                       "Jardim Primavera", "Vila Progresso", "Santa Clara"]
+            _rng_n7.shuffle(_cands)
+            return _cands
+        def _pick_bairro7(_ctx7, _pend7):
+            for _cand7 in _cand_bairros7(_ctx7):
+                for _variante7 in (_cand7, _cand7 + " do Norte", _cand7 + " do Sul",
+                                   _cand7 + " do Leste", _cand7 + " do Oeste"):
+                    if _nome_ok7(_variante7, _usados_bairro7 | _pend7):
+                        return _variante7
+            return None
+        def _pick_rua7(_g7, _pend7):
+            _usados7 = _usados_rua7 | _pend7
+            for _suf7 in _rng_suf7:
+                _nome7 = _g7["tipo"] + " " + _suf7
+                if _nome_ok7(_nome7, _usados7):
+                    return _nome7
+            for _pn7 in _pessoas7:  # UPD-163: prenome+sobrenome (combinatoria grande)
+                _nome7 = _g7["tipo"] + " " + _pn7
+                if _nome_ok7(_nome7, _usados7):
+                    return _nome7
+            for _suf7 in _rng_suf7:
+                for _card7 in (" do Norte", " do Sul", " do Leste", " do Oeste"):
+                    _nome7 = _g7["tipo"] + " " + _suf7 + _card7
+                    if _nome_ok7(_nome7, _usados7):
+                        return _nome7
+            return None
+        def _parse_json7(_txt7):
+            _a7, _b7 = _txt7.find("{"), _txt7.rfind("}")
+            if _a7 < 0 or _b7 <= _a7:
+                return None
+            try:
+                return json.loads(_txt7[_a7:_b7 + 1])
+            except Exception:
+                return None
+        def _ollama_batch7(_prompt7):
+            _req7 = urllib.request.Request(
+                "http://127.0.0.1:11434/api/chat",
+                data=json.dumps({"model": args.modelo_ia,
+                                 "messages": [{"role": "user", "content": _prompt7}],
+                                 "stream": False, "options": {"temperature": 0.7, "num_predict": 900}}).encode("utf-8"),
+                headers={"Content-Type": "application/json"})
+            with urllib.request.urlopen(_req7, timeout=float(args.ia_timeout)) as _resp7:
+                _data7 = json.loads(_resp7.read().decode("utf-8"))
+            return str(_data7.get("message", {}).get("content", ""))
+        def _gemini_batch7(_prompt7):
+            try:
+                _tdir7 = os.path.dirname(os.path.abspath(__file__))
+                if _tdir7 not in sys.path:
+                    sys.path.insert(0, _tdir7)
+                from gen_image_gemini import load_gemini_key
+                from goblin_prompt_architect import call_gemini
+                _key7 = load_gemini_key()
+                if not _key7:
+                    return ""
+                _mod7 = os.environ.get("GEMINI_TEXT_MODEL", "").strip() or "gemini-3.5-flash"
+                return call_gemini(_mod7, "", _prompt7, [], _key7)
+            except Exception:
+                return ""
+        def _prompt_bairro7(_ctx7, _ruas7):
+            _linhas7 = "; ".join(
+                f'{_i + 1}) {_g["tipo"]} (~{int(_g["len"])} m, a {int(_g["agua"])} m da agua)'
+                for _i, _g in enumerate(_ruas7))
+            return (f"Voce nomeia bairros e ruas de uma cidade ficticia brasileira noir/urbex. "
+                    f"Contexto da cidade: {_ctx_raw_g7 or 'cidade ficticia na mata atlantica'}. "
+                    f"Bairro: {int(_ctx7['nblocos'])} quarteiroes, altitude media {int(_ctx7['alt'])} m, "
+                    f"distancia media a agua {int(_ctx7['agua'])} m, regiao {_ctx7['cardinal']}. "
+                    f"De 1 nome de bairro (sem numero) e nomes para estas {len(_ruas7)} vias, NA MESMA ORDEM, "
+                    f"cada nome comecando com o tipo indicado, sem numeros, sem repetir, sem marcas nem "
+                    f"nomes de pessoas ou lugares reais: {_linhas7}. "
+                    f'Responda SOMENTE JSON: {{"bairro": "...", "ruas": ["...", ...]}}')
+        _nomes_bairro_pre7 = {}; _nomes_rua_pre7 = {}
+        def _aplicar_nomes7(_ctx7, _bairro_n7, _ruas_n7, _fonte7, _force7=False, _salvage7=False):
+            if not isinstance(_ruas_n7, list) or len(_ruas_n7) != len(_ctx7["ruas"]):
+                return None
+            _b7 = str(_bairro_n7).strip() if _bairro_n7 is not None else ""
+            _lista7 = []
+            for _g7, _rn7 in zip(_ctx7["ruas"], _ruas_n7):
+                _rn7 = str(_rn7).strip()
+                _partes7 = _rn7.split()
+                if _partes7 and _partes7[0] in ("Rua", "Avenida", "Travessa"):
+                    _partes7[0] = _g7["tipo"]; _rn7 = " ".join(_partes7)
+                elif not _rn7.startswith(_g7["tipo"]):
+                    _rn7 = _g7["tipo"] + " " + _rn7
+                _lista7.append(_rn7)
+            _orig_b7 = _fonte7; _origs7 = [_fonte7] * len(_lista7)
+            if not _force7:
+                if not _nome_ok7(_b7, _usados_bairro7):
+                    if not _salvage7:
+                        return None
+                    _b7 = _pick_bairro7(_ctx7, set()) or _b7; _orig_b7 = "deterministico"
+                    if not _nome_ok7(_b7, _usados_bairro7):
+                        return None
+                _vistos7 = set(); _novas7 = []
+                for _k7, _rn7 in enumerate(_lista7):
+                    if _nome_ok7(_rn7, _usados_rua7 | _vistos7):
+                        _novas7.append(_rn7)
+                    elif _salvage7:  # UPD-163: salva o lote inteiro, troca so o nome ruim
+                        _det7 = _pick_rua7(_ctx7["ruas"][_k7], _usados_rua7 | _vistos7 | {_b7.lower()})
+                        if not _det7:
+                            return None
+                        _novas7.append(_det7); _origs7[_k7] = "deterministico"
+                    else:
+                        return None
+                    _vistos7.add(_novas7[-1].lower())
+                _lista7 = _novas7
+            _usados_bairro7.add(_b7.lower())
+            for _rn7 in _lista7:
+                _usados_rua7.add(_rn7.lower())
+            _nomes_bairro_pre7[_ctx7["root"]] = _b7
+            for _g7, _rn7 in zip(_ctx7["ruas"], _lista7):
+                _nomes_rua_pre7[_g7["gid"]] = _rn7
+            _fontes_nome7[_orig_b7] = _fontes_nome7.get(_orig_b7, 0) + 1
+            for _o7 in _origs7:
+                _fontes_nome7[_o7] = _fontes_nome7.get(_o7, 0) + 1
+            return {"bairro": _b7, "ruas": _lista7}
+        _cache_nome7 = {}
+        _cache_path7 = os.path.join(out_dir, "naming_ia.json")
+        if os.path.exists(_cache_path7):
+            try:
+                with open(_cache_path7, encoding="utf-8") as _fc7:
+                    _cache_nome7 = json.load(_fc7)
+            except Exception:
+                _cache_nome7 = {}
+        _ollama_falhas7 = 0; _ollama_aberto7 = False
+        for _ctx7 in _comp_ctx7:
+            _ruas7 = _ctx7["ruas"]
+            _chave7 = hashlib.sha1(json.dumps(
+                {"ctx": _ctx_raw_g7, "x": round(_ctx7["x"]), "y": round(_ctx7["y"]),
+                 "alt": int(_ctx7["alt"]), "agua": int(_ctx7["agua"]),
+                 "ruas": [[_g["tipo"], int(_g["len"])] for _g in _ruas7]},
+                sort_keys=True).encode("utf-8")).hexdigest()[:16]
+            _aplicado7 = None
+            if not args.sem_ia and _chave7 in _cache_nome7:
+                _c7 = _cache_nome7[_chave7]
+                _aplicado7 = _aplicar_nomes7(_ctx7, _c7.get("bairro"), _c7.get("ruas"), "cache")
+            if _aplicado7 is None and not args.sem_ia and not _ollama_aberto7:
+                # UPD-163: lotes de ate 12 vias/chamada (resposta curta cabe no timeout)
+                _ruas_ai7 = [None] * len(_ruas7); _bairro_ai7 = None; _falha_ollama7 = False
+                for _ci7 in range(0, max(1, len(_ruas7)), 12):
+                    _lote7 = _ruas7[_ci7:_ci7 + 12]
+                    try:
+                        _obj7 = _parse_json7(_ollama_batch7(_prompt_bairro7(_ctx7, _lote7)))
+                    except Exception:
+                        _obj7 = None
+                    if not _obj7 or not isinstance(_obj7.get("ruas"), list) or len(_obj7.get("ruas")) != len(_lote7):
+                        _falha_ollama7 = True; break
+                    if _ci7 == 0:
+                        _bairro_ai7 = _obj7.get("bairro")
+                    for _k7, _rn7 in enumerate(_obj7.get("ruas")):
+                        _ruas_ai7[_ci7 + _k7] = _rn7
+                if not _falha_ollama7 and (_ruas_ai7 or _bairro_ai7):
+                    _aplicado7 = _aplicar_nomes7(_ctx7, _bairro_ai7, _ruas_ai7, "ollama", _salvage7=True)
+                if _aplicado7 is not None:
+                    _ollama_falhas7 = 0
+                else:
+                    _ollama_falhas7 += 1
+                    if _ollama_falhas7 >= 3 and not _ollama_aberto7:
+                        _ollama_aberto7 = True
+                        print("[CITYGEN][7-nomeacao] Ollama falhou 3x seguidas — disjuntor aberto, resto deterministico", flush=True)
+            _det_bairro7 = None; _det_ruas7 = None
+            if _aplicado7 is None:
+                _pend7 = set()
+                _det_bairro7 = _pick_bairro7(_ctx7, _pend7)
+                if _det_bairro7:
+                    _pend7.add(_det_bairro7.lower())
+                _det_ruas7 = []
+                for _g7 in _ruas7:
+                    _rn7 = _pick_rua7(_g7, _pend7)
+                    _det_ruas7.append(_rn7)
+                    if _rn7:
+                        _pend7.add(_rn7.lower())
+                if _det_bairro7 and all(_det_ruas7):
+                    _aplicado7 = _aplicar_nomes7(_ctx7, _det_bairro7, _det_ruas7, "deterministico")
+            if _aplicado7 is None and not args.sem_ia:
+                try:
+                    _obj7 = _parse_json7(_gemini_batch7(_prompt_bairro7(_ctx7, _ruas7)))
+                    if _obj7:
+                        _aplicado8 = _aplicar_nomes7(_ctx7, _obj7.get("bairro"), _obj7.get("ruas"), "gemini")
+                        if _aplicado8 is not None:
+                            _aplicado7 = _aplicado8
+                except Exception:
+                    pass
+                time.sleep(2.0)  # respiro entre requisicoes (limite por minuto)
+            if _aplicado7 is None:
+                _b7 = _det_bairro7 or "Centro"
+                _rn7s = []
+                for _g7, _rn7 in zip(_ruas7, (_det_ruas7 or [])):
+                    _rn7s.append(_rn7 or (_g7["tipo"] + " Sem Nome"))
+                _aplicado7 = _aplicar_nomes7(_ctx7, _b7, _rn7s, "deterministico", _force7=True)
+            if _aplicado7 is not None:
+                _cache_nome7[_chave7] = _aplicado7
+        try:
+            with open(_cache_path7, "w", encoding="utf-8") as _fc7:
+                json.dump(_cache_nome7, _fc7, ensure_ascii=False)
+        except Exception:
+            pass
+        print(f"[CITYGEN][7-nomeacao] fontes={_fontes_nome7} bairros={len(_comp_ctx7)} vias={len(_street_groups7)}", flush=True)
         _bairro_por_bloco7 = [None] * len(blocks_m2)
         _nomes_bairro_usados7 = set()
         for _ids7 in _comp_list7:
@@ -2234,27 +2558,7 @@ def main():
             _ceny7 = sum(blocks_m2[_i7].centroid.y for _i7 in _ids7) / len(_ids7)
             _altm7 = sum(_blk_alt_g7[_i7] for _i7 in _ids7) / len(_ids7)
             _aguam7 = sum(min(_blk_agua_g7[_i7], 2000.0) for _i7 in _ids7) / len(_ids7)
-            if _aguam7 < 250 and _ctx_has_g7("rio", "corrego", "córrego", "lago", "ponte"):
-                _base7 = _rng_n7.choice(["Beira-Rio", "Largo do Lago", "Ponte Alta", "Vale Verde"])
-            elif _altm7 >= _alt_thr7 and _ctx_has_g7("morro", "serra", "alto"):
-                _base7 = "Alto do " + _proximo_nome_g7(_pool_bairro_g7, _idx_nome_b7)
-            else:
-                _base7 = _proximo_nome_g7(_pool_bairro_g7, _idx_nome_b7)
-            _suf7 = ""
-            if _rng_n7.random() < 0.5:
-                if _cenx7 < WORLD_M / 2 - 300 and _ceny7 < WORLD_M / 2 - 300:
-                    _suf7 = " do Norte"
-                elif _cenx7 > WORLD_M / 2 + 300 and _ceny7 > WORLD_M / 2 + 300:
-                    _suf7 = " do Sul"
-                elif _cenx7 >= WORLD_M / 2 + 300:
-                    _suf7 = " do Leste"
-                elif _cenx7 <= WORLD_M / 2 - 300:
-                    _suf7 = " do Oeste"
-            _nome_b7 = _base7 + _suf7
-            _k7 = 2
-            while _nome_b7 in _nomes_bairro_usados7:
-                _nome_b7 = f"{_base7} {_k7}"
-                _k7 += 1
+            _nome_b7 = _nomes_bairro_pre7[_find7(_ids7[0])]  # UPD-162: nome hibrido pre-gerado
             _nomes_bairro_usados7.add(_nome_b7)
             for _i7 in _ids7:
                 _bairro_por_bloco7[_i7] = _nome_b7
@@ -2275,11 +2579,11 @@ def main():
                                            _nome_g7, _gid_g7, _ux_g7, _uy_g7))
         _gid7 = 0
         for _ln_g7 in _avenue_lines_g:
-            _add_named_polyline_g7(list(_ln_g7.coords), "Avenida " + _proximo_nome_g7(_pool_rua_g7, _idx_nome_r7), _gid7)
+            _add_named_polyline_g7(list(_ln_g7.coords), _nomes_rua_pre7[_gid7], _gid7)  # UPD-162
             _gid7 += 1
         for _pl_g7 in _pink_lines_g:
             if len(_pl_g7) >= 2:
-                _add_named_polyline_g7(_pl_g7, "Rua " + _proximo_nome_g7(_pool_rua_g7, _idx_nome_r7), _gid7)
+                _add_named_polyline_g7(_pl_g7, _nomes_rua_pre7[_gid7], _gid7)  # UPD-162
                 _gid7 += 1
         _red_groups7 = {}
         for _sa7, _sb7 in _kept_seg:
@@ -2293,7 +2597,7 @@ def main():
         for _keyr7, _segsr7 in _red_groups7.items():
             if len(_segsr7) < 2:
                 continue
-            _nome_r7 = "Rua " + _proximo_nome_g7(_pool_rua_g7, _idx_nome_r7)
+            _nome_r7 = _nomes_rua_pre7[_gid7]  # UPD-162
             _ar7 = math.radians(_keyr7[0] * 10.0)
             for _sa7, _sb7 in _segsr7:
                 _named_segs_g7.append((float(_sa7[0]), float(_sa7[1]), float(_sb7[0]), float(_sb7[1]),
@@ -2376,7 +2680,9 @@ def main():
                            "bairros": len(_nomes_bairro_usados7),
                            "parques": len(parks_m2), "contorno_km": round(_km_contour, 1),
                            "conectores": len(_connectors), "conectores_km": round(_km_conn, 1),
-                           "pontes": len(_bridges_m2), "completacoes_amarelas": len(_yellow_paths_g),
+                           "pontes": len(_bridges_m2), "nomeacao_fontes": dict(_fontes_nome7),
+                           "mapa_city": "mapa-city.json",
+                           "completacoes_amarelas": len(_yellow_paths_g),
                            "reconexoes_isolados": _n_reconn_g2,
                            "componentes_aneis": _ncomp2,
                            "lotes_servidos": f"{_served2}/{len(lots_m2)}"}
@@ -2457,6 +2763,52 @@ def main():
                         "poligono": [[round(float(x), 1), round(float(y), 1)] for x, y in _p3.exterior.coords[:-1]],
                         "predios": [[[round(float(x), 1), round(float(y), 1)] for x, y in _pd3.exterior.coords[:-1]] for _pd3 in _pd3s]}
                        for _i3, (_p3, _u3, _pd3s) in enumerate(lots_m2)], _fp2, ensure_ascii=False)
+        # ESTAGIO 8 (UPD-162) — mapa-city.json: mapa completo da cidade gerada
+        # (lotes com geometria/area/numero/rua/bairro/tipo + indices de vias).
+        _ruas_idx8 = {}
+        for _sg8 in _named_segs_g7:
+            _e8 = _ruas_idx8.setdefault(_sg8[5], {"nome": _sg8[4], "trechos": [], "comprimento_m": 0.0})
+            _e8["trechos"].append([[round(float(_sg8[0]), 1), round(float(_sg8[1]), 1)],
+                                   [round(float(_sg8[2]), 1), round(float(_sg8[3]), 1)]])
+            _e8["comprimento_m"] += math.hypot(_sg8[2] - _sg8[0], _sg8[3] - _sg8[1])
+        _bairros_idx8 = {}
+        for _nm8 in _lot_nomeacao_g7:
+            _bairros_idx8[_nm8["bairro"]] = _bairros_idx8.get(_nm8["bairro"], 0) + 1
+        _mapa_city8 = {
+            "meta": {"projeto": "UUH-TAPERA", "fonte": "tools/citygen.py estagios 1-8",
+                     "crop": args.crop, "seed": int(seed), "contexto_cidade": args.contexto_cidade,
+                     "decaimento": float(args.decay), "ciclos": int(args.cycles),
+                     "agentes": int(args.agents * scale), "destinos_por_volta": int(args.targets),
+                     "voltas": int(args.laps), "fontes_nomeacao": dict(_fontes_nome7)},
+            "bairros": [{"nome": _n8, "lotes": _c8} for _n8, _c8 in sorted(_bairros_idx8.items())],
+            "ruas": [{"nome": _v8["nome"], "trechos": _v8["trechos"],
+                      "comprimento_m": round(_v8["comprimento_m"], 1)} for _v8 in _ruas_idx8.values()],
+            "pontes": [[[round(float(x), 1), round(float(y), 1)] for x, y in _pb8] for _pb8 in _bridges_m2],
+            "lotes": []}
+        for _i8, (_poly8, _uso8, _pads8) in enumerate(lots_m2):
+            _nom8 = _lot_nomeacao_g7[_i8]
+            _mapa_city8["lotes"].append({
+                "id": _i8 + 1, "numero": _nom8["numero"], "bairro": _nom8["bairro"], "rua": _nom8["rua"],
+                "tipo_lote": _tipos_lote_g[_i8], "uso": _uso8,
+                "area_m2": round(float(_poly8.area), 1),
+                "centroide": [round(float(_poly8.centroid.x), 1), round(float(_poly8.centroid.y), 1)],
+                "altitude_m": round(float(_lot_attrs_g[_i8]["alt"]), 1),
+                "poligono": [[round(float(x), 1), round(float(y), 1)] for x, y in _poly8.exterior.coords[:-1]],
+                "predios": [[[round(float(x), 1), round(float(y), 1)] for x, y in _pd8.exterior.coords[:-1]]
+                            for _pd8 in (_pads8 or [])]})
+        _mapa_path8 = os.path.join(out_dir, "mapa-city.json")
+        with open(_mapa_path8, "w", encoding="utf-8") as _fp8:
+            json.dump(_mapa_city8, _fp8, ensure_ascii=False)
+        print(f"[CITYGEN][8-mapa] mapa-city.json: {len(_mapa_city8['lotes'])} lotes, "
+              f"{len(_mapa_city8['bairros'])} bairros, {len(_mapa_city8['ruas'])} vias, "
+              f"pontes {len(_bridges_m2)}", flush=True)
+        if getattr(args, "atualizar_canonico", False) and args.map and os.path.exists(args.map):
+            with open(args.map, encoding="utf-8") as _fpc8:
+                _canon8 = json.load(_fpc8)
+            _canon8["malha_urbana_citygen"] = _mapa_city8
+            with open(args.map, "w", encoding="utf-8") as _fpc8:
+                json.dump(_canon8, _fpc8, ensure_ascii=False, indent=2)
+            print("[CITYGEN][8-mapa] canonico atualizado (chave malha_urbana_citygen)", flush=True)
     np.save(os.path.join(out_dir, f"pheromone_{args.crop}.npy"), pher_np)
     with open(os.path.join(out_dir, "stats.json"), "w", encoding="utf-8") as fp:
         json.dump(stats, fp, ensure_ascii=False, indent=1)
