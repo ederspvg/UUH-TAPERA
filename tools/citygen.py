@@ -626,13 +626,13 @@ def gen_obstacles(rng, count, domain_cells, water_union):
         ang0 = rng.uniform(0, math.pi)
         pts = []
         if kind == "disk":
-            r0 = rng.uniform(85, 140)
+            r0 = rng.uniform(72, 119)  # UPD-160: obstaculos x0,85
             for k in range(14):
                 th = 2 * math.pi * k / 14
                 r = r0 * rng.uniform(0.75, 1.25)
                 pts.append((cx + r * math.cos(th), cy + r * math.sin(th)))
         elif kind == "quad":
-            hw, hh = rng.uniform(80, 130), rng.uniform(80, 130)
+            hw, hh = rng.uniform(68, 110), rng.uniform(68, 110)  # UPD-160: x0,85
             for dx, dy in ((-hw, -hh), (hw, -hh), (hw, hh), (-hw, hh)):
                 jx, jy = dx * rng.uniform(0.8, 1.2), dy * rng.uniform(0.8, 1.2)
                 pts.append((cx + jx * math.cos(ang0) - jy * math.sin(ang0),
@@ -640,10 +640,10 @@ def gen_obstacles(rng, count, domain_cells, water_union):
         else:
             for k in range(3):
                 th = ang0 + 2 * math.pi * k / 3 + rng.uniform(-0.3, 0.3)
-                r = rng.uniform(110, 165)
+                r = rng.uniform(93, 140)  # UPD-160: x0,85
                 pts.append((cx + r * math.cos(th), cy + r * math.sin(th)))
         poly = Polygon(pts)
-        if not poly.is_valid or poly.area < 12000:
+        if not poly.is_valid or poly.area < 8700:  # UPD-160: limiar de area x0,72
             continue
         if poly.intersects(water_union.buffer(25)):
             continue
@@ -679,6 +679,16 @@ def main():
                     help="estagio 5: territorios a partir das avenidas + quarteiroes com anel de contorno + conectores")
     ap.add_argument("--contexto-cidade", default="",
                     help="frase com palavras-chave do lugar (natureza, ferrovia, usina, personagens...) que orienta a nomeacao de bairros e ruas no estagio 7")
+    ap.add_argument("--decay", type=float, default=0.775,
+                    help="fator de retencao do feromonio entre ciclos (0,775 = perde 22,5%%/ciclo; era 0,55 fixo)")
+    ap.add_argument("--laps", type=int, default=1,
+                    help="voltas do circuito de destinos (destinos -> volta ao nascimento -> repete)")
+    ap.add_argument("--pontes-raycast", action="store_true",
+                    help="UPD-160: sem esta flag, pontes SO onde o enxame ja cruza agua (<=80 m)")
+    ap.add_argument("--fecho-max-m", type=float, default=600.0,
+                    help="fecha pontas soltas das avenidas ate esta distancia (pareamento guloso + caminho por custo); 0 desliga")
+    ap.add_argument("--preview-cada-ciclo", action="store_true",
+                    help="desenha preview_parcial (avenidas extraidas) ao fim de cada ciclo do enxame")
     ap.add_argument("--out", default="")
     args = ap.parse_args()
     sys.stdout.reconfigure(line_buffering=True)
@@ -797,6 +807,9 @@ def main():
     offsets_deg = (-70, -52, -35, -17, 0, 17, 35, 52, 70)
     total_steps = 0
     last_pois = []
+    # UPD-159 (ordem do Mestre): rastreador de destinos por agente/ciclo
+    _dest_tot_atrib = 0; _dest_tot_alc = 0; _dest_tot_teto = 0; _dest_tot_nao = 0
+    _dest_ciclos = []
     out_dir = args.out or os.path.join(ROOT_DIR(), "data", "citygen_spike")
     os.makedirs(out_dir, exist_ok=True)
     # UPD-137 (ordem do Mestre): a cada NOVA simulacao, zerar o feromonio ANTES
@@ -822,46 +835,70 @@ def main():
         by_zone = {}
         for p in pois:
             by_zone.setdefault(p[2], []).append(p)
+        # UPD-161: adjacencia da rede de POIs (saltos <=450 m) p/ rota Dijkstra por perna
+        _poi_adj = [[] for _ in pois]
+        for _i_adj in range(len(pois)):
+            for _j_adj in range(_i_adj + 1, len(pois)):
+                _d_adj = math.hypot(pois[_i_adj][0] - pois[_j_adj][0], pois[_i_adj][1] - pois[_j_adj][1])
+                if _d_adj <= 450.0:
+                    _poi_adj[_i_adj].append((_j_adj, _d_adj)); _poi_adj[_j_adj].append((_i_adj, _d_adj))
         if cycle > 0:
-            pher = (np.asarray(pher) * 0.55).tolist()
+            pher = (np.asarray(pher) * float(args.decay)).tolist()  # UPD-160: antes fixo 0,55
         cycle_steps = 0
         _cycle_t0_cp = time.time()
         _cycle_timeout_cp = False
+        _dest_c_alc = 0; _dest_c_teto = 0; _dest_c_atrib = 0
+        # UPD-158 (ordem do Mestre): alarme de tempo e' APENAS aviso (nao
+        # interrompe o fluxo); limiar escalado pela quantidade de agentes.
+        # Looping real e' avaliado caso a caso (perna ja tem teto de passos).
+        _limiar_s_cp = 300.0 * scale * max(1, int(args.agents * scale)) / 30.0
+        _aviso_cp = False
         for _ag in range(int(args.agents * scale)):
-            if time.time() - _cycle_t0_cp > 300:
-                print(f"[CITYGEN][checkpoint][AVISO] ciclo {cycle} excedeu 300 s no agente {_ag} "
-                      f"(passos={cycle_steps}) — encerrando o ciclo e salvando o parcial (possivel looping)", flush=True)
+            if not _aviso_cp and time.time() - _cycle_t0_cp > _limiar_s_cp:
+                print(f"[CITYGEN][checkpoint][AVISO] ciclo {cycle} excedeu {_limiar_s_cp:.0f} s no agente {_ag} "
+                      f"(passos={cycle_steps}) — alarme apenas, fluxo NAO interrompido (avaliar looping caso a caso)", flush=True)
+                _aviso_cp = True
                 _cycle_timeout_cp = True
-                break
             # UPD-138 (ordem do Mestre): agente nasce na BORDA do mapa, nunca no centro
             _edge_pois = [p for p in pois if p[0] <= crop_box[0] + 200 or p[0] >= crop_box[2] - 200
                           or p[1] <= crop_box[1] + 200 or p[1] >= crop_box[3] - 200]
             spawn = (_edge_pois[rng.randrange(len(_edge_pois))] if _edge_pois
                      else pois[rng.randrange(len(pois))])
-            z0 = spawn[2]
-            other_zones = [z for z in by_zone if z != z0]
-            rng.shuffle(other_zones)
-            # UPD-134 (ordem do Mestre): sequencia sorteada E a rota obrigatoria
-            # (alvo1 -> alvo2 -> ... -> ultimo), sem reordenar por proximidade;
-            # alvos consecutivos a >=600 m (recua p/ 450/300/150 so se a zona
-            # nao tiver candidato), medidos a partir do ponto anterior (spawn).
-            targets = []
-            _prev_t = (spawn[0], spawn[1])
-            zi = 0; _guard_t = 0
-            while len(targets) < args.targets and other_zones and _guard_t < 600:
-                _guard_t += 1
-                z = other_zones[zi % len(other_zones)]; zi += 1
-                pick = None
-                for _min_d_t in (800.0, 600.0, 400.0, 250.0):
-                    cand = [p for p in by_zone[z]
-                            if math.hypot(p[0] - _prev_t[0], p[1] - _prev_t[1]) >= _min_d_t and p not in targets]
-                    if cand:
-                        pick = cand[rng.randrange(len(cand))]
+            # UPD-160 (ordem do Mestre): destinos no EXTREMO OPOSTO ao nascimento
+            # (metade do mapa alem do centro, no eixo dominante do spawn), a
+            # >=1500 m do spawn (recua p/ 1250 so se faltar POI) e >=500 m
+            # entre si dois a dois (faixas 500/400/300 so se faltar ponto).
+            # Circuito: destinos -> volta ao nascimento, repetido --laps vezes.
+            _cx_t = (crop_box[0] + crop_box[2]) / 2.0; _cy_t = (crop_box[1] + crop_box[3]) / 2.0
+            _dom_x_t = abs(spawn[0] - _cx_t) >= abs(spawn[1] - _cy_t)
+            def _opp_t(_p):
+                if _dom_x_t:
+                    return _p[0] >= _cx_t if spawn[0] < _cx_t else _p[0] < _cx_t
+                return _p[1] >= _cy_t if spawn[1] < _cy_t else _p[1] < _cy_t
+            _pool_t = [p for p in pois if _opp_t(p)
+                       and math.hypot(p[0] - spawn[0], p[1] - spawn[1]) >= 1500.0]
+            if len(_pool_t) < int(args.targets):
+                _pool_t = [p for p in pois if _opp_t(p)
+                           and math.hypot(p[0] - spawn[0], p[1] - spawn[1]) >= 1250.0]
+            rng.shuffle(_pool_t)
+            targets = []; _melhor_t = []
+            for _sep_t in (500.0, 400.0, 300.0):
+                _sel_t = []
+                for _p in _pool_t:
+                    if all(math.hypot(_p[0] - _q[0], _p[1] - _q[1]) >= _sep_t for _q in _sel_t):
+                        _sel_t.append(_p)
+                    if len(_sel_t) >= int(args.targets):
                         break
-                if pick is None:
-                    continue
-                targets.append(pick); _prev_t = (pick[0], pick[1])
-            ordered = targets
+                if len(_sel_t) > len(_melhor_t):
+                    _melhor_t = _sel_t
+                if len(_sel_t) >= int(args.targets):
+                    targets = _sel_t; break
+            if len(targets) < int(args.targets):
+                targets = _melhor_t
+            _laps_t = max(1, int(getattr(args, "laps", 1)))
+            ordered = (list(targets) + [spawn]) * _laps_t if targets else []
+            _dest_c_atrib += len(ordered)
+            _dest_tot_nao += max(0, int(args.targets) - len(targets)) * _laps_t
             px, py = spawn[0], spawn[1]
             _tabu_agent = collections.deque(maxlen=60)
             heading = rng.uniform(0, math.pi * 2)
@@ -871,30 +908,45 @@ def main():
                 # mais proximo a <=450 m que reduz a distancia ao alvo);
                 # a direcao continua decidida pelo cone de custos local.
                 leg = 0
-                _visited_wp = set()
-                def _next_hop(_posx, _posy):
-                    _d_tgt_h = math.hypot(tx - _posx, ty - _posy)
-                    _best_hop = None
-                    for _cand_p in pois:
-                        _key_h = (round(_cand_p[0]), round(_cand_p[1]))
-                        if _key_h in _visited_wp:
-                            continue
-                        _d_p_h = math.hypot(_cand_p[0] - _posx, _cand_p[1] - _posy)
-                        if _d_p_h > 450.0 or _d_p_h < 45.0:
-                            continue
-                        _d_pt_h = math.hypot(_cand_p[0] - tx, _cand_p[1] - ty)
-                        if _d_pt_h >= _d_tgt_h - 20.0:
-                            continue
-                        _score_h = _d_p_h + 0.5 * _d_pt_h
-                        if _best_hop is None or _score_h < _best_hop[0]:
-                            _best_hop = (_score_h, _cand_p)
-                    return _best_hop[1] if _best_hop else (tx, ty, _tz)
-                _wp = _next_hop(px, py)
+                # UPD-161 (ordem do Mestre): rota Dijkstra pela rede de POIs
+                # (saltos <=450 m) ate o destino — sem beco sem saida do salto
+                # guloso; o cone local continua decidindo o traco entre waypoints.
+                _n_poi = len(pois); _TGT = _n_poi
+                _dist_r = [1e18] * (_n_poi + 1); _prev_r = [-1] * (_n_poi + 1)
+                _pq_r = []
+                for _i_r, _p_r in enumerate(pois):
+                    _d_r = math.hypot(_p_r[0] - px, _p_r[1] - py)
+                    if _d_r <= 450.0:
+                        _dist_r[_i_r] = _d_r; heapq.heappush(_pq_r, (_d_r, _i_r))
+                _d_dir_r = math.hypot(tx - px, ty - py)
+                _dist_r[_TGT] = _d_dir_r; _prev_r[_TGT] = -2
+                heapq.heappush(_pq_r, (_d_dir_r, _TGT))
+                _fechado_r = set()
+                while _pq_r:
+                    _du, _u = heapq.heappop(_pq_r)
+                    if _u in _fechado_r:
+                        continue
+                    _fechado_r.add(_u)
+                    if _u == _TGT:
+                        break
+                    for (_v, _w_r) in _poi_adj[_u]:
+                        _nd = _du + _w_r
+                        if _nd < _dist_r[_v] - 1e-9:
+                            _dist_r[_v] = _nd; _prev_r[_v] = _u; heapq.heappush(_pq_r, (_nd, _v))
+                    _d_t = math.hypot(tx - pois[_u][0], ty - pois[_u][1])
+                    if _d_t <= 450.0 and _du + _d_t < _dist_r[_TGT] - 1e-9:
+                        _dist_r[_TGT] = _du + _d_t; _prev_r[_TGT] = _u
+                        heapq.heappush(_pq_r, (_dist_r[_TGT], _TGT))
+                _rota = collections.deque()
+                _cur_r = _TGT; _rev_r = []
+                while _prev_r[_cur_r] >= 0:
+                    _cur_r = _prev_r[_cur_r]; _rev_r.append(pois[_cur_r])
+                _rota.extend(reversed(_rev_r))
+                _wp = _rota.popleft() if _rota else (tx, ty, _tz)
                 _best_d = math.hypot(_wp[0] - px, _wp[1] - py); _stagn = 0
-                while math.hypot(tx - px, ty - py) > 18 and leg < 1200:
+                while math.hypot(tx - px, ty - py) > 40 and leg < 4800:  # UPD-161: chegada 18->40 m
                     if math.hypot(_wp[0] - px, _wp[1] - py) <= 40:
-                        _visited_wp.add((round(_wp[0]), round(_wp[1])))
-                        _wp = _next_hop(px, py)
+                        _wp = _rota.popleft() if _rota else (tx, ty, _tz)
                         _best_d = math.hypot(_wp[0] - px, _wp[1] - py); _stagn = 0
                     leg += 1; cycle_steps += 1
                     _d_now = math.hypot(_wp[0] - px, _wp[1] - py)
@@ -937,12 +989,70 @@ def main():
                             g = gradeL[iy][ix]
                             pher[iy][ix] += 1.0 / (1.0 + 30.0 * g * g)
                         _tabu_agent.append(_cell_tabu)
+                # UPD-161: destino alcancado (<=40 m) ou perdido no teto de passos
+                if math.hypot(tx - px, ty - py) <= 40:
+                    _dest_c_alc += 1
+                else:
+                    _dest_c_teto += 1
         total_steps += cycle_steps
         # checkpoint por ciclo: feromonio em disco + log imediato (nunca mais progresso invisivel)
         np.save(os.path.join(out_dir, f"pheromone_cycle{cycle}.npy"), np.asarray(pher, dtype=np.float32))
         print(f"[CITYGEN][4-malha] ciclo {cycle}: POIs={len(pois)} passos={cycle_steps} "
               f"feromonio_max={max(max(r) for r in pher):.1f} checkpoint=pheromone_cycle{cycle}.npy "
               f"| ciclo={time.time() - _cycle_t0_cp:.0f}s total={time.time() - _t_inicio_cp:.0f}s timeout={_cycle_timeout_cp}", flush=True)
+        _dest_tot_atrib += _dest_c_atrib; _dest_tot_alc += _dest_c_alc; _dest_tot_teto += _dest_c_teto
+        _pct_dest = (100.0 * _dest_c_alc / _dest_c_atrib) if _dest_c_atrib else 0.0
+        print(f"[CITYGEN][4-malha] ciclo {cycle} destinos: alcancados {_dest_c_alc}/{_dest_c_atrib} "
+              f"({_pct_dest:.1f}%) teto={_dest_c_teto} nao_atribuidos_acum={_dest_tot_nao}", flush=True)
+        _dest_ciclos.append({"ciclo": int(cycle), "alcancados": int(_dest_c_alc),
+                             "atribuidos": int(_dest_c_atrib), "teto": int(_dest_c_teto)})
+        if getattr(args, "preview_cada_ciclo", False):
+            # UPD-158 (ordem do Mestre): print a cada ciclo, extraido do campo
+            # atual (mesma extracao do preview final), sem parar o fluxo.
+            try:
+                _fld_c = ndimage.gaussian_filter(np.asarray(pher, dtype=np.float32), 0.8)
+                if args.thr_abs is not None and args.thr_abs >= 0:
+                    _thr_c = float(args.thr_abs)
+                else:
+                    _pv_c = _fld_c[_fld_c > 0]
+                    _thr_c = float(np.percentile(_pv_c, args.pct)) if _pv_c.size else 0.0
+                _msk_c = (_fld_c >= _thr_c) & ~lake_mask & ~obs_mask
+                _lab_c, _n_c = ndimage.label(_msk_c, structure=np.ones((3, 3), dtype=int))
+                if _n_c:
+                    _sz_c = np.bincount(_lab_c.ravel()); _sz_c[0] = 0
+                    _msk_c = _sz_c[_lab_c] >= 40
+                _skel_c = prune_spurs(thin_zhang_suen(_msk_c), max_cells=12)
+                _edges_c = build_graph(_skel_c, ndimage.distance_transform_edt(_msk_c))
+                _km_c = sum(sum(math.hypot(_p[i + 1][0] - _p[i][0], _p[i + 1][1] - _p[i][1])
+                                for i in range(len(_p) - 1)) for _p, _w in _edges_c)
+                _S_c = 1200
+                _sc_c = _S_c / max(1.0, (crop_box[2] - crop_box[0]))
+                _img_c = Image.new("RGB", (_S_c, _S_c), (22, 26, 22))
+                _d_c = ImageDraw.Draw(_img_c, "RGBA")
+                _hn_c = ((Hc - Hc.min()) / max(1e-6, (Hc.max() - Hc.min())) * 255).astype(np.uint8)
+                _cpx_c = CELL * _sc_c
+                for _iy in range(Hh):
+                    for _ix in range(W):
+                        _v = int(_hn_c[_iy, _ix])
+                        _d_c.rectangle([_ix * _cpx_c, _iy * _cpx_c, _ix * _cpx_c + _cpx_c + 1, _iy * _cpx_c + _cpx_c + 1],
+                                       fill=(30 + _v // 3, 38 + _v // 3, 30 + _v // 4))
+                for _iy in range(Hh):
+                    for _ix in range(W):
+                        _pv2 = float(_fld_c[_iy, _ix])
+                        if _pv2 > _thr_c * 0.35:
+                            _a2 = min(1.0, _pv2 / max(_thr_c, 1e-6))
+                            _d_c.rectangle([_ix * _cpx_c, _iy * _cpx_c, _ix * _cpx_c + _cpx_c + 1, _iy * _cpx_c + _cpx_c + 1],
+                                           fill=(255, int(140 * _a2), int(40 * (1 - _a2)), int(200 * _a2)))
+                for _pts_c, _w_c in _edges_c:
+                    _d_c.line([(_x * _sc_c, _y * _sc_c) for _x, _y in _pts_c], fill=(130, 255, 150, 255), width=2)
+                _d_c.rectangle([0, 0, _S_c, 34], fill=(10, 12, 14))
+                _d_c.text((12, 9), f"PARCIAL ciclo {cycle} — avenidas {_km_c / 1000:.1f} km (verde-claro) | limiar {_thr_c:.2f}",
+                          fill=(235, 225, 200))
+                _img_c.save(os.path.join(out_dir, f"preview_ciclo{cycle}.png"))
+                print(f"[CITYGEN][checkpoint] preview do ciclo {cycle}: avenidas parciais {_km_c / 1000:.1f} km "
+                      f"-> preview_ciclo{cycle}.png", flush=True)
+            except Exception as _e_prev:
+                print(f"[CITYGEN][checkpoint][AVISO] preview do ciclo {cycle} falhou: {_e_prev}", flush=True)
 
     pher_np = np.asarray(pher, dtype=np.float32)
     field = ndimage.gaussian_filter(pher_np, 0.8)
@@ -964,6 +1074,91 @@ def main():
     edges_w = [([(round(float(x - ox), 1), round(float(y - oy), 1)) for x, y in pts], w) for pts, w in edges]
     _km = sum(sum(math.hypot(p[i + 1][0] - p[i][0], p[i + 1][1] - p[i][1]) for i in range(len(p) - 1))
               for p, _w in edges_w)
+    # UPD-159 (ordem do Mestre): fecha pontas soltas (grau 1 do esqueleto) —
+    # pareamento guloso pela menor distancia ate --fecho-max-m, ligacao por
+    # caminho minimo de custo no terreno (organica, evita lago/corrego).
+    _fechos_n = 0; _fechos_km = 0.0
+    if float(getattr(args, "fecho_max_m", 0.0) or 0.0) > 0:
+        _ys_s, _xs_s = np.nonzero(skel)
+        _pix_s = set(zip(_xs_s.tolist(), _ys_s.tolist()))
+        _eps_s = []
+        for (_ex, _ey) in _pix_s:
+            _deg = 0
+            for _dy in (-1, 0, 1):
+                for _dx in (-1, 0, 1):
+                    if (_dx or _dy) and (_ex + _dx, _ey + _dy) in _pix_s:
+                        _deg += 1
+            if _deg == 1:
+                _eps_s.append(((_ex + 0.5) * CELL - ox, (_ey + 0.5) * CELL - oy))
+        _eps_s.sort()
+        _custo_f = cost + obs_pen + np.where(lake_mask, 500.0, 0.0) + np.where(water_mask, 50.0, 0.0)
+        def _astar_f(_p0, _p1):
+            _s = (min(W - 1, max(0, int(_p0[0] // CELL))), min(Hh - 1, max(0, int(_p0[1] // CELL))))
+            _g = (min(W - 1, max(0, int(_p1[0] // CELL))), min(Hh - 1, max(0, int(_p1[1] // CELL))))
+            _ab = {_s: 0.0}; _veio = {}; _pq = [(0.0, _s)]; _exp = 0
+            while _pq and _exp < 250000:
+                _f, _c = heapq.heappop(_pq); _exp += 1
+                if _c == _g:
+                    _caminho = [_c]
+                    while _c in _veio:
+                        _c = _veio[_c]; _caminho.append(_c)
+                    return list(reversed(_caminho))
+                for _dx, _dy, _dc in ((1, 0, 1), (-1, 0, 1), (0, 1, 1), (0, -1, 1),
+                                      (1, 1, 1.4142), (1, -1, 1.4142), (-1, 1, 1.4142), (-1, -1, 1.4142)):
+                    _nx, _ny = _c[0] + _dx, _c[1] + _dy
+                    if not (0 <= _nx < W and 0 <= _ny < Hh):
+                        continue
+                    _ng = _ab[_c] + _dc * (0.2 + float(_custo_f[_ny, _nx]))
+                    if _ng < _ab.get((_nx, _ny), 1e18):
+                        _ab[(_nx, _ny)] = _ng; _veio[(_nx, _ny)] = _c
+                        heapq.heappush(_pq, (_ng + math.hypot(_g[0] - _nx, _g[1] - _ny), (_nx, _ny)))
+            return None
+        _usadas_f = set()
+        while True:
+            _melhor = None; _melhor_d = float(args.fecho_max_m)
+            for _i in range(len(_eps_s)):
+                if _i in _usadas_f:
+                    continue
+                for _j in range(_i + 1, len(_eps_s)):
+                    if _j in _usadas_f:
+                        continue
+                    _d = math.hypot(_eps_s[_i][0] - _eps_s[_j][0], _eps_s[_i][1] - _eps_s[_j][1])
+                    if _d < _melhor_d:
+                        _melhor_d = _d; _melhor = (_i, _j)
+            if _melhor is None:
+                break
+            _i, _j = _melhor; _usadas_f.add(_i); _usadas_f.add(_j)
+            _cam = _astar_f(_eps_s[_i], _eps_s[_j])
+            if not _cam or len(_cam) < 2:
+                continue
+            _pts_f = [((_cx + 0.5) * CELL, (_cy + 0.5) * CELL) for _cx, _cy in _cam]
+            _pts_f = list(LineString(_pts_f).simplify(6.0).coords)
+            if len(_pts_f) < 2:
+                continue
+            _L_f = sum(math.hypot(_pts_f[k + 1][0] - _pts_f[k][0], _pts_f[k + 1][1] - _pts_f[k][1])
+                       for k in range(len(_pts_f) - 1))
+            edges_w.append(([(round(float(x), 1), round(float(y), 1)) for x, y in _pts_f], 10.0))
+            _fechos_n += 1; _fechos_km += _L_f; _km += _L_f
+        print(f"[CITYGEN][fechos] pontas={len(_eps_s)} fechos={_fechos_n} (+{_fechos_km / 1000:.1f} km, "
+              f"teto {float(args.fecho_max_m):.0f} m)", flush=True)
+    # UPD-160 (ordem do Mestre): pontes SO onde a propria avenida/fecho do
+    # enxame ja cruza agua — trecho dentro da agua (<=80 m), terra dos dois
+    # lados por construcao; entram em _bridges_m2 (pintadas roxas no preview).
+    _swarm_bridges = []
+    if not water_union.is_empty:
+        for _pts_sb, _w_sb in edges_w:
+            _ln_sb = LineString([(_x + ox, _y + oy) for _x, _y in _pts_sb])
+            _inter_sb = _ln_sb.intersection(water_union)
+            if _inter_sb.geom_type == "MultiLineString":
+                _partes_sb = list(_inter_sb.geoms)
+            elif _inter_sb.geom_type == "LineString":
+                _partes_sb = [_inter_sb]
+            else:
+                _partes_sb = []
+            for _pt_sb in _partes_sb:
+                if 3.0 <= _pt_sb.length <= 80.0:
+                    _swarm_bridges.append([(float(x), float(y)) for x, y in _pt_sb.coords])
+    print(f"[CITYGEN][pontes-travessia] travessias do enxame sobre agua <=80 m: {len(_swarm_bridges)}", flush=True)
     parent = {}
     def _find(x):
         parent.setdefault(x, x)
@@ -987,6 +1182,11 @@ def main():
              "componentes": len(_sizes_e), "maior_componente_km": round((_sizes_e[0] / 1000 if _sizes_e else 0), 2),
              "obstaculos": len(obstacles), "ciclos": args.cycles,
              "pois_por_ciclo": len(last_pois), "passos_totais": int(total_steps),
+             "destinos": {"alcancados": int(_dest_tot_alc), "atribuidos": int(_dest_tot_atrib),
+                          "teto": int(_dest_tot_teto), "nao_atribuidos": int(_dest_tot_nao),
+                          "por_ciclo": _dest_ciclos},
+             "fechos": int(_fechos_n), "fechos_km": round(_fechos_km / 1000, 2),
+             "pontes_travessia_enxame": len(_swarm_bridges), "decaimento": float(args.decay),
              "corregos_d8": len(hydro["corregos_derivados"])}
     print(f"[CITYGEN] limiar={thr:.2f} avenidas={_km/1000:.1f} km segmentos={len(edges_w)} "
           f"componentes={len(_sizes_e)} maior={(_sizes_e[0]/1000 if _sizes_e else 0):.1f} km")
@@ -1568,7 +1768,7 @@ def main():
                 if not _out_c or math.hypot(_q_c[0] - _out_c[-1][0], _q_c[1] - _out_c[-1][1]) > 1.0:
                     _out_c.append(_q_c)
             return _out_c
-        _connectors = []; _bridges_m2 = []
+        _connectors = []; _bridges_m2 = list(_swarm_bridges)  # UPD-160: comeca so com travessias do enxame
         # UPD-143: CONEXAO grade -> avenidas do enxame (hoje desconexas): portal =
         # ponta de linha da grade dentro do corredor; stub A* organico ate o eixo.
         _seen_stub_g = set()
@@ -1594,7 +1794,7 @@ def main():
             if _wl_stub_g > 80:
                 continue
             _connectors.append((_path_stub_g, _wl_stub_g > 0))
-            if _wl_stub_g > 0:
+            if _wl_stub_g > 0 and getattr(args, "pontes_raycast", False):
                 _bridges_m2.append(_path_stub_g)
         # UPD-144: LINHA AMARELA do Mestre — completar via principal que termina
         # em nada: ponta solta de avenida ligada a rua rosa mais proxima via A*.
@@ -1727,6 +1927,8 @@ def main():
                 _b0_g = (float(_pts0_g[-1][0]), float(_pts0_g[-1][1]))
                 _accepted_br_g.append((((_a0_g[0] + _b0_g[0]) / 2, (_a0_g[1] + _b0_g[1]) / 2), _a0_g, _b0_g))
         def _accept_bridge_g(_pa_br, _pb_br):
+            if not getattr(args, "pontes_raycast", False):  # UPD-160: raycast desligado por padrao
+                return False
             _ax_br, _ay_br = float(_pa_br.x), float(_pa_br.y)
             _bx_br, _by_br = float(_pb_br.x), float(_pb_br.y)
             _mx_br, _my_br = (_ax_br + _bx_br) / 2, (_ay_br + _by_br) / 2

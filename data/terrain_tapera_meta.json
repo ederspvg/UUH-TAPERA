@@ -1,0 +1,23 @@
+{
+ "preset": "tapera",
+ "bioma": "mata_atlantica",
+ "bioma_params": {
+  "descricao": "Umida, floresta densa protege encostas; vales umidos e estreitos",
+  "precipitacao_mm": 1800,
+  "evapotranspiracao_mm": 900,
+  "resistencia_erosao": 0.85,
+  "escoamento": 0.45
+ },
+ "quadrantes": 30,
+ "semente": 20261229,
+ "erosao_ciclos": 12,
+ "tamanho_m": 5000.0,
+ "celula_m": 10.0,
+ "grade": [
+  500,
+  500
+ ],
+ "min_m": 16.2,
+ "max_m": 219.5,
+ "tempo_total_s": 42.6
+}
