@@ -1652,6 +1652,10 @@ def main():
         # viram lotes zona_mata: resto de floresta na malha, nao parque/praca.
         _terr_raster_zm = rasterize_polys(terr_polys, W, Hh, ox, oy)
         _zona_mask_zm = _terr_mask & ~_terr_raster_zm & ~water_mask
+        # UPD-176 (Mestre: lotes sobrepostos): a zona-de-mata e a sobra NAO podem
+        # invadir lotes ja criados (quarteirao/candidato especial) — subtrai a uniao deles.
+        _zm_excl_g = (unary_union([_pl_zm for _pl_zm, _, _ in lots_m2]).buffer(2)
+                      if lots_m2 else Polygon())
         _lab_zm, _n_zm = ndimage.label(_zona_mask_zm, structure=np.ones((3, 3), dtype=int))
         for _lz_zm in range(1, _n_zm + 1):
             _ys_zm, _xs_zm = np.nonzero(_lab_zm == _lz_zm)
@@ -1663,8 +1667,9 @@ def main():
             if not _poly_zm.is_valid:
                 _poly_zm = _poly_zm.buffer(0)
             for _part_zm in _as_polys(_poly_zm):
-                if _part_zm.area >= 700:
-                    lots_m2.append((_part_zm, "zona_mata", []))
+                for _pz_cl in _as_polys(_part_zm.difference(_zm_excl_g)):
+                    if _pz_cl.area >= 700:
+                        lots_m2.append((_pz_cl, "zona_mata", []))
         _parks_union_g = unary_union(parks_m2) if parks_m2 else Polygon()
         # UPD-147 (ordem do Mestre): areas que seguem sem lote viram LOTES GRANDES
         # de equipamentos/complexos (predios, galpoes, prefeitura, rodoviaria,
@@ -1675,8 +1680,13 @@ def main():
         _built_union_g = unary_union(_fine_rects_g) if _fine_rects_g else Polygon()
         _pink_union_g = unary_union([LineString(_pl) for _pl in _pink_lines_g if len(_pl) >= 2]) if _pink_lines_g else Polygon()
         _pink_buf_g = _pink_union_g.buffer(8) if not _pink_union_g.is_empty else Polygon()
+        # UPD-176: sobra subtrai TODOS os lotes ja criados (blocos, candidatos especiais
+        # das celulas finas nao-retangulares e zona-de-mata) — era isso que duplicava
+        # lotes (171 pares / 373 mil m2 sobrepostos na malha UPD-169).
+        _sobra_excl_g = (unary_union([_pl_sb for _pl_sb, _, _ in lots_m2]).buffer(2)
+                         if lots_m2 else Polygon())
         for _terr in terr_polys:
-            _cand_p = _terr.difference(_built_union_g.buffer(4)).difference(_pink_buf_g).difference(corridor_union).difference(_parks_union_g)
+            _cand_p = _terr.difference(_built_union_g.buffer(4)).difference(_pink_buf_g).difference(corridor_union).difference(_parks_union_g).difference(_sobra_excl_g)
             for _part_p in _as_polys(_cand_p):
                 if _part_p.area < 700:
                     continue

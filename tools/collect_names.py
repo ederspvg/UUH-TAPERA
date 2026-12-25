@@ -112,6 +112,59 @@ def wiki_category_members(categoria, cap=300):
     return [p.get("title", "") for p in pages.values()]
 
 
+DEMONIMOS = {
+    "nicaraguenses", "libaneses", "costarriquenhos", "iranianos", "japoneses", "palestinos",
+    "suíços", "suicos", "nordestina", "nordestinos", "nordestino", "calvinismo", "libras",
+    "minas gerais", "português brasileiro", "portuguesa", "portugueses", "brasileiros", "brasileira",
+    "alemães", "italianos", "espanhóis", "franceses", "chineses", "coreanos", "europeus",
+    "asiáticos", "árabes", "angolanos", "moçambicanos", "peruanos", "argentinos", "uruguaios",
+    "paraguaios", "bolivianos", "chilenos", "colombianos", "venezuelanos", "mexicanos", "cubanos",
+    "haitianos", "filipinos", "indianos", "paquistaneses", "tailandeses", "vietnamitas",
+    "birmaneses", "marroquinos", "argelinos", "tunisianos", "egípcios", "nigerianos", "quenianos",
+    "etíopes", "senegaleses", "africanos", "americanos", "canadenses", "australianos",
+    "neozelandeses", "rusos", "ucranianos", "poloneses", "tchecos", "eslovacos", "húngaros",
+    "romenos", "búlgaros", "sérvios", "croatas", "gregos", "turcos", "israelitas", "judeus",
+    "muçulmanos", "budistas", "hinduístas", "ateus", "evangélicos", "católicos", "protestantes",
+    "espírito santo", "goiás", "maranhão", "mato grosso", "mato grosso do sul", "pará", "paraíba",
+    "paraná", "pernambuco", "piauí", "rio de janeiro", "rio grande do norte", "rio grande do sul",
+    "rondônia", "roraima", "santa catarina", "são paulo", "sergipe", "tocantins", "acre", "alagoas",
+    "amapá", "amazonas", "bahia", "ceará", "distrito federal",
+    # vazados da expansao via rankings/demografia (observados na rodada full):
+    "malaios", "indígenas", "indigenas", "minoritárias autóctones", "minoritárias", "ciganos",
+    "escoceses", "lituanos", "luxemburgueses", "cristianismo católico", "cristianismo",
+    "mormonismo", "hunsriqueano rio-grandense", "hunsriqueano", "hebreus", "sírios", "iraquianos",
+    "afegãos", "bangladeshianos", "nepalianos", "cingaleses", "cambojanos", "laosianos",
+    "indonésios", "malaios", "timorenses", "sudaneses", "somalis", "eritreus", "congoleses",
+    "ruandeses", "burundineses", "ugandenses", "tanzanianos", "moçambicanos", "zimbabuanos",
+    "zambianos", "botswanos", "namibianos", "sul-africanos", "malgaxes", "mauritanos",
+    "malineses", "burquinabes", "guineenses", "liberianos", "serra-leonenses", "marfinenses",
+    "togoleses", "beninenses", "gaboneses", "camuroneses", "centro-africanos", "chadianos",
+    "sudaneses do sul", "eritreus", "djibutianos", "comorenses", "mauricianos", "seychelenses",
+}
+
+
+def eh_demonio(nome):
+    n = str(nome).strip().lower()
+    if n in DEMONIMOS:
+        return True
+    # sufixos tipicos de demonios no plural (nao confundir com Menezes/Meneses)
+    return n.endswith(("ianos", "enses", "enhos"))
+
+
+ROTULOS_GENERICOS = {
+    "reino animal", "cnidários", "cnidarios", "peixes", "invertebrados", "vertebrados",
+    "mamíferos", "mamiferos", "aves", "anfíbios", "anfibios", "répteis", "repteis",
+    "répteis e anfíbios", "animais onívoros", "animais onivoros", "animais ovíparos",
+    "animais vertebrados", "animais invertebrados",
+}
+
+
+def eh_rotulo_generico(nome):
+    """Rotulos de categoria vazados da mineracao (ex.: 'Animais Onivoros')."""
+    n = str(nome).strip().lower()
+    return n in ROTULOS_GENERICOS or n.startswith("animais ") or n == "animais"
+
+
 SEED_SOBRENOMES = ["Silva", "Santos", "Oliveira", "Souza", "Lima", "Pereira", "Costa", "Rodrigues",
                    "Almeida", "Nascimento", "Ferreira", "Araujo", "Fernandes", "Carvalho", "Gomes",
                    "Martins", "Rocha", "Ribeiro", "Dias", "Teixeira", "Moreira", "Correia", "Cardoso",
@@ -185,11 +238,11 @@ def main():
             sobrenomes = [s for s in sobrenomes if s[:1].isupper()]
     except Exception as e:
         print("[wiki sobrenomes] erro:", repr(e)[:100])
-    if len(sobrenomes) < 30:
-        sobrenomes = clean_names(sobrenomes + SEED_SOBRENOMES, max_words=2, cap=180)
-        dados["fontes"]["sobrenomes"] = "Wikipedia + semente"
-    else:
-        dados["fontes"]["sobrenomes"] = "Wikipedia (wikilinks)"
+    # UPD-166b: sobrenomes SO da semente curada — a mineracao trazia demonios/
+    # estados/religioes mais rapido do que qualquer lista-negra alcancava.
+    sobrenomes = [s for s in clean_names(list(SEED_SOBRENOMES), max_words=2, cap=180)
+                  if not eh_demonio(s)]
+    dados["fontes"]["sobrenomes"] = "semente curada (expansao SearXNG desativada p/ sobrenomes)"
     dados["sobrenomes"] = sobrenomes
     print("sobrenomes:", len(sobrenomes), sobrenomes[:8])
 
@@ -223,11 +276,10 @@ def main():
     try:
         import searxng_client as _sx
         if _sx.is_healthy():
-            for _chave, _consulta in [
+            for _chave, _consulta in [  # sobrenomes fora: mineracao so trazia demonios/estados
                     ("arvores", "lista de arvores da mata atlantica nomes populares"),
                     ("fauna", "animais da mata atlantica lista de especies nomes"),
-                    ("santos", "lista de santos catolicos nomes"),
-                    ("sobrenomes", "sobrenomes mais comuns no Brasil lista")]:
+                    ("santos", "lista de santos catolicos nomes")]:
                 try:
                     _hits = _sx.search_clean(_consulta, max_results=2)
                 except Exception:
@@ -250,6 +302,10 @@ def main():
                             _novos.append(_lin)
                 _antes = len(dados.get(_chave, []))
                 dados[_chave] = clean_names(dados.get(_chave, []) + _novos, max_words=3, cap=250)
+                if _chave == "sobrenomes":
+                    dados[_chave] = [s for s in dados[_chave] if not eh_demonio(s)]
+                if _chave == "fauna":
+                    dados[_chave] = [s for s in dados[_chave] if not eh_rotulo_generico(s)]
                 if len(dados[_chave]) > _antes:
                     dados["fontes"][_chave] = dados["fontes"].get(_chave, "") + f" + expansao SearXNG (+{len(dados[_chave]) - _antes})"
                 print(f"[searxng-expand] {_chave}: {len(dados[_chave])} termos")
