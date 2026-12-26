@@ -1,0 +1,4964 @@
+{
+  "$nota": "Kit onibus rodoviario tipo-1 p/ rodoviaria/zona urbana (gerado pelo CG999 sem tokens, schema GOBLIN-SCENE-3D). Origem no centro do modelo no piso; frente em +Z (parabrisa/letreiro); portas no lado direito (+X). Interior nao modelado na v1 (vidros opacos fumê).",
+  "modelo_id": "onibus_rodoviario_t1_v1",
+  "titulo": "Onibus rodoviario tipo-1 (cidade/rodoviaria, 11 m)",
+  "categoria": "veiculo",
+  "estilo_referencia": "onibus convencional brasileiro de linha/rodoviaria, pintura creme+faixa azul gasta, suburbio",
+  "dimensoes_totais_m": {
+    "largura_x": 2.9,
+    "altura_y": 3.23,
+    "profundidade_z": 11.2
+  },
+  "escala_referencia": "1 unidade = 1 metro; onibus 11,0 x 2,55 m (espelhos ate 2,90), altura 3,2 m com AC",
+  "materiais": [
+    {
+      "id": "pintura_creme",
+      "nome": "Pintura creme envelhecida (empresa)",
+      "descricao_textura": "Pintura creme envelhecida (empresa) (procedural v1: cor+roughness; textura dedicada entra por material_id no catalogador)",
+      "cor_base_hex": "#d9d2bd",
+      "roughness": 0.45,
+      "metalness": 0.15,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "padrao_procedural": "metal_painted",
+      "weathering": 0.45
+    },
+    {
+      "id": "faixa_azul",
+      "nome": "Faixa lateral azul",
+      "descricao_textura": "Faixa lateral azul (procedural v1: cor+roughness; textura dedicada entra por material_id no catalogador)",
+      "cor_base_hex": "#2e5f8a",
+      "roughness": 0.5,
+      "metalness": 0.1,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "padrao_procedural": "metal_painted",
+      "weathering": 0.4
+    },
+    {
+      "id": "vidro",
+      "nome": "Vidro fumê",
+      "descricao_textura": "Vidro fumê (procedural v1: cor+roughness; textura dedicada entra por material_id no catalogador)",
+      "cor_base_hex": "#16242e",
+      "roughness": 0.12,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "padrao_procedural": "glass",
+      "weathering": 0.15
+    },
+    {
+      "id": "borracha",
+      "nome": "Borracha do pneu",
+      "descricao_textura": "Borracha do pneu (procedural v1: cor+roughness; textura dedicada entra por material_id no catalogador)",
+      "cor_base_hex": "#17181a",
+      "roughness": 0.95,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "padrao_procedural": "rubber",
+      "weathering": 0.6
+    },
+    {
+      "id": "metal_claro",
+      "nome": "Metal claro (aro/tanque)",
+      "descricao_textura": "Metal claro (aro/tanque) (procedural v1: cor+roughness; textura dedicada entra por material_id no catalogador)",
+      "cor_base_hex": "#9aa0a3",
+      "roughness": 0.35,
+      "metalness": 0.85,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "padrao_procedural": "metal_clean",
+      "weathering": 0.3
+    },
+    {
+      "id": "cromado",
+      "nome": "Calota cromada",
+      "descricao_textura": "Calota cromada (procedural v1: cor+roughness; textura dedicada entra por material_id no catalogador)",
+      "cor_base_hex": "#cfd4d8",
+      "roughness": 0.18,
+      "metalness": 1.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "padrao_procedural": "metal_clean",
+      "weathering": 0.2
+    },
+    {
+      "id": "metal_escuro",
+      "nome": "Metal escuro/fuligem",
+      "descricao_textura": "Metal escuro/fuligem (procedural v1: cor+roughness; textura dedicada entra por material_id no catalogador)",
+      "cor_base_hex": "#3a3d40",
+      "roughness": 0.6,
+      "metalness": 0.7,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "padrao_procedural": "metal_rusted",
+      "weathering": 0.55
+    },
+    {
+      "id": "plastico_preto",
+      "nome": "Plástico preto (para-choques)",
+      "descricao_textura": "Plástico preto (para-choques) (procedural v1: cor+roughness; textura dedicada entra por material_id no catalogador)",
+      "cor_base_hex": "#1d1f22",
+      "roughness": 0.8,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "padrao_procedural": "metal_rusted",
+      "weathering": 0.5
+    },
+    {
+      "id": "farol",
+      "nome": "Farol aceso",
+      "descricao_textura": "Farol aceso (procedural v1: cor+roughness; textura dedicada entra por material_id no catalogador)",
+      "cor_base_hex": "#fff2c0",
+      "roughness": 0.3,
+      "metalness": 0.0,
+      "emissive_hex": "#ffe9a8",
+      "emissive_strength": 2.5,
+      "padrao_procedural": "glass",
+      "weathering": 0.1
+    },
+    {
+      "id": "lanterna_vermelha",
+      "nome": "Lanterna traseira acesa",
+      "descricao_textura": "Lanterna traseira acesa (procedural v1: cor+roughness; textura dedicada entra por material_id no catalogador)",
+      "cor_base_hex": "#a01818",
+      "roughness": 0.4,
+      "metalness": 0.0,
+      "emissive_hex": "#ff2a1e",
+      "emissive_strength": 1.8,
+      "padrao_procedural": "glass",
+      "weathering": 0.2
+    },
+    {
+      "id": "seta_ambar",
+      "nome": "Seta âmbar",
+      "descricao_textura": "Seta âmbar (procedural v1: cor+roughness; textura dedicada entra por material_id no catalogador)",
+      "cor_base_hex": "#c97a1d",
+      "roughness": 0.4,
+      "metalness": 0.0,
+      "emissive_hex": "#ff9a1e",
+      "emissive_strength": 1.5,
+      "padrao_procedural": "glass",
+      "weathering": 0.2
+    },
+    {
+      "id": "letreiro_ambar",
+      "nome": "Letreiro de destino âmbar (texto via decal v2)",
+      "descricao_textura": "Letreiro de destino âmbar (texto via decal v2) (procedural v1: cor+roughness; textura dedicada entra por material_id no catalogador)",
+      "cor_base_hex": "#e89a2a",
+      "roughness": 0.5,
+      "metalness": 0.0,
+      "emissive_hex": "#ff9a1e",
+      "emissive_strength": 2.2,
+      "padrao_procedural": "glass",
+      "weathering": 0.1
+    },
+    {
+      "id": "interior_escuro",
+      "nome": "Interior escuro (cabine atras dos vidros)",
+      "descricao_textura": "tecido escuro de bancos/cabine, quase preto azulado",
+      "cor_base_hex": "#23282e",
+      "roughness": 0.95,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "padrao_procedural": "fabric",
+      "weathering": 0.2
+    },
+    {
+      "id": "banco_tecido",
+      "nome": "Tecido de banco cinza-azulado",
+      "descricao_textura": "tecido de assento de onibus, cinza azulado gasto",
+      "cor_base_hex": "#8494a8",
+      "roughness": 0.9,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "padrao_procedural": "fabric",
+      "weathering": 0.35
+    }
+  ],
+  "decals": [
+    {
+      "id": "placa_traseira",
+      "alvo_peca_id": "saia_inferior",
+      "tipo": "placa",
+      "texto_ou_descricao": "placa ficticia TAPERA 3D26",
+      "posicao_local": [
+        0,
+        0.95,
+        -5.42
+      ],
+      "rotacao_deg": [
+        0,
+        180,
+        0
+      ],
+      "escala": [
+        0.55,
+        0.16,
+        1
+      ]
+    },
+    {
+      "id": "logo_esq",
+      "alvo_peca_id": "saia_inferior",
+      "tipo": "logo",
+      "texto_ou_descricao": "emblema ficticio EXPRESSO TAPERA (esquerda)",
+      "posicao_local": [
+        -1.26,
+        1.12,
+        -4.85
+      ],
+      "rotacao_deg": [
+        0,
+        -90,
+        0
+      ],
+      "escala": [
+        0.95,
+        0.95,
+        1
+      ]
+    },
+    {
+      "id": "logo_dir",
+      "alvo_peca_id": "saia_inferior",
+      "tipo": "logo",
+      "texto_ou_descricao": "emblema ficticio EXPRESSO TAPERA (direita)",
+      "posicao_local": [
+        1.26,
+        1.12,
+        -4.85
+      ],
+      "rotacao_deg": [
+        0,
+        90,
+        0
+      ],
+      "escala": [
+        0.95,
+        0.95,
+        1
+      ]
+    },
+    {
+      "id": "numero_frota",
+      "alvo_peca_id": "porta_dianteira_b",
+      "tipo": "numeracao",
+      "texto_ou_descricao": "214 na porta dianteira",
+      "posicao_local": [
+        1.29,
+        2.05,
+        4.83
+      ],
+      "rotacao_deg": [
+        0,
+        90,
+        0
+      ],
+      "escala": [
+        0.55,
+        0.55,
+        1
+      ]
+    },
+    {
+      "id": "emblema_grade",
+      "alvo_peca_id": "grade_frontal",
+      "tipo": "emblema",
+      "texto_ou_descricao": "emblema circular ficticio na grade",
+      "posicao_local": [
+        0,
+        1.05,
+        5.46
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "escala": [
+        0.34,
+        0.34,
+        1
+      ]
+    },
+    {
+      "id": "destino_lateral",
+      "alvo_peca_id": "parabrisa",
+      "tipo": "placa",
+      "texto_ou_descricao": "letreiro lateral RODOVIARIA (canto do parabrisa)",
+      "posicao_local": [
+        -0.62,
+        2.62,
+        5.4
+      ],
+      "rotacao_deg": [
+        -8,
+        0,
+        0
+      ],
+      "escala": [
+        0.75,
+        0.2,
+        1
+      ]
+    },
+    {
+      "id": "embarque_porta",
+      "alvo_peca_id": "porta_central_b",
+      "tipo": "placa",
+      "texto_ou_descricao": "aviso EMBARQUE acima da porta central",
+      "posicao_local": [
+        1.29,
+        2.3,
+        0.43
+      ],
+      "rotacao_deg": [
+        0,
+        90,
+        0
+      ],
+      "escala": [
+        0.62,
+        0.3,
+        1
+      ]
+    },
+    {
+      "id": "faixa_publicitaria",
+      "alvo_peca_id": "saia_inferior",
+      "tipo": "pintura",
+      "texto_ou_descricao": "propaganda ficticia VISITE A SERRA DE TAPERA (lateral esq)",
+      "posicao_local": [
+        -1.256,
+        1.02,
+        1.6
+      ],
+      "rotacao_deg": [
+        0,
+        -90,
+        0
+      ],
+      "escala": [
+        3.4,
+        0.42,
+        1
+      ]
+    },
+    {
+      "id": "advertencia_degrau",
+      "alvo_peca_id": "degrau_dianteira",
+      "tipo": "pintura",
+      "texto_ou_descricao": "faixas amarelo/preto no topo do degrau dianteiro",
+      "posicao_local": [
+        1.32,
+        0.465,
+        4.55
+      ],
+      "rotacao_deg": [
+        -90,
+        0,
+        0
+      ],
+      "escala": [
+        0.3,
+        1.1,
+        1
+      ]
+    }
+  ],
+  "pecas": [
+    {
+      "id": "chassi",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        0.55,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        2.2,
+        0.35,
+        10.8
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "metal_escuro",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "saia_inferior",
+      "parent_id": "chassi",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        1.08,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        2.5,
+        0.75,
+        10.8
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "pintura_creme",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "caixa_superior",
+      "parent_id": "saia_inferior",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        2.18,
+        -0.35
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        2.3,
+        1.45,
+        10.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "pintura_creme",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "teto",
+      "parent_id": "caixa_superior",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        2.93,
+        -0.1
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        2.45,
+        0.1,
+        10.7
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "pintura_creme",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "encaixe": {
+        "alvo_id": "caixa_superior",
+        "face": "topo",
+        "offset_m": [
+          0,
+          0,
+          0
+        ],
+        "modo": "encostar"
+      }
+    },
+    {
+      "id": "ac_teto",
+      "parent_id": "teto",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        0.0,
+        3.1,
+        -1.2
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.5,
+        0.24,
+        3.2
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "metal_claro",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "encaixe": {
+        "alvo_id": "teto",
+        "face": "topo",
+        "offset_m": [
+          0,
+          0,
+          -1.2
+        ],
+        "modo": "encostar"
+      }
+    },
+    {
+      "id": "friso_esq",
+      "parent_id": "caixa_superior",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -1.256,
+        1.62,
+        -0.2
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.015,
+        0.28,
+        9.8
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "faixa_azul",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "moldura_vidros_esq",
+      "parent_id": "caixa_superior",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -1.256,
+        2.62,
+        -0.35
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.015,
+        0.09,
+        9.9
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "metal_escuro",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "friso_dir",
+      "parent_id": "caixa_superior",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        1.256,
+        1.62,
+        -0.2
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.015,
+        0.28,
+        9.8
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "faixa_azul",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "moldura_vidros_dir",
+      "parent_id": "caixa_superior",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        1.256,
+        2.62,
+        -0.35
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.015,
+        0.09,
+        9.9
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "metal_escuro",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "janela_esq_1",
+      "parent_id": "caixa_superior",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        -1.256,
+        2.28,
+        4.15
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.03,
+        0.72,
+        0.95
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "vidro",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "encaixe": {
+        "alvo_id": "caixa_superior",
+        "face": "esquerda",
+        "offset_m": [
+          0,
+          0.1,
+          0
+        ],
+        "modo": "embutir"
+      }
+    },
+    {
+      "id": "janela_esq_2",
+      "parent_id": "caixa_superior",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        -1.256,
+        2.28,
+        3.05
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.03,
+        0.72,
+        0.95
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "vidro",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "encaixe": {
+        "alvo_id": "caixa_superior",
+        "face": "esquerda",
+        "offset_m": [
+          0,
+          0.1,
+          0
+        ],
+        "modo": "embutir"
+      }
+    },
+    {
+      "id": "janela_esq_3",
+      "parent_id": "caixa_superior",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        -1.256,
+        2.28,
+        1.95
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.03,
+        0.72,
+        0.95
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "vidro",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "encaixe": {
+        "alvo_id": "caixa_superior",
+        "face": "esquerda",
+        "offset_m": [
+          0,
+          0.1,
+          0
+        ],
+        "modo": "embutir"
+      }
+    },
+    {
+      "id": "janela_esq_4",
+      "parent_id": "caixa_superior",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        -1.256,
+        2.28,
+        0.85
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.03,
+        0.72,
+        0.95
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "vidro",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "encaixe": {
+        "alvo_id": "caixa_superior",
+        "face": "esquerda",
+        "offset_m": [
+          0,
+          0.1,
+          0
+        ],
+        "modo": "embutir"
+      }
+    },
+    {
+      "id": "janela_esq_5",
+      "parent_id": "caixa_superior",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        -1.256,
+        2.28,
+        -1.25
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.03,
+        0.72,
+        0.95
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "vidro",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "encaixe": {
+        "alvo_id": "caixa_superior",
+        "face": "esquerda",
+        "offset_m": [
+          0,
+          0.1,
+          0
+        ],
+        "modo": "embutir"
+      }
+    },
+    {
+      "id": "janela_esq_6",
+      "parent_id": "caixa_superior",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        -1.256,
+        2.28,
+        -2.35
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.03,
+        0.72,
+        0.95
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "vidro",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "encaixe": {
+        "alvo_id": "caixa_superior",
+        "face": "esquerda",
+        "offset_m": [
+          0,
+          0.1,
+          0
+        ],
+        "modo": "embutir"
+      }
+    },
+    {
+      "id": "janela_esq_7",
+      "parent_id": "caixa_superior",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        -1.256,
+        2.28,
+        -3.45
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.03,
+        0.72,
+        0.95
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "vidro",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "encaixe": {
+        "alvo_id": "caixa_superior",
+        "face": "esquerda",
+        "offset_m": [
+          0,
+          0.1,
+          0
+        ],
+        "modo": "embutir"
+      }
+    },
+    {
+      "id": "janela_esq_8",
+      "parent_id": "caixa_superior",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        -1.256,
+        2.28,
+        -4.55
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.03,
+        0.72,
+        0.95
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "vidro",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "encaixe": {
+        "alvo_id": "caixa_superior",
+        "face": "esquerda",
+        "offset_m": [
+          0,
+          0.1,
+          0
+        ],
+        "modo": "embutir"
+      }
+    },
+    {
+      "id": "janela_dir_1",
+      "parent_id": "caixa_superior",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        1.256,
+        2.28,
+        4.15
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.03,
+        0.72,
+        0.95
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "vidro",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "encaixe": {
+        "alvo_id": "caixa_superior",
+        "face": "direita",
+        "offset_m": [
+          0,
+          0.1,
+          0
+        ],
+        "modo": "embutir"
+      }
+    },
+    {
+      "id": "janela_dir_4",
+      "parent_id": "caixa_superior",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        1.256,
+        2.28,
+        0.85
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.03,
+        0.72,
+        0.95
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "vidro",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "encaixe": {
+        "alvo_id": "caixa_superior",
+        "face": "direita",
+        "offset_m": [
+          0,
+          0.1,
+          0
+        ],
+        "modo": "embutir"
+      }
+    },
+    {
+      "id": "janela_dir_5",
+      "parent_id": "caixa_superior",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        1.256,
+        2.28,
+        -1.25
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.03,
+        0.72,
+        0.95
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "vidro",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "encaixe": {
+        "alvo_id": "caixa_superior",
+        "face": "direita",
+        "offset_m": [
+          0,
+          0.1,
+          0
+        ],
+        "modo": "embutir"
+      }
+    },
+    {
+      "id": "janela_dir_6",
+      "parent_id": "caixa_superior",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        1.256,
+        2.28,
+        -2.35
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.03,
+        0.72,
+        0.95
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "vidro",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "encaixe": {
+        "alvo_id": "caixa_superior",
+        "face": "direita",
+        "offset_m": [
+          0,
+          0.1,
+          0
+        ],
+        "modo": "embutir"
+      }
+    },
+    {
+      "id": "janela_dir_7",
+      "parent_id": "caixa_superior",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        1.256,
+        2.28,
+        -3.45
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.03,
+        0.72,
+        0.95
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "vidro",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "encaixe": {
+        "alvo_id": "caixa_superior",
+        "face": "direita",
+        "offset_m": [
+          0,
+          0.1,
+          0
+        ],
+        "modo": "embutir"
+      }
+    },
+    {
+      "id": "janela_dir_8",
+      "parent_id": "caixa_superior",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        1.256,
+        2.28,
+        -4.55
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.03,
+        0.72,
+        0.95
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "vidro",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "encaixe": {
+        "alvo_id": "caixa_superior",
+        "face": "direita",
+        "offset_m": [
+          0,
+          0.1,
+          0
+        ],
+        "modo": "embutir"
+      }
+    },
+    {
+      "id": "parabrisa",
+      "parent_id": "caixa_superior",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        0.0,
+        2.3,
+        5.32
+      ],
+      "rotacao_deg": [
+        -8,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        2.24,
+        1.05,
+        0.05
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "vidro",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "encaixe": {
+        "alvo_id": "caixa_superior",
+        "face": "frente",
+        "offset_m": [
+          0,
+          0.1,
+          0
+        ],
+        "modo": "embutir"
+      }
+    },
+    {
+      "id": "palheta_esq",
+      "parent_id": "parabrisa",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -0.55,
+        1.92,
+        5.42
+      ],
+      "rotacao_deg": [
+        -8,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.55,
+        0.03,
+        0.02
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "plastico_preto",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "farol_esq",
+      "parent_id": "saia_inferior",
+      "tipo_primitiva": "cylinder",
+      "funcao": "emissivo",
+      "posicao_m": [
+        -0.88,
+        1.38,
+        5.43
+      ],
+      "rotacao_deg": [
+        90,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.34,
+        0.06,
+        0.34
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "farol",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "encaixe": {
+        "alvo_id": "saia_inferior",
+        "face": "frente",
+        "offset_m": [
+          -0.88,
+          0.3,
+          0
+        ],
+        "modo": "embutir"
+      }
+    },
+    {
+      "id": "seta_esq",
+      "parent_id": "saia_inferior",
+      "tipo_primitiva": "box",
+      "funcao": "emissivo",
+      "posicao_m": [
+        -1.18,
+        1.38,
+        5.43
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.22,
+        0.3,
+        0.05
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "seta_ambar",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "lanterna_traseira_esq",
+      "parent_id": "saia_inferior",
+      "tipo_primitiva": "box",
+      "funcao": "emissivo",
+      "posicao_m": [
+        -1.05,
+        1.45,
+        -5.42
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.24,
+        0.55,
+        0.05
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "lanterna_vermelha",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "espelho_esq",
+      "parent_id": "caixa_superior",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -1.42,
+        2.35,
+        5.3
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.08,
+        0.42,
+        0.22
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "plastico_preto",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "braco_espelho_esq",
+      "parent_id": "caixa_superior",
+      "tipo_primitiva": "cylinder",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -1.32,
+        2.42,
+        5.3
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        90
+      ],
+      "dimensoes_m": [
+        0.04,
+        0.28,
+        0.04
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "metal_escuro",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "palheta_dir",
+      "parent_id": "parabrisa",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        0.55,
+        1.92,
+        5.42
+      ],
+      "rotacao_deg": [
+        -8,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.55,
+        0.03,
+        0.02
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "plastico_preto",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "farol_dir",
+      "parent_id": "saia_inferior",
+      "tipo_primitiva": "cylinder",
+      "funcao": "emissivo",
+      "posicao_m": [
+        0.88,
+        1.38,
+        5.43
+      ],
+      "rotacao_deg": [
+        90,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.34,
+        0.06,
+        0.34
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "farol",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "encaixe": {
+        "alvo_id": "saia_inferior",
+        "face": "frente",
+        "offset_m": [
+          0.88,
+          0.3,
+          0
+        ],
+        "modo": "embutir"
+      }
+    },
+    {
+      "id": "seta_dir",
+      "parent_id": "saia_inferior",
+      "tipo_primitiva": "box",
+      "funcao": "emissivo",
+      "posicao_m": [
+        1.18,
+        1.38,
+        5.43
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.22,
+        0.3,
+        0.05
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "seta_ambar",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "lanterna_traseira_dir",
+      "parent_id": "saia_inferior",
+      "tipo_primitiva": "box",
+      "funcao": "emissivo",
+      "posicao_m": [
+        1.05,
+        1.45,
+        -5.42
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.24,
+        0.55,
+        0.05
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "lanterna_vermelha",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "espelho_dir",
+      "parent_id": "caixa_superior",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        1.42,
+        2.35,
+        5.3
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.08,
+        0.42,
+        0.22
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "plastico_preto",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "braco_espelho_dir",
+      "parent_id": "caixa_superior",
+      "tipo_primitiva": "cylinder",
+      "funcao": "acessorio",
+      "posicao_m": [
+        1.32,
+        2.42,
+        5.3
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        90
+      ],
+      "dimensoes_m": [
+        0.04,
+        0.28,
+        0.04
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "metal_escuro",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "grade_frontal",
+      "parent_id": "saia_inferior",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        0.0,
+        1.05,
+        5.42
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.5,
+        0.42,
+        0.06
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "metal_escuro",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "parachoque_dianteiro",
+      "parent_id": "chassi",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        0.62,
+        5.48
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        2.55,
+        0.34,
+        0.22
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "plastico_preto",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "parachoque_traseiro",
+      "parent_id": "chassi",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        0.62,
+        -5.48
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        2.55,
+        0.34,
+        0.22
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "plastico_preto",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "vidro_traseiro",
+      "parent_id": "caixa_superior",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        0.0,
+        2.3,
+        -5.42
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        2.0,
+        0.85,
+        0.05
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "vidro",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "letreiro_destino",
+      "parent_id": "parabrisa",
+      "tipo_primitiva": "box",
+      "funcao": "emissivo",
+      "posicao_m": [
+        0.0,
+        2.78,
+        5.36
+      ],
+      "rotacao_deg": [
+        -8,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.3,
+        0.28,
+        0.04
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "letreiro_ambar",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "encaixe": {
+        "alvo_id": "parabrisa",
+        "face": "topo",
+        "offset_m": [
+          0,
+          0.45,
+          0
+        ],
+        "modo": "embutir"
+      }
+    },
+    {
+      "id": "porta_dianteira_a",
+      "parent_id": "caixa_superior",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        1.26,
+        1.62,
+        4.27
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.05,
+        2.0,
+        0.54
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "vidro",
+      "articulacao": {
+        "tipo": "rotacao_dobradica",
+        "eixo": "y",
+        "min": -85,
+        "max": 85,
+        "label": "abre p/ fora"
+      },
+      "encaixe": {
+        "alvo_id": "caixa_superior",
+        "face": "direita",
+        "offset_m": [
+          0,
+          0,
+          4.55
+        ],
+        "modo": "embutir"
+      }
+    },
+    {
+      "id": "porta_dianteira_b",
+      "parent_id": "caixa_superior",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        1.26,
+        1.62,
+        4.83
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.05,
+        2.0,
+        0.54
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "vidro",
+      "articulacao": {
+        "tipo": "rotacao_dobradica",
+        "eixo": "y",
+        "min": -85,
+        "max": 85,
+        "label": "abre p/ fora"
+      },
+      "encaixe": {
+        "alvo_id": "caixa_superior",
+        "face": "direita",
+        "offset_m": [
+          0,
+          0,
+          4.55
+        ],
+        "modo": "embutir"
+      }
+    },
+    {
+      "id": "degrau_dianteira",
+      "parent_id": "chassi",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        1.32,
+        0.42,
+        4.55
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.3,
+        0.08,
+        1.15
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "metal_escuro",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "porta_central_a",
+      "parent_id": "caixa_superior",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        1.26,
+        1.62,
+        -0.13
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.05,
+        2.0,
+        0.54
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "vidro",
+      "articulacao": {
+        "tipo": "rotacao_dobradica",
+        "eixo": "y",
+        "min": -85,
+        "max": 85,
+        "label": "abre p/ fora"
+      },
+      "encaixe": {
+        "alvo_id": "caixa_superior",
+        "face": "direita",
+        "offset_m": [
+          0,
+          0,
+          0.15
+        ],
+        "modo": "embutir"
+      }
+    },
+    {
+      "id": "porta_central_b",
+      "parent_id": "caixa_superior",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        1.26,
+        1.62,
+        0.43
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.05,
+        2.0,
+        0.54
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "vidro",
+      "articulacao": {
+        "tipo": "rotacao_dobradica",
+        "eixo": "y",
+        "min": -85,
+        "max": 85,
+        "label": "abre p/ fora"
+      },
+      "encaixe": {
+        "alvo_id": "caixa_superior",
+        "face": "direita",
+        "offset_m": [
+          0,
+          0,
+          0.15
+        ],
+        "modo": "embutir"
+      }
+    },
+    {
+      "id": "degrau_central",
+      "parent_id": "chassi",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        1.32,
+        0.42,
+        0.15
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.3,
+        0.08,
+        1.15
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "metal_escuro",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "pneu_dianteira_esq",
+      "parent_id": "chassi",
+      "tipo_primitiva": "cylinder",
+      "funcao": "articulada",
+      "posicao_m": [
+        -1.02,
+        0.475,
+        3.55
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        90
+      ],
+      "dimensoes_m": [
+        0.95,
+        0.28,
+        0.95
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "borracha",
+      "articulacao": {
+        "tipo": "roda",
+        "eixo": "x",
+        "min": 0,
+        "max": 360,
+        "label": "gira no eixo"
+      }
+    },
+    {
+      "id": "aro_dianteira_esq",
+      "parent_id": "pneu_dianteira_esq",
+      "tipo_primitiva": "cylinder",
+      "funcao": "articulada",
+      "posicao_m": [
+        -1.12,
+        0.475,
+        3.55
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        90
+      ],
+      "dimensoes_m": [
+        0.55,
+        0.1,
+        0.55
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "metal_claro",
+      "articulacao": {
+        "tipo": "roda",
+        "eixo": "x",
+        "min": 0,
+        "max": 360,
+        "label": "gira com a roda"
+      },
+      "encaixe": {
+        "alvo_id": "pneu_dianteira_esq",
+        "face": "esquerda",
+        "offset_m": [
+          -0.1,
+          0,
+          0
+        ],
+        "modo": "embutir"
+      }
+    },
+    {
+      "id": "calota_dianteira_esq",
+      "parent_id": "aro_dianteira_esq",
+      "tipo_primitiva": "cylinder",
+      "funcao": "articulada",
+      "posicao_m": [
+        -1.19,
+        0.475,
+        3.55
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        90
+      ],
+      "dimensoes_m": [
+        0.34,
+        0.05,
+        0.34
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "cromado",
+      "articulacao": {
+        "tipo": "roda",
+        "eixo": "x",
+        "min": 0,
+        "max": 360,
+        "label": "gira com a roda"
+      }
+    },
+    {
+      "id": "parafuso_dianteira_esq_1",
+      "parent_id": "calota_dianteira_esq",
+      "tipo_primitiva": "cylinder",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -1.22,
+        0.511,
+        3.659
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        90
+      ],
+      "dimensoes_m": [
+        0.035,
+        0.04,
+        0.035
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "metal_escuro",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "parafuso_dianteira_esq_2",
+      "parent_id": "calota_dianteira_esq",
+      "tipo_primitiva": "cylinder",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -1.22,
+        0.59,
+        3.55
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        90
+      ],
+      "dimensoes_m": [
+        0.035,
+        0.04,
+        0.035
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "metal_escuro",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "parafuso_dianteira_esq_3",
+      "parent_id": "calota_dianteira_esq",
+      "tipo_primitiva": "cylinder",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -1.22,
+        0.511,
+        3.441
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        90
+      ],
+      "dimensoes_m": [
+        0.035,
+        0.04,
+        0.035
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "metal_escuro",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "parafuso_dianteira_esq_4",
+      "parent_id": "calota_dianteira_esq",
+      "tipo_primitiva": "cylinder",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -1.22,
+        0.382,
+        3.482
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        90
+      ],
+      "dimensoes_m": [
+        0.035,
+        0.04,
+        0.035
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "metal_escuro",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "parafuso_dianteira_esq_5",
+      "parent_id": "calota_dianteira_esq",
+      "tipo_primitiva": "cylinder",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -1.22,
+        0.382,
+        3.618
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        90
+      ],
+      "dimensoes_m": [
+        0.035,
+        0.04,
+        0.035
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "metal_escuro",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "pneu_dianteira_dir",
+      "parent_id": "chassi",
+      "tipo_primitiva": "cylinder",
+      "funcao": "articulada",
+      "posicao_m": [
+        1.02,
+        0.475,
+        3.55
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        90
+      ],
+      "dimensoes_m": [
+        0.95,
+        0.28,
+        0.95
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "borracha",
+      "articulacao": {
+        "tipo": "roda",
+        "eixo": "x",
+        "min": 0,
+        "max": 360,
+        "label": "gira no eixo"
+      }
+    },
+    {
+      "id": "aro_dianteira_dir",
+      "parent_id": "pneu_dianteira_dir",
+      "tipo_primitiva": "cylinder",
+      "funcao": "articulada",
+      "posicao_m": [
+        1.12,
+        0.475,
+        3.55
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        90
+      ],
+      "dimensoes_m": [
+        0.55,
+        0.1,
+        0.55
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "metal_claro",
+      "articulacao": {
+        "tipo": "roda",
+        "eixo": "x",
+        "min": 0,
+        "max": 360,
+        "label": "gira com a roda"
+      },
+      "encaixe": {
+        "alvo_id": "pneu_dianteira_dir",
+        "face": "direita",
+        "offset_m": [
+          0.1,
+          0,
+          0
+        ],
+        "modo": "embutir"
+      }
+    },
+    {
+      "id": "calota_dianteira_dir",
+      "parent_id": "aro_dianteira_dir",
+      "tipo_primitiva": "cylinder",
+      "funcao": "articulada",
+      "posicao_m": [
+        1.19,
+        0.475,
+        3.55
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        90
+      ],
+      "dimensoes_m": [
+        0.34,
+        0.05,
+        0.34
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "cromado",
+      "articulacao": {
+        "tipo": "roda",
+        "eixo": "x",
+        "min": 0,
+        "max": 360,
+        "label": "gira com a roda"
+      }
+    },
+    {
+      "id": "parafuso_dianteira_dir_1",
+      "parent_id": "calota_dianteira_dir",
+      "tipo_primitiva": "cylinder",
+      "funcao": "acessorio",
+      "posicao_m": [
+        1.22,
+        0.511,
+        3.659
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        90
+      ],
+      "dimensoes_m": [
+        0.035,
+        0.04,
+        0.035
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "metal_escuro",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "parafuso_dianteira_dir_2",
+      "parent_id": "calota_dianteira_dir",
+      "tipo_primitiva": "cylinder",
+      "funcao": "acessorio",
+      "posicao_m": [
+        1.22,
+        0.59,
+        3.55
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        90
+      ],
+      "dimensoes_m": [
+        0.035,
+        0.04,
+        0.035
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "metal_escuro",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "parafuso_dianteira_dir_3",
+      "parent_id": "calota_dianteira_dir",
+      "tipo_primitiva": "cylinder",
+      "funcao": "acessorio",
+      "posicao_m": [
+        1.22,
+        0.511,
+        3.441
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        90
+      ],
+      "dimensoes_m": [
+        0.035,
+        0.04,
+        0.035
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "metal_escuro",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "parafuso_dianteira_dir_4",
+      "parent_id": "calota_dianteira_dir",
+      "tipo_primitiva": "cylinder",
+      "funcao": "acessorio",
+      "posicao_m": [
+        1.22,
+        0.382,
+        3.482
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        90
+      ],
+      "dimensoes_m": [
+        0.035,
+        0.04,
+        0.035
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "metal_escuro",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "parafuso_dianteira_dir_5",
+      "parent_id": "calota_dianteira_dir",
+      "tipo_primitiva": "cylinder",
+      "funcao": "acessorio",
+      "posicao_m": [
+        1.22,
+        0.382,
+        3.618
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        90
+      ],
+      "dimensoes_m": [
+        0.035,
+        0.04,
+        0.035
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "metal_escuro",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "pneu_traseira_esq",
+      "parent_id": "chassi",
+      "tipo_primitiva": "cylinder",
+      "funcao": "articulada",
+      "posicao_m": [
+        -1.02,
+        0.475,
+        -3.35
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        90
+      ],
+      "dimensoes_m": [
+        0.95,
+        0.28,
+        0.95
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "borracha",
+      "articulacao": {
+        "tipo": "roda",
+        "eixo": "x",
+        "min": 0,
+        "max": 360,
+        "label": "gira no eixo"
+      }
+    },
+    {
+      "id": "aro_traseira_esq",
+      "parent_id": "pneu_traseira_esq",
+      "tipo_primitiva": "cylinder",
+      "funcao": "articulada",
+      "posicao_m": [
+        -1.12,
+        0.475,
+        -3.35
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        90
+      ],
+      "dimensoes_m": [
+        0.55,
+        0.1,
+        0.55
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "metal_claro",
+      "articulacao": {
+        "tipo": "roda",
+        "eixo": "x",
+        "min": 0,
+        "max": 360,
+        "label": "gira com a roda"
+      },
+      "encaixe": {
+        "alvo_id": "pneu_traseira_esq",
+        "face": "esquerda",
+        "offset_m": [
+          -0.1,
+          0,
+          0
+        ],
+        "modo": "embutir"
+      }
+    },
+    {
+      "id": "calota_traseira_esq",
+      "parent_id": "aro_traseira_esq",
+      "tipo_primitiva": "cylinder",
+      "funcao": "articulada",
+      "posicao_m": [
+        -1.19,
+        0.475,
+        -3.35
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        90
+      ],
+      "dimensoes_m": [
+        0.34,
+        0.05,
+        0.34
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "cromado",
+      "articulacao": {
+        "tipo": "roda",
+        "eixo": "x",
+        "min": 0,
+        "max": 360,
+        "label": "gira com a roda"
+      }
+    },
+    {
+      "id": "parafuso_traseira_esq_1",
+      "parent_id": "calota_traseira_esq",
+      "tipo_primitiva": "cylinder",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -1.22,
+        0.511,
+        -3.241
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        90
+      ],
+      "dimensoes_m": [
+        0.035,
+        0.04,
+        0.035
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "metal_escuro",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "parafuso_traseira_esq_2",
+      "parent_id": "calota_traseira_esq",
+      "tipo_primitiva": "cylinder",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -1.22,
+        0.59,
+        -3.35
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        90
+      ],
+      "dimensoes_m": [
+        0.035,
+        0.04,
+        0.035
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "metal_escuro",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "parafuso_traseira_esq_3",
+      "parent_id": "calota_traseira_esq",
+      "tipo_primitiva": "cylinder",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -1.22,
+        0.511,
+        -3.459
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        90
+      ],
+      "dimensoes_m": [
+        0.035,
+        0.04,
+        0.035
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "metal_escuro",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "parafuso_traseira_esq_4",
+      "parent_id": "calota_traseira_esq",
+      "tipo_primitiva": "cylinder",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -1.22,
+        0.382,
+        -3.418
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        90
+      ],
+      "dimensoes_m": [
+        0.035,
+        0.04,
+        0.035
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "metal_escuro",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "parafuso_traseira_esq_5",
+      "parent_id": "calota_traseira_esq",
+      "tipo_primitiva": "cylinder",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -1.22,
+        0.382,
+        -3.282
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        90
+      ],
+      "dimensoes_m": [
+        0.035,
+        0.04,
+        0.035
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "metal_escuro",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "pneu_traseira_dir",
+      "parent_id": "chassi",
+      "tipo_primitiva": "cylinder",
+      "funcao": "articulada",
+      "posicao_m": [
+        1.02,
+        0.475,
+        -3.35
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        90
+      ],
+      "dimensoes_m": [
+        0.95,
+        0.28,
+        0.95
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "borracha",
+      "articulacao": {
+        "tipo": "roda",
+        "eixo": "x",
+        "min": 0,
+        "max": 360,
+        "label": "gira no eixo"
+      }
+    },
+    {
+      "id": "aro_traseira_dir",
+      "parent_id": "pneu_traseira_dir",
+      "tipo_primitiva": "cylinder",
+      "funcao": "articulada",
+      "posicao_m": [
+        1.12,
+        0.475,
+        -3.35
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        90
+      ],
+      "dimensoes_m": [
+        0.55,
+        0.1,
+        0.55
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "metal_claro",
+      "articulacao": {
+        "tipo": "roda",
+        "eixo": "x",
+        "min": 0,
+        "max": 360,
+        "label": "gira com a roda"
+      },
+      "encaixe": {
+        "alvo_id": "pneu_traseira_dir",
+        "face": "direita",
+        "offset_m": [
+          0.1,
+          0,
+          0
+        ],
+        "modo": "embutir"
+      }
+    },
+    {
+      "id": "calota_traseira_dir",
+      "parent_id": "aro_traseira_dir",
+      "tipo_primitiva": "cylinder",
+      "funcao": "articulada",
+      "posicao_m": [
+        1.19,
+        0.475,
+        -3.35
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        90
+      ],
+      "dimensoes_m": [
+        0.34,
+        0.05,
+        0.34
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "cromado",
+      "articulacao": {
+        "tipo": "roda",
+        "eixo": "x",
+        "min": 0,
+        "max": 360,
+        "label": "gira com a roda"
+      }
+    },
+    {
+      "id": "parafuso_traseira_dir_1",
+      "parent_id": "calota_traseira_dir",
+      "tipo_primitiva": "cylinder",
+      "funcao": "acessorio",
+      "posicao_m": [
+        1.22,
+        0.511,
+        -3.241
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        90
+      ],
+      "dimensoes_m": [
+        0.035,
+        0.04,
+        0.035
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "metal_escuro",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "parafuso_traseira_dir_2",
+      "parent_id": "calota_traseira_dir",
+      "tipo_primitiva": "cylinder",
+      "funcao": "acessorio",
+      "posicao_m": [
+        1.22,
+        0.59,
+        -3.35
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        90
+      ],
+      "dimensoes_m": [
+        0.035,
+        0.04,
+        0.035
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "metal_escuro",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "parafuso_traseira_dir_3",
+      "parent_id": "calota_traseira_dir",
+      "tipo_primitiva": "cylinder",
+      "funcao": "acessorio",
+      "posicao_m": [
+        1.22,
+        0.511,
+        -3.459
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        90
+      ],
+      "dimensoes_m": [
+        0.035,
+        0.04,
+        0.035
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "metal_escuro",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "parafuso_traseira_dir_4",
+      "parent_id": "calota_traseira_dir",
+      "tipo_primitiva": "cylinder",
+      "funcao": "acessorio",
+      "posicao_m": [
+        1.22,
+        0.382,
+        -3.418
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        90
+      ],
+      "dimensoes_m": [
+        0.035,
+        0.04,
+        0.035
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "metal_escuro",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "parafuso_traseira_dir_5",
+      "parent_id": "calota_traseira_dir",
+      "tipo_primitiva": "cylinder",
+      "funcao": "acessorio",
+      "posicao_m": [
+        1.22,
+        0.382,
+        -3.282
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        90
+      ],
+      "dimensoes_m": [
+        0.035,
+        0.04,
+        0.035
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "metal_escuro",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "escapamento",
+      "parent_id": "chassi",
+      "tipo_primitiva": "cylinder",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -0.85,
+        0.35,
+        -5.2
+      ],
+      "rotacao_deg": [
+        90,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.09,
+        0.9,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "metal_escuro",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "tanque_combustivel",
+      "parent_id": "chassi",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -1.05,
+        0.62,
+        0.9
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.35,
+        0.55,
+        1.9
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "metal_claro",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "caixa_bateria",
+      "parent_id": "chassi",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        1.05,
+        0.62,
+        -1.6
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.35,
+        0.5,
+        1.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "plastico_preto",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "antena_teto",
+      "parent_id": "teto",
+      "tipo_primitiva": "cylinder",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.8,
+        3.05,
+        4.6
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.02,
+        0.35,
+        0.02
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "plastico_preto",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "farol_neblina_esq",
+      "parent_id": "parachoque_dianteiro",
+      "tipo_primitiva": "cylinder",
+      "funcao": "emissivo",
+      "posicao_m": [
+        -0.7,
+        0.85,
+        5.58
+      ],
+      "rotacao_deg": [
+        90,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        0.05,
+        0.16
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "farol",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "farol_neblina_dir",
+      "parent_id": "parachoque_dianteiro",
+      "tipo_primitiva": "cylinder",
+      "funcao": "emissivo",
+      "posicao_m": [
+        0.7,
+        0.85,
+        5.58
+      ],
+      "rotacao_deg": [
+        90,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        0.05,
+        0.16
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "farol",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "interior_cabine",
+      "parent_id": "caixa_superior",
+      "tipo_primitiva": "box",
+      "funcao": "interior",
+      "posicao_m": [
+        0,
+        1.5,
+        -0.25
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        2.3,
+        0.08,
+        9.9
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "interior_escuro",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "encaixe": {
+        "alvo_id": "caixa_superior",
+        "face": "centro",
+        "offset_m": [
+          0,
+          0,
+          0
+        ],
+        "modo": "embutir"
+      }
+    },
+    {
+      "id": "banco_esq_1_base",
+      "parent_id": "interior_cabine",
+      "tipo_primitiva": "box",
+      "funcao": "interior",
+      "posicao_m": [
+        -0.58,
+        1.74,
+        3.2
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.98,
+        0.16,
+        0.55
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "banco_tecido",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "banco_esq_1_encosto",
+      "parent_id": "banco_esq_1_base",
+      "tipo_primitiva": "box",
+      "funcao": "interior",
+      "posicao_m": [
+        -0.58,
+        2.08,
+        2.93
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.98,
+        0.72,
+        0.13
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "banco_tecido",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "banco_dir_1_base",
+      "parent_id": "interior_cabine",
+      "tipo_primitiva": "box",
+      "funcao": "interior",
+      "posicao_m": [
+        0.58,
+        1.74,
+        3.2
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.98,
+        0.16,
+        0.55
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "banco_tecido",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "banco_dir_1_encosto",
+      "parent_id": "banco_dir_1_base",
+      "tipo_primitiva": "box",
+      "funcao": "interior",
+      "posicao_m": [
+        0.58,
+        2.08,
+        2.93
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.98,
+        0.72,
+        0.13
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "banco_tecido",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "banco_esq_2_base",
+      "parent_id": "interior_cabine",
+      "tipo_primitiva": "box",
+      "funcao": "interior",
+      "posicao_m": [
+        -0.58,
+        1.74,
+        2.25
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.98,
+        0.16,
+        0.55
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "banco_tecido",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "banco_esq_2_encosto",
+      "parent_id": "banco_esq_2_base",
+      "tipo_primitiva": "box",
+      "funcao": "interior",
+      "posicao_m": [
+        -0.58,
+        2.08,
+        1.98
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.98,
+        0.72,
+        0.13
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "banco_tecido",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "banco_dir_2_base",
+      "parent_id": "interior_cabine",
+      "tipo_primitiva": "box",
+      "funcao": "interior",
+      "posicao_m": [
+        0.58,
+        1.74,
+        2.25
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.98,
+        0.16,
+        0.55
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "banco_tecido",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "banco_dir_2_encosto",
+      "parent_id": "banco_dir_2_base",
+      "tipo_primitiva": "box",
+      "funcao": "interior",
+      "posicao_m": [
+        0.58,
+        2.08,
+        1.98
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.98,
+        0.72,
+        0.13
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "banco_tecido",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "banco_esq_3_base",
+      "parent_id": "interior_cabine",
+      "tipo_primitiva": "box",
+      "funcao": "interior",
+      "posicao_m": [
+        -0.58,
+        1.74,
+        1.3
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.98,
+        0.16,
+        0.55
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "banco_tecido",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "banco_esq_3_encosto",
+      "parent_id": "banco_esq_3_base",
+      "tipo_primitiva": "box",
+      "funcao": "interior",
+      "posicao_m": [
+        -0.58,
+        2.08,
+        1.03
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.98,
+        0.72,
+        0.13
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "banco_tecido",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "banco_dir_3_base",
+      "parent_id": "interior_cabine",
+      "tipo_primitiva": "box",
+      "funcao": "interior",
+      "posicao_m": [
+        0.58,
+        1.74,
+        1.3
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.98,
+        0.16,
+        0.55
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "banco_tecido",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "banco_dir_3_encosto",
+      "parent_id": "banco_dir_3_base",
+      "tipo_primitiva": "box",
+      "funcao": "interior",
+      "posicao_m": [
+        0.58,
+        2.08,
+        1.03
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.98,
+        0.72,
+        0.13
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "banco_tecido",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "banco_esq_4_base",
+      "parent_id": "interior_cabine",
+      "tipo_primitiva": "box",
+      "funcao": "interior",
+      "posicao_m": [
+        -0.58,
+        1.74,
+        0.35
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.98,
+        0.16,
+        0.55
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "banco_tecido",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "banco_esq_4_encosto",
+      "parent_id": "banco_esq_4_base",
+      "tipo_primitiva": "box",
+      "funcao": "interior",
+      "posicao_m": [
+        -0.58,
+        2.08,
+        0.07999999999999996
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.98,
+        0.72,
+        0.13
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "banco_tecido",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "banco_dir_4_base",
+      "parent_id": "interior_cabine",
+      "tipo_primitiva": "box",
+      "funcao": "interior",
+      "posicao_m": [
+        0.58,
+        1.74,
+        0.35
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.98,
+        0.16,
+        0.55
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "banco_tecido",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "banco_dir_4_encosto",
+      "parent_id": "banco_dir_4_base",
+      "tipo_primitiva": "box",
+      "funcao": "interior",
+      "posicao_m": [
+        0.58,
+        2.08,
+        0.07999999999999996
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.98,
+        0.72,
+        0.13
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "banco_tecido",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "banco_esq_5_base",
+      "parent_id": "interior_cabine",
+      "tipo_primitiva": "box",
+      "funcao": "interior",
+      "posicao_m": [
+        -0.58,
+        1.74,
+        -0.6
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.98,
+        0.16,
+        0.55
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "banco_tecido",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "banco_esq_5_encosto",
+      "parent_id": "banco_esq_5_base",
+      "tipo_primitiva": "box",
+      "funcao": "interior",
+      "posicao_m": [
+        -0.58,
+        2.08,
+        -0.87
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.98,
+        0.72,
+        0.13
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "banco_tecido",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "banco_dir_5_base",
+      "parent_id": "interior_cabine",
+      "tipo_primitiva": "box",
+      "funcao": "interior",
+      "posicao_m": [
+        0.58,
+        1.74,
+        -0.6
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.98,
+        0.16,
+        0.55
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "banco_tecido",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "banco_dir_5_encosto",
+      "parent_id": "banco_dir_5_base",
+      "tipo_primitiva": "box",
+      "funcao": "interior",
+      "posicao_m": [
+        0.58,
+        2.08,
+        -0.87
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.98,
+        0.72,
+        0.13
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "banco_tecido",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "banco_esq_6_base",
+      "parent_id": "interior_cabine",
+      "tipo_primitiva": "box",
+      "funcao": "interior",
+      "posicao_m": [
+        -0.58,
+        1.74,
+        -1.55
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.98,
+        0.16,
+        0.55
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "banco_tecido",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "banco_esq_6_encosto",
+      "parent_id": "banco_esq_6_base",
+      "tipo_primitiva": "box",
+      "funcao": "interior",
+      "posicao_m": [
+        -0.58,
+        2.08,
+        -1.82
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.98,
+        0.72,
+        0.13
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "banco_tecido",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "banco_dir_6_base",
+      "parent_id": "interior_cabine",
+      "tipo_primitiva": "box",
+      "funcao": "interior",
+      "posicao_m": [
+        0.58,
+        1.74,
+        -1.55
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.98,
+        0.16,
+        0.55
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "banco_tecido",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "banco_dir_6_encosto",
+      "parent_id": "banco_dir_6_base",
+      "tipo_primitiva": "box",
+      "funcao": "interior",
+      "posicao_m": [
+        0.58,
+        2.08,
+        -1.82
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.98,
+        0.72,
+        0.13
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "banco_tecido",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "banco_esq_7_base",
+      "parent_id": "interior_cabine",
+      "tipo_primitiva": "box",
+      "funcao": "interior",
+      "posicao_m": [
+        -0.58,
+        1.74,
+        -2.5
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.98,
+        0.16,
+        0.55
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "banco_tecido",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "banco_esq_7_encosto",
+      "parent_id": "banco_esq_7_base",
+      "tipo_primitiva": "box",
+      "funcao": "interior",
+      "posicao_m": [
+        -0.58,
+        2.08,
+        -2.77
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.98,
+        0.72,
+        0.13
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "banco_tecido",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "banco_dir_7_base",
+      "parent_id": "interior_cabine",
+      "tipo_primitiva": "box",
+      "funcao": "interior",
+      "posicao_m": [
+        0.58,
+        1.74,
+        -2.5
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.98,
+        0.16,
+        0.55
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "banco_tecido",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "banco_dir_7_encosto",
+      "parent_id": "banco_dir_7_base",
+      "tipo_primitiva": "box",
+      "funcao": "interior",
+      "posicao_m": [
+        0.58,
+        2.08,
+        -2.77
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.98,
+        0.72,
+        0.13
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "banco_tecido",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "banco_esq_8_base",
+      "parent_id": "interior_cabine",
+      "tipo_primitiva": "box",
+      "funcao": "interior",
+      "posicao_m": [
+        -0.58,
+        1.74,
+        -3.45
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.98,
+        0.16,
+        0.55
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "banco_tecido",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "banco_esq_8_encosto",
+      "parent_id": "banco_esq_8_base",
+      "tipo_primitiva": "box",
+      "funcao": "interior",
+      "posicao_m": [
+        -0.58,
+        2.08,
+        -3.72
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.98,
+        0.72,
+        0.13
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "banco_tecido",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "banco_dir_8_base",
+      "parent_id": "interior_cabine",
+      "tipo_primitiva": "box",
+      "funcao": "interior",
+      "posicao_m": [
+        0.58,
+        1.74,
+        -3.45
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.98,
+        0.16,
+        0.55
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "banco_tecido",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "banco_dir_8_encosto",
+      "parent_id": "banco_dir_8_base",
+      "tipo_primitiva": "box",
+      "funcao": "interior",
+      "posicao_m": [
+        0.58,
+        2.08,
+        -3.72
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.98,
+        0.72,
+        0.13
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "banco_tecido",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "banco_esq_9_base",
+      "parent_id": "interior_cabine",
+      "tipo_primitiva": "box",
+      "funcao": "interior",
+      "posicao_m": [
+        -0.58,
+        1.74,
+        -4.4
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.98,
+        0.16,
+        0.55
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "banco_tecido",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "banco_esq_9_encosto",
+      "parent_id": "banco_esq_9_base",
+      "tipo_primitiva": "box",
+      "funcao": "interior",
+      "posicao_m": [
+        -0.58,
+        2.08,
+        -4.67
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.98,
+        0.72,
+        0.13
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "banco_tecido",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "banco_dir_9_base",
+      "parent_id": "interior_cabine",
+      "tipo_primitiva": "box",
+      "funcao": "interior",
+      "posicao_m": [
+        0.58,
+        1.74,
+        -4.4
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.98,
+        0.16,
+        0.55
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "banco_tecido",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "banco_dir_9_encosto",
+      "parent_id": "banco_dir_9_base",
+      "tipo_primitiva": "box",
+      "funcao": "interior",
+      "posicao_m": [
+        0.58,
+        2.08,
+        -4.67
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.98,
+        0.72,
+        0.13
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "banco_tecido",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "banco_motorista_base",
+      "parent_id": "interior_cabine",
+      "tipo_primitiva": "box",
+      "funcao": "interior",
+      "posicao_m": [
+        -0.55,
+        1.8,
+        3.95
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.6,
+        0.16,
+        0.55
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "banco_tecido",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "banco_motorista_encosto",
+      "parent_id": "banco_motorista_base",
+      "tipo_primitiva": "box",
+      "funcao": "interior",
+      "posicao_m": [
+        -0.55,
+        2.18,
+        3.68
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.6,
+        0.72,
+        0.13
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "banco_tecido",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "painel",
+      "parent_id": "interior_cabine",
+      "tipo_primitiva": "box",
+      "funcao": "interior",
+      "posicao_m": [
+        0,
+        1.92,
+        4.62
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        2.2,
+        0.45,
+        0.55
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "interior_escuro",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "volante",
+      "parent_id": "painel",
+      "tipo_primitiva": "torus",
+      "funcao": "articulada",
+      "posicao_m": [
+        -0.55,
+        2.08,
+        4.28
+      ],
+      "rotacao_deg": [
+        62,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.46,
+        0.035,
+        0.46
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "plastico_preto",
+      "articulacao": {
+        "tipo": "roda",
+        "eixo": "z",
+        "min": 0,
+        "max": 360,
+        "label": "gira (direcao)"
+      }
+    }
+  ],
+  "fluxo_e_level_design": {
+    "entradas_saidas": [
+      "porta dianteira direita (z=4,55) com degrau",
+      "porta central direita (z=0,15) com degrau",
+      "cabine do motorista acessivel pela porta dianteira"
+    ],
+    "alinhamento_vertical": "piso (y=0) sob o centro do onibus; rodas apoiam no piso; eixo das rodas a 0,475 m",
+    "colisao_sugerida": "convex"
+  },
+  "instrucoes_agentes": {
+    "blender_python": "builder generico tools/goblin_scene_3d/build_glb.py le este JSON direto",
+    "godot_4": "importar GLB; rodas nomeadas pneu_* giram no eixo X (articulacao roda); portas porta_* abrem pela dobradica; farois/letreiro ja emissivos no material",
+    "ia_pura_prompt": "onibus rodoviario brasileiro 11 m creme com faixa azul, vidros fumê, rodas completas com calota e 5 parafusos, portas de correr no lado direito, letreiro de destino ambar aceso, para-choques pretos, AC no teto"
+  }
+}

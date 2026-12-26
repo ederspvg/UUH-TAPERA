@@ -1,0 +1,40 @@
+{
+  "$nota": "EXEMPLO canonico do schema GOBLIN-SCENE-3D (portado do ModeloJson/PecaModelo do GOBLIN-SCENE-STUDIO). Coordenadas: METROS, origem no centro do modelo no piso (y=0), Y para cima, cabiceira em -Z (frente em +Z). posicao_m = CENTRO da peca. dimensoes_m = [largura_x, altura_y, profundidade_z] (cilindro/cone: [diametro, altura, diametro]; torus: [diam_externo, diam_tubo, diam_externo]). pivo_local [0,0,0] = centro. Use este arquivo como molde para pedir schemas ao Gemini (cli.py prompt) ou para eu gerar sem tokens.",
+  "modelo_id": "cama_casal_padrao_v1",
+  "titulo": "Cama de casal padrao (100% peca a peca, com encaixes)",
+  "categoria": "prop",
+  "estilo_referencia": "suburbio brasileiro simples, madeira pinho envelhecida, tecidos claros gastos",
+  "dimensoes_totais_m": {"largura_x": 1.58, "altura_y": 1.25, "profundidade_z": 2.12},
+  "escala_referencia": "1 unidade = 1 metro; cama brasileira de casal 1,58 x 2,03 m",
+  "materiais": [
+    {"id": "madeira_pinheiro", "nome": "Madeira de pinho envelhecida", "descricao_textura": "tabuas de pinho com veios e desgaste leve", "cor_base_hex": "#8a6b4a", "roughness": 0.8, "metalness": 0.0, "emissive_hex": "#000000", "emissive_strength": 0.0, "padrao_procedural": "wood", "weathering": 0.35, "grainScale": 1.0},
+    {"id": "tecido_colchao", "nome": "Tecido de colchao off-white", "descricao_textura": "algodao off-white levemente amarelado, costuras nas bordas", "cor_base_hex": "#d8d3c3", "roughness": 0.95, "metalness": 0.0, "emissive_hex": "#000000", "emissive_strength": 0.0, "padrao_procedural": "fabric", "weathering": 0.25},
+    {"id": "tecido_coberta", "nome": "Coberta verde desbotada", "descricao_textura": "manta de tecido verde musgo desbotada, borda dobrada", "cor_base_hex": "#46543f", "roughness": 0.95, "metalness": 0.0, "emissive_hex": "#000000", "emissive_strength": 0.0, "padrao_procedural": "fabric", "weathering": 0.4},
+    {"id": "tecido_travesseiro", "nome": "Fronha clara", "descricao_textura": "algodao branco gasto", "cor_base_hex": "#e8e4d8", "roughness": 0.95, "metalness": 0.0, "emissive_hex": "#000000", "emissive_strength": 0.0, "padrao_procedural": "fabric", "weathering": 0.2}
+  ],
+  "decals": [],
+  "pecas": [
+    {"id": "perna_esq_cabiceira", "parent_id": "", "tipo_primitiva": "cylinder", "funcao": "estrutural", "posicao_m": [-0.72, 0.125, -0.95], "rotacao_deg": [0, 0, 0], "dimensoes_m": [0.05, 0.25, 0.05], "pivo_local": [0, 0, 0], "material_id": "madeira_pinheiro", "articulacao": {"tipo": "fixa", "eixo": "y", "min": 0, "max": 0, "label": "fixa"}},
+    {"id": "perna_dir_cabiceira", "parent_id": "", "tipo_primitiva": "cylinder", "funcao": "estrutural", "posicao_m": [0.72, 0.125, -0.95], "rotacao_deg": [0, 0, 0], "dimensoes_m": [0.05, 0.25, 0.05], "pivo_local": [0, 0, 0], "material_id": "madeira_pinheiro", "articulacao": {"tipo": "fixa", "eixo": "y", "min": 0, "max": 0, "label": "fixa"}},
+    {"id": "perna_esq_pes", "parent_id": "", "tipo_primitiva": "cylinder", "funcao": "estrutural", "posicao_m": [-0.72, 0.125, 0.95], "rotacao_deg": [0, 0, 0], "dimensoes_m": [0.05, 0.25, 0.05], "pivo_local": [0, 0, 0], "material_id": "madeira_pinheiro", "articulacao": {"tipo": "fixa", "eixo": "y", "min": 0, "max": 0, "label": "fixa"}},
+    {"id": "perna_dir_pes", "parent_id": "", "tipo_primitiva": "cylinder", "funcao": "estrutural", "posicao_m": [0.72, 0.125, 0.95], "rotacao_deg": [0, 0, 0], "dimensoes_m": [0.05, 0.25, 0.05], "pivo_local": [0, 0, 0], "material_id": "madeira_pinheiro", "articulacao": {"tipo": "fixa", "eixo": "y", "min": 0, "max": 0, "label": "fixa"}},
+    {"id": "estrado", "parent_id": "", "tipo_primitiva": "box", "funcao": "estrutural", "posicao_m": [0, 0.30, 0], "rotacao_deg": [0, 0, 0], "dimensoes_m": [1.58, 0.10, 2.03], "pivo_local": [0, 0, 0], "material_id": "madeira_pinheiro", "articulacao": {"tipo": "fixa", "eixo": "y", "min": 0, "max": 0, "label": "fixa sobre as 4 pernas (topo y=0,25)"}},
+    {"id": "cabiceira", "parent_id": "estrado", "tipo_primitiva": "box", "funcao": "estrutural", "posicao_m": [0, 0.72, -1.015], "rotacao_deg": [0, 0, 0], "dimensoes_m": [1.58, 0.95, 0.08], "pivo_local": [0, 0, 0], "material_id": "madeira_pinheiro", "articulacao": {"tipo": "fixa", "eixo": "y", "min": 0, "max": 0, "label": "fixa"}, "encaixe": {"alvo_id": "estrado", "face": "tras", "offset_m": [0, 0.42, -0.055], "modo": "encostar"}},
+    {"id": "poste_cabiceira_esq", "parent_id": "cabiceira", "tipo_primitiva": "cylinder", "funcao": "ornamento", "posicao_m": [-0.76, 0.625, -1.015], "rotacao_deg": [0, 0, 0], "dimensoes_m": [0.07, 1.25, 0.07], "pivo_local": [0, 0, 0], "material_id": "madeira_pinheiro", "articulacao": {"tipo": "fixa", "eixo": "y", "min": 0, "max": 0, "label": "fixa"}, "encaixe": {"alvo_id": "cabiceira", "face": "interno_esq", "offset_m": [0, 0, 0], "modo": "embutir"}},
+    {"id": "poste_cabiceira_dir", "parent_id": "cabiceira", "tipo_primitiva": "cylinder", "funcao": "ornamento", "posicao_m": [0.76, 0.625, -1.015], "rotacao_deg": [0, 0, 0], "dimensoes_m": [0.07, 1.25, 0.07], "pivo_local": [0, 0, 0], "material_id": "madeira_pinheiro", "articulacao": {"tipo": "fixa", "eixo": "y", "min": 0, "max": 0, "label": "fixa"}, "encaixe": {"alvo_id": "cabiceira", "face": "interno_dir", "offset_m": [0, 0, 0], "modo": "embutir"}},
+    {"id": "colchao", "parent_id": "estrado", "tipo_primitiva": "box", "funcao": "interior", "posicao_m": [0, 0.46, 0], "rotacao_deg": [0, 0, 0], "dimensoes_m": [1.54, 0.22, 1.98], "pivo_local": [0, 0, 0], "material_id": "tecido_colchao", "articulacao": {"tipo": "fixa", "eixo": "y", "min": 0, "max": 0, "label": "fixa"}, "encaixe": {"alvo_id": "estrado", "face": "topo", "offset_m": [0, 0, 0], "modo": "encostar"}},
+    {"id": "travesseiro_esq", "parent_id": "colchao", "tipo_primitiva": "box", "funcao": "interior", "posicao_m": [-0.40, 0.65, -0.72], "rotacao_deg": [0, 0, 0], "dimensoes_m": [0.66, 0.15, 0.42], "pivo_local": [0, 0, 0], "material_id": "tecido_travesseiro", "articulacao": {"tipo": "fixa", "eixo": "y", "min": 0, "max": 0, "label": "fixa"}, "encaixe": {"alvo_id": "colchao", "face": "topo", "offset_m": [-0.40, 0, -0.72], "modo": "encostar", "orientar_frente": true}},
+    {"id": "travesseiro_dir", "parent_id": "colchao", "tipo_primitiva": "box", "funcao": "interior", "posicao_m": [0.40, 0.65, -0.72], "rotacao_deg": [0, 0, 0], "dimensoes_m": [0.66, 0.15, 0.42], "pivo_local": [0, 0, 0], "material_id": "tecido_travesseiro", "articulacao": {"tipo": "fixa", "eixo": "y", "min": 0, "max": 0, "label": "fixa"}, "encaixe": {"alvo_id": "colchao", "face": "topo", "offset_m": [0.40, 0, -0.72], "modo": "encostar", "orientar_frente": true}},
+    {"id": "coberta", "parent_id": "colchao", "tipo_primitiva": "box", "funcao": "interior", "posicao_m": [0, 0.60, 0.42], "rotacao_deg": [0, 0, 0], "dimensoes_m": [1.60, 0.05, 1.15], "pivo_local": [0, 0, 0], "material_id": "tecido_coberta", "articulacao": {"tipo": "fixa", "eixo": "y", "min": 0, "max": 0, "label": "fixa"}, "encaixe": {"alvo_id": "colchao", "face": "topo", "offset_m": [0, 0, 0.42], "modo": "encostar"}}
+  ],
+  "fluxo_e_level_design": {
+    "entradas_saidas": ["acesso livre pelos lados esquerdo e direito da cama", "cabiceira encostada em parede (-Z)"],
+    "alinhamento_vertical": "piso (y=0) sob o centro do modelo; pernas apoiam no piso",
+    "colisao_sugerida": "box"
+  },
+  "instrucoes_agentes": {
+    "blender_python": "builder generico tools/goblin_scene_3d/build_glb.py le este JSON direto; nao reconstruir a mao",
+    "godot_4": "importar o GLB gerado; colisao box derivada de dimensoes_totais_m; nos do GLB nomeados por peca (id)",
+    "ia_pura_prompt": "cama de casal brasileira 1,58x2,03 m: 4 pernas cilindricas de pinho, estrado de tabuas, colchao off-white, cabiceira alta com 2 postes laterais, 2 travesseiros, coberta verde desbotada dobrada aos pes; suburbio simples, materiais gastos"
+  }
+}

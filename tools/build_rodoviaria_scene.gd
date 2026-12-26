@@ -128,8 +128,14 @@ func _apply_noir_vegetation(root: Node) -> void:
 				# Vidro/farois ficam com o material original: o noir (opaco, rough ~1)
 				# mataria o especular/reflexo — causa raiz do "vidro sem efeito".
 				var rname: String = original.resource_name.to_lower() if original != null else ""
-				if rname.contains("glass") or rname.contains("headlight") or rname.contains("taillight"):
+				# UPD-182: vidro/decal/emissivo do onibus GOBLIN-SCENE-3D ficam com o material
+				# original (o noir e opaco: mataria a transparencia do vidro e dos decals)
+				if rname.contains("glass") or rname.contains("vidro") or rname.contains("headlight") or rname.contains("farol") or rname.contains("taillight") or rname.contains("lanterna") or rname.contains("letreiro") or rname.begins_with("decal_"):
 					continue
+				if original is StandardMaterial3D:
+					var _std := original as StandardMaterial3D
+					if _std.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED or _std.albedo_color.a < 0.99:
+						continue
 				var mat := ShaderMaterial.new()
 				mat.shader = toon
 				mat.next_pass = outline_mat
@@ -282,7 +288,32 @@ func _initialize() -> void:
 				(mi_node as MeshInstance3D).material_override = puddle_mat
 
 	# veiculos liberados (reodesuxz): onibus na plataforma, sedan/pickup estacionados, moto/scooter
-	_inst(root, VEH + "city_bus.glb", "VehicleBus", Vector3(-13.0, 0.03, -4.6), PI * 0.5)
+	# UPD-180: onibus GOBLIN-SCENE-3D (schema onibus_rodoviario_t1_v1 + texturas/decals do Mestre) substitui o city_bus
+	var bus := _inst(root, "res://assets/models/goblin_scene_3d/onibus_rodoviario_t1.glb", "VehicleBus", Vector3(-13.0, 0.03, -4.6), PI * 0.5) as Node3D
+	# UPD-181: farois do onibus com luz real (spots locais; frente local = +Z do holder)
+	if bus != null:
+		for sx in [-0.88, 0.88]:
+			var spot := SpotLight3D.new()
+			spot.name = "HeadlightSpot"
+			spot.position = Vector3(sx, 1.38, 5.45)
+			spot.transform.basis = Basis.looking_at(Vector3(sx * 0.06, -0.20, 1.0).normalized(), Vector3.UP)
+			spot.light_color = Color(1.0, 0.93, 0.78)
+			spot.light_energy = 3.0
+			spot.spot_range = 18.0
+			spot.spot_angle = 32.0
+			spot.shadow_enabled = false
+			bus.add_child(spot)
+			_track(spot)
+		# UPD-182: luz interna do onibus (salao aceso ve-se atraves do vidro translucido)
+		var cabin := OmniLight3D.new()
+		cabin.name = "CabinLight"
+		cabin.position = Vector3(0, 2.45, -0.3)
+		cabin.light_color = Color(1.0, 0.88, 0.68)
+		cabin.light_energy = 2.2
+		cabin.omni_range = 7.0
+		cabin.shadow_enabled = false
+		bus.add_child(cabin)
+		_track(cabin)
 	_inst(root, VEH + "car_sedan.glb", "VehicleSedan", Vector3(9.5, 0.03, -4.9), PI * 0.5 + 0.06)
 	_inst(root, VEH + "pickup_truck.glb", "VehiclePickup", Vector3(17.5, 0.03, -5.4), PI * 0.5 - 0.05)
 	_inst(root, VEH + "motorbike.glb", "VehicleMotorbike", Vector3(-17.5, 0.02, -8.4), 1.1)
@@ -374,9 +405,10 @@ func _initialize() -> void:
 		var px := -18.0 + float(i) * 10.0
 		_box(root, "Planter%d" % i, Vector3(px, 0.22, -7.7), Vector3(1.7, 0.45, 0.55), _mat(Color(0.16, 0.12, 0.08), 1.0))
 	if true:
-		_inst(root, KIT + "palm_tree.glb", "PlanterPalmL", Vector3(-18.0, 0.45, -7.7), 0.4, 0.85)
+		# UPD-183: palmeira organica GOBLIN-SCENE-3D (schemas do Mestre validados/completados) substitui palm_tree.glb
+		_inst(root, "res://assets/models/goblin_scene_3d/uuh_palm_organic_01.glb", "PlanterPalmL", Vector3(-18.0, 0.52, -7.7), 0.4, 0.62)
 		_inst(root, KIT + "flower_shrub.glb", "PlanterShrub", Vector3(-8.0, 0.45, -7.7), 1.2, 0.9)
-		_inst(root, KIT + "palm_tree.glb", "PlanterPalmR", Vector3(2.0, 0.45, -7.7), 2.4, 0.8)
+		_inst(root, "res://assets/models/goblin_scene_3d/uuh_palm_organic_01.glb", "PlanterPalmR", Vector3(2.0, 0.52, -7.7), 2.4, 0.58)
 
 	# ---- hera encostada nas paredes da ruina + tufos em rachaduras/bases ----
 	_inst(root, KIT + "ivy_panel.glb", "IvyFacade", Vector3(18.6, 0.01, -10.72))
