@@ -2,10 +2,10 @@
   "modelo_id": "gf_industria_abandonada_cenario_lote8778",
   "titulo": "industria_abandonada CENARIO v3 por planta — lote 8778 (Vila Pena, industrial_abandonado)",
   "categoria": "arquitetura",
-  "$nota_fw": "Gerado por tools/gen_construcao_v3.py + tools/gen_planta.py (deterministico, seed do lote; UPD-238). Planta: 3 volumes, 8 comodos, area 205.4 m2 (alvo 288.0). Paredes derivadas da planta; portas/janelas/macanetas/telhas modeladas no builder. Modo prancha=especial_revisar: casca provisoria; interior heroi e GF3b sobre esta planta.",
+  "$nota_fw": "Gerado por tools/gen_construcao_v3.py + tools/gen_planta.py (deterministico, seed do lote; UPD-238). Planta: 3 volumes, 7 comodos, area 205.4 m2 (alvo 288.0). Paredes derivadas da planta; portas/janelas/macanetas/telhas modeladas no builder. Modo prancha=especial_revisar: casca provisoria; interior heroi e GF3b sobre esta planta.",
   "dimensoes_totais_m": {
     "largura_x": 8.93,
-    "altura_y": 8.45,
+    "altura_y": 9.08,
     "profundidade_z": 37.07
   },
   "materiais": [
@@ -745,7 +745,7 @@
       "articulacao": {
         "tipo": "fixa"
       },
-      "padrao": "industrial"
+      "padrao": "craftsman"
     },
     {
       "id": "verga_027",
@@ -1114,13 +1114,13 @@
       "id": "par_042",
       "tipo_primitiva": "box",
       "posicao_m": [
-        1.819,
-        1.28,
+        1.05,
+        2.93,
         -7.416
       ],
       "dimensoes_m": [
-        1.688,
-        2.2,
+        0.15,
+        5.5,
         0.18
       ],
       "rotacao_deg": [
@@ -1139,11 +1139,35 @@
       "tipo_primitiva": "box",
       "posicao_m": [
         1.819,
+        1.28,
+        -7.416
+      ],
+      "dimensoes_m": [
+        1.388,
+        2.2,
+        0.18
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_parede",
+      "funcao": "estrutural",
+      "articulacao": {
+        "tipo": "fixa"
+      }
+    },
+    {
+      "id": "par_044",
+      "tipo_primitiva": "box",
+      "posicao_m": [
+        1.819,
         4.73,
         -7.416
       ],
       "dimensoes_m": [
-        1.688,
+        1.388,
         1.9,
         0.18
       ],
@@ -1159,7 +1183,31 @@
       }
     },
     {
-      "id": "friso_044",
+      "id": "par_045",
+      "tipo_primitiva": "box",
+      "posicao_m": [
+        2.588,
+        2.93,
+        -7.416
+      ],
+      "dimensoes_m": [
+        0.15,
+        5.5,
+        0.18
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_parede",
+      "funcao": "estrutural",
+      "articulacao": {
+        "tipo": "fixa"
+      }
+    },
+    {
+      "id": "friso_046",
       "tipo_primitiva": "box",
       "posicao_m": [
         1.819,
@@ -1183,7 +1231,7 @@
       }
     },
     {
-      "id": "base_faixa_045",
+      "id": "base_faixa_047",
       "tipo_primitiva": "box",
       "posicao_m": [
         1.819,
@@ -1207,7 +1255,7 @@
       }
     },
     {
-      "id": "dentil_046",
+      "id": "dentil_048",
       "tipo_primitiva": "box",
       "posicao_m": [
         1.325,
@@ -1231,7 +1279,7 @@
       }
     },
     {
-      "id": "dentil_047",
+      "id": "dentil_049",
       "tipo_primitiva": "box",
       "posicao_m": [
         1.825,
@@ -1255,7 +1303,7 @@
       }
     },
     {
-      "id": "dentil_048",
+      "id": "dentil_050",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.325,
@@ -1279,7 +1327,7 @@
       }
     },
     {
-      "id": "painel_049",
+      "id": "painel_051",
       "tipo_primitiva": "box",
       "posicao_m": [
         1.819,
@@ -1287,7 +1335,7 @@
         -7.296
       ],
       "dimensoes_m": [
-        1.8,
+        1.388,
         1.4,
         0.04
       ],
@@ -1303,7 +1351,7 @@
       }
     },
     {
-      "id": "vidro_050",
+      "id": "vidro_052",
       "tipo_primitiva": "box",
       "posicao_m": [
         1.819,
@@ -1311,7 +1359,7 @@
         -7.416
       ],
       "dimensoes_m": [
-        1.8,
+        1.388,
         1.4,
         0.04
       ],
@@ -1327,7 +1375,7 @@
       }
     },
     {
-      "id": "moldura_051",
+      "id": "moldura_053",
       "tipo_primitiva": "janela_modelada",
       "posicao_m": [
         1.819,
@@ -1335,7 +1383,7 @@
         -7.446
       ],
       "dimensoes_m": [
-        1.86,
+        1.448,
         1.46,
         0.13
       ],
@@ -1352,7 +1400,7 @@
       "padrao": "industrial"
     },
     {
-      "id": "verga_052",
+      "id": "verga_054",
       "tipo_primitiva": "box",
       "posicao_m": [
         1.819,
@@ -1360,7 +1408,7 @@
         -7.486
       ],
       "dimensoes_m": [
-        2.16,
+        1.748,
         0.13,
         0.12
       ],
@@ -1376,7 +1424,7 @@
       }
     },
     {
-      "id": "avental_053",
+      "id": "avental_055",
       "tipo_primitiva": "box",
       "posicao_m": [
         1.819,
@@ -1384,7 +1432,7 @@
         -7.476
       ],
       "dimensoes_m": [
-        2.02,
+        1.608,
         0.09,
         0.1
       ],
@@ -1400,10 +1448,10 @@
       }
     },
     {
-      "id": "caixilho_lat_054",
+      "id": "caixilho_lat_056",
       "tipo_primitiva": "box",
       "posicao_m": [
-        0.819,
+        1.025,
         3.08,
         -7.496
       ],
@@ -1424,10 +1472,10 @@
       }
     },
     {
-      "id": "caixilho_lat_055",
+      "id": "caixilho_lat_057",
       "tipo_primitiva": "box",
       "posicao_m": [
-        2.819,
+        2.613,
         3.08,
         -7.496
       ],
@@ -1448,7 +1496,7 @@
       }
     },
     {
-      "id": "par_056",
+      "id": "par_058",
       "tipo_primitiva": "box",
       "posicao_m": [
         -4.187,
@@ -1472,7 +1520,7 @@
       }
     },
     {
-      "id": "par_057",
+      "id": "par_059",
       "tipo_primitiva": "box",
       "posicao_m": [
         -4.187,
@@ -1496,7 +1544,7 @@
       }
     },
     {
-      "id": "par_058",
+      "id": "par_060",
       "tipo_primitiva": "box",
       "posicao_m": [
         -4.187,
@@ -1520,7 +1568,7 @@
       }
     },
     {
-      "id": "par_059",
+      "id": "par_061",
       "tipo_primitiva": "box",
       "posicao_m": [
         -4.187,
@@ -1544,7 +1592,7 @@
       }
     },
     {
-      "id": "par_060",
+      "id": "par_062",
       "tipo_primitiva": "box",
       "posicao_m": [
         -4.187,
@@ -1568,7 +1616,7 @@
       }
     },
     {
-      "id": "par_061",
+      "id": "par_063",
       "tipo_primitiva": "box",
       "posicao_m": [
         -4.187,
@@ -1592,7 +1640,7 @@
       }
     },
     {
-      "id": "par_062",
+      "id": "par_064",
       "tipo_primitiva": "box",
       "posicao_m": [
         -4.187,
@@ -1616,7 +1664,7 @@
       }
     },
     {
-      "id": "cler_painel_063",
+      "id": "cler_painel_065",
       "tipo_primitiva": "box",
       "posicao_m": [
         -4.287,
@@ -1640,7 +1688,7 @@
       }
     },
     {
-      "id": "cler_vidro_064",
+      "id": "cler_vidro_066",
       "tipo_primitiva": "box",
       "posicao_m": [
         -4.347,
@@ -1664,7 +1712,7 @@
       }
     },
     {
-      "id": "cler_mold_065",
+      "id": "cler_mold_067",
       "tipo_primitiva": "janela_modelada",
       "posicao_m": [
         -4.377,
@@ -1689,7 +1737,7 @@
       "padrao": "industrial"
     },
     {
-      "id": "cler_painel_066",
+      "id": "cler_painel_068",
       "tipo_primitiva": "box",
       "posicao_m": [
         -4.287,
@@ -1713,7 +1761,7 @@
       }
     },
     {
-      "id": "cler_vidro_067",
+      "id": "cler_vidro_069",
       "tipo_primitiva": "box",
       "posicao_m": [
         -4.347,
@@ -1737,7 +1785,7 @@
       }
     },
     {
-      "id": "cler_mold_068",
+      "id": "cler_mold_070",
       "tipo_primitiva": "janela_modelada",
       "posicao_m": [
         -4.377,
@@ -1762,7 +1810,7 @@
       "padrao": "industrial"
     },
     {
-      "id": "cler_painel_069",
+      "id": "cler_painel_071",
       "tipo_primitiva": "box",
       "posicao_m": [
         -4.287,
@@ -1786,7 +1834,7 @@
       }
     },
     {
-      "id": "cler_vidro_070",
+      "id": "cler_vidro_072",
       "tipo_primitiva": "box",
       "posicao_m": [
         -4.347,
@@ -1810,7 +1858,7 @@
       }
     },
     {
-      "id": "cler_mold_071",
+      "id": "cler_mold_073",
       "tipo_primitiva": "janela_modelada",
       "posicao_m": [
         -4.377,
@@ -1835,7 +1883,7 @@
       "padrao": "industrial"
     },
     {
-      "id": "cler_painel_072",
+      "id": "cler_painel_074",
       "tipo_primitiva": "box",
       "posicao_m": [
         -4.287,
@@ -1859,7 +1907,7 @@
       }
     },
     {
-      "id": "cler_vidro_073",
+      "id": "cler_vidro_075",
       "tipo_primitiva": "box",
       "posicao_m": [
         -4.347,
@@ -1883,7 +1931,7 @@
       }
     },
     {
-      "id": "cler_mold_074",
+      "id": "cler_mold_076",
       "tipo_primitiva": "janela_modelada",
       "posicao_m": [
         -4.377,
@@ -1908,7 +1956,7 @@
       "padrao": "industrial"
     },
     {
-      "id": "friso_075",
+      "id": "friso_077",
       "tipo_primitiva": "box",
       "posicao_m": [
         -4.287,
@@ -1932,7 +1980,7 @@
       }
     },
     {
-      "id": "base_faixa_076",
+      "id": "base_faixa_078",
       "tipo_primitiva": "box",
       "posicao_m": [
         -4.302,
@@ -1956,60 +2004,12 @@
       }
     },
     {
-      "id": "dentil_077",
-      "tipo_primitiva": "box",
-      "posicao_m": [
-        -4.317,
-        5.24,
-        -7.066
-      ],
-      "dimensoes_m": [
-        0.09,
-        0.13,
-        0.16
-      ],
-      "rotacao_deg": [
-        0,
-        0,
-        0
-      ],
-      "material_id": "mat_pedra",
-      "funcao": "ornamento",
-      "articulacao": {
-        "tipo": "fixa"
-      }
-    },
-    {
-      "id": "dentil_078",
-      "tipo_primitiva": "box",
-      "posicao_m": [
-        -4.317,
-        5.24,
-        -6.566
-      ],
-      "dimensoes_m": [
-        0.09,
-        0.13,
-        0.16
-      ],
-      "rotacao_deg": [
-        0,
-        0,
-        0
-      ],
-      "material_id": "mat_pedra",
-      "funcao": "ornamento",
-      "articulacao": {
-        "tipo": "fixa"
-      }
-    },
-    {
       "id": "dentil_079",
       "tipo_primitiva": "box",
       "posicao_m": [
         -4.317,
         5.24,
-        -6.066
+        -7.066
       ],
       "dimensoes_m": [
         0.09,
@@ -2033,7 +2033,7 @@
       "posicao_m": [
         -4.317,
         5.24,
-        -5.566
+        -6.566
       ],
       "dimensoes_m": [
         0.09,
@@ -2057,7 +2057,7 @@
       "posicao_m": [
         -4.317,
         5.24,
-        -5.066
+        -6.066
       ],
       "dimensoes_m": [
         0.09,
@@ -2081,7 +2081,7 @@
       "posicao_m": [
         -4.317,
         5.24,
-        -4.566
+        -5.566
       ],
       "dimensoes_m": [
         0.09,
@@ -2105,7 +2105,7 @@
       "posicao_m": [
         -4.317,
         5.24,
-        -4.066
+        -5.066
       ],
       "dimensoes_m": [
         0.09,
@@ -2129,7 +2129,7 @@
       "posicao_m": [
         -4.317,
         5.24,
-        -3.566
+        -4.566
       ],
       "dimensoes_m": [
         0.09,
@@ -2153,7 +2153,7 @@
       "posicao_m": [
         -4.317,
         5.24,
-        -3.066
+        -4.066
       ],
       "dimensoes_m": [
         0.09,
@@ -2177,7 +2177,7 @@
       "posicao_m": [
         -4.317,
         5.24,
-        -2.566
+        -3.566
       ],
       "dimensoes_m": [
         0.09,
@@ -2201,7 +2201,7 @@
       "posicao_m": [
         -4.317,
         5.24,
-        -2.066
+        -3.066
       ],
       "dimensoes_m": [
         0.09,
@@ -2225,7 +2225,7 @@
       "posicao_m": [
         -4.317,
         5.24,
-        -1.566
+        -2.566
       ],
       "dimensoes_m": [
         0.09,
@@ -2249,7 +2249,7 @@
       "posicao_m": [
         -4.317,
         5.24,
-        -1.066
+        -2.066
       ],
       "dimensoes_m": [
         0.09,
@@ -2273,7 +2273,7 @@
       "posicao_m": [
         -4.317,
         5.24,
-        -0.566
+        -1.566
       ],
       "dimensoes_m": [
         0.09,
@@ -2297,7 +2297,7 @@
       "posicao_m": [
         -4.317,
         5.24,
-        -0.066
+        -1.066
       ],
       "dimensoes_m": [
         0.09,
@@ -2321,7 +2321,7 @@
       "posicao_m": [
         -4.317,
         5.24,
-        0.434
+        -0.566
       ],
       "dimensoes_m": [
         0.09,
@@ -2345,7 +2345,7 @@
       "posicao_m": [
         -4.317,
         5.24,
-        0.934
+        -0.066
       ],
       "dimensoes_m": [
         0.09,
@@ -2369,7 +2369,7 @@
       "posicao_m": [
         -4.317,
         5.24,
-        1.434
+        0.434
       ],
       "dimensoes_m": [
         0.09,
@@ -2393,7 +2393,7 @@
       "posicao_m": [
         -4.317,
         5.24,
-        1.934
+        0.934
       ],
       "dimensoes_m": [
         0.09,
@@ -2417,7 +2417,7 @@
       "posicao_m": [
         -4.317,
         5.24,
-        2.434
+        1.434
       ],
       "dimensoes_m": [
         0.09,
@@ -2441,7 +2441,7 @@
       "posicao_m": [
         -4.317,
         5.24,
-        2.934
+        1.934
       ],
       "dimensoes_m": [
         0.09,
@@ -2465,7 +2465,7 @@
       "posicao_m": [
         -4.317,
         5.24,
-        3.434
+        2.434
       ],
       "dimensoes_m": [
         0.09,
@@ -2489,7 +2489,7 @@
       "posicao_m": [
         -4.317,
         5.24,
-        3.934
+        2.934
       ],
       "dimensoes_m": [
         0.09,
@@ -2513,7 +2513,7 @@
       "posicao_m": [
         -4.317,
         5.24,
-        4.434
+        3.434
       ],
       "dimensoes_m": [
         0.09,
@@ -2537,7 +2537,7 @@
       "posicao_m": [
         -4.317,
         5.24,
-        4.934
+        3.934
       ],
       "dimensoes_m": [
         0.09,
@@ -2561,7 +2561,7 @@
       "posicao_m": [
         -4.317,
         5.24,
-        5.434
+        4.434
       ],
       "dimensoes_m": [
         0.09,
@@ -2585,7 +2585,7 @@
       "posicao_m": [
         -4.317,
         5.24,
-        5.934
+        4.934
       ],
       "dimensoes_m": [
         0.09,
@@ -2609,7 +2609,7 @@
       "posicao_m": [
         -4.317,
         5.24,
-        6.434
+        5.434
       ],
       "dimensoes_m": [
         0.09,
@@ -2633,7 +2633,7 @@
       "posicao_m": [
         -4.317,
         5.24,
-        6.934
+        5.934
       ],
       "dimensoes_m": [
         0.09,
@@ -2657,7 +2657,7 @@
       "posicao_m": [
         -4.317,
         5.24,
-        7.434
+        6.434
       ],
       "dimensoes_m": [
         0.09,
@@ -2681,7 +2681,7 @@
       "posicao_m": [
         -4.317,
         5.24,
-        7.934
+        6.934
       ],
       "dimensoes_m": [
         0.09,
@@ -2705,7 +2705,7 @@
       "posicao_m": [
         -4.317,
         5.24,
-        8.434
+        7.434
       ],
       "dimensoes_m": [
         0.09,
@@ -2729,7 +2729,7 @@
       "posicao_m": [
         -4.317,
         5.24,
-        8.934
+        7.934
       ],
       "dimensoes_m": [
         0.09,
@@ -2753,7 +2753,7 @@
       "posicao_m": [
         -4.317,
         5.24,
-        9.434
+        8.434
       ],
       "dimensoes_m": [
         0.09,
@@ -2777,7 +2777,7 @@
       "posicao_m": [
         -4.317,
         5.24,
-        9.934
+        8.934
       ],
       "dimensoes_m": [
         0.09,
@@ -2801,7 +2801,7 @@
       "posicao_m": [
         -4.317,
         5.24,
-        10.434
+        9.434
       ],
       "dimensoes_m": [
         0.09,
@@ -2825,7 +2825,7 @@
       "posicao_m": [
         -4.317,
         5.24,
-        10.934
+        9.934
       ],
       "dimensoes_m": [
         0.09,
@@ -2849,7 +2849,7 @@
       "posicao_m": [
         -4.317,
         5.24,
-        11.434
+        10.434
       ],
       "dimensoes_m": [
         0.09,
@@ -2873,7 +2873,7 @@
       "posicao_m": [
         -4.317,
         5.24,
-        11.934
+        10.934
       ],
       "dimensoes_m": [
         0.09,
@@ -2897,7 +2897,7 @@
       "posicao_m": [
         -4.317,
         5.24,
-        12.434
+        11.434
       ],
       "dimensoes_m": [
         0.09,
@@ -2921,7 +2921,7 @@
       "posicao_m": [
         -4.317,
         5.24,
-        12.934
+        11.934
       ],
       "dimensoes_m": [
         0.09,
@@ -2945,7 +2945,7 @@
       "posicao_m": [
         -4.317,
         5.24,
-        13.434
+        12.434
       ],
       "dimensoes_m": [
         0.09,
@@ -2969,7 +2969,7 @@
       "posicao_m": [
         -4.317,
         5.24,
-        13.934
+        12.934
       ],
       "dimensoes_m": [
         0.09,
@@ -2993,7 +2993,7 @@
       "posicao_m": [
         -4.317,
         5.24,
-        14.434
+        13.434
       ],
       "dimensoes_m": [
         0.09,
@@ -3017,7 +3017,7 @@
       "posicao_m": [
         -4.317,
         5.24,
-        14.934
+        13.934
       ],
       "dimensoes_m": [
         0.09,
@@ -3041,6 +3041,54 @@
       "posicao_m": [
         -4.317,
         5.24,
+        14.434
+      ],
+      "dimensoes_m": [
+        0.09,
+        0.13,
+        0.16
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_pedra",
+      "funcao": "ornamento",
+      "articulacao": {
+        "tipo": "fixa"
+      }
+    },
+    {
+      "id": "dentil_123",
+      "tipo_primitiva": "box",
+      "posicao_m": [
+        -4.317,
+        5.24,
+        14.934
+      ],
+      "dimensoes_m": [
+        0.09,
+        0.13,
+        0.16
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_pedra",
+      "funcao": "ornamento",
+      "articulacao": {
+        "tipo": "fixa"
+      }
+    },
+    {
+      "id": "dentil_124",
+      "tipo_primitiva": "box",
+      "posicao_m": [
+        -4.317,
+        5.24,
         15.434
       ],
       "dimensoes_m": [
@@ -3060,7 +3108,7 @@
       }
     },
     {
-      "id": "painel_123",
+      "id": "painel_125",
       "tipo_primitiva": "box",
       "posicao_m": [
         -4.067,
@@ -3084,7 +3132,7 @@
       }
     },
     {
-      "id": "vidro_124",
+      "id": "vidro_126",
       "tipo_primitiva": "box",
       "posicao_m": [
         -4.187,
@@ -3108,7 +3156,7 @@
       }
     },
     {
-      "id": "moldura_125",
+      "id": "moldura_127",
       "tipo_primitiva": "janela_modelada",
       "posicao_m": [
         -4.217,
@@ -3133,7 +3181,7 @@
       "padrao": "industrial"
     },
     {
-      "id": "verga_126",
+      "id": "verga_128",
       "tipo_primitiva": "box",
       "posicao_m": [
         -4.257,
@@ -3157,7 +3205,7 @@
       }
     },
     {
-      "id": "avental_127",
+      "id": "avental_129",
       "tipo_primitiva": "box",
       "posicao_m": [
         -4.247,
@@ -3181,7 +3229,7 @@
       }
     },
     {
-      "id": "caixilho_lat_128",
+      "id": "caixilho_lat_130",
       "tipo_primitiva": "box",
       "posicao_m": [
         -4.267,
@@ -3205,7 +3253,7 @@
       }
     },
     {
-      "id": "caixilho_lat_129",
+      "id": "caixilho_lat_131",
       "tipo_primitiva": "box",
       "posicao_m": [
         -4.267,
@@ -3229,7 +3277,7 @@
       }
     },
     {
-      "id": "painel_130",
+      "id": "painel_132",
       "tipo_primitiva": "box",
       "posicao_m": [
         -4.067,
@@ -3253,7 +3301,7 @@
       }
     },
     {
-      "id": "vidro_131",
+      "id": "vidro_133",
       "tipo_primitiva": "box",
       "posicao_m": [
         -4.187,
@@ -3277,7 +3325,7 @@
       }
     },
     {
-      "id": "moldura_132",
+      "id": "moldura_134",
       "tipo_primitiva": "janela_modelada",
       "posicao_m": [
         -4.217,
@@ -3302,7 +3350,7 @@
       "padrao": "industrial"
     },
     {
-      "id": "verga_133",
+      "id": "verga_135",
       "tipo_primitiva": "box",
       "posicao_m": [
         -4.257,
@@ -3326,7 +3374,7 @@
       }
     },
     {
-      "id": "avental_134",
+      "id": "avental_136",
       "tipo_primitiva": "box",
       "posicao_m": [
         -4.247,
@@ -3350,7 +3398,7 @@
       }
     },
     {
-      "id": "caixilho_lat_135",
+      "id": "caixilho_lat_137",
       "tipo_primitiva": "box",
       "posicao_m": [
         -4.267,
@@ -3374,7 +3422,7 @@
       }
     },
     {
-      "id": "caixilho_lat_136",
+      "id": "caixilho_lat_138",
       "tipo_primitiva": "box",
       "posicao_m": [
         -4.267,
@@ -3398,7 +3446,7 @@
       }
     },
     {
-      "id": "par_137",
+      "id": "par_139",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.663,
@@ -3422,7 +3470,7 @@
       }
     },
     {
-      "id": "par_138",
+      "id": "par_140",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.663,
@@ -3446,7 +3494,7 @@
       }
     },
     {
-      "id": "par_139",
+      "id": "par_141",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.663,
@@ -3470,7 +3518,7 @@
       }
     },
     {
-      "id": "par_140",
+      "id": "par_142",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.663,
@@ -3494,7 +3542,7 @@
       }
     },
     {
-      "id": "par_141",
+      "id": "par_143",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.663,
@@ -3518,7 +3566,7 @@
       }
     },
     {
-      "id": "par_142",
+      "id": "par_144",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.663,
@@ -3542,7 +3590,7 @@
       }
     },
     {
-      "id": "par_143",
+      "id": "par_145",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.663,
@@ -3566,7 +3614,7 @@
       }
     },
     {
-      "id": "cler_painel_144",
+      "id": "cler_painel_146",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.763,
@@ -3590,7 +3638,7 @@
       }
     },
     {
-      "id": "cler_vidro_145",
+      "id": "cler_vidro_147",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.823,
@@ -3614,7 +3662,7 @@
       }
     },
     {
-      "id": "cler_mold_146",
+      "id": "cler_mold_148",
       "tipo_primitiva": "janela_modelada",
       "posicao_m": [
         2.853,
@@ -3639,7 +3687,7 @@
       "padrao": "industrial"
     },
     {
-      "id": "cler_painel_147",
+      "id": "cler_painel_149",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.763,
@@ -3663,7 +3711,7 @@
       }
     },
     {
-      "id": "cler_vidro_148",
+      "id": "cler_vidro_150",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.823,
@@ -3687,7 +3735,7 @@
       }
     },
     {
-      "id": "cler_mold_149",
+      "id": "cler_mold_151",
       "tipo_primitiva": "janela_modelada",
       "posicao_m": [
         2.853,
@@ -3712,7 +3760,7 @@
       "padrao": "industrial"
     },
     {
-      "id": "cler_painel_150",
+      "id": "cler_painel_152",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.763,
@@ -3736,7 +3784,7 @@
       }
     },
     {
-      "id": "cler_vidro_151",
+      "id": "cler_vidro_153",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.823,
@@ -3760,7 +3808,7 @@
       }
     },
     {
-      "id": "cler_mold_152",
+      "id": "cler_mold_154",
       "tipo_primitiva": "janela_modelada",
       "posicao_m": [
         2.853,
@@ -3785,7 +3833,7 @@
       "padrao": "industrial"
     },
     {
-      "id": "cler_painel_153",
+      "id": "cler_painel_155",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.763,
@@ -3809,7 +3857,7 @@
       }
     },
     {
-      "id": "cler_vidro_154",
+      "id": "cler_vidro_156",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.823,
@@ -3833,7 +3881,7 @@
       }
     },
     {
-      "id": "cler_mold_155",
+      "id": "cler_mold_157",
       "tipo_primitiva": "janela_modelada",
       "posicao_m": [
         2.853,
@@ -3858,7 +3906,7 @@
       "padrao": "industrial"
     },
     {
-      "id": "friso_156",
+      "id": "friso_158",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.763,
@@ -3882,7 +3930,7 @@
       }
     },
     {
-      "id": "base_faixa_157",
+      "id": "base_faixa_159",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.778,
@@ -3906,7 +3954,7 @@
       }
     },
     {
-      "id": "dentil_158",
+      "id": "dentil_160",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.793,
@@ -3930,7 +3978,7 @@
       }
     },
     {
-      "id": "dentil_159",
+      "id": "dentil_161",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.793,
@@ -3954,7 +4002,7 @@
       }
     },
     {
-      "id": "dentil_160",
+      "id": "dentil_162",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.793,
@@ -3978,7 +4026,7 @@
       }
     },
     {
-      "id": "dentil_161",
+      "id": "dentil_163",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.793,
@@ -4002,7 +4050,7 @@
       }
     },
     {
-      "id": "dentil_162",
+      "id": "dentil_164",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.793,
@@ -4026,7 +4074,7 @@
       }
     },
     {
-      "id": "dentil_163",
+      "id": "dentil_165",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.793,
@@ -4050,7 +4098,7 @@
       }
     },
     {
-      "id": "dentil_164",
+      "id": "dentil_166",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.793,
@@ -4074,7 +4122,7 @@
       }
     },
     {
-      "id": "dentil_165",
+      "id": "dentil_167",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.793,
@@ -4098,7 +4146,7 @@
       }
     },
     {
-      "id": "dentil_166",
+      "id": "dentil_168",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.793,
@@ -4122,7 +4170,7 @@
       }
     },
     {
-      "id": "dentil_167",
+      "id": "dentil_169",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.793,
@@ -4146,7 +4194,7 @@
       }
     },
     {
-      "id": "dentil_168",
+      "id": "dentil_170",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.793,
@@ -4170,7 +4218,7 @@
       }
     },
     {
-      "id": "dentil_169",
+      "id": "dentil_171",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.793,
@@ -4194,7 +4242,7 @@
       }
     },
     {
-      "id": "dentil_170",
+      "id": "dentil_172",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.793,
@@ -4218,7 +4266,7 @@
       }
     },
     {
-      "id": "dentil_171",
+      "id": "dentil_173",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.793,
@@ -4242,7 +4290,7 @@
       }
     },
     {
-      "id": "dentil_172",
+      "id": "dentil_174",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.793,
@@ -4266,7 +4314,7 @@
       }
     },
     {
-      "id": "dentil_173",
+      "id": "dentil_175",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.793,
@@ -4290,7 +4338,7 @@
       }
     },
     {
-      "id": "dentil_174",
+      "id": "dentil_176",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.793,
@@ -4314,7 +4362,7 @@
       }
     },
     {
-      "id": "dentil_175",
+      "id": "dentil_177",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.793,
@@ -4338,7 +4386,7 @@
       }
     },
     {
-      "id": "dentil_176",
+      "id": "dentil_178",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.793,
@@ -4362,7 +4410,7 @@
       }
     },
     {
-      "id": "dentil_177",
+      "id": "dentil_179",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.793,
@@ -4386,7 +4434,7 @@
       }
     },
     {
-      "id": "dentil_178",
+      "id": "dentil_180",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.793,
@@ -4410,7 +4458,7 @@
       }
     },
     {
-      "id": "dentil_179",
+      "id": "dentil_181",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.793,
@@ -4434,7 +4482,7 @@
       }
     },
     {
-      "id": "dentil_180",
+      "id": "dentil_182",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.793,
@@ -4458,7 +4506,7 @@
       }
     },
     {
-      "id": "dentil_181",
+      "id": "dentil_183",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.793,
@@ -4482,7 +4530,7 @@
       }
     },
     {
-      "id": "dentil_182",
+      "id": "dentil_184",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.793,
@@ -4506,7 +4554,7 @@
       }
     },
     {
-      "id": "dentil_183",
+      "id": "dentil_185",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.793,
@@ -4530,7 +4578,7 @@
       }
     },
     {
-      "id": "dentil_184",
+      "id": "dentil_186",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.793,
@@ -4554,7 +4602,7 @@
       }
     },
     {
-      "id": "dentil_185",
+      "id": "dentil_187",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.793,
@@ -4578,7 +4626,7 @@
       }
     },
     {
-      "id": "dentil_186",
+      "id": "dentil_188",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.793,
@@ -4602,7 +4650,7 @@
       }
     },
     {
-      "id": "dentil_187",
+      "id": "dentil_189",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.793,
@@ -4626,7 +4674,7 @@
       }
     },
     {
-      "id": "dentil_188",
+      "id": "dentil_190",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.793,
@@ -4650,7 +4698,7 @@
       }
     },
     {
-      "id": "dentil_189",
+      "id": "dentil_191",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.793,
@@ -4674,7 +4722,7 @@
       }
     },
     {
-      "id": "dentil_190",
+      "id": "dentil_192",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.793,
@@ -4698,7 +4746,7 @@
       }
     },
     {
-      "id": "dentil_191",
+      "id": "dentil_193",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.793,
@@ -4722,7 +4770,7 @@
       }
     },
     {
-      "id": "dentil_192",
+      "id": "dentil_194",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.793,
@@ -4746,7 +4794,7 @@
       }
     },
     {
-      "id": "dentil_193",
+      "id": "dentil_195",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.793,
@@ -4770,7 +4818,7 @@
       }
     },
     {
-      "id": "dentil_194",
+      "id": "dentil_196",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.793,
@@ -4794,7 +4842,7 @@
       }
     },
     {
-      "id": "dentil_195",
+      "id": "dentil_197",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.793,
@@ -4818,7 +4866,7 @@
       }
     },
     {
-      "id": "dentil_196",
+      "id": "dentil_198",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.793,
@@ -4842,7 +4890,7 @@
       }
     },
     {
-      "id": "dentil_197",
+      "id": "dentil_199",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.793,
@@ -4866,7 +4914,7 @@
       }
     },
     {
-      "id": "dentil_198",
+      "id": "dentil_200",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.793,
@@ -4890,7 +4938,7 @@
       }
     },
     {
-      "id": "dentil_199",
+      "id": "dentil_201",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.793,
@@ -4914,7 +4962,7 @@
       }
     },
     {
-      "id": "dentil_200",
+      "id": "dentil_202",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.793,
@@ -4938,7 +4986,7 @@
       }
     },
     {
-      "id": "dentil_201",
+      "id": "dentil_203",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.793,
@@ -4962,7 +5010,7 @@
       }
     },
     {
-      "id": "dentil_202",
+      "id": "dentil_204",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.793,
@@ -4986,7 +5034,7 @@
       }
     },
     {
-      "id": "dentil_203",
+      "id": "dentil_205",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.793,
@@ -5010,7 +5058,7 @@
       }
     },
     {
-      "id": "painel_204",
+      "id": "painel_206",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.543,
@@ -5034,7 +5082,7 @@
       }
     },
     {
-      "id": "vidro_205",
+      "id": "vidro_207",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.663,
@@ -5058,7 +5106,7 @@
       }
     },
     {
-      "id": "moldura_206",
+      "id": "moldura_208",
       "tipo_primitiva": "janela_modelada",
       "posicao_m": [
         2.693,
@@ -5080,10 +5128,10 @@
       "articulacao": {
         "tipo": "fixa"
       },
-      "padrao": "craftsman"
+      "padrao": "industrial"
     },
     {
-      "id": "verga_207",
+      "id": "verga_209",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.733,
@@ -5107,7 +5155,7 @@
       }
     },
     {
-      "id": "avental_208",
+      "id": "avental_210",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.723,
@@ -5131,7 +5179,7 @@
       }
     },
     {
-      "id": "caixilho_lat_209",
+      "id": "caixilho_lat_211",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.743,
@@ -5155,7 +5203,7 @@
       }
     },
     {
-      "id": "caixilho_lat_210",
+      "id": "caixilho_lat_212",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.743,
@@ -5179,7 +5227,7 @@
       }
     },
     {
-      "id": "painel_211",
+      "id": "painel_213",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.543,
@@ -5203,7 +5251,7 @@
       }
     },
     {
-      "id": "vidro_212",
+      "id": "vidro_214",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.663,
@@ -5227,7 +5275,7 @@
       }
     },
     {
-      "id": "moldura_213",
+      "id": "moldura_215",
       "tipo_primitiva": "janela_modelada",
       "posicao_m": [
         2.693,
@@ -5249,10 +5297,10 @@
       "articulacao": {
         "tipo": "fixa"
       },
-      "padrao": "craftsman"
+      "padrao": "industrial"
     },
     {
-      "id": "verga_214",
+      "id": "verga_216",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.733,
@@ -5276,7 +5324,7 @@
       }
     },
     {
-      "id": "avental_215",
+      "id": "avental_217",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.723,
@@ -5300,7 +5348,7 @@
       }
     },
     {
-      "id": "caixilho_lat_216",
+      "id": "caixilho_lat_218",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.743,
@@ -5324,7 +5372,7 @@
       }
     },
     {
-      "id": "caixilho_lat_217",
+      "id": "caixilho_lat_219",
       "tipo_primitiva": "box",
       "posicao_m": [
         2.743,
@@ -5348,7 +5396,7 @@
       }
     },
     {
-      "id": "plinto_218",
+      "id": "plinto_220",
       "tipo_primitiva": "box",
       "posicao_m": [
         -0.762,
@@ -5372,7 +5420,7 @@
       }
     },
     {
-      "id": "par_219",
+      "id": "par_221",
       "tipo_primitiva": "box",
       "posicao_m": [
         -4.514,
@@ -5396,7 +5444,7 @@
       }
     },
     {
-      "id": "base_faixa_220",
+      "id": "base_faixa_222",
       "tipo_primitiva": "box",
       "posicao_m": [
         -4.514,
@@ -5420,7 +5468,7 @@
       }
     },
     {
-      "id": "dentil_221",
+      "id": "dentil_223",
       "tipo_primitiva": "box",
       "posicao_m": [
         -4.49,
@@ -5444,15 +5492,15 @@
       }
     },
     {
-      "id": "par_222",
+      "id": "par_224",
       "tipo_primitiva": "box",
       "posicao_m": [
-        -3.864,
+        -4.199,
         2.93,
         -15.721
       ],
       "dimensoes_m": [
-        1.953,
+        1.283,
         5.5,
         0.15
       ],
@@ -5468,10 +5516,10 @@
       }
     },
     {
-      "id": "par_223",
+      "id": "par_225",
       "tipo_primitiva": "box",
       "posicao_m": [
-        -2.562,
+        -3.232,
         0.98,
         -15.721
       ],
@@ -5492,10 +5540,10 @@
       }
     },
     {
-      "id": "par_224",
+      "id": "par_226",
       "tipo_primitiva": "box",
       "posicao_m": [
-        -2.562,
+        -3.232,
         4.08,
         -15.721
       ],
@@ -5516,15 +5564,15 @@
       }
     },
     {
-      "id": "par_225",
+      "id": "par_227",
       "tipo_primitiva": "box",
       "posicao_m": [
-        -1.931,
+        -2.266,
         2.93,
         -15.721
       ],
       "dimensoes_m": [
-        0.612,
+        1.282,
         5.5,
         0.15
       ],
@@ -5540,31 +5588,7 @@
       }
     },
     {
-      "id": "pilastra_226",
-      "tipo_primitiva": "box",
-      "posicao_m": [
-        -3.498,
-        2.93,
-        -15.826
-      ],
-      "dimensoes_m": [
-        0.2,
-        5.5,
-        0.09
-      ],
-      "rotacao_deg": [
-        0,
-        0,
-        0
-      ],
-      "material_id": "mat_parede",
-      "funcao": "estrutural",
-      "articulacao": {
-        "tipo": "fixa"
-      }
-    },
-    {
-      "id": "friso_227",
+      "id": "friso_228",
       "tipo_primitiva": "box",
       "posicao_m": [
         -3.232,
@@ -5588,7 +5612,7 @@
       }
     },
     {
-      "id": "base_faixa_228",
+      "id": "base_faixa_229",
       "tipo_primitiva": "box",
       "posicao_m": [
         -3.232,
@@ -5612,7 +5636,7 @@
       }
     },
     {
-      "id": "dentil_229",
+      "id": "dentil_230",
       "tipo_primitiva": "box",
       "posicao_m": [
         -4.49,
@@ -5636,7 +5660,7 @@
       }
     },
     {
-      "id": "dentil_230",
+      "id": "dentil_231",
       "tipo_primitiva": "box",
       "posicao_m": [
         -3.99,
@@ -5660,7 +5684,7 @@
       }
     },
     {
-      "id": "dentil_231",
+      "id": "dentil_232",
       "tipo_primitiva": "box",
       "posicao_m": [
         -3.49,
@@ -5684,7 +5708,7 @@
       }
     },
     {
-      "id": "dentil_232",
+      "id": "dentil_233",
       "tipo_primitiva": "box",
       "posicao_m": [
         -2.99,
@@ -5708,7 +5732,7 @@
       }
     },
     {
-      "id": "dentil_233",
+      "id": "dentil_234",
       "tipo_primitiva": "box",
       "posicao_m": [
         -2.49,
@@ -5732,7 +5756,7 @@
       }
     },
     {
-      "id": "dentil_234",
+      "id": "dentil_235",
       "tipo_primitiva": "box",
       "posicao_m": [
         -1.99,
@@ -5756,10 +5780,10 @@
       }
     },
     {
-      "id": "painel_235",
+      "id": "painel_236",
       "tipo_primitiva": "box",
       "posicao_m": [
-        -2.562,
+        -3.232,
         2.13,
         -15.601
       ],
@@ -5780,10 +5804,10 @@
       }
     },
     {
-      "id": "vidro_236",
+      "id": "vidro_237",
       "tipo_primitiva": "box",
       "posicao_m": [
-        -2.562,
+        -3.232,
         2.13,
         -15.721
       ],
@@ -5804,10 +5828,10 @@
       }
     },
     {
-      "id": "moldura_237",
+      "id": "moldura_238",
       "tipo_primitiva": "janela_modelada",
       "posicao_m": [
-        -2.562,
+        -3.232,
         2.13,
         -15.751
       ],
@@ -5829,10 +5853,10 @@
       "padrao": "industrial"
     },
     {
-      "id": "verga_238",
+      "id": "verga_239",
       "tipo_primitiva": "box",
       "posicao_m": [
-        -2.562,
+        -3.232,
         2.61,
         -15.791
       ],
@@ -5853,10 +5877,10 @@
       }
     },
     {
-      "id": "avental_239",
+      "id": "avental_240",
       "tipo_primitiva": "box",
       "posicao_m": [
-        -2.562,
+        -3.232,
         1.71,
         -15.781
       ],
@@ -5877,34 +5901,10 @@
       }
     },
     {
-      "id": "caixilho_lat_240",
-      "tipo_primitiva": "box",
-      "posicao_m": [
-        -2.987,
-        2.13,
-        -15.801
-      ],
-      "dimensoes_m": [
-        0.14,
-        0.94,
-        0.07
-      ],
-      "rotacao_deg": [
-        0,
-        0,
-        0
-      ],
-      "material_id": "mat_pedra",
-      "funcao": "ornamento",
-      "articulacao": {
-        "tipo": "fixa"
-      }
-    },
-    {
       "id": "caixilho_lat_241",
       "tipo_primitiva": "box",
       "posicao_m": [
-        -2.137,
+        -3.657,
         2.13,
         -15.801
       ],
@@ -5925,25 +5925,25 @@
       }
     },
     {
-      "id": "par_242",
+      "id": "caixilho_lat_242",
       "tipo_primitiva": "box",
       "posicao_m": [
-        -4.84,
-        2.93,
-        -14.896
+        -2.807,
+        2.13,
+        -15.801
       ],
       "dimensoes_m": [
-        0.15,
-        5.5,
-        1.651
+        0.14,
+        0.94,
+        0.07
       ],
       "rotacao_deg": [
         0,
         0,
         0
       ],
-      "material_id": "mat_parede",
-      "funcao": "estrutural",
+      "material_id": "mat_pedra",
+      "funcao": "ornamento",
       "articulacao": {
         "tipo": "fixa"
       }
@@ -5953,13 +5953,13 @@
       "tipo_primitiva": "box",
       "posicao_m": [
         -4.84,
-        1.03,
-        -13.645
+        2.93,
+        -15.287
       ],
       "dimensoes_m": [
         0.15,
-        1.7,
-        0.85
+        5.5,
+        0.869
       ],
       "rotacao_deg": [
         0,
@@ -5977,13 +5977,13 @@
       "tipo_primitiva": "box",
       "posicao_m": [
         -4.84,
-        4.18,
-        -13.645
+        0.98,
+        -14.527
       ],
       "dimensoes_m": [
         0.15,
-        3.0,
-        0.85
+        1.6,
+        0.65
       ],
       "rotacao_deg": [
         0,
@@ -6001,13 +6001,13 @@
       "tipo_primitiva": "box",
       "posicao_m": [
         -4.84,
-        2.93,
-        -11.569
+        4.08,
+        -14.527
       ],
       "dimensoes_m": [
         0.15,
-        5.5,
-        3.303
+        3.2,
+        0.65
       ],
       "rotacao_deg": [
         0,
@@ -6025,13 +6025,13 @@
       "tipo_primitiva": "box",
       "posicao_m": [
         -4.84,
-        1.03,
-        -9.492
+        2.93,
+        -11.778
       ],
       "dimensoes_m": [
         0.15,
-        1.7,
-        0.85
+        5.5,
+        4.848
       ],
       "rotacao_deg": [
         0,
@@ -6049,13 +6049,13 @@
       "tipo_primitiva": "box",
       "posicao_m": [
         -4.84,
-        4.18,
-        -9.492
+        0.63,
+        -8.704
       ],
       "dimensoes_m": [
         0.15,
-        3.0,
-        0.85
+        0.9,
+        1.3
       ],
       "rotacao_deg": [
         0,
@@ -6073,13 +6073,13 @@
       "tipo_primitiva": "box",
       "posicao_m": [
         -4.84,
-        2.93,
-        -8.242
+        4.03,
+        -8.704
       ],
       "dimensoes_m": [
         0.15,
-        5.5,
-        1.651
+        3.3,
+        1.3
       ],
       "rotacao_deg": [
         0,
@@ -6093,17 +6093,17 @@
       }
     },
     {
-      "id": "pilastra_249",
+      "id": "par_249",
       "tipo_primitiva": "box",
       "posicao_m": [
-        -4.945,
+        -4.84,
         2.93,
-        -10.994
+        -7.735
       ],
       "dimensoes_m": [
-        0.09,
+        0.15,
         5.5,
-        0.2
+        0.638
       ],
       "rotacao_deg": [
         0,
@@ -6122,7 +6122,7 @@
       "posicao_m": [
         -4.945,
         2.93,
-        -10.993
+        -13.332
       ],
       "dimensoes_m": [
         0.09,
@@ -6141,7 +6141,31 @@
       }
     },
     {
-      "id": "friso_251",
+      "id": "pilastra_251",
+      "tipo_primitiva": "box",
+      "posicao_m": [
+        -4.945,
+        2.93,
+        -9.993
+      ],
+      "dimensoes_m": [
+        0.09,
+        5.5,
+        0.2
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_parede",
+      "funcao": "estrutural",
+      "articulacao": {
+        "tipo": "fixa"
+      }
+    },
+    {
+      "id": "friso_252",
       "tipo_primitiva": "box",
       "posicao_m": [
         -4.94,
@@ -6165,7 +6189,7 @@
       }
     },
     {
-      "id": "base_faixa_252",
+      "id": "base_faixa_253",
       "tipo_primitiva": "box",
       "posicao_m": [
         -4.94,
@@ -6189,36 +6213,12 @@
       }
     },
     {
-      "id": "dentil_253",
-      "tipo_primitiva": "box",
-      "posicao_m": [
-        -4.955,
-        5.24,
-        -15.371
-      ],
-      "dimensoes_m": [
-        0.09,
-        0.13,
-        0.16
-      ],
-      "rotacao_deg": [
-        0,
-        0,
-        0
-      ],
-      "material_id": "mat_pedra",
-      "funcao": "ornamento",
-      "articulacao": {
-        "tipo": "fixa"
-      }
-    },
-    {
       "id": "dentil_254",
       "tipo_primitiva": "box",
       "posicao_m": [
         -4.955,
         5.24,
-        -14.871
+        -15.371
       ],
       "dimensoes_m": [
         0.09,
@@ -6242,7 +6242,7 @@
       "posicao_m": [
         -4.955,
         5.24,
-        -14.371
+        -14.871
       ],
       "dimensoes_m": [
         0.09,
@@ -6266,7 +6266,7 @@
       "posicao_m": [
         -4.955,
         5.24,
-        -13.871
+        -14.371
       ],
       "dimensoes_m": [
         0.09,
@@ -6290,7 +6290,7 @@
       "posicao_m": [
         -4.955,
         5.24,
-        -13.371
+        -13.871
       ],
       "dimensoes_m": [
         0.09,
@@ -6314,7 +6314,7 @@
       "posicao_m": [
         -4.955,
         5.24,
-        -12.871
+        -13.371
       ],
       "dimensoes_m": [
         0.09,
@@ -6338,7 +6338,7 @@
       "posicao_m": [
         -4.955,
         5.24,
-        -12.371
+        -12.871
       ],
       "dimensoes_m": [
         0.09,
@@ -6362,7 +6362,7 @@
       "posicao_m": [
         -4.955,
         5.24,
-        -11.871
+        -12.371
       ],
       "dimensoes_m": [
         0.09,
@@ -6386,7 +6386,7 @@
       "posicao_m": [
         -4.955,
         5.24,
-        -11.371
+        -11.871
       ],
       "dimensoes_m": [
         0.09,
@@ -6410,7 +6410,7 @@
       "posicao_m": [
         -4.955,
         5.24,
-        -10.871
+        -11.371
       ],
       "dimensoes_m": [
         0.09,
@@ -6434,7 +6434,7 @@
       "posicao_m": [
         -4.955,
         5.24,
-        -10.371
+        -10.871
       ],
       "dimensoes_m": [
         0.09,
@@ -6458,7 +6458,7 @@
       "posicao_m": [
         -4.955,
         5.24,
-        -9.871
+        -10.371
       ],
       "dimensoes_m": [
         0.09,
@@ -6482,7 +6482,7 @@
       "posicao_m": [
         -4.955,
         5.24,
-        -9.371
+        -9.871
       ],
       "dimensoes_m": [
         0.09,
@@ -6506,7 +6506,7 @@
       "posicao_m": [
         -4.955,
         5.24,
-        -8.871
+        -9.371
       ],
       "dimensoes_m": [
         0.09,
@@ -6530,7 +6530,7 @@
       "posicao_m": [
         -4.955,
         5.24,
-        -8.371
+        -8.871
       ],
       "dimensoes_m": [
         0.09,
@@ -6554,6 +6554,30 @@
       "posicao_m": [
         -4.955,
         5.24,
+        -8.371
+      ],
+      "dimensoes_m": [
+        0.09,
+        0.13,
+        0.16
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_pedra",
+      "funcao": "ornamento",
+      "articulacao": {
+        "tipo": "fixa"
+      }
+    },
+    {
+      "id": "dentil_269",
+      "tipo_primitiva": "box",
+      "posicao_m": [
+        -4.955,
+        5.24,
         -7.871
       ],
       "dimensoes_m": [
@@ -6573,17 +6597,17 @@
       }
     },
     {
-      "id": "painel_269",
+      "id": "painel_270",
       "tipo_primitiva": "box",
       "posicao_m": [
         -4.72,
-        2.28,
-        -13.645
+        2.13,
+        -14.527
       ],
       "dimensoes_m": [
         0.04,
-        0.8,
-        0.85
+        0.7,
+        0.65
       ],
       "rotacao_deg": [
         0,
@@ -6597,17 +6621,17 @@
       }
     },
     {
-      "id": "vidro_270",
+      "id": "vidro_271",
       "tipo_primitiva": "box",
       "posicao_m": [
         -4.84,
-        2.28,
-        -13.645
+        2.13,
+        -14.527
       ],
       "dimensoes_m": [
         0.04,
-        0.8,
-        0.85
+        0.7,
+        0.65
       ],
       "rotacao_deg": [
         0,
@@ -6621,16 +6645,16 @@
       }
     },
     {
-      "id": "moldura_271",
+      "id": "moldura_272",
       "tipo_primitiva": "janela_modelada",
       "posicao_m": [
         -4.87,
-        2.28,
-        -13.645
+        2.13,
+        -14.527
       ],
       "dimensoes_m": [
-        0.91,
-        0.86,
+        0.71,
+        0.76,
         0.13
       ],
       "rotacao_deg": [
@@ -6646,17 +6670,17 @@
       "padrao": "craftsman"
     },
     {
-      "id": "verga_272",
+      "id": "verga_273",
       "tipo_primitiva": "box",
       "posicao_m": [
         -4.91,
-        2.81,
-        -13.645
+        2.61,
+        -14.527
       ],
       "dimensoes_m": [
         0.12,
         0.13,
-        1.21
+        1.01
       ],
       "rotacao_deg": [
         0,
@@ -6670,41 +6694,17 @@
       }
     },
     {
-      "id": "avental_273",
+      "id": "avental_274",
       "tipo_primitiva": "box",
       "posicao_m": [
         -4.9,
-        1.81,
-        -13.645
+        1.71,
+        -14.527
       ],
       "dimensoes_m": [
         0.1,
         0.09,
-        1.07
-      ],
-      "rotacao_deg": [
-        0,
-        0,
-        0
-      ],
-      "material_id": "mat_pedra",
-      "funcao": "ornamento",
-      "articulacao": {
-        "tipo": "fixa"
-      }
-    },
-    {
-      "id": "caixilho_lat_274",
-      "tipo_primitiva": "box",
-      "posicao_m": [
-        -4.92,
-        2.28,
-        -14.17
-      ],
-      "dimensoes_m": [
-        0.07,
-        1.04,
-        0.14
+        0.87
       ],
       "rotacao_deg": [
         0,
@@ -6722,12 +6722,12 @@
       "tipo_primitiva": "box",
       "posicao_m": [
         -4.92,
-        2.28,
-        -13.12
+        2.13,
+        -14.952
       ],
       "dimensoes_m": [
         0.07,
-        1.04,
+        0.94,
         0.14
       ],
       "rotacao_deg": [
@@ -6742,17 +6742,41 @@
       }
     },
     {
-      "id": "painel_276",
+      "id": "caixilho_lat_276",
+      "tipo_primitiva": "box",
+      "posicao_m": [
+        -4.92,
+        2.13,
+        -14.102
+      ],
+      "dimensoes_m": [
+        0.07,
+        0.94,
+        0.14
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_pedra",
+      "funcao": "ornamento",
+      "articulacao": {
+        "tipo": "fixa"
+      }
+    },
+    {
+      "id": "painel_277",
       "tipo_primitiva": "box",
       "posicao_m": [
         -4.72,
-        2.28,
-        -9.492
+        1.73,
+        -8.704
       ],
       "dimensoes_m": [
         0.04,
-        0.8,
-        0.85
+        1.3,
+        1.3
       ],
       "rotacao_deg": [
         0,
@@ -6766,17 +6790,17 @@
       }
     },
     {
-      "id": "vidro_277",
+      "id": "vidro_278",
       "tipo_primitiva": "box",
       "posicao_m": [
         -4.84,
-        2.28,
-        -9.492
+        1.73,
+        -8.704
       ],
       "dimensoes_m": [
         0.04,
-        0.8,
-        0.85
+        1.3,
+        1.3
       ],
       "rotacao_deg": [
         0,
@@ -6790,16 +6814,16 @@
       }
     },
     {
-      "id": "moldura_278",
+      "id": "moldura_279",
       "tipo_primitiva": "janela_modelada",
       "posicao_m": [
         -4.87,
-        2.28,
-        -9.492
+        1.73,
+        -8.704
       ],
       "dimensoes_m": [
-        0.91,
-        0.86,
+        1.36,
+        1.36,
         0.13
       ],
       "rotacao_deg": [
@@ -6812,20 +6836,20 @@
       "articulacao": {
         "tipo": "fixa"
       },
-      "padrao": "craftsman"
+      "padrao": "tradicional"
     },
     {
-      "id": "verga_279",
+      "id": "verga_280",
       "tipo_primitiva": "box",
       "posicao_m": [
         -4.91,
-        2.81,
-        -9.492
+        2.51,
+        -8.704
       ],
       "dimensoes_m": [
         0.12,
         0.13,
-        1.21
+        1.66
       ],
       "rotacao_deg": [
         0,
@@ -6839,41 +6863,17 @@
       }
     },
     {
-      "id": "avental_280",
+      "id": "avental_281",
       "tipo_primitiva": "box",
       "posicao_m": [
         -4.9,
-        1.81,
-        -9.492
+        1.01,
+        -8.704
       ],
       "dimensoes_m": [
         0.1,
         0.09,
-        1.07
-      ],
-      "rotacao_deg": [
-        0,
-        0,
-        0
-      ],
-      "material_id": "mat_pedra",
-      "funcao": "ornamento",
-      "articulacao": {
-        "tipo": "fixa"
-      }
-    },
-    {
-      "id": "caixilho_lat_281",
-      "tipo_primitiva": "box",
-      "posicao_m": [
-        -4.92,
-        2.28,
-        -10.017
-      ],
-      "dimensoes_m": [
-        0.07,
-        1.04,
-        0.14
+        1.52
       ],
       "rotacao_deg": [
         0,
@@ -6891,12 +6891,12 @@
       "tipo_primitiva": "box",
       "posicao_m": [
         -4.92,
-        2.28,
-        -8.967
+        1.73,
+        -9.454
       ],
       "dimensoes_m": [
         0.07,
-        1.04,
+        1.54,
         0.14
       ],
       "rotacao_deg": [
@@ -6911,7 +6911,31 @@
       }
     },
     {
-      "id": "par_283",
+      "id": "caixilho_lat_283",
+      "tipo_primitiva": "box",
+      "posicao_m": [
+        -4.92,
+        1.73,
+        -7.954
+      ],
+      "dimensoes_m": [
+        0.07,
+        1.54,
+        0.14
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_pedra",
+      "funcao": "ornamento",
+      "articulacao": {
+        "tipo": "fixa"
+      }
+    },
+    {
+      "id": "par_284",
       "tipo_primitiva": "box",
       "posicao_m": [
         -1.625,
@@ -6935,7 +6959,7 @@
       }
     },
     {
-      "id": "base_faixa_284",
+      "id": "base_faixa_285",
       "tipo_primitiva": "box",
       "posicao_m": [
         -1.525,
@@ -6959,7 +6983,7 @@
       }
     },
     {
-      "id": "dentil_285",
+      "id": "dentil_286",
       "tipo_primitiva": "box",
       "posicao_m": [
         -1.51,
@@ -6983,7 +7007,7 @@
       }
     },
     {
-      "id": "plinto_286",
+      "id": "plinto_287",
       "tipo_primitiva": "box",
       "posicao_m": [
         -3.232,
@@ -7007,40 +7031,16 @@
       }
     },
     {
-      "id": "par_287",
+      "id": "par_288",
       "tipo_primitiva": "box",
       "posicao_m": [
-        -1.238,
+        -1.2,
         2.93,
         -15.129
       ],
       "dimensoes_m": [
-        0.775,
+        0.85,
         5.5,
-        0.15
-      ],
-      "rotacao_deg": [
-        0,
-        0,
-        0
-      ],
-      "material_id": "mat_parede",
-      "funcao": "estrutural",
-      "articulacao": {
-        "tipo": "fixa"
-      }
-    },
-    {
-      "id": "par_288",
-      "tipo_primitiva": "box",
-      "posicao_m": [
-        -0.325,
-        3.99,
-        -15.129
-      ],
-      "dimensoes_m": [
-        1.05,
-        3.38,
         0.15
       ],
       "rotacao_deg": [
@@ -7058,12 +7058,60 @@
       "id": "par_289",
       "tipo_primitiva": "box",
       "posicao_m": [
-        0.588,
+        -0.325,
+        0.83,
+        -15.129
+      ],
+      "dimensoes_m": [
+        0.9,
+        1.3,
+        0.15
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_parede",
+      "funcao": "estrutural",
+      "articulacao": {
+        "tipo": "fixa"
+      }
+    },
+    {
+      "id": "par_290",
+      "tipo_primitiva": "box",
+      "posicao_m": [
+        -0.325,
+        4.03,
+        -15.129
+      ],
+      "dimensoes_m": [
+        0.9,
+        3.3,
+        0.15
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_parede",
+      "funcao": "estrutural",
+      "articulacao": {
+        "tipo": "fixa"
+      }
+    },
+    {
+      "id": "par_291",
+      "tipo_primitiva": "box",
+      "posicao_m": [
+        0.55,
         2.93,
         -15.129
       ],
       "dimensoes_m": [
-        0.775,
+        0.85,
         5.5,
         0.15
       ],
@@ -7079,7 +7127,7 @@
       }
     },
     {
-      "id": "friso_290",
+      "id": "friso_292",
       "tipo_primitiva": "box",
       "posicao_m": [
         -0.325,
@@ -7103,7 +7151,7 @@
       }
     },
     {
-      "id": "base_faixa_291",
+      "id": "base_faixa_293",
       "tipo_primitiva": "box",
       "posicao_m": [
         -0.325,
@@ -7127,7 +7175,7 @@
       }
     },
     {
-      "id": "dentil_292",
+      "id": "dentil_294",
       "tipo_primitiva": "box",
       "posicao_m": [
         -1.275,
@@ -7151,7 +7199,7 @@
       }
     },
     {
-      "id": "dentil_293",
+      "id": "dentil_295",
       "tipo_primitiva": "box",
       "posicao_m": [
         -0.775,
@@ -7175,7 +7223,7 @@
       }
     },
     {
-      "id": "dentil_294",
+      "id": "dentil_296",
       "tipo_primitiva": "box",
       "posicao_m": [
         -0.275,
@@ -7199,7 +7247,7 @@
       }
     },
     {
-      "id": "dentil_295",
+      "id": "dentil_297",
       "tipo_primitiva": "box",
       "posicao_m": [
         0.225,
@@ -7223,7 +7271,7 @@
       }
     },
     {
-      "id": "dentil_296",
+      "id": "dentil_298",
       "tipo_primitiva": "box",
       "posicao_m": [
         0.725,
@@ -7247,67 +7295,186 @@
       }
     },
     {
-      "id": "porta_297",
-      "tipo_primitiva": "porta_modelada",
+      "id": "painel_299",
+      "tipo_primitiva": "box",
       "posicao_m": [
         -0.325,
-        1.24,
+        1.93,
+        -15.009
+      ],
+      "dimensoes_m": [
+        0.9,
+        0.9,
+        0.04
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_painel_escuro",
+      "funcao": "vidro",
+      "articulacao": {
+        "tipo": "fixa"
+      }
+    },
+    {
+      "id": "vidro_300",
+      "tipo_primitiva": "box",
+      "posicao_m": [
+        -0.325,
+        1.93,
         -15.129
       ],
       "dimensoes_m": [
-        1.05,
-        2.12,
-        0.07
+        0.9,
+        0.9,
+        0.04
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_cenario",
+      "funcao": "vidro",
+      "articulacao": {
+        "tipo": "fixa"
+      }
+    },
+    {
+      "id": "moldura_301",
+      "tipo_primitiva": "janela_modelada",
+      "posicao_m": [
+        -0.325,
+        1.93,
+        -15.159
+      ],
+      "dimensoes_m": [
+        0.96,
+        0.96,
+        0.13
       ],
       "rotacao_deg": [
         0,
         180,
         0
       ],
-      "material_id": "mat_porta",
-      "funcao": "estrutural",
+      "material_id": "mat_esquadria",
+      "funcao": "vidro",
       "articulacao": {
         "tipo": "fixa"
       },
-      "painel_estilo": "lisa"
+      "padrao": "tradicional"
     },
     {
-      "id": "macaneta_298",
-      "tipo_primitiva": "macaneta_modelada",
+      "id": "verga_302",
+      "tipo_primitiva": "box",
       "posicao_m": [
-        0.03,
-        1.2,
-        -15.259
+        -0.325,
+        2.51,
+        -15.199
       ],
       "dimensoes_m": [
-        0.16,
-        0.06,
+        1.26,
+        0.13,
+        0.12
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_pedra",
+      "funcao": "ornamento",
+      "articulacao": {
+        "tipo": "fixa"
+      }
+    },
+    {
+      "id": "avental_303",
+      "tipo_primitiva": "box",
+      "posicao_m": [
+        -0.325,
+        1.41,
+        -15.189
+      ],
+      "dimensoes_m": [
+        1.12,
+        0.09,
         0.1
       ],
       "rotacao_deg": [
         0,
-        180,
+        0,
         0
       ],
-      "material_id": "mat_metal",
-      "funcao": "acessorio",
+      "material_id": "mat_pedra",
+      "funcao": "ornamento",
       "articulacao": {
         "tipo": "fixa"
-      },
-      "tipo_macaneta": "alavanca"
+      }
     },
     {
-      "id": "par_299",
+      "id": "caixilho_lat_304",
+      "tipo_primitiva": "box",
+      "posicao_m": [
+        -0.875,
+        1.93,
+        -15.209
+      ],
+      "dimensoes_m": [
+        0.14,
+        1.14,
+        0.07
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_pedra",
+      "funcao": "ornamento",
+      "articulacao": {
+        "tipo": "fixa"
+      }
+    },
+    {
+      "id": "caixilho_lat_305",
+      "tipo_primitiva": "box",
+      "posicao_m": [
+        0.225,
+        1.93,
+        -15.209
+      ],
+      "dimensoes_m": [
+        0.14,
+        1.14,
+        0.07
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_pedra",
+      "funcao": "ornamento",
+      "articulacao": {
+        "tipo": "fixa"
+      }
+    },
+    {
+      "id": "par_306",
       "tipo_primitiva": "box",
       "posicao_m": [
         0.975,
         2.93,
-        -14.872
+        -14.632
       ],
       "dimensoes_m": [
         0.15,
         5.5,
-        0.513
+        0.994
       ],
       "rotacao_deg": [
         0,
@@ -7321,17 +7488,17 @@
       }
     },
     {
-      "id": "par_300",
+      "id": "par_307",
       "tipo_primitiva": "box",
       "posicao_m": [
         0.975,
-        0.63,
-        -13.966
+        0.83,
+        -13.685
       ],
       "dimensoes_m": [
         0.15,
-        0.9,
-        1.3
+        1.3,
+        0.9
       ],
       "rotacao_deg": [
         0,
@@ -7345,17 +7512,17 @@
       }
     },
     {
-      "id": "par_301",
+      "id": "par_308",
       "tipo_primitiva": "box",
       "posicao_m": [
         0.975,
         4.03,
-        -13.966
+        -13.685
       ],
       "dimensoes_m": [
         0.15,
         3.3,
-        1.3
+        0.9
       ],
       "rotacao_deg": [
         0,
@@ -7369,17 +7536,17 @@
       }
     },
     {
-      "id": "par_302",
+      "id": "par_309",
       "tipo_primitiva": "box",
       "posicao_m": [
         0.975,
         2.93,
-        -12.831
+        -12.402
       ],
       "dimensoes_m": [
         0.15,
         5.5,
-        0.971
+        1.666
       ],
       "rotacao_deg": [
         0,
@@ -7393,12 +7560,84 @@
       }
     },
     {
-      "id": "par_303",
+      "id": "par_310",
+      "tipo_primitiva": "box",
+      "posicao_m": [
+        0.975,
+        0.83,
+        -11.119
+      ],
+      "dimensoes_m": [
+        0.15,
+        1.3,
+        0.9
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_parede",
+      "funcao": "estrutural",
+      "articulacao": {
+        "tipo": "fixa"
+      }
+    },
+    {
+      "id": "par_311",
+      "tipo_primitiva": "box",
+      "posicao_m": [
+        0.975,
+        4.03,
+        -11.119
+      ],
+      "dimensoes_m": [
+        0.15,
+        3.3,
+        0.9
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_parede",
+      "funcao": "estrutural",
+      "articulacao": {
+        "tipo": "fixa"
+      }
+    },
+    {
+      "id": "par_312",
+      "tipo_primitiva": "box",
+      "posicao_m": [
+        0.975,
+        2.93,
+        -10.088
+      ],
+      "dimensoes_m": [
+        0.15,
+        5.5,
+        1.163
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_parede",
+      "funcao": "estrutural",
+      "articulacao": {
+        "tipo": "fixa"
+      }
+    },
+    {
+      "id": "par_313",
       "tipo_primitiva": "box",
       "posicao_m": [
         0.975,
         0.63,
-        -11.545
+        -8.706
       ],
       "dimensoes_m": [
         0.15,
@@ -7417,12 +7656,12 @@
       }
     },
     {
-      "id": "par_304",
+      "id": "par_314",
       "tipo_primitiva": "box",
       "posicao_m": [
         0.975,
         4.08,
-        -11.545
+        -8.706
       ],
       "dimensoes_m": [
         0.15,
@@ -7441,17 +7680,17 @@
       }
     },
     {
-      "id": "par_305",
+      "id": "par_315",
       "tipo_primitiva": "box",
       "posicao_m": [
         0.975,
         2.93,
-        -9.081
+        -7.661
       ],
       "dimensoes_m": [
         0.15,
         5.5,
-        3.329
+        0.49
       ],
       "rotacao_deg": [
         0,
@@ -7465,7 +7704,31 @@
       }
     },
     {
-      "id": "friso_306",
+      "id": "pilastra_316",
+      "tipo_primitiva": "box",
+      "posicao_m": [
+        1.08,
+        2.93,
+        -12.242
+      ],
+      "dimensoes_m": [
+        0.09,
+        5.5,
+        0.2
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_parede",
+      "funcao": "estrutural",
+      "articulacao": {
+        "tipo": "fixa"
+      }
+    },
+    {
+      "id": "friso_317",
       "tipo_primitiva": "box",
       "posicao_m": [
         1.075,
@@ -7489,7 +7752,7 @@
       }
     },
     {
-      "id": "base_faixa_307",
+      "id": "base_faixa_318",
       "tipo_primitiva": "box",
       "posicao_m": [
         1.075,
@@ -7513,7 +7776,7 @@
       }
     },
     {
-      "id": "dentil_308",
+      "id": "dentil_319",
       "tipo_primitiva": "box",
       "posicao_m": [
         1.09,
@@ -7537,7 +7800,7 @@
       }
     },
     {
-      "id": "dentil_309",
+      "id": "dentil_320",
       "tipo_primitiva": "box",
       "posicao_m": [
         1.09,
@@ -7561,7 +7824,7 @@
       }
     },
     {
-      "id": "dentil_310",
+      "id": "dentil_321",
       "tipo_primitiva": "box",
       "posicao_m": [
         1.09,
@@ -7585,7 +7848,7 @@
       }
     },
     {
-      "id": "dentil_311",
+      "id": "dentil_322",
       "tipo_primitiva": "box",
       "posicao_m": [
         1.09,
@@ -7609,7 +7872,7 @@
       }
     },
     {
-      "id": "dentil_312",
+      "id": "dentil_323",
       "tipo_primitiva": "box",
       "posicao_m": [
         1.09,
@@ -7633,7 +7896,7 @@
       }
     },
     {
-      "id": "dentil_313",
+      "id": "dentil_324",
       "tipo_primitiva": "box",
       "posicao_m": [
         1.09,
@@ -7657,7 +7920,7 @@
       }
     },
     {
-      "id": "dentil_314",
+      "id": "dentil_325",
       "tipo_primitiva": "box",
       "posicao_m": [
         1.09,
@@ -7681,7 +7944,7 @@
       }
     },
     {
-      "id": "dentil_315",
+      "id": "dentil_326",
       "tipo_primitiva": "box",
       "posicao_m": [
         1.09,
@@ -7705,7 +7968,7 @@
       }
     },
     {
-      "id": "dentil_316",
+      "id": "dentil_327",
       "tipo_primitiva": "box",
       "posicao_m": [
         1.09,
@@ -7729,7 +7992,7 @@
       }
     },
     {
-      "id": "dentil_317",
+      "id": "dentil_328",
       "tipo_primitiva": "box",
       "posicao_m": [
         1.09,
@@ -7753,7 +8016,7 @@
       }
     },
     {
-      "id": "dentil_318",
+      "id": "dentil_329",
       "tipo_primitiva": "box",
       "posicao_m": [
         1.09,
@@ -7777,7 +8040,7 @@
       }
     },
     {
-      "id": "dentil_319",
+      "id": "dentil_330",
       "tipo_primitiva": "box",
       "posicao_m": [
         1.09,
@@ -7801,7 +8064,7 @@
       }
     },
     {
-      "id": "dentil_320",
+      "id": "dentil_331",
       "tipo_primitiva": "box",
       "posicao_m": [
         1.09,
@@ -7825,7 +8088,7 @@
       }
     },
     {
-      "id": "dentil_321",
+      "id": "dentil_332",
       "tipo_primitiva": "box",
       "posicao_m": [
         1.09,
@@ -7849,7 +8112,7 @@
       }
     },
     {
-      "id": "dentil_322",
+      "id": "dentil_333",
       "tipo_primitiva": "box",
       "posicao_m": [
         1.09,
@@ -7873,17 +8136,17 @@
       }
     },
     {
-      "id": "painel_323",
+      "id": "painel_334",
       "tipo_primitiva": "box",
       "posicao_m": [
         0.855,
-        1.73,
-        -13.966
+        1.93,
+        -13.685
       ],
       "dimensoes_m": [
         0.04,
-        1.3,
-        1.3
+        0.9,
+        0.9
       ],
       "rotacao_deg": [
         0,
@@ -7897,17 +8160,17 @@
       }
     },
     {
-      "id": "vidro_324",
+      "id": "vidro_335",
       "tipo_primitiva": "box",
       "posicao_m": [
         0.975,
-        1.73,
-        -13.966
+        1.93,
+        -13.685
       ],
       "dimensoes_m": [
         0.04,
-        1.3,
-        1.3
+        0.9,
+        0.9
       ],
       "rotacao_deg": [
         0,
@@ -7921,16 +8184,16 @@
       }
     },
     {
-      "id": "moldura_325",
+      "id": "moldura_336",
       "tipo_primitiva": "janela_modelada",
       "posicao_m": [
         1.005,
-        1.73,
-        -13.966
+        1.93,
+        -13.685
       ],
       "dimensoes_m": [
-        1.36,
-        1.36,
+        0.96,
+        0.96,
         0.13
       ],
       "rotacao_deg": [
@@ -7946,17 +8209,17 @@
       "padrao": "tradicional"
     },
     {
-      "id": "verga_326",
+      "id": "verga_337",
       "tipo_primitiva": "box",
       "posicao_m": [
         1.045,
         2.51,
-        -13.966
+        -13.685
       ],
       "dimensoes_m": [
         0.12,
         0.13,
-        1.66
+        1.26
       ],
       "rotacao_deg": [
         0,
@@ -7970,17 +8233,17 @@
       }
     },
     {
-      "id": "avental_327",
+      "id": "avental_338",
       "tipo_primitiva": "box",
       "posicao_m": [
         1.035,
-        1.01,
-        -13.966
+        1.41,
+        -13.685
       ],
       "dimensoes_m": [
         0.1,
         0.09,
-        1.52
+        1.12
       ],
       "rotacao_deg": [
         0,
@@ -7994,16 +8257,16 @@
       }
     },
     {
-      "id": "caixilho_lat_328",
+      "id": "caixilho_lat_339",
       "tipo_primitiva": "box",
       "posicao_m": [
         1.055,
-        1.73,
-        -14.716
+        1.93,
+        -14.235
       ],
       "dimensoes_m": [
         0.07,
-        1.54,
+        1.14,
         0.14
       ],
       "rotacao_deg": [
@@ -8018,16 +8281,16 @@
       }
     },
     {
-      "id": "caixilho_lat_329",
+      "id": "caixilho_lat_340",
       "tipo_primitiva": "box",
       "posicao_m": [
         1.055,
-        1.73,
-        -13.216
+        1.93,
+        -13.135
       ],
       "dimensoes_m": [
         0.07,
-        1.54,
+        1.14,
         0.14
       ],
       "rotacao_deg": [
@@ -8042,12 +8305,181 @@
       }
     },
     {
-      "id": "painel_330",
+      "id": "painel_341",
+      "tipo_primitiva": "box",
+      "posicao_m": [
+        0.855,
+        1.93,
+        -11.119
+      ],
+      "dimensoes_m": [
+        0.04,
+        0.9,
+        0.9
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_painel_escuro",
+      "funcao": "vidro",
+      "articulacao": {
+        "tipo": "fixa"
+      }
+    },
+    {
+      "id": "vidro_342",
+      "tipo_primitiva": "box",
+      "posicao_m": [
+        0.975,
+        1.93,
+        -11.119
+      ],
+      "dimensoes_m": [
+        0.04,
+        0.9,
+        0.9
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_cenario",
+      "funcao": "vidro",
+      "articulacao": {
+        "tipo": "fixa"
+      }
+    },
+    {
+      "id": "moldura_343",
+      "tipo_primitiva": "janela_modelada",
+      "posicao_m": [
+        1.005,
+        1.93,
+        -11.119
+      ],
+      "dimensoes_m": [
+        0.96,
+        0.96,
+        0.13
+      ],
+      "rotacao_deg": [
+        0,
+        90,
+        0
+      ],
+      "material_id": "mat_esquadria",
+      "funcao": "vidro",
+      "articulacao": {
+        "tipo": "fixa"
+      },
+      "padrao": "tradicional"
+    },
+    {
+      "id": "verga_344",
+      "tipo_primitiva": "box",
+      "posicao_m": [
+        1.045,
+        2.51,
+        -11.119
+      ],
+      "dimensoes_m": [
+        0.12,
+        0.13,
+        1.26
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_pedra",
+      "funcao": "ornamento",
+      "articulacao": {
+        "tipo": "fixa"
+      }
+    },
+    {
+      "id": "avental_345",
+      "tipo_primitiva": "box",
+      "posicao_m": [
+        1.035,
+        1.41,
+        -11.119
+      ],
+      "dimensoes_m": [
+        0.1,
+        0.09,
+        1.12
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_pedra",
+      "funcao": "ornamento",
+      "articulacao": {
+        "tipo": "fixa"
+      }
+    },
+    {
+      "id": "caixilho_lat_346",
+      "tipo_primitiva": "box",
+      "posicao_m": [
+        1.055,
+        1.93,
+        -11.669
+      ],
+      "dimensoes_m": [
+        0.07,
+        1.14,
+        0.14
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_pedra",
+      "funcao": "ornamento",
+      "articulacao": {
+        "tipo": "fixa"
+      }
+    },
+    {
+      "id": "caixilho_lat_347",
+      "tipo_primitiva": "box",
+      "posicao_m": [
+        1.055,
+        1.93,
+        -10.569
+      ],
+      "dimensoes_m": [
+        0.07,
+        1.14,
+        0.14
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_pedra",
+      "funcao": "ornamento",
+      "articulacao": {
+        "tipo": "fixa"
+      }
+    },
+    {
+      "id": "painel_348",
       "tipo_primitiva": "box",
       "posicao_m": [
         0.855,
         1.78,
-        -11.545
+        -8.706
       ],
       "dimensoes_m": [
         0.04,
@@ -8066,12 +8498,12 @@
       }
     },
     {
-      "id": "vidro_331",
+      "id": "vidro_349",
       "tipo_primitiva": "box",
       "posicao_m": [
         0.975,
         1.78,
-        -11.545
+        -8.706
       ],
       "dimensoes_m": [
         0.04,
@@ -8090,12 +8522,12 @@
       }
     },
     {
-      "id": "moldura_332",
+      "id": "moldura_350",
       "tipo_primitiva": "janela_modelada",
       "posicao_m": [
         1.005,
         1.78,
-        -11.545
+        -8.706
       ],
       "dimensoes_m": [
         1.66,
@@ -8115,12 +8547,12 @@
       "padrao": "tradicional"
     },
     {
-      "id": "verga_333",
+      "id": "verga_351",
       "tipo_primitiva": "box",
       "posicao_m": [
         1.045,
         2.61,
-        -11.545
+        -8.706
       ],
       "dimensoes_m": [
         0.12,
@@ -8139,12 +8571,12 @@
       }
     },
     {
-      "id": "avental_334",
+      "id": "avental_352",
       "tipo_primitiva": "box",
       "posicao_m": [
         1.035,
         1.01,
-        -11.545
+        -8.706
       ],
       "dimensoes_m": [
         0.1,
@@ -8163,12 +8595,12 @@
       }
     },
     {
-      "id": "caixilho_lat_335",
+      "id": "caixilho_lat_353",
       "tipo_primitiva": "box",
       "posicao_m": [
         1.055,
         1.78,
-        -12.445
+        -9.606
       ],
       "dimensoes_m": [
         0.07,
@@ -8187,12 +8619,12 @@
       }
     },
     {
-      "id": "caixilho_lat_336",
+      "id": "caixilho_lat_354",
       "tipo_primitiva": "box",
       "posicao_m": [
         1.055,
         1.78,
-        -10.645
+        -7.806
       ],
       "dimensoes_m": [
         0.07,
@@ -8211,7 +8643,7 @@
       }
     },
     {
-      "id": "plinto_337",
+      "id": "plinto_355",
       "tipo_primitiva": "box",
       "posicao_m": [
         -0.325,
@@ -8235,15 +8667,15 @@
       }
     },
     {
-      "id": "par_338",
+      "id": "par_356",
       "tipo_primitiva": "box",
       "posicao_m": [
-        -2.562,
+        -3.595,
         2.93,
         -7.416
       ],
       "dimensoes_m": [
-        1.873,
+        1.185,
         5.5,
         0.09
       ],
@@ -8259,34 +8691,10 @@
       }
     },
     {
-      "id": "par_339",
+      "id": "par_357",
       "tipo_primitiva": "box",
       "posicao_m": [
-        -1.069,
-        2.93,
-        -7.416
-      ],
-      "dimensoes_m": [
-        1.112,
-        5.5,
-        0.09
-      ],
-      "rotacao_deg": [
-        0,
-        0,
-        0
-      ],
-      "material_id": "mat_parede",
-      "funcao": "estrutural",
-      "articulacao": {
-        "tipo": "fixa"
-      }
-    },
-    {
-      "id": "par_340",
-      "tipo_primitiva": "box",
-      "posicao_m": [
-        -0.088,
+        -2.577,
         3.98,
         -7.416
       ],
@@ -8307,15 +8715,15 @@
       }
     },
     {
-      "id": "par_341",
+      "id": "par_358",
       "tipo_primitiva": "box",
       "posicao_m": [
-        0.656,
+        -1.889,
         2.93,
         -7.416
       ],
       "dimensoes_m": [
-        0.638,
+        0.527,
         5.5,
         0.09
       ],
@@ -8331,10 +8739,10 @@
       }
     },
     {
-      "id": "porta_342",
+      "id": "porta_359",
       "tipo_primitiva": "porta_modelada",
       "posicao_m": [
-        -0.088,
+        -2.577,
         1.23,
         -7.416
       ],
@@ -8356,10 +8764,10 @@
       "painel_estilo": "2paineis"
     },
     {
-      "id": "macaneta_343",
+      "id": "macaneta_360",
       "tipo_primitiva": "macaneta_modelada",
       "posicao_m": [
-        -0.343,
+        -2.832,
         1.2,
         -7.286
       ],
@@ -8381,431 +8789,17 @@
       "tipo_macaneta": "alavanca"
     },
     {
-      "id": "par_344",
-      "tipo_primitiva": "box",
-      "posicao_m": [
-        -2.562,
-        2.93,
-        -13.461
-      ],
-      "dimensoes_m": [
-        1.873,
-        5.5,
-        0.09
-      ],
-      "rotacao_deg": [
-        0,
-        0,
-        0
-      ],
-      "material_id": "mat_parede",
-      "funcao": "estrutural",
-      "articulacao": {
-        "tipo": "fixa"
-      }
-    },
-    {
-      "id": "par_345",
-      "tipo_primitiva": "box",
-      "posicao_m": [
-        -3.498,
-        2.93,
-        -15.595
-      ],
-      "dimensoes_m": [
-        0.09,
-        5.5,
-        0.253
-      ],
-      "rotacao_deg": [
-        0,
-        0,
-        0
-      ],
-      "material_id": "mat_parede",
-      "funcao": "estrutural",
-      "articulacao": {
-        "tipo": "fixa"
-      }
-    },
-    {
-      "id": "par_346",
-      "tipo_primitiva": "box",
-      "posicao_m": [
-        -3.498,
-        3.98,
-        -15.043
-      ],
-      "dimensoes_m": [
-        0.09,
-        3.4,
-        0.85
-      ],
-      "rotacao_deg": [
-        0,
-        0,
-        0
-      ],
-      "material_id": "mat_parede",
-      "funcao": "estrutural",
-      "articulacao": {
-        "tipo": "fixa"
-      }
-    },
-    {
-      "id": "par_347",
-      "tipo_primitiva": "box",
-      "posicao_m": [
-        -3.498,
-        2.93,
-        -14.04
-      ],
-      "dimensoes_m": [
-        0.09,
-        5.5,
-        1.157
-      ],
-      "rotacao_deg": [
-        0,
-        0,
-        0
-      ],
-      "material_id": "mat_parede",
-      "funcao": "estrutural",
-      "articulacao": {
-        "tipo": "fixa"
-      }
-    },
-    {
-      "id": "porta_348",
-      "tipo_primitiva": "porta_modelada",
-      "posicao_m": [
-        -3.498,
-        1.23,
-        -15.043
-      ],
-      "dimensoes_m": [
-        0.85,
-        2.1,
-        0.07
-      ],
-      "rotacao_deg": [
-        0,
-        90,
-        0
-      ],
-      "material_id": "mat_porta",
-      "funcao": "estrutural",
-      "articulacao": {
-        "tipo": "fixa"
-      },
-      "painel_estilo": "2paineis"
-    },
-    {
-      "id": "macaneta_349",
-      "tipo_primitiva": "macaneta_modelada",
-      "posicao_m": [
-        -3.368,
-        1.2,
-        -14.788
-      ],
-      "dimensoes_m": [
-        0.16,
-        0.06,
-        0.1
-      ],
-      "rotacao_deg": [
-        0,
-        90,
-        0
-      ],
-      "material_id": "mat_metal",
-      "funcao": "acessorio",
-      "articulacao": {
-        "tipo": "fixa"
-      },
-      "tipo_macaneta": "alavanca"
-    },
-    {
-      "id": "par_350",
-      "tipo_primitiva": "box",
-      "posicao_m": [
-        -1.625,
-        2.93,
-        -14.295
-      ],
-      "dimensoes_m": [
-        0.09,
-        5.5,
-        1.668
-      ],
-      "rotacao_deg": [
-        0,
-        0,
-        0
-      ],
-      "material_id": "mat_parede",
-      "funcao": "estrutural",
-      "articulacao": {
-        "tipo": "fixa"
-      }
-    },
-    {
-      "id": "par_351",
-      "tipo_primitiva": "box",
-      "posicao_m": [
-        -3.184,
-        2.93,
-        -10.993
-      ],
-      "dimensoes_m": [
-        0.628,
-        5.5,
-        0.09
-      ],
-      "rotacao_deg": [
-        0,
-        0,
-        0
-      ],
-      "material_id": "mat_parede",
-      "funcao": "estrutural",
-      "articulacao": {
-        "tipo": "fixa"
-      }
-    },
-    {
-      "id": "par_352",
-      "tipo_primitiva": "box",
-      "posicao_m": [
-        -2.445,
-        3.98,
-        -10.993
-      ],
-      "dimensoes_m": [
-        0.85,
-        3.4,
-        0.09
-      ],
-      "rotacao_deg": [
-        0,
-        0,
-        0
-      ],
-      "material_id": "mat_parede",
-      "funcao": "estrutural",
-      "articulacao": {
-        "tipo": "fixa"
-      }
-    },
-    {
-      "id": "par_353",
-      "tipo_primitiva": "box",
-      "posicao_m": [
-        -1.823,
-        2.93,
-        -10.993
-      ],
-      "dimensoes_m": [
-        0.395,
-        5.5,
-        0.09
-      ],
-      "rotacao_deg": [
-        0,
-        0,
-        0
-      ],
-      "material_id": "mat_parede",
-      "funcao": "estrutural",
-      "articulacao": {
-        "tipo": "fixa"
-      }
-    },
-    {
-      "id": "porta_354",
-      "tipo_primitiva": "porta_modelada",
-      "posicao_m": [
-        -2.445,
-        1.23,
-        -10.993
-      ],
-      "dimensoes_m": [
-        0.85,
-        2.1,
-        0.07
-      ],
-      "rotacao_deg": [
-        0,
-        180,
-        0
-      ],
-      "material_id": "mat_porta",
-      "funcao": "estrutural",
-      "articulacao": {
-        "tipo": "fixa"
-      },
-      "painel_estilo": "2paineis"
-    },
-    {
-      "id": "macaneta_355",
-      "tipo_primitiva": "macaneta_modelada",
-      "posicao_m": [
-        -2.19,
-        1.2,
-        -11.123
-      ],
-      "dimensoes_m": [
-        0.16,
-        0.06,
-        0.1
-      ],
-      "rotacao_deg": [
-        0,
-        180,
-        0
-      ],
-      "material_id": "mat_metal",
-      "funcao": "acessorio",
-      "articulacao": {
-        "tipo": "fixa"
-      },
-      "tipo_macaneta": "alavanca"
-    },
-    {
-      "id": "par_356",
-      "tipo_primitiva": "box",
-      "posicao_m": [
-        -3.498,
-        2.93,
-        -12.816
-      ],
-      "dimensoes_m": [
-        0.09,
-        5.5,
-        1.29
-      ],
-      "rotacao_deg": [
-        0,
-        0,
-        0
-      ],
-      "material_id": "mat_parede",
-      "funcao": "estrutural",
-      "articulacao": {
-        "tipo": "fixa"
-      }
-    },
-    {
-      "id": "par_357",
-      "tipo_primitiva": "box",
-      "posicao_m": [
-        -3.498,
-        3.98,
-        -11.746
-      ],
-      "dimensoes_m": [
-        0.09,
-        3.4,
-        0.85
-      ],
-      "rotacao_deg": [
-        0,
-        0,
-        0
-      ],
-      "material_id": "mat_parede",
-      "funcao": "estrutural",
-      "articulacao": {
-        "tipo": "fixa"
-      }
-    },
-    {
-      "id": "par_358",
-      "tipo_primitiva": "box",
-      "posicao_m": [
-        -3.498,
-        2.93,
-        -11.157
-      ],
-      "dimensoes_m": [
-        0.09,
-        5.5,
-        0.328
-      ],
-      "rotacao_deg": [
-        0,
-        0,
-        0
-      ],
-      "material_id": "mat_parede",
-      "funcao": "estrutural",
-      "articulacao": {
-        "tipo": "fixa"
-      }
-    },
-    {
-      "id": "porta_359",
-      "tipo_primitiva": "porta_modelada",
-      "posicao_m": [
-        -3.498,
-        1.23,
-        -11.746
-      ],
-      "dimensoes_m": [
-        0.85,
-        2.1,
-        0.07
-      ],
-      "rotacao_deg": [
-        0,
-        90,
-        0
-      ],
-      "material_id": "mat_porta",
-      "funcao": "estrutural",
-      "articulacao": {
-        "tipo": "fixa"
-      },
-      "painel_estilo": "2paineis"
-    },
-    {
-      "id": "macaneta_360",
-      "tipo_primitiva": "macaneta_modelada",
-      "posicao_m": [
-        -3.368,
-        1.2,
-        -11.491
-      ],
-      "dimensoes_m": [
-        0.16,
-        0.06,
-        0.1
-      ],
-      "rotacao_deg": [
-        0,
-        90,
-        0
-      ],
-      "material_id": "mat_metal",
-      "funcao": "acessorio",
-      "articulacao": {
-        "tipo": "fixa"
-      },
-      "tipo_macaneta": "alavanca"
-    },
-    {
       "id": "par_361",
       "tipo_primitiva": "box",
       "posicao_m": [
-        -1.625,
+        -0.325,
         2.93,
-        -11.898
+        -7.416
       ],
       "dimensoes_m": [
-        0.09,
+        2.6,
         5.5,
-        1.81
+        0.09
       ],
       "rotacao_deg": [
         0,
@@ -8822,14 +8816,14 @@
       "id": "par_362",
       "tipo_primitiva": "box",
       "posicao_m": [
-        -3.498,
+        -4.242,
         2.93,
-        -9.205
+        -13.332
       ],
       "dimensoes_m": [
-        0.09,
+        1.196,
         5.5,
-        3.578
+        0.09
       ],
       "rotacao_deg": [
         0,
@@ -8846,57 +8840,9 @@
       "id": "par_363",
       "tipo_primitiva": "box",
       "posicao_m": [
-        -1.625,
-        2.93,
-        -8.852
-      ],
-      "dimensoes_m": [
-        0.09,
-        5.5,
-        2.871
-      ],
-      "rotacao_deg": [
-        0,
-        0,
-        0
-      ],
-      "material_id": "mat_parede",
-      "funcao": "estrutural",
-      "articulacao": {
-        "tipo": "fixa"
-      }
-    },
-    {
-      "id": "par_364",
-      "tipo_primitiva": "box",
-      "posicao_m": [
-        -1.19,
-        2.93,
-        -12.803
-      ],
-      "dimensoes_m": [
-        0.871,
-        5.5,
-        0.09
-      ],
-      "rotacao_deg": [
-        0,
-        0,
-        0
-      ],
-      "material_id": "mat_parede",
-      "funcao": "estrutural",
-      "articulacao": {
-        "tipo": "fixa"
-      }
-    },
-    {
-      "id": "par_365",
-      "tipo_primitiva": "box",
-      "posicao_m": [
-        -0.329,
+        -3.219,
         3.98,
-        -12.803
+        -13.332
       ],
       "dimensoes_m": [
         0.85,
@@ -8915,15 +8861,15 @@
       }
     },
     {
-      "id": "par_366",
+      "id": "par_364",
       "tipo_primitiva": "box",
       "posicao_m": [
-        0.535,
+        -2.21,
         2.93,
-        -12.803
+        -13.332
       ],
       "dimensoes_m": [
-        0.879,
+        1.169,
         5.5,
         0.09
       ],
@@ -8939,12 +8885,12 @@
       }
     },
     {
-      "id": "porta_367",
+      "id": "porta_365",
       "tipo_primitiva": "porta_modelada",
       "posicao_m": [
-        -0.329,
+        -3.219,
         1.23,
-        -12.803
+        -13.332
       ],
       "dimensoes_m": [
         0.85,
@@ -8964,12 +8910,12 @@
       "painel_estilo": "2paineis"
     },
     {
-      "id": "macaneta_368",
+      "id": "macaneta_366",
       "tipo_primitiva": "macaneta_modelada",
       "posicao_m": [
-        -0.074,
+        -2.964,
         1.2,
-        -12.933
+        -13.462
       ],
       "dimensoes_m": [
         0.16,
@@ -8989,16 +8935,64 @@
       "tipo_macaneta": "alavanca"
     },
     {
+      "id": "par_367",
+      "tipo_primitiva": "box",
+      "posicao_m": [
+        -1.625,
+        2.93,
+        -14.23
+      ],
+      "dimensoes_m": [
+        0.09,
+        5.5,
+        1.797
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_parede",
+      "funcao": "estrutural",
+      "articulacao": {
+        "tipo": "fixa"
+      }
+    },
+    {
+      "id": "par_368",
+      "tipo_primitiva": "box",
+      "posicao_m": [
+        -4.448,
+        2.93,
+        -9.993
+      ],
+      "dimensoes_m": [
+        0.784,
+        5.5,
+        0.09
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_parede",
+      "funcao": "estrutural",
+      "articulacao": {
+        "tipo": "fixa"
+      }
+    },
+    {
       "id": "par_369",
       "tipo_primitiva": "box",
       "posicao_m": [
-        -1.401,
-        2.93,
-        -10.287
+        -3.631,
+        3.98,
+        -9.993
       ],
       "dimensoes_m": [
-        0.448,
-        5.5,
+        0.85,
+        3.4,
         0.09
       ],
       "rotacao_deg": [
@@ -9016,36 +9010,12 @@
       "id": "par_370",
       "tipo_primitiva": "box",
       "posicao_m": [
-        -0.752,
-        3.98,
-        -10.287
-      ],
-      "dimensoes_m": [
-        0.85,
-        3.4,
-        0.09
-      ],
-      "rotacao_deg": [
-        0,
-        0,
-        0
-      ],
-      "material_id": "mat_parede",
-      "funcao": "estrutural",
-      "articulacao": {
-        "tipo": "fixa"
-      }
-    },
-    {
-      "id": "par_371",
-      "tipo_primitiva": "box",
-      "posicao_m": [
-        0.324,
+        -2.415,
         2.93,
-        -10.287
+        -9.993
       ],
       "dimensoes_m": [
-        1.302,
+        1.581,
         5.5,
         0.09
       ],
@@ -9061,12 +9031,12 @@
       }
     },
     {
-      "id": "porta_372",
+      "id": "porta_371",
       "tipo_primitiva": "porta_modelada",
       "posicao_m": [
-        -0.752,
+        -3.631,
         1.23,
-        -10.287
+        -9.993
       ],
       "dimensoes_m": [
         0.85,
@@ -9086,12 +9056,12 @@
       "painel_estilo": "2paineis"
     },
     {
-      "id": "macaneta_373",
+      "id": "macaneta_372",
       "tipo_primitiva": "macaneta_modelada",
       "posicao_m": [
-        -0.497,
+        -3.376,
         1.2,
-        -10.417
+        -10.123
       ],
       "dimensoes_m": [
         0.16,
@@ -9111,7 +9081,127 @@
       "tipo_macaneta": "alavanca"
     },
     {
-      "id": "piso_374",
+      "id": "par_373",
+      "tipo_primitiva": "box",
+      "posicao_m": [
+        -1.625,
+        2.93,
+        -12.787
+      ],
+      "dimensoes_m": [
+        0.09,
+        5.5,
+        1.09
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_parede",
+      "funcao": "estrutural",
+      "articulacao": {
+        "tipo": "fixa"
+      }
+    },
+    {
+      "id": "par_374",
+      "tipo_primitiva": "box",
+      "posicao_m": [
+        -1.625,
+        2.93,
+        -11.119
+      ],
+      "dimensoes_m": [
+        0.09,
+        5.5,
+        2.246
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_parede",
+      "funcao": "estrutural",
+      "articulacao": {
+        "tipo": "fixa"
+      }
+    },
+    {
+      "id": "par_375",
+      "tipo_primitiva": "box",
+      "posicao_m": [
+        -1.625,
+        2.93,
+        -8.704
+      ],
+      "dimensoes_m": [
+        0.09,
+        5.5,
+        2.577
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_parede",
+      "funcao": "estrutural",
+      "articulacao": {
+        "tipo": "fixa"
+      }
+    },
+    {
+      "id": "par_376",
+      "tipo_primitiva": "box",
+      "posicao_m": [
+        -0.325,
+        2.93,
+        -12.242
+      ],
+      "dimensoes_m": [
+        2.6,
+        5.5,
+        0.09
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_parede",
+      "funcao": "estrutural",
+      "articulacao": {
+        "tipo": "fixa"
+      }
+    },
+    {
+      "id": "par_377",
+      "tipo_primitiva": "box",
+      "posicao_m": [
+        -0.325,
+        2.93,
+        -9.996
+      ],
+      "dimensoes_m": [
+        2.6,
+        5.5,
+        0.09
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_parede",
+      "funcao": "estrutural",
+      "articulacao": {
+        "tipo": "fixa"
+      }
+    },
+    {
+      "id": "piso_378",
       "tipo_primitiva": "box",
       "posicao_m": [
         -0.762,
@@ -9135,113 +9225,17 @@
       }
     },
     {
-      "id": "piso_375",
-      "tipo_primitiva": "box",
-      "posicao_m": [
-        -2.562,
-        0.13,
-        -14.591
-      ],
-      "dimensoes_m": [
-        1.873,
-        0.1,
-        2.26
-      ],
-      "rotacao_deg": [
-        0,
-        0,
-        0
-      ],
-      "material_id": "mat_piso",
-      "funcao": "estrutural",
-      "articulacao": {
-        "tipo": "fixa"
-      }
-    },
-    {
-      "id": "piso_376",
-      "tipo_primitiva": "box",
-      "posicao_m": [
-        -2.562,
-        0.13,
-        -12.227
-      ],
-      "dimensoes_m": [
-        1.873,
-        0.1,
-        2.468
-      ],
-      "rotacao_deg": [
-        0,
-        0,
-        0
-      ],
-      "material_id": "mat_piso",
-      "funcao": "estrutural",
-      "articulacao": {
-        "tipo": "fixa"
-      }
-    },
-    {
-      "id": "piso_377",
-      "tipo_primitiva": "box",
-      "posicao_m": [
-        -2.562,
-        0.13,
-        -9.205
-      ],
-      "dimensoes_m": [
-        1.873,
-        0.1,
-        3.578
-      ],
-      "rotacao_deg": [
-        0,
-        0,
-        0
-      ],
-      "material_id": "mat_piso",
-      "funcao": "estrutural",
-      "articulacao": {
-        "tipo": "fixa"
-      }
-    },
-    {
-      "id": "piso_378",
-      "tipo_primitiva": "box",
-      "posicao_m": [
-        -4.169,
-        0.13,
-        -11.569
-      ],
-      "dimensoes_m": [
-        1.342,
-        0.1,
-        8.305
-      ],
-      "rotacao_deg": [
-        0,
-        0,
-        0
-      ],
-      "material_id": "mat_piso",
-      "funcao": "estrutural",
-      "articulacao": {
-        "tipo": "fixa"
-      }
-    },
-    {
       "id": "piso_379",
       "tipo_primitiva": "box",
       "posicao_m": [
-        -0.325,
+        -3.232,
         0.13,
-        -13.966
+        -14.527
       ],
       "dimensoes_m": [
-        2.6,
+        3.215,
         0.1,
-        2.326
+        2.389
       ],
       "rotacao_deg": [
         0,
@@ -9258,14 +9252,14 @@
       "id": "piso_380",
       "tipo_primitiva": "box",
       "posicao_m": [
-        -0.325,
+        -3.232,
         0.13,
-        -11.545
+        -11.663
       ],
       "dimensoes_m": [
-        2.6,
+        3.215,
         0.1,
-        2.516
+        3.339
       ],
       "rotacao_deg": [
         0,
@@ -9282,14 +9276,14 @@
       "id": "piso_381",
       "tipo_primitiva": "box",
       "posicao_m": [
-        -0.325,
+        -3.232,
         0.13,
-        -8.852
+        -8.704
       ],
       "dimensoes_m": [
-        2.6,
+        3.215,
         0.1,
-        2.871
+        2.577
       ],
       "rotacao_deg": [
         0,
@@ -9303,7 +9297,79 @@
       }
     },
     {
-      "id": "cantoneira_382",
+      "id": "piso_382",
+      "tipo_primitiva": "box",
+      "posicao_m": [
+        -0.325,
+        0.13,
+        -13.685
+      ],
+      "dimensoes_m": [
+        2.6,
+        0.1,
+        2.887
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_piso",
+      "funcao": "estrutural",
+      "articulacao": {
+        "tipo": "fixa"
+      }
+    },
+    {
+      "id": "piso_383",
+      "tipo_primitiva": "box",
+      "posicao_m": [
+        -0.325,
+        0.13,
+        -11.119
+      ],
+      "dimensoes_m": [
+        2.6,
+        0.1,
+        2.246
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_piso",
+      "funcao": "estrutural",
+      "articulacao": {
+        "tipo": "fixa"
+      }
+    },
+    {
+      "id": "piso_384",
+      "tipo_primitiva": "box",
+      "posicao_m": [
+        -0.325,
+        0.13,
+        -8.706
+      ],
+      "dimensoes_m": [
+        2.6,
+        0.1,
+        2.58
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_piso",
+      "funcao": "estrutural",
+      "articulacao": {
+        "tipo": "fixa"
+      }
+    },
+    {
+      "id": "cantoneira_385",
       "tipo_primitiva": "cantoneira",
       "posicao_m": [
         -4.187,
@@ -9318,78 +9384,6 @@
       "rotacao_deg": [
         0,
         270,
-        0
-      ],
-      "material_id": "mat_esquadria",
-      "funcao": "ornamento",
-      "articulacao": {
-        "tipo": "fixa"
-      }
-    },
-    {
-      "id": "cantoneira_383",
-      "tipo_primitiva": "cantoneira",
-      "posicao_m": [
-        2.663,
-        2.93,
-        -7.416
-      ],
-      "dimensoes_m": [
-        0.38,
-        5.5,
-        0.38
-      ],
-      "rotacao_deg": [
-        0,
-        180,
-        0
-      ],
-      "material_id": "mat_esquadria",
-      "funcao": "ornamento",
-      "articulacao": {
-        "tipo": "fixa"
-      }
-    },
-    {
-      "id": "cantoneira_384",
-      "tipo_primitiva": "cantoneira",
-      "posicao_m": [
-        2.663,
-        2.93,
-        15.739
-      ],
-      "dimensoes_m": [
-        0.38,
-        5.5,
-        0.38
-      ],
-      "rotacao_deg": [
-        0,
-        90,
-        0
-      ],
-      "material_id": "mat_esquadria",
-      "funcao": "ornamento",
-      "articulacao": {
-        "tipo": "fixa"
-      }
-    },
-    {
-      "id": "cantoneira_385",
-      "tipo_primitiva": "cantoneira",
-      "posicao_m": [
-        -4.187,
-        2.93,
-        15.739
-      ],
-      "dimensoes_m": [
-        0.38,
-        5.5,
-        0.38
-      ],
-      "rotacao_deg": [
-        0,
-        0,
         0
       ],
       "material_id": "mat_esquadria",
@@ -9402,33 +9396,9 @@
       "id": "cantoneira_386",
       "tipo_primitiva": "cantoneira",
       "posicao_m": [
-        -4.84,
+        2.663,
         2.93,
-        -15.721
-      ],
-      "dimensoes_m": [
-        0.38,
-        5.5,
-        0.38
-      ],
-      "rotacao_deg": [
-        0,
-        270,
-        0
-      ],
-      "material_id": "mat_esquadria",
-      "funcao": "ornamento",
-      "articulacao": {
-        "tipo": "fixa"
-      }
-    },
-    {
-      "id": "cantoneira_387",
-      "tipo_primitiva": "cantoneira",
-      "posicao_m": [
-        -1.625,
-        2.93,
-        -15.721
+        -7.416
       ],
       "dimensoes_m": [
         0.38,
@@ -9447,12 +9417,12 @@
       }
     },
     {
-      "id": "cantoneira_388",
+      "id": "cantoneira_387",
       "tipo_primitiva": "cantoneira",
       "posicao_m": [
-        -1.625,
+        2.663,
         2.93,
-        -7.416
+        15.739
       ],
       "dimensoes_m": [
         0.38,
@@ -9462,6 +9432,30 @@
       "rotacao_deg": [
         0,
         90,
+        0
+      ],
+      "material_id": "mat_esquadria",
+      "funcao": "ornamento",
+      "articulacao": {
+        "tipo": "fixa"
+      }
+    },
+    {
+      "id": "cantoneira_388",
+      "tipo_primitiva": "cantoneira",
+      "posicao_m": [
+        -4.187,
+        2.93,
+        15.739
+      ],
+      "dimensoes_m": [
+        0.38,
+        5.5,
+        0.38
+      ],
+      "rotacao_deg": [
+        0,
+        0,
         0
       ],
       "material_id": "mat_esquadria",
@@ -9476,6 +9470,78 @@
       "posicao_m": [
         -4.84,
         2.93,
+        -15.721
+      ],
+      "dimensoes_m": [
+        0.38,
+        5.5,
+        0.38
+      ],
+      "rotacao_deg": [
+        0,
+        270,
+        0
+      ],
+      "material_id": "mat_esquadria",
+      "funcao": "ornamento",
+      "articulacao": {
+        "tipo": "fixa"
+      }
+    },
+    {
+      "id": "cantoneira_390",
+      "tipo_primitiva": "cantoneira",
+      "posicao_m": [
+        -1.625,
+        2.93,
+        -15.721
+      ],
+      "dimensoes_m": [
+        0.38,
+        5.5,
+        0.38
+      ],
+      "rotacao_deg": [
+        0,
+        180,
+        0
+      ],
+      "material_id": "mat_esquadria",
+      "funcao": "ornamento",
+      "articulacao": {
+        "tipo": "fixa"
+      }
+    },
+    {
+      "id": "cantoneira_391",
+      "tipo_primitiva": "cantoneira",
+      "posicao_m": [
+        -1.625,
+        2.93,
+        -7.416
+      ],
+      "dimensoes_m": [
+        0.38,
+        5.5,
+        0.38
+      ],
+      "rotacao_deg": [
+        0,
+        90,
+        0
+      ],
+      "material_id": "mat_esquadria",
+      "funcao": "ornamento",
+      "articulacao": {
+        "tipo": "fixa"
+      }
+    },
+    {
+      "id": "cantoneira_392",
+      "tipo_primitiva": "cantoneira",
+      "posicao_m": [
+        -4.84,
+        2.93,
         -7.416
       ],
       "dimensoes_m": [
@@ -9495,7 +9561,7 @@
       }
     },
     {
-      "id": "cantoneira_390",
+      "id": "cantoneira_393",
       "tipo_primitiva": "cantoneira",
       "posicao_m": [
         0.975,
@@ -9519,7 +9585,7 @@
       }
     },
     {
-      "id": "telhado_d_391",
+      "id": "telhado_d_394",
       "tipo_primitiva": "telha_modelada",
       "posicao_m": [
         1.125,
@@ -9547,7 +9613,7 @@
       "espessura_m": 0.05
     },
     {
-      "id": "telhado_e_392",
+      "id": "telhado_e_395",
       "tipo_primitiva": "telha_modelada",
       "posicao_m": [
         -2.65,
@@ -9575,7 +9641,7 @@
       "espessura_m": 0.05
     },
     {
-      "id": "cumeeira_393",
+      "id": "cumeeira_396",
       "tipo_primitiva": "box",
       "posicao_m": [
         -0.762,
@@ -9599,7 +9665,7 @@
       }
     },
     {
-      "id": "fascia_beiral_394",
+      "id": "fascia_beiral_397",
       "tipo_primitiva": "box",
       "posicao_m": [
         -4.867,
@@ -9623,7 +9689,7 @@
       }
     },
     {
-      "id": "fascia_beiral_395",
+      "id": "fascia_beiral_398",
       "tipo_primitiva": "box",
       "posicao_m": [
         3.343,
@@ -9647,17 +9713,17 @@
       }
     },
     {
-      "id": "dormer_396",
+      "id": "empena_399",
       "tipo_primitiva": "box",
       "posicao_m": [
-        0.823,
-        6.714,
-        6.224
+        -3.397,
+        5.765,
+        -7.341
       ],
       "dimensoes_m": [
-        0.95,
-        1.05,
-        1.15
+        0.527,
+        0.169,
+        0.15
       ],
       "rotacao_deg": [
         0,
@@ -9671,117 +9737,40 @@
       }
     },
     {
-      "id": "dormer_painel_397",
+      "id": "empena_400",
       "tipo_primitiva": "box",
       "posicao_m": [
-        1.313,
-        6.854,
-        6.224
+        -3.397,
+        5.765,
+        15.664
       ],
       "dimensoes_m": [
-        0.04,
-        0.8,
-        0.85
+        0.527,
+        0.169,
+        0.15
       ],
       "rotacao_deg": [
         0,
         0,
         0
       ],
-      "material_id": "mat_painel_escuro",
-      "funcao": "vidro",
-      "articulacao": {
-        "tipo": "fixa"
-      }
-    },
-    {
-      "id": "dormer_vidro_398",
-      "tipo_primitiva": "box",
-      "posicao_m": [
-        1.343,
-        6.854,
-        6.224
-      ],
-      "dimensoes_m": [
-        0.03,
-        0.75,
-        0.8
-      ],
-      "rotacao_deg": [
-        0,
-        0,
-        0
-      ],
-      "material_id": "mat_vidro_cenario",
-      "funcao": "vidro",
-      "articulacao": {
-        "tipo": "fixa"
-      }
-    },
-    {
-      "id": "dormer_mold_399",
-      "tipo_primitiva": "janela_modelada",
-      "posicao_m": [
-        1.373,
-        6.854,
-        6.224
-      ],
-      "dimensoes_m": [
-        0.92,
-        0.86,
-        0.12
-      ],
-      "rotacao_deg": [
-        0,
-        90,
-        0
-      ],
-      "material_id": "mat_esquadria",
-      "funcao": "vidro",
-      "articulacao": {
-        "tipo": "fixa"
-      },
-      "padrao": "craftsman"
-    },
-    {
-      "id": "dormer_telhado_400",
-      "tipo_primitiva": "telha_modelada",
-      "posicao_m": [
-        0.873,
-        7.414,
-        6.224
-      ],
-      "dimensoes_m": [
-        1.3,
-        0.06,
-        1.45
-      ],
-      "rotacao_deg": [
-        0,
-        0,
-        -24
-      ],
-      "material_id": "mat_telhado",
+      "material_id": "mat_parede",
       "funcao": "estrutural",
       "articulacao": {
         "tipo": "fixa"
-      },
-      "telha_larg_m": 0.38,
-      "telha_alt_m": 0.34,
-      "relevo_m": 0.04,
-      "espessura_m": 0.05
+      }
     },
     {
       "id": "empena_401",
       "tipo_primitiva": "box",
       "posicao_m": [
-        -3.397,
-        5.765,
+        -2.87,
+        5.865,
         -7.341
       ],
       "dimensoes_m": [
         0.527,
-        0.169,
+        0.369,
         0.15
       ],
       "rotacao_deg": [
@@ -9799,13 +9788,13 @@
       "id": "empena_402",
       "tipo_primitiva": "box",
       "posicao_m": [
-        -3.397,
-        5.765,
+        -2.87,
+        5.865,
         15.664
       ],
       "dimensoes_m": [
         0.527,
-        0.169,
+        0.369,
         0.15
       ],
       "rotacao_deg": [
@@ -9823,13 +9812,13 @@
       "id": "empena_403",
       "tipo_primitiva": "box",
       "posicao_m": [
-        -2.87,
-        5.865,
+        -2.343,
+        5.965,
         -7.341
       ],
       "dimensoes_m": [
         0.527,
-        0.369,
+        0.569,
         0.15
       ],
       "rotacao_deg": [
@@ -9847,13 +9836,13 @@
       "id": "empena_404",
       "tipo_primitiva": "box",
       "posicao_m": [
-        -2.87,
-        5.865,
+        -2.343,
+        5.965,
         15.664
       ],
       "dimensoes_m": [
         0.527,
-        0.369,
+        0.569,
         0.15
       ],
       "rotacao_deg": [
@@ -9871,13 +9860,13 @@
       "id": "empena_405",
       "tipo_primitiva": "box",
       "posicao_m": [
-        -2.343,
-        5.965,
+        -1.816,
+        6.065,
         -7.341
       ],
       "dimensoes_m": [
         0.527,
-        0.569,
+        0.769,
         0.15
       ],
       "rotacao_deg": [
@@ -9895,13 +9884,13 @@
       "id": "empena_406",
       "tipo_primitiva": "box",
       "posicao_m": [
-        -2.343,
-        5.965,
+        -1.816,
+        6.065,
         15.664
       ],
       "dimensoes_m": [
         0.527,
-        0.569,
+        0.769,
         0.15
       ],
       "rotacao_deg": [
@@ -9919,13 +9908,13 @@
       "id": "empena_407",
       "tipo_primitiva": "box",
       "posicao_m": [
-        -1.816,
-        6.065,
+        -1.289,
+        6.165,
         -7.341
       ],
       "dimensoes_m": [
         0.527,
-        0.769,
+        0.969,
         0.15
       ],
       "rotacao_deg": [
@@ -9943,13 +9932,13 @@
       "id": "empena_408",
       "tipo_primitiva": "box",
       "posicao_m": [
-        -1.816,
-        6.065,
+        -1.289,
+        6.165,
         15.664
       ],
       "dimensoes_m": [
         0.527,
-        0.769,
+        0.969,
         0.15
       ],
       "rotacao_deg": [
@@ -9967,13 +9956,13 @@
       "id": "empena_409",
       "tipo_primitiva": "box",
       "posicao_m": [
-        -1.289,
-        6.165,
+        -0.762,
+        6.265,
         -7.341
       ],
       "dimensoes_m": [
         0.527,
-        0.969,
+        1.169,
         0.15
       ],
       "rotacao_deg": [
@@ -9991,13 +9980,13 @@
       "id": "empena_410",
       "tipo_primitiva": "box",
       "posicao_m": [
-        -1.289,
-        6.165,
+        -0.762,
+        6.265,
         15.664
       ],
       "dimensoes_m": [
         0.527,
-        0.969,
+        1.169,
         0.15
       ],
       "rotacao_deg": [
@@ -10015,13 +10004,13 @@
       "id": "empena_411",
       "tipo_primitiva": "box",
       "posicao_m": [
-        -0.762,
-        6.265,
+        -0.235,
+        6.165,
         -7.341
       ],
       "dimensoes_m": [
         0.527,
-        1.169,
+        0.969,
         0.15
       ],
       "rotacao_deg": [
@@ -10039,13 +10028,13 @@
       "id": "empena_412",
       "tipo_primitiva": "box",
       "posicao_m": [
-        -0.762,
-        6.265,
+        -0.235,
+        6.165,
         15.664
       ],
       "dimensoes_m": [
         0.527,
-        1.169,
+        0.969,
         0.15
       ],
       "rotacao_deg": [
@@ -10063,13 +10052,13 @@
       "id": "empena_413",
       "tipo_primitiva": "box",
       "posicao_m": [
-        -0.235,
-        6.165,
+        0.292,
+        6.065,
         -7.341
       ],
       "dimensoes_m": [
         0.527,
-        0.969,
+        0.769,
         0.15
       ],
       "rotacao_deg": [
@@ -10087,13 +10076,13 @@
       "id": "empena_414",
       "tipo_primitiva": "box",
       "posicao_m": [
-        -0.235,
-        6.165,
+        0.292,
+        6.065,
         15.664
       ],
       "dimensoes_m": [
         0.527,
-        0.969,
+        0.769,
         0.15
       ],
       "rotacao_deg": [
@@ -10111,13 +10100,13 @@
       "id": "empena_415",
       "tipo_primitiva": "box",
       "posicao_m": [
-        0.292,
-        6.065,
+        0.819,
+        5.965,
         -7.341
       ],
       "dimensoes_m": [
         0.527,
-        0.769,
+        0.569,
         0.15
       ],
       "rotacao_deg": [
@@ -10135,13 +10124,13 @@
       "id": "empena_416",
       "tipo_primitiva": "box",
       "posicao_m": [
-        0.292,
-        6.065,
+        0.819,
+        5.965,
         15.664
       ],
       "dimensoes_m": [
         0.527,
-        0.769,
+        0.569,
         0.15
       ],
       "rotacao_deg": [
@@ -10159,13 +10148,13 @@
       "id": "empena_417",
       "tipo_primitiva": "box",
       "posicao_m": [
-        0.819,
-        5.965,
+        1.346,
+        5.865,
         -7.341
       ],
       "dimensoes_m": [
         0.527,
-        0.569,
+        0.369,
         0.15
       ],
       "rotacao_deg": [
@@ -10183,13 +10172,13 @@
       "id": "empena_418",
       "tipo_primitiva": "box",
       "posicao_m": [
-        0.819,
-        5.965,
+        1.346,
+        5.865,
         15.664
       ],
       "dimensoes_m": [
         0.527,
-        0.569,
+        0.369,
         0.15
       ],
       "rotacao_deg": [
@@ -10207,13 +10196,13 @@
       "id": "empena_419",
       "tipo_primitiva": "box",
       "posicao_m": [
-        1.346,
-        5.865,
+        1.873,
+        5.765,
         -7.341
       ],
       "dimensoes_m": [
         0.527,
-        0.369,
+        0.169,
         0.15
       ],
       "rotacao_deg": [
@@ -10231,54 +10220,6 @@
       "id": "empena_420",
       "tipo_primitiva": "box",
       "posicao_m": [
-        1.346,
-        5.865,
-        15.664
-      ],
-      "dimensoes_m": [
-        0.527,
-        0.369,
-        0.15
-      ],
-      "rotacao_deg": [
-        0,
-        0,
-        0
-      ],
-      "material_id": "mat_parede",
-      "funcao": "estrutural",
-      "articulacao": {
-        "tipo": "fixa"
-      }
-    },
-    {
-      "id": "empena_421",
-      "tipo_primitiva": "box",
-      "posicao_m": [
-        1.873,
-        5.765,
-        -7.341
-      ],
-      "dimensoes_m": [
-        0.527,
-        0.169,
-        0.15
-      ],
-      "rotacao_deg": [
-        0,
-        0,
-        0
-      ],
-      "material_id": "mat_parede",
-      "funcao": "estrutural",
-      "articulacao": {
-        "tipo": "fixa"
-      }
-    },
-    {
-      "id": "empena_422",
-      "tipo_primitiva": "box",
-      "posicao_m": [
         1.873,
         5.765,
         15.664
@@ -10300,55 +10241,31 @@
       }
     },
     {
-      "id": "chamine_423",
-      "tipo_primitiva": "box",
+      "id": "antena_421",
+      "tipo_primitiva": "antena_modelada",
       "posicao_m": [
         -0.762,
-        7.33,
-        8.096
+        7.98,
+        6.224
       ],
       "dimensoes_m": [
-        0.55,
-        1.3,
-        0.55
+        0.9,
+        2.2,
+        0.9
       ],
       "rotacao_deg": [
         0,
         0,
         0
       ],
-      "material_id": "mat_parede",
-      "funcao": "estrutural",
-      "articulacao": {
-        "tipo": "fixa"
-      }
-    },
-    {
-      "id": "chamine_capa_424",
-      "tipo_primitiva": "box",
-      "posicao_m": [
-        -0.762,
-        8.14,
-        8.096
-      ],
-      "dimensoes_m": [
-        0.73,
-        0.12,
-        0.73
-      ],
-      "rotacao_deg": [
-        0,
-        0,
-        0
-      ],
-      "material_id": "mat_pedra",
+      "material_id": "mat_metal",
       "funcao": "acessorio",
       "articulacao": {
         "tipo": "fixa"
       }
     },
     {
-      "id": "monitor_425",
+      "id": "monitor_422",
       "tipo_primitiva": "box",
       "posicao_m": [
         -0.762,
@@ -10372,7 +10289,7 @@
       }
     },
     {
-      "id": "monitor_capa_426",
+      "id": "monitor_capa_423",
       "tipo_primitiva": "telha_modelada",
       "posicao_m": [
         -0.762,
@@ -10400,7 +10317,7 @@
       "espessura_m": 0.05
     },
     {
-      "id": "monitor_vent_427",
+      "id": "monitor_vent_424",
       "tipo_primitiva": "cylinder",
       "posicao_m": [
         -0.762,
@@ -10424,7 +10341,7 @@
       }
     },
     {
-      "id": "monitor_vent_428",
+      "id": "monitor_vent_425",
       "tipo_primitiva": "cylinder",
       "posicao_m": [
         -0.762,
@@ -10448,7 +10365,7 @@
       }
     },
     {
-      "id": "telhado_d_429",
+      "id": "telhado_d_426",
       "tipo_primitiva": "telha_modelada",
       "posicao_m": [
         -2.254,
@@ -10476,7 +10393,7 @@
       "espessura_m": 0.05
     },
     {
-      "id": "telhado_e_430",
+      "id": "telhado_e_427",
       "tipo_primitiva": "telha_modelada",
       "posicao_m": [
         -4.211,
@@ -10504,7 +10421,7 @@
       "espessura_m": 0.05
     },
     {
-      "id": "cumeeira_431",
+      "id": "cumeeira_428",
       "tipo_primitiva": "box",
       "posicao_m": [
         -3.232,
@@ -10528,7 +10445,7 @@
       }
     },
     {
-      "id": "fascia_beiral_432",
+      "id": "fascia_beiral_429",
       "tipo_primitiva": "box",
       "posicao_m": [
         -5.52,
@@ -10552,7 +10469,7 @@
       }
     },
     {
-      "id": "fascia_beiral_433",
+      "id": "fascia_beiral_430",
       "tipo_primitiva": "box",
       "posicao_m": [
         -0.945,
@@ -10576,7 +10493,7 @@
       }
     },
     {
-      "id": "empena_434",
+      "id": "empena_431",
       "tipo_primitiva": "box",
       "posicao_m": [
         -4.036,
@@ -10600,7 +10517,7 @@
       }
     },
     {
-      "id": "empena_435",
+      "id": "empena_432",
       "tipo_primitiva": "box",
       "posicao_m": [
         -4.036,
@@ -10624,12 +10541,84 @@
       }
     },
     {
-      "id": "empena_436",
+      "id": "empena_433",
       "tipo_primitiva": "box",
       "posicao_m": [
         -3.5,
         5.895,
         -15.646
+      ],
+      "dimensoes_m": [
+        0.536,
+        0.429,
+        0.15
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_parede",
+      "funcao": "estrutural",
+      "articulacao": {
+        "tipo": "fixa"
+      }
+    },
+    {
+      "id": "empena_434",
+      "tipo_primitiva": "box",
+      "posicao_m": [
+        -3.5,
+        5.895,
+        -7.491
+      ],
+      "dimensoes_m": [
+        0.536,
+        0.429,
+        0.15
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_parede",
+      "funcao": "estrutural",
+      "articulacao": {
+        "tipo": "fixa"
+      }
+    },
+    {
+      "id": "empena_435",
+      "tipo_primitiva": "box",
+      "posicao_m": [
+        -2.965,
+        5.895,
+        -15.646
+      ],
+      "dimensoes_m": [
+        0.536,
+        0.429,
+        0.15
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_parede",
+      "funcao": "estrutural",
+      "articulacao": {
+        "tipo": "fixa"
+      }
+    },
+    {
+      "id": "empena_436",
+      "tipo_primitiva": "box",
+      "posicao_m": [
+        -2.965,
+        5.895,
+        -7.491
       ],
       "dimensoes_m": [
         0.536,
@@ -10651,13 +10640,13 @@
       "id": "empena_437",
       "tipo_primitiva": "box",
       "posicao_m": [
-        -3.5,
-        5.895,
-        -7.491
+        -2.429,
+        5.782,
+        -15.646
       ],
       "dimensoes_m": [
         0.536,
-        0.429,
+        0.205,
         0.15
       ],
       "rotacao_deg": [
@@ -10675,78 +10664,6 @@
       "id": "empena_438",
       "tipo_primitiva": "box",
       "posicao_m": [
-        -2.965,
-        5.895,
-        -15.646
-      ],
-      "dimensoes_m": [
-        0.536,
-        0.429,
-        0.15
-      ],
-      "rotacao_deg": [
-        0,
-        0,
-        0
-      ],
-      "material_id": "mat_parede",
-      "funcao": "estrutural",
-      "articulacao": {
-        "tipo": "fixa"
-      }
-    },
-    {
-      "id": "empena_439",
-      "tipo_primitiva": "box",
-      "posicao_m": [
-        -2.965,
-        5.895,
-        -7.491
-      ],
-      "dimensoes_m": [
-        0.536,
-        0.429,
-        0.15
-      ],
-      "rotacao_deg": [
-        0,
-        0,
-        0
-      ],
-      "material_id": "mat_parede",
-      "funcao": "estrutural",
-      "articulacao": {
-        "tipo": "fixa"
-      }
-    },
-    {
-      "id": "empena_440",
-      "tipo_primitiva": "box",
-      "posicao_m": [
-        -2.429,
-        5.782,
-        -15.646
-      ],
-      "dimensoes_m": [
-        0.536,
-        0.205,
-        0.15
-      ],
-      "rotacao_deg": [
-        0,
-        0,
-        0
-      ],
-      "material_id": "mat_parede",
-      "funcao": "estrutural",
-      "articulacao": {
-        "tipo": "fixa"
-      }
-    },
-    {
-      "id": "empena_441",
-      "tipo_primitiva": "box",
-      "posicao_m": [
         -2.429,
         5.782,
         -7.491
@@ -10768,31 +10685,7 @@
       }
     },
     {
-      "id": "antena_442",
-      "tipo_primitiva": "antena_modelada",
-      "posicao_m": [
-        -3.232,
-        7.354,
-        -12.919
-      ],
-      "dimensoes_m": [
-        0.9,
-        2.2,
-        0.9
-      ],
-      "rotacao_deg": [
-        0,
-        0,
-        0
-      ],
-      "material_id": "mat_metal",
-      "funcao": "acessorio",
-      "articulacao": {
-        "tipo": "fixa"
-      }
-    },
-    {
-      "id": "monitor_443",
+      "id": "monitor_439",
       "tipo_primitiva": "box",
       "posicao_m": [
         -3.232,
@@ -10816,7 +10709,7 @@
       }
     },
     {
-      "id": "monitor_capa_444",
+      "id": "monitor_capa_440",
       "tipo_primitiva": "telha_modelada",
       "posicao_m": [
         -3.232,
@@ -10844,7 +10737,7 @@
       "espessura_m": 0.05
     },
     {
-      "id": "monitor_vent_445",
+      "id": "monitor_vent_441",
       "tipo_primitiva": "cylinder",
       "posicao_m": [
         -3.232,
@@ -10868,7 +10761,7 @@
       }
     },
     {
-      "id": "monitor_vent_446",
+      "id": "monitor_vent_442",
       "tipo_primitiva": "cylinder",
       "posicao_m": [
         -3.232,
@@ -10892,7 +10785,7 @@
       }
     },
     {
-      "id": "telhado_1a_447",
+      "id": "telhado_1a_443",
       "tipo_primitiva": "telha_modelada",
       "posicao_m": [
         -0.325,
@@ -10920,7 +10813,7 @@
       "espessura_m": 0.05
     },
     {
-      "id": "empena_alta_448",
+      "id": "empena_alta_444",
       "tipo_primitiva": "box",
       "posicao_m": [
         -0.325,
@@ -10944,7 +10837,7 @@
       }
     },
     {
-      "id": "empena_lat_449",
+      "id": "empena_lat_445",
       "tipo_primitiva": "box",
       "posicao_m": [
         -1.55,
@@ -10954,6 +10847,102 @@
       "dimensoes_m": [
         0.15,
         1.53,
+        0.786
+      ],
+      "rotacao_deg": [
+        11.0,
+        0,
+        0
+      ],
+      "material_id": "mat_parede",
+      "funcao": "estrutural",
+      "articulacao": {
+        "tipo": "fixa"
+      }
+    },
+    {
+      "id": "empena_lat_446",
+      "tipo_primitiva": "box",
+      "posicao_m": [
+        -1.55,
+        6.356,
+        -13.972
+      ],
+      "dimensoes_m": [
+        0.15,
+        1.377,
+        0.786
+      ],
+      "rotacao_deg": [
+        11.0,
+        0,
+        0
+      ],
+      "material_id": "mat_parede",
+      "funcao": "estrutural",
+      "articulacao": {
+        "tipo": "fixa"
+      }
+    },
+    {
+      "id": "empena_lat_447",
+      "tipo_primitiva": "box",
+      "posicao_m": [
+        -1.55,
+        6.281,
+        -13.201
+      ],
+      "dimensoes_m": [
+        0.15,
+        1.225,
+        0.786
+      ],
+      "rotacao_deg": [
+        11.0,
+        0,
+        0
+      ],
+      "material_id": "mat_parede",
+      "funcao": "estrutural",
+      "articulacao": {
+        "tipo": "fixa"
+      }
+    },
+    {
+      "id": "empena_lat_448",
+      "tipo_primitiva": "box",
+      "posicao_m": [
+        -1.55,
+        6.206,
+        -12.429
+      ],
+      "dimensoes_m": [
+        0.15,
+        1.072,
+        0.786
+      ],
+      "rotacao_deg": [
+        11.0,
+        0,
+        0
+      ],
+      "material_id": "mat_parede",
+      "funcao": "estrutural",
+      "articulacao": {
+        "tipo": "fixa"
+      }
+    },
+    {
+      "id": "empena_lat_449",
+      "tipo_primitiva": "box",
+      "posicao_m": [
+        -1.55,
+        6.131,
+        -11.658
+      ],
+      "dimensoes_m": [
+        0.15,
+        0.919,
         0.786
       ],
       "rotacao_deg": [
@@ -10972,102 +10961,6 @@
       "tipo_primitiva": "box",
       "posicao_m": [
         -1.55,
-        6.356,
-        -13.972
-      ],
-      "dimensoes_m": [
-        0.15,
-        1.377,
-        0.786
-      ],
-      "rotacao_deg": [
-        11.0,
-        0,
-        0
-      ],
-      "material_id": "mat_parede",
-      "funcao": "estrutural",
-      "articulacao": {
-        "tipo": "fixa"
-      }
-    },
-    {
-      "id": "empena_lat_451",
-      "tipo_primitiva": "box",
-      "posicao_m": [
-        -1.55,
-        6.281,
-        -13.201
-      ],
-      "dimensoes_m": [
-        0.15,
-        1.225,
-        0.786
-      ],
-      "rotacao_deg": [
-        11.0,
-        0,
-        0
-      ],
-      "material_id": "mat_parede",
-      "funcao": "estrutural",
-      "articulacao": {
-        "tipo": "fixa"
-      }
-    },
-    {
-      "id": "empena_lat_452",
-      "tipo_primitiva": "box",
-      "posicao_m": [
-        -1.55,
-        6.206,
-        -12.429
-      ],
-      "dimensoes_m": [
-        0.15,
-        1.072,
-        0.786
-      ],
-      "rotacao_deg": [
-        11.0,
-        0,
-        0
-      ],
-      "material_id": "mat_parede",
-      "funcao": "estrutural",
-      "articulacao": {
-        "tipo": "fixa"
-      }
-    },
-    {
-      "id": "empena_lat_453",
-      "tipo_primitiva": "box",
-      "posicao_m": [
-        -1.55,
-        6.131,
-        -11.658
-      ],
-      "dimensoes_m": [
-        0.15,
-        0.919,
-        0.786
-      ],
-      "rotacao_deg": [
-        11.0,
-        0,
-        0
-      ],
-      "material_id": "mat_parede",
-      "funcao": "estrutural",
-      "articulacao": {
-        "tipo": "fixa"
-      }
-    },
-    {
-      "id": "empena_lat_454",
-      "tipo_primitiva": "box",
-      "posicao_m": [
-        -1.55,
         6.056,
         -10.887
       ],
@@ -11088,7 +10981,7 @@
       }
     },
     {
-      "id": "empena_lat_455",
+      "id": "empena_lat_451",
       "tipo_primitiva": "box",
       "posicao_m": [
         -1.55,
@@ -11112,7 +11005,7 @@
       }
     },
     {
-      "id": "empena_lat_456",
+      "id": "empena_lat_452",
       "tipo_primitiva": "box",
       "posicao_m": [
         -1.55,
@@ -11136,7 +11029,7 @@
       }
     },
     {
-      "id": "empena_lat_457",
+      "id": "empena_lat_453",
       "tipo_primitiva": "box",
       "posicao_m": [
         -1.55,
@@ -11160,7 +11053,7 @@
       }
     },
     {
-      "id": "empena_lat_458",
+      "id": "empena_lat_454",
       "tipo_primitiva": "box",
       "posicao_m": [
         -1.55,
@@ -11184,7 +11077,7 @@
       }
     },
     {
-      "id": "empena_lat_459",
+      "id": "empena_lat_455",
       "tipo_primitiva": "box",
       "posicao_m": [
         0.9,
@@ -11208,7 +11101,7 @@
       }
     },
     {
-      "id": "empena_lat_460",
+      "id": "empena_lat_456",
       "tipo_primitiva": "box",
       "posicao_m": [
         0.9,
@@ -11232,7 +11125,7 @@
       }
     },
     {
-      "id": "empena_lat_461",
+      "id": "empena_lat_457",
       "tipo_primitiva": "box",
       "posicao_m": [
         0.9,
@@ -11256,7 +11149,7 @@
       }
     },
     {
-      "id": "empena_lat_462",
+      "id": "empena_lat_458",
       "tipo_primitiva": "box",
       "posicao_m": [
         0.9,
@@ -11280,7 +11173,7 @@
       }
     },
     {
-      "id": "empena_lat_463",
+      "id": "empena_lat_459",
       "tipo_primitiva": "box",
       "posicao_m": [
         0.9,
@@ -11304,7 +11197,7 @@
       }
     },
     {
-      "id": "empena_lat_464",
+      "id": "empena_lat_460",
       "tipo_primitiva": "box",
       "posicao_m": [
         0.9,
@@ -11328,7 +11221,7 @@
       }
     },
     {
-      "id": "empena_lat_465",
+      "id": "empena_lat_461",
       "tipo_primitiva": "box",
       "posicao_m": [
         0.9,
@@ -11352,7 +11245,7 @@
       }
     },
     {
-      "id": "empena_lat_466",
+      "id": "empena_lat_462",
       "tipo_primitiva": "box",
       "posicao_m": [
         0.9,
@@ -11376,7 +11269,7 @@
       }
     },
     {
-      "id": "empena_lat_467",
+      "id": "empena_lat_463",
       "tipo_primitiva": "box",
       "posicao_m": [
         0.9,
@@ -11400,7 +11293,7 @@
       }
     },
     {
-      "id": "empena_lat_468",
+      "id": "empena_lat_464",
       "tipo_primitiva": "box",
       "posicao_m": [
         0.9,
@@ -11424,31 +11317,7 @@
       }
     },
     {
-      "id": "patamar_469",
-      "tipo_primitiva": "box",
-      "posicao_m": [
-        -0.325,
-        0.06,
-        -16.129
-      ],
-      "dimensoes_m": [
-        2.65,
-        0.12,
-        2.0
-      ],
-      "rotacao_deg": [
-        0,
-        0,
-        0
-      ],
-      "material_id": "mat_pedra",
-      "funcao": "estrutural",
-      "articulacao": {
-        "tipo": "fixa"
-      }
-    },
-    {
-      "id": "gerador_470",
+      "id": "gerador_465",
       "tipo_primitiva": "gerador",
       "posicao_m": [
         -3.44,
@@ -11462,7 +11331,7 @@
       ],
       "rotacao_deg": [
         0,
-        90,
+        0,
         0
       ],
       "material_id": "mat_esquadria",
@@ -11472,7 +11341,7 @@
       }
     },
     {
-      "id": "tubulacao_parede_471",
+      "id": "tubulacao_parede_466",
       "tipo_primitiva": "tubulacao",
       "posicao_m": [
         2.943,
@@ -11510,7 +11379,7 @@
       "valvula_em": 0
     },
     {
-      "id": "tanque_ind_472",
+      "id": "tanque_ind_467",
       "tipo_primitiva": "tanque_industrial",
       "posicao_m": [
         0.763,
@@ -11534,7 +11403,7 @@
       }
     },
     {
-      "id": "tubulacao_tanque_473",
+      "id": "tubulacao_tanque_468",
       "tipo_primitiva": "tubulacao",
       "posicao_m": [
         0.763,
