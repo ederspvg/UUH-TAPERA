@@ -14,7 +14,14 @@ Uso como biblioteca:
     issues = validate_modelo(data)   # [{code, severity: critical|warning, pieceIds, message, suggestion}]
 """
 CATEGORIAS = ("veiculo", "arquitetura", "ponte_modular", "prop", "arma", "vegetacao", "cenario")
-PRIMITIVAS = ("box", "cylinder", "cone", "sphere", "arch", "extrude", "torus", "plane", "lathe", "prism")
+PRIMITIVAS = ("box", "cylinder", "cone", "sphere", "arch", "extrude", "torus", "plane", "lathe", "prism",
+              # UPD-238: primitivas modeladas/deformadas do builder (malha procedural unica)
+              "telha_modelada", "porta_modelada", "macaneta_modelada", "janela_modelada", "cantoneira",
+              # UPD-239: equipamentos modelados (deformados, malha unica)
+              "caixa_agua_modelada", "vaso_planta", "ar_condicionado", "poste_luz", "antena_modelada",
+              "torre_celular", "torre_agua", "gerador", "quadro_eletrico",
+              # UPD-240: elementos urbanos modelados (parabolica, tubulacao, tanque, escada gaiola, grade)
+              "antena_parabolica", "tubulacao", "tanque_industrial", "escada_gaiola", "grade_modelada")
 FUNCOES = ("estrutural", "interior", "articulada", "vidro", "emissivo", "ornamento", "acessorio")
 PADROES = ("concrete", "asphalt", "wood", "metal_painted", "metal_clean", "metal_rusted",
            "military_olive", "stone_medieval", "glass", "rubber", "fabric", "plaster")
