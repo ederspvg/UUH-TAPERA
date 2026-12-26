@@ -64,6 +64,15 @@
 * [x] `BUE1` Bueiros com textura e métrica de rua — **concluída [UPD-087]:** tampa de ferro texturizada procedural, só na pista, **centralizados no eixo** a cada 30 m (descidas TR-05 no eixo, rede anti-colisão); mesmo critério a aplicar no bake da cidade
 * [x] `TEX1` Ferramentas de textura (Gemini) + texturas do Mestre aplicadas — **concluída [UPD-088]:** `gen_image_gemini.py` (chave segura via `.env`, **nunca gerar sem permissão do Mestre**), `make_texture_maps.py` (normal/roughness/seamless), `make_godot_material.py` (.tres), `process_manhole_texture.py`; bueiro e parede do Mestre processados e aplicados (UV da calota corrigido por offset medido)
 
+## Geração Funcional da Cidade (GF) — serializada a partir da planta aprovada [UPD-221/222]
+* [x] `GF0` Auditoria do quadrante Sudoeste-piloto: contagens por `tipo_lote`, classificação `modo` herói/cenário, instituições sem nome — `CEREBRO/AUDITORIA_SW.md` [UPD-222]
+* [x] `GF1` Catálogo de texturas SQLite + galeria HTML5 (167 texturas, 12 faltantes) — `tools/build_texture_catalog.py` [UPD-222]
+* [x] `GF1b` Catálogo de peças modulares (parede/abertura × folha/esquadria × estilo; dicionário do Mestre filtrado v1-BR) + estilos/condições por termo — `tools/catalogo_pecas.json` [UPD-223]
+* [x] `GF2` Prancha do Sudoeste **aprovada pelo Mestre** [UPD-224]: `data/prancha_sw.json` (3.030 lotes) + ruas desenhadas na prancha (782 ruas/2.355 trechos) + **19 instituições nomeadas e gravadas no canônico** (`LOC_SW_INST_*`); regras de estilo v1 aprovadas. Aplicação no terreno (malha 3D) fica na GF5
+* [ ] `GF3` Gerador determinístico de schemas (seed por lote, sem IA generativa) + compilador parede-fatiada-por-abertura; um `tipo_lote` por vez, cenário primeiro, herói nos POIs
+* [ ] `GF4` Validador funcional: circulação BFS, escada destravada, guichê com porta de atendente, vão fechado, soquete fora de circulação
+* [ ] `GF5` Construção do Sudoeste (bake por células + streaming) e avaliação do Mestre antes dos demais quadrantes
+
 ## Sprint 05 — `Z02_CasaraoMorroVelho` Real: Desafio Inicial
 * [ ] `05.1` Construir `Z02_CasaraoMorroVelho.tscn` sobre terreno `z02_morro_velho`
 * [ ] `05.2` Implementar pisos podres, incêndio apagável e `SocialDisposition`

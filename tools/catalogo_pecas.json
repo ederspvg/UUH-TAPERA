@@ -1,0 +1,85 @@
+{
+  "$nota": "Catalogo de pecas modulares do kit de construcao (GF1b, UPD-223). Tres camadas: parede+abertura (geometria), folha/esquadria (encaixa na abertura), invólucro/estilo (textura+condicao). Medidas = faixas tipicas brasileiras em metros; a planta usa grade de 0,5 m e o compilador fatia a parede no comprimento exato do comodo. pecas de estilos historicos nao-brasileiros ficam em 'referencia_historica' (uso futuro em POIs especiais).",
+  "meta": {
+    "versao": 1,
+    "grade_planta_m": 0.5,
+    "camadas": ["parede_abertura", "folha_porta", "esquadria_janela", "piso_laje", "cobertura", "detalhe_estilo", "circulacao"],
+    "modos": ["cenario", "heroi"]
+  },
+  "parede_abertura": [
+    {"id": "par_cheia", "nome": "parede cheia universal", "abertura": null, "medidas_m": {"largura": "variavel (fatias do comodo)", "altura": 2.8, "espessura": 0.15}, "estilos": "todos", "texturas_tags": ["parede"], "modos": ["cenario", "heroi"]},
+    {"id": "par_porta_residencial", "nome": "parede + porta residencial", "abertura": {"tipo": "porta", "largura": [0.8, 1.0], "altura": 2.1, "peitoril": 0.0}, "estilos": "todos", "texturas_tags": ["parede"], "modos": ["cenario", "heroi"]},
+    {"id": "par_porta_dupla", "nome": "parede + porta dupla", "abertura": {"tipo": "porta", "largura": [1.2, 1.8], "altura": 2.1, "peitoril": 0.0}, "estilos": "centro_moderno colonial contemporaneo", "texturas_tags": ["parede"], "modos": ["cenario", "heroi"]},
+    {"id": "par_porta_loja", "nome": "parede + porta de loja (vitrine+folha)", "abertura": {"tipo": "porta_loja", "largura": [1.6, 3.2], "altura": 2.4, "peitoril": 0.0}, "estilos": "centro_moderno centro_antigo periferia", "texturas_tags": ["parede", "vidro"], "modos": ["cenario", "heroi"]},
+    {"id": "par_porta_garagem", "nome": "parede + portao de garagem", "abertura": {"tipo": "garagem", "largura": [2.4, 3.6], "altura": 2.4, "peitoril": 0.0}, "estilos": "todos", "texturas_tags": ["parede", "metal"], "modos": ["cenario", "heroi"]},
+    {"id": "par_porta_servico", "nome": "parede + porta de servico/fundos", "abertura": {"tipo": "porta", "largura": [0.7, 0.9], "altura": 2.0, "peitoril": 0.0}, "estilos": "todos", "texturas_tags": ["parede"], "modos": ["cenario", "heroi"], "nota": "obrigatoria em fundos de heroi; recomendada em cenario"},
+    {"id": "par_janela_simples", "nome": "parede + janela simples", "abertura": {"tipo": "janela", "largura": [0.8, 1.2], "altura": [1.0, 1.4], "peitoril": 0.9}, "estilos": "todos", "texturas_tags": ["parede"], "modos": ["cenario", "heroi"]},
+    {"id": "par_janela_alta", "nome": "parede + janela alta (banho/cozinha)", "abertura": {"tipo": "janela", "largura": [0.6, 1.0], "altura": [0.6, 0.9], "peitoril": 1.5}, "estilos": "todos", "texturas_tags": ["parede"], "modos": ["cenario", "heroi"]},
+    {"id": "par_janela_fita", "nome": "parede + janela em fita (modernista)", "abertura": {"tipo": "janela_fita", "largura": "continua", "altura": [0.9, 1.4], "peitoril": 0.9}, "estilos": "centro_moderno contemporaneo", "texturas_tags": ["parede", "vidro"], "modos": ["cenario", "heroi"]},
+    {"id": "par_vitrine", "nome": "parede + vitrine comercial", "abertura": {"tipo": "vitrine", "largura": [2.0, 6.0], "altura": [2.2, 3.0], "peitoril": 0.3}, "estilos": "centro_moderno centro_antigo periferia", "texturas_tags": ["parede", "vidro"], "modos": ["cenario", "heroi"]},
+    {"id": "par_guiche", "nome": "parede + guiche (balcao+vão de atendimento)", "abertura": {"tipo": "guiche", "largura": [1.0, 1.6], "altura": [1.0, 1.2], "peitoril": 1.0}, "estilos": "todos", "texturas_tags": ["parede"], "modos": ["heroi"], "nota": "exige par_porta_servico adjacente p/ atendente (sem isso o validador reprova)"},
+    {"id": "par_portao_grade", "nome": "muro/portao gradeado (testada)", "abertura": {"tipo": "portao", "largura": [2.4, 4.0], "altura": 2.0}, "estilos": "periferia centro_antigo colonial", "texturas_tags": ["parede", "metal"], "modos": ["cenario", "heroi"]},
+    {"id": "par_platibanda", "nome": "parede + platibanda (remate de fachada)", "abertura": null, "medidas_m": {"altura_platibanda": [0.6, 1.8], "espessura": 0.2}, "estilos": "centro_antigo centro_moderno vintage", "texturas_tags": ["parede"], "modos": ["cenario", "heroi"]},
+    {"id": "par_pilotis", "nome": "pavimento pilotis (pilares + recuo)", "abertura": "livre sob pilares", "medidas_m": {"pe_direito_livre": [2.8, 5.0], "pilar": [0.3, 0.9]}, "estilos": "centro_moderno contemporaneo", "texturas_tags": ["concreto"], "modos": ["heroi"]}
+  ],
+  "folha_porta": [
+    {"id": "fol_porta_residencial", "nome": "folha residencial simples", "compativel": "par_porta_residencial", "medidas_m": {"largura": [0.8, 1.0], "altura": 2.1}, "estilos": "todos", "modos": ["heroi"], "nota": "cenario usa folha fechada cega (mesma peca, sem articulacao)"},
+    {"id": "fol_porta_dupla", "nome": "folhas duplas pivotantes", "compativel": "par_porta_dupla", "medidas_m": {"largura": [1.2, 1.8], "altura": 2.1}, "estilos": "colonial contemporaneo centro_antigo", "modos": ["heroi"]},
+    {"id": "fol_porta_loja_correr", "nome": "porta de comercio de correr (aluminio+vidro)", "compativel": "par_porta_loja", "medidas_m": {"largura": [1.6, 3.2], "altura": 2.4}, "estilos": "centro_moderno periferia", "modos": ["heroi"]},
+    {"id": "fol_porta_garagem_basculante", "nome": "portao basculante de garagem", "compativel": "par_porta_garagem", "medidas_m": {"largura": [2.4, 3.6], "altura": 2.4}, "estilos": "todos", "modos": ["heroi"]},
+    {"id": "fol_porta_servico", "nome": "folha de servico (metal/madeira)", "compativel": "par_porta_servico", "medidas_m": {"largura": [0.7, 0.9], "altura": 2.0}, "estilos": "todos", "modos": ["heroi"]},
+    {"id": "fol_portao_grade", "nome": "portao gradeado articulado", "compativel": "par_portao_grade", "medidas_m": {"largura": [2.4, 4.0], "altura": 2.0}, "estilos": "periferia centro_antigo colonial", "modos": ["heroi"]}
+  ],
+  "esquadria_janela": [
+    {"id": "esq_guilhotina", "nome": "janela guilhotina colonial", "compativel": "par_janela_simples", "estilos": "colonial centro_antigo vintage", "vidro_por_modo": {"cenario": "fume+painel escuro", "heroi": "transparente real"}},
+    {"id": "esq_correr_aluminio", "nome": "janela de correr aluminio", "compativel": "par_janela_simples par_janela_fita", "estilos": "centro_moderno contemporaneo periferia", "vidro_por_modo": {"cenario": "fume+painel escuro", "heroi": "transparente real"}},
+    {"id": "esq_basculante", "nome": "janela basculante alta", "compativel": "par_janela_alta", "estilos": "todos", "vidro_por_modo": {"cenario": "fume+painel escuro", "heroi": "transparente real"}},
+    {"id": "esq_vitrine_caixilho", "nome": "vitrine com caixilhos geometricos", "compativel": "par_vitrine par_porta_loja", "estilos": "centro_moderno centro_antigo periferia", "vidro_por_modo": {"cenario": "fume+painel escuro/pano aceso", "heroi": "transparente real"}}
+  ],
+  "piso_laje": [
+    {"id": "piso_terreo_plinto", "nome": "plinto/piso terreo elevado", "medidas_m": {"elevacao": [0.3, 0.95]}, "nota": "escadaria de acesso derivada da elevacao; nunca porta afogada"},
+    {"id": "piso_ceramica_intertravado", "nome": "piso externo do lote (calcada interna)", "texturas_tags": ["piso", "calcada"]},
+    {"id": "laje_piso_superior", "nome": "laje de piso superior (so heroi)", "modos": ["heroi"], "nota": "com vao de escada recortado pela planta"}
+  ],
+  "cobertura": [
+    {"id": "cob_2aguas_cumeeira", "nome": "telhado 2 aguas com cumeeira fechada e empenas", "estilos": "colonial vintage periferia centro_antigo", "regras": "aguas com sinais conferidos por vertice; empena sob a linha do telhado"},
+    {"id": "cob_4aguas", "nome": "telhado 4 aguas", "estilos": "colonial centro_antigo", "regras": "idem"},
+    {"id": "cob_laje_platibanda", "nome": "laje com platibanda (telhado escondido)", "estilos": "centro_moderno contemporaneo vintage", "regras": "exige par_platibanda continua"},
+    {"id": "cob_fibrocimento_1agua", "nome": "telhado 1 agua fibrocimento/zinco", "estilos": "periferia industrial_abandonado", "regras": "inclinacao minima; beiral obrigatorio"},
+    {"id": "cob_beiral_cachorro", "nome": "beiral com cachorros (detalhe, colonial BR)", "medidas_m": {"projecao": [0.6, 1.5]}}
+  ],
+  "detalhe_estilo": [
+    {"id": "det_caixa_agua_azul", "nome": "caixa-d'agua azul (polietileno) no telhado/laje", "estilos": "periferia centro_antigo", "uso": "toponimo visual brasileiro; so em lote com uso real (casa/predio)"},
+    {"id": "det_caixa_agua_fibrocimento", "nome": "caixa-d'agua de fibrocimento", "estilos": "industrial_abandonado periferia antigo", "uso": "idem"},
+    {"id": "det_cantoneira_predio", "nome": "cantoneira de predio (pilastra de canto)", "estilos": "centro_antigo vintage", "medidas_m": {"largura_face": [0.25, 0.5]}},
+    {"id": "det_cunhal", "nome": "cunhal de pedra nos cantos (colonial BR)", "estilos": "colonial", "medidas_m": {"largura_face": [0.25, 0.5]}},
+    {"id": "det_verga_ombreira", "nome": "verga e ombreiras de cantaria", "estilos": "colonial centro_antigo", "medidas_m": {"largura_peca": [0.15, 0.3]}},
+    {"id": "det_marquise", "nome": "marquise sobre porta/vitrine", "estilos": "centro_antigo centro_moderno", "medidas_m": {"projecao": [1.5, 4.0], "altura_livre_min": 2.8}},
+    {"id": "det_cornija", "nome": "cornija de remate", "estilos": "centro_antigo colonial vintage", "medidas_m": {"projecao": [0.3, 1.2]}}
+  ],
+  "circulacao": [
+    {"id": "circ_escada_reta", "nome": "escada reta em corredor reservado", "modos": ["heroi"], "regras": "comodo-coluna fixo por andar; proibido atravessar com parede/viga; vao de laje recortado"},
+    {"id": "circ_escada_l", "nome": "escada em L com patamar", "modos": ["heroi"], "regras": "idem + patamar >= 1,0 m"},
+    {"id": "circ_escadaria_externa", "nome": "escadaria frontal ao plinto", "modos": ["cenario", "heroi"], "regras": "degraus derivados da elevacao do plinto (piso_terreo_plinto)"},
+    {"id": "circ_rampa_acesso", "nome": "rampa de acesso (garagem/servico)", "modos": ["cenario", "heroi"]}
+  ],
+  "estilos": {
+    "periferia": {"uso": "bairros afastados do centro, autoconstrucao", "texturas_tags": ["tijolo aparente", "reboco manchado"], "pecas_tipicas": ["cob_fibrocimento_1agua", "det_caixa_agua_azul", "par_portao_grade"]},
+    "centro_moderno": {"uso": "eixo central/avenidas, contemporaneo", "texturas_tags": ["reboco liso", "esquadria preta"], "pecas_tipicas": ["par_janela_fita", "cob_laje_platibanda"]},
+    "centro_antigo": {"uso": "centro historico, eclético/vintage", "texturas_tags": ["tijolinho palha", "reboco"], "pecas_tipicas": ["par_platibanda", "det_cornija", "det_cantoneira_predio"]},
+    "colonial": {"uso": "casas antigas, especiais", "texturas_tags": ["reboco cal", "telha barro"], "pecas_tipicas": ["cob_beiral_cachorro", "det_cunhal", "det_verga_ombreira"]},
+    "vintage": {"uso": "anos 50-70, palha", "texturas_tags": ["tijolinho palha"], "pecas_tipicas": ["par_platibanda"]},
+    "industrial_abandonado": {"uso": "galpoes/industria/favela consolidada", "texturas_tags": ["concreto", "zinco enferrujado"], "pecas_tipicas": ["cob_fibrocimento_1agua", "det_caixa_agua_fibrocimento"]},
+    "abandonado": {"condicao": "qualquer estilo + textura degradada/decal", "nota": "condicao, nao estilo: aplica-se sobre o perfil do lote"}
+  },
+  "referencia_historica": {
+    "$nota": "Diccionario do Mestre (classico, romanico, gotico, renascentista/barroco, asiatico, islamico) — referencia futura p/ POIs especiais (igreja, teatro, museu, casarao). Nao entra na v1 do kit.",
+    "giro": ["coluna dórica/jônica/corintia", "entablamento", "frontão", "balaustrada", "pilastra"],
+    "romanico_gotico": ["arco volta perfeita", "arco ogival", "arcobotante", "pináculo", "rosácea", "abóbada de nervuras", "contraforte"],
+    "renascenca_barroco": ["cúpula e tambor", "lanternim", "coluna salomônica", "frontão curvo", "loggia", "almohadillado"],
+    "brasileiro_colonial": ["beiral e cachorro", "muxarabi", "cunhal", "verga e ombreira", "namoradeira", "alpendre", "taipa de pilão"],
+    "ecletico_deco": ["platibanda", "lambrequim", "bow/bay-window", "mansarda", "marquise de ferro e vidro", "guarda-corpo forjado", "zigurate de recuos"],
+    "modernista": ["pilotis", "brise-soleil", "cobogó", "janela em fita", "pano de vidro", "laje em balanço", "pergolado"],
+    "asiatico_islamico": ["shoji", "tatami", "engawa", "dougong", "torii", "arco de ferradura", "muqarnas", "minarete", "jali"]
+  }
+}
