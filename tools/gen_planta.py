@@ -208,7 +208,10 @@ class PlantaGen:
                 break
             for _ in range(50):
                 host = rng.choice(self.volumes)
-                if papel == "foyer" and self.tipo.startswith("teatro"):
+                if papel == "garagem":
+                    host = self.volumes[0]
+                    lado = rng.choice(["left", "right"])
+                elif papel == "foyer" and self.tipo.startswith("teatro"):
                     cand = [v for v in self.volumes if v["papel"] == "sala"]
                     if cand: host = cand[0]
                     lado = "front"
@@ -224,10 +227,16 @@ class PlantaGen:
                     vd = _clamp(rng.uniform(2.6, 3.8), 2.2, D * 0.6); vw = _clamp(rng.uniform(3.5, 5.5), 2.4, W * 0.6)
                 if lado == "left":
                     cx, cz = host["x"] - vw, host["z"] + rng.uniform(-0.3, 0.5) * host["d"]
+                    ov_min = min(vd, host["d"]) * 0.45
+                    cz = _clamp(cz, host["z"] - vd + ov_min, host["z"] + host["d"] - ov_min)
                 elif lado == "right":
                     cx, cz = host["x"] + host["w"], host["z"] + rng.uniform(-0.3, 0.5) * host["d"]
+                    ov_min = min(vd, host["d"]) * 0.45
+                    cz = _clamp(cz, host["z"] - vd + ov_min, host["z"] + host["d"] - ov_min)
                 elif lado == "back":
                     cx, cz = host["x"] + rng.uniform(-0.3, 0.5) * host["w"], host["z"] - vd
+                    ov_min = min(vw, host["w"]) * 0.45
+                    cx = _clamp(cx, host["x"] - vw + ov_min, host["x"] + host["w"] - ov_min)
                 else:
                     if papel in ("foyer", "admin", "triagem"):
                         cx, cz = host["x"] + rng.uniform(-0.2, 0.4) * host["w"], host["z"] + host["d"]
@@ -261,18 +270,22 @@ class PlantaGen:
             return [total]
         pesos = [rng.uniform(0.75, 1.3) for _ in range(n)]
         segs = [total * p / sum(pesos) for p in pesos]
-        if total < n * minimo:
-            return segs  # volume curto p/ n comodos minimos: encolhe proporcional (soma preservada)
-        for i, s in enumerate(segs):
-            if s < minimo:
-                segs[i] = minimo
-        excesso = sum(segs) - total
-        if excesso > 0:  # tira de quem pode ceder
-            for i in sorted(range(n), key=lambda i: -segs[i]):
-                tirar = min(excesso, segs[i] - minimo)
-                segs[i] -= tirar; excesso -= tirar
-                if excesso <= 0:
-                    break
+        piso = min(1.6, total / n)  # segmento nunca miudo; soma sempre = total
+        for _ in range(30):
+            pequenos = [i for i, s in enumerate(segs) if s < piso - 1e-9]
+            if not pequenos:
+                break
+            for i in pequenos:
+                segs[i] = piso
+            excesso = sum(segs) - total
+            if excesso <= 1e-9:
+                break
+            grandes = [i for i, s in enumerate(segs) if s > piso + 1e-9]
+            if not grandes:
+                break
+            tot_exced = sum(segs[i] - piso for i in grandes)
+            for i in grandes:
+                segs[i] -= excesso * (segs[i] - piso) / tot_exced
         return segs
 
     def subdividir(self):
@@ -284,18 +297,28 @@ class PlantaGen:
             horizontal = w >= d
             longo = w if horizontal else d
             curto = d if horizontal else w
-            with_corr = (longo >= 7.0 and rng.random() < 0.75 and v["id"] == self.volumes[0]["id"]) or \
-                (longo >= 8.0 and rng.random() < 0.5)
+            with_corr = curto >= 3.4 and ((longo >= 7.0 and rng.random() < 0.75 and v["id"] == self.volumes[0]["id"]) or
+                (longo >= 8.0 and rng.random() < 0.5))
             corr_w_t = rng.uniform(1.1, 1.4) if with_corr else 0.0
             eh_principal_t = v["id"] == self.volumes[0]["id"] or v["papel"] in ("torre", "podium")
             precisa_escada_t = eh_principal_t and v["niveis"] > 1 and self.tipo != "predio_residencial"
             n_t = int(_clamp(math.ceil(longo / rng.uniform(3.0, 3.8)), 1, 7))
             if papel == "torre":
                 n_t = max(3, n_t)  # andar da torre: circulacao + ao menos 2 unidades
+            if self.tipo == "cortico" and papel == "unidades":
+                while n_t > 2 and longo / n_t < 3.0:
+                    n_t -= 1  # unidade cortico: frente minima p/ porta + janela lado a lado
             if precisa_escada_t and n_t >= 2:
                 segs_t = [2.6] + self._segmentos(longo - 2.6, n_t - 1, 2.2)
             else:
                 segs_t = self._segmentos(longo, n_t, 2.2)
+            if self.tipo == "cortico" and papel == "unidades":
+                while n_t > 2:
+                    resto = segs_t[1:] if precisa_escada_t else segs_t
+                    if resto and min(resto) >= 2.9:
+                        break
+                    n_t -= 1
+                    segs_t = [2.6] + self._segmentos(longo - 2.6, n_t - 1, 2.2) if precisa_escada_t and n_t >= 2 else self._segmentos(longo, n_t, 2.2)
             thick_t = rng.uniform(2.6, 3.4)
             for nv in range(v["nivel_ini"], v["nivel_ini"] + v["niveis"]):
                 nivel = nv
@@ -329,15 +352,18 @@ class PlantaGen:
                     else:
                         rx, rz, rw, rd = x0 + corr_w, z0 + pos, curto - corr_w, sl
                     if eh_escada:
-                        # escada ocupa so um canto do segmento (2,6-3,4 m); o resto vira comodo
-                        thick = min(rd if horizontal else rw, thick_t)
+                        # escada ocupa so um canto do segmento (2,6-3,4 m); resto so vira comodo se >=1,6 m
+                        eixo_dim = rd if horizontal else rw
+                        thick = min(eixo_dim, thick_t)
+                        if eixo_dim - thick < 1.6:
+                            thick = eixo_dim  # faixa miuda: escada assume o segmento inteiro
                         if horizontal:
                             self._add_room(v, nivel, rx, rz, rw, thick, "escada")
-                            if rd - thick > 0.9:
+                            if rd - thick >= 1.6:
                                 self._add_room(v, nivel, rx, rz + thick, rw, rd - thick, "_pendente")
                         else:
                             self._add_room(v, nivel, rx, rz, thick, rd, "escada")
-                            if rw - thick > 0.9:
+                            if rw - thick >= 1.6:
                                 self._add_room(v, nivel, rx + thick, rz, rw - thick, rd, "_pendente")
                     else:
                         self._add_room(v, nivel, rx, rz, rw, rd, "_pendente")
@@ -417,8 +443,8 @@ class PlantaGen:
             return abs(r["z"] + D / 2) < 0.65
         # entrada: comodo do terreo encostado na frente, perto do eixo sorteado
         door_x = rng.uniform(-W / 4, W / 4)
-        max_front_all = max((r["z"] + r["d"] for r in self.rooms if r["nivel"] == 0), default=D / 2)
-        cand_ent = [r for r in pend if r["nivel"] == 0 and r["z"] + r["d"] >= max_front_all - 0.65]
+        max_front_pend = max((r["z"] + r["d"] for r in pend if r["nivel"] == 0), default=D / 2)
+        cand_ent = [r for r in pend if r["nivel"] == 0 and r["z"] + r["d"] >= max_front_pend - 0.65]
         if not cand_ent:
             cand_ent = [r for r in pend if r["nivel"] == 0]
         # tipos com comodo principal ja fixo (igreja): a entrada e esse comodo
@@ -433,6 +459,37 @@ class PlantaGen:
             pend.remove(entrada)
             if dem.get(cfg["entrada"], 0) > 0:
                 dem[cfg["entrada"]] -= 1
+        # lados expostos por comodo (habitavel so vai p/ comodo com fachada)
+        def _lados_exp(alvo):
+            # lado exposto = existe segmento livre >=1,0 m apos subtrair TODOS os vizinhos encostados
+            def livre(ini, fim, cobertos):
+                segs = [(ini, fim)]
+                for c0, c1 in cobertos:
+                    novos = []
+                    for a, b in segs:
+                        if c0 > a: novos.append((a, min(b, c0)))
+                        if c1 < b: novos.append((max(a, c1), b))
+                    segs = [(a, b) for a, b in novos if b - a >= 1.0]
+                return segs
+            cnt = 0
+            vizinhos = [o for o in self.rooms if o is not alvo and o["nivel"] == alvo["nivel"]]
+            lados = [
+                [(max(alvo["z"], o["z"]), min(alvo["z"] + alvo["d"], o["z"] + o["d"]))
+                 for o in vizinhos if abs(o["x"] - (alvo["x"] + alvo["w"])) < 0.12],
+                [(max(alvo["z"], o["z"]), min(alvo["z"] + alvo["d"], o["z"] + o["d"]))
+                 for o in vizinhos if abs(alvo["x"] - (ol_x := o["x"] + o["w"])) < 0.12],
+                [(max(alvo["x"], o["x"]), min(alvo["x"] + alvo["w"], o["x"] + o["w"]))
+                 for o in vizinhos if abs(o["z"] - (alvo["z"] + alvo["d"])) < 0.12],
+                [(max(alvo["x"], o["x"]), min(alvo["x"] + alvo["w"], o["x"] + o["w"]))
+                 for o in vizinhos if abs(alvo["z"] - (o["z"] + o["d"])) < 0.12],
+            ]
+            spans = [(alvo["z"], alvo["z"] + alvo["d"]), (alvo["z"], alvo["z"] + alvo["d"]),
+                     (alvo["x"], alvo["x"] + alvo["w"]), (alvo["x"], alvo["x"] + alvo["w"])]
+            for cobertos, (a, b) in zip(lados, spans):
+                if livre(a, b, cobertos):
+                    cnt += 1
+            return cnt
+        exp_map = {r["id"]: _lados_exp(r) for r in self.rooms}
         # nucleo molhado em dois passes: essenciais primeiro; o resto so depois de reservar
         # os comodos obrigatorios (quarto/unidade/sala), p/ a demanda nao devorar a planta miuda.
         wet_ground = []
@@ -441,15 +498,19 @@ class PlantaGen:
         def assign_wet(wt):
             if dem.get(wt, 0) <= 0 or not pend:
                 return False
-            if ancora is not None and not wet_ground:
+            if ancora is not None and not wet_ground and not (wt == "cozinha" and ancora["w"] < 2.2):
                 alvo = ancora
             else:
                 pool = [r for r in pend if r["nivel"] == 0]
                 if not pool:
                     return False
                 def chave(wet_r):
-                    dist = min(abs(self._centro(wet_r)[0] - self._centro(w)[0]) +
-                               abs(self._centro(wet_r)[1] - self._centro(w)[1]) for w in wet_ground)
+                    dist = min((abs(self._centro(wet_r)[0] - self._centro(w)[0]) +
+                               abs(self._centro(wet_r)[1] - self._centro(w)[1]) for w in wet_ground), default=0.0)
+                    if wt == "cozinha" and exp_map.get(wet_r["id"], 0) == 0:
+                        dist += 6.0  # cozinha sem janela so se nao houver alternativa
+                    if wt == "cozinha" and wet_r["w"] < 2.2:
+                        dist += 6.0  # cozinha em vao miudo nao cabe porta + janela
                     if self.tipo == "cortico":
                         papel = next(v["papel"] for v in self.volumes if v["id"] == wet_r["volume_id"])
                         if papel not in ("comunal", "servico"):
@@ -464,17 +525,23 @@ class PlantaGen:
         for wt in wet_ordem[:2]:
             assign_wet(wt)
         def por_distancia(pool, reverso=False):
-            return sorted(pool, key=lambda r: abs(self._centro(r)[0] - self._centro(entrada)[0]) +
-                          abs(self._centro(r)[1] - self._centro(entrada)[1]), reverse=reverso)
+            def chave(r):
+                d = abs(self._centro(r)[0] - self._centro(entrada)[0]) + abs(self._centro(r)[1] - self._centro(entrada)[1])
+                return (0 if exp_map.get(r["id"], 0) > 0 else 1, -d if reverso else d)
+            return sorted(pool, key=chave)
         # publicos essenciais, depois privados obrigatorios (casa miuda nao pode ficar sem estar nem quarto)
         for t in cfg["publico"]:
             while dem.get(t, 0) > 0 and pend:
-                pool = por_distancia([r for r in pend if r["nivel"] == 0] or pend)
+                pool = [r for r in por_distancia([r for r in pend if r["nivel"] == 0] or pend) if exp_map.get(r["id"], 0) > 0]
+                if not pool:
+                    break  # sem comodo com fachada: nao forca habitavel no miolo
                 pool[0]["tipo"] = t; pend.remove(pool[0]); dem[t] -= 1
         for t in cfg["privado"]:
             reverso = t in ("quarto", "suite")
             while dem.get(t, 0) > 0 and pend:
-                pool = por_distancia(pend, reverso=reverso)
+                pool = [r for r in por_distancia(pend, reverso=reverso) if exp_map.get(r["id"], 0) > 0]
+                if not pool:
+                    break
                 pool[0]["tipo"] = t; pend.remove(pool[0]); dem[t] -= 1
         for wt in wet_ordem[2:]:
             assign_wet(wt)
@@ -500,8 +567,10 @@ class PlantaGen:
                     pend.remove(pool[0])
                     dem[wt] -= 1
         # banheiros restantes da demanda (sem campo superior elegivel viram deposito)
+        MOLHADOS = {"cozinha", "banheiro", "lavabo", "lavanderia", "copa", "banho_comum", "esterilizacao", "vestiario", "area_servico"}
         for r in pend:
-            r["tipo"] = rng.choice(cfg["resto"]) if cfg["resto"] else "deposito"
+            escolhas = [t for t in cfg["resto"] if not (r["nivel"] > 0 and t in MOLHADOS)] or ["deposito"]
+            r["tipo"] = rng.choice(escolhas)
 
     # ---------- grafo de portas e janelas ----------
     def _adjacentes(self, lista):
@@ -511,12 +580,12 @@ class PlantaGen:
                 if a["nivel"] != b["nivel"]:
                     continue
                 # compartilham aresta vertical (x) ou horizontal (z)?
-                if abs(a["x"] + a["w"] - b["x"]) < 0.02 or abs(b["x"] + b["w"] - a["x"]) < 0.02:
+                if abs(a["x"] + a["w"] - b["x"]) < 0.12 or abs(b["x"] + b["w"] - a["x"]) < 0.12:
                     ov = min(a["z"] + a["d"], b["z"] + b["d"]) - max(a["z"], b["z"])
                     if ov >= 0.85:
                         pares.append((a, b, "x", (max(a["x"] + a["w"], b["x"] + b["w"]) if abs(a["x"] + a["w"] - b["x"]) < 0.02 else a["x"]),
                                       max(a["z"], b["z"]), ov))
-                elif abs(a["z"] + a["d"] - b["z"]) < 0.02 or abs(b["z"] + b["d"] - a["z"]) < 0.02:
+                elif abs(a["z"] + a["d"] - b["z"]) < 0.12 or abs(b["z"] + b["d"] - a["z"]) < 0.12:
                     ov = min(a["x"] + a["w"], b["x"] + b["w"]) - max(a["x"], b["x"])
                     if ov >= 0.85:
                         pares.append((a, b, "z", (max(a["z"] + a["d"], b["z"]) if abs(a["z"] + a["d"] - b["z"]) < 0.02 else a["z"]),
@@ -539,32 +608,74 @@ class PlantaGen:
             if a["tipo"] in priv and b["tipo"] in priv:
                 return False  # quarto nao vira passagem p/ outro quarto
             if a["tipo"] == "closet" or b["tipo"] == "closet":
-                return a["tipo"] in priv or b["tipo"] in priv
+                outro = b if a["tipo"] == "closet" else a
+                return outro["tipo"] in priv or outro["tipo"] in ("circulacao", "hall", "recepcao", "estar", "jantar", "foyer")
             return True
         portas = []
         def add_porta(a, b, eixo, fixo, ini, ov):
             m = rng.uniform(max(ini + 0.55, ini + ov * 0.25), min(ini + ov - 0.55, ini + ov * 0.75))
             portas.append({"a": a["id"], "b": b["id"], "eixo": eixo, "fixo": round(fixo, 3),
                            "pos": round(m, 3), "larg": 0.85})
+        # arestas verticais: escada alinhada entre pavimentos + chegada por sobreposicao
+        # (torre do predio sobre o podium) — sem isto o BFS nunca alcanca os andares superiores
+        vert = {r["id"]: [] for r in self.rooms}
+        def _ov(a, b):
+            ox = max(0.0, min(a["x"] + a["w"], b["x"] + b["w"]) - max(a["x"], b["x"]))
+            oz = max(0.0, min(a["z"] + a["d"], b["z"] + b["d"]) - max(a["z"], b["z"]))
+            return ox * oz
+        escadas = [r for r in self.rooms if r["tipo"] == "escada"]
+        for a in escadas:
+            for b in escadas:
+                if b["nivel"] == a["nivel"] + 1 and a["volume_id"] == b["volume_id"] and \
+                   abs(a["x"] - b["x"]) < 0.02 and abs(a["z"] - b["z"]) < 0.02 and \
+                   abs(a["w"] - b["w"]) < 0.02 and abs(a["d"] - b["d"]) < 0.02:
+                    vert[a["id"]].append(b["id"]); vert[b["id"]].append(a["id"])
+            for b in self.rooms:
+                if b["nivel"] == a["nivel"] - 1 and b["tipo"] != "escada" and _ov(a, b) >= 0.8:
+                    vert[a["id"]].append(b["id"]); vert[b["id"]].append(a["id"])
         alcanc = {self.entrada_id}
         fila = [self.entrada_id]
         by_id = {r["id"]: r for r in self.rooms}
-        while fila:
-            atual = fila.pop(0)
-            for (nb, eixo, fixo, ini, ov) in viz[atual]:
-                if nb["id"] in alcanc:
+        def drenar():
+            while fila:
+                atual = fila.pop(0)
+                for nb_id in vert[atual]:
+                    if nb_id not in alcanc:
+                        alcanc.add(nb_id); fila.append(nb_id)
+                for (nb, eixo, fixo, ini, ov) in viz[atual]:
+                    if nb["id"] in alcanc:
+                        continue
+                    if permitido(by_id[atual], nb):
+                        add_porta(by_id[atual], nb, eixo, fixo, ini, ov)
+                        alcanc.add(nb["id"]); fila.append(nb["id"])
+        drenar()
+        mudou2 = True
+        while mudou2:
+            mudou2 = False
+            for r in self.rooms:  # alcanca o resto pela vizinhanca mais proxima alcancada
+                if r["id"] in alcanc:
                     continue
-                if permitido(by_id[atual], nb):
-                    add_porta(by_id[atual], nb, eixo, fixo, ini, ov)
-                    alcanc.add(nb["id"]); fila.append(nb["id"])
-        for r in self.rooms:  # alcanca o resto pela vizinhanca mais proxima alcancada
-            if r["id"] in alcanc:
-                continue
-            cands = [(nb, eixo, fixo, ini, ov) for (nb, eixo, fixo, ini, ov) in viz[r["id"]] if nb["id"] in alcanc]
-            if cands:
-                nb, eixo, fixo, ini, ov = cands[0]
-                add_porta(nb, r, eixo, fixo, ini, ov)
-                alcanc.add(r["id"])
+                cands = [(nb, eixo, fixo, ini, ov) for (nb, eixo, fixo, ini, ov) in viz[r["id"]] if nb["id"] in alcanc]
+                if cands:
+                    nb, eixo, fixo, ini, ov = cands[0]
+                    add_porta(nb, r, eixo, fixo, ini, ov)
+                    alcanc.add(r["id"]); fila.append(r["id"]); mudou2 = True
+            if mudou2:
+                drenar()
+        # passe forcado: nenhum comodo isolado — porta na maior aresta compartilhada alcancavel
+        mudou = True
+        while mudou:
+            mudou = False
+            for r in self.rooms:
+                if r["id"] in alcanc:
+                    continue
+                cands = [(nb, eixo, fixo, ini, ov) for (nb, eixo, fixo, ini, ov) in viz[r["id"]] if nb["id"] in alcanc]
+                if cands:
+                    cands.sort(key=lambda c: -c[4])
+                    nb, eixo, fixo, ini, ov = cands[0]
+                    add_porta(nb, r, eixo, fixo, ini, ov)
+                    alcanc.add(r["id"])
+                    mudou = True
         self.portas_internas = portas
         # portas externas
         self.portas_externas = []
@@ -592,9 +703,9 @@ class PlantaGen:
                                              "pos": round(r["x"] + r["w"] / 2, 3), "larg": 2.4})
             if self.tipo == "cortico" and r["tipo"] == "unidade" and r["z"] + r["d"] >= max_front - 0.65 \
                     and all(p["room"] != r["id"] for p in self.portas_externas):
-                # cada unidade do cortico abre direto p/ a frente (ou p/ o corredor frontal)
+                # cada unidade abre direto p/ a frente, porta encostada numa borda (janela cabe ao lado)
                 self.portas_externas.append({"room": r["id"], "lado": "frente", "tipo": "unidade",
-                                             "pos": round(r["x"] + r["w"] / 2, 3), "larg": 0.95})
+                                             "pos": round(r["x"] + 0.62, 3), "larg": 0.95})
         return portas
 
     def janelas(self):
@@ -631,24 +742,34 @@ class PlantaGen:
                     for a, b in livres:
                         if c0 > a: novos.append((a, min(b, c0)))
                         if c1 < b: novos.append((max(a, c1), b))
-                    livres = [(a, b) for a, b in novos if b - a >= 1.3]
+                    livres = [(a, b) for a, b in novos if b - a >= 1.0]
                 for a, b in livres:
-                    if b - a < 1.4:
+                    if b - a < 1.05:
                         continue
                     lw, sil, alt = JANELA.get(r["tipo"], (1.2, 0.9, 1.25))
                     n = 1 + (b - a >= 3.6)
                     for k in range(n):
-                        pos = a + (b - a) * (k + 0.5) / n
-                        lw0, sil0, alt0 = JANELA.get(r["tipo"], (1.2, 0.9, 1.25))
-                        # nunca sobrepor janela a porta externa da mesma parede/pavimento
-                        if any(d["room"] == r["id"] and d["lado"] == nome and r["nivel"] == 0 and
-                               abs(d["pos"] - pos) < d["larg"] / 2 + lw0 / 2 + 0.18 for d in self.portas_externas):
+                        lw0 = min(lw, max(0.7, (b - a) - 0.3))  # janela menor em vao curto, nunca cortada
+                        # nunca sobrepor janela a porta externa: tenta centro e depois as pontas do segmento
+                        cand_pos = [a + (b - a) * (k + 0.5) / n]
+                        if n == 1:
+                            cand_pos += [a + lw0 / 2 + 0.22, b - lw0 / 2 - 0.22]
+                        pos = None
+                        for cp in cand_pos:
+                            if cp < a + lw0 / 2 + 0.05 or cp > b - lw0 / 2 - 0.05:
+                                continue
+                            if any(d["room"] == r["id"] and d["lado"] == nome and r["nivel"] == 0 and
+                                   abs(d["pos"] - cp) < d["larg"] / 2 + lw0 / 2 + 0.18 for d in self.portas_externas):
+                                continue
+                            pos = cp
+                            break
+                        if pos is None:
                             continue
                         pad = PADRAO_POR_TIPO.get(r["tipo"], "tradicional")
                         if "industrial" in pad and rng.random() < 0.15:
                             pad = "craftsman"
                         wins.append({"room": r["id"], "lado": nome, "eixo": eixo, "fixo": round(fixo, 3),
-                                     "pos": round(pos, 3), "larg": lw, "sill": sil, "altura": alt, "padrao": pad})
+                                     "pos": round(pos, 3), "larg": round(lw0, 3), "sill": sil, "altura": alt, "padrao": pad})
         self.janelas_list = wins
         return wins
 
@@ -672,11 +793,10 @@ class PlantaGen:
                 v = next(x for x in self.volumes if x["id"] == r["volume_id"])
                 if v["papel"] == "torre" and r["nivel"] >= 1 and r["nivel"] not in vistos and r["tipo"] == "apartamento":
                     r["tipo"] = "circulacao"; vistos.add(r["nivel"])
+        # escada real ANTES das portas: o BFS precisa das arestas verticais p/ alcancar os andares
+        SeloEscada(self).garantir()
         self.portas()
         self.janelas()
-        # escada real: garante um comodo escada por volume multicamada (se a subdivisao nao reservou)
-        escala = SeloEscada(self)
-        escala.garantir()
         return self.to_dict()
 
     def to_dict(self):
@@ -700,7 +820,7 @@ class SeloEscada:
 
     def garantir(self):
         p = self.p
-        vols = [v for v in p.volumes if v["niveis"] > 1]
+        vols = [v for v in p.volumes if v["niveis"] > 1 or v["nivel_ini"] > 0]
         for v in vols:
             if p.tipo == "predio_residencial" and v["papel"] == "torre":
                 cand = [r for r in p.rooms if r["volume_id"] == v["id"] and r["nivel"] == v["nivel_ini"]

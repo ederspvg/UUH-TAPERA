@@ -336,9 +336,17 @@ class Construtor:
                         estilo = "garagem" if d["tipo"] == "veiculo" else ("vidro" if d["larg"] > 1.4 else "lisa")
                         room = self.room[d["room"]]
                         if room["tipo"] in ("hall", "recepcao", "foyer") and d["tipo"] == "principal":
-                            estilo = "2paineis"
+                            estilo = "vidro"
                         self.kit_porta(d["pos"], eixo, fixo, lado, y0, d["larg"], door_h[d["pos"]], estilo,
                                        tipo_mac="pomo" if estilo == "lisa" and rng.random() < 0.4 else "alavanca")
+                        if estilo == "vidro" and d["tipo"] == "principal":
+                            gy = y0 + door_h[d["pos"]] * 0.66
+                            if eixo == "z":
+                                self.add("porta_vidro", "box", (d["pos"], gy, fixo + fora * 0.1),
+                                         [d["larg"] * 0.62, door_h[d["pos"]] * 0.46, 0.03], "mat_vidro_cenario", "vidro")
+                            else:
+                                self.add("porta_vidro", "box", (fixo + fora * 0.1, gy, d["pos"]),
+                                         [0.03, door_h[d["pos"]] * 0.46, d["larg"] * 0.62], "mat_vidro_cenario", "vidro")
                     if extra_door:
                         self.kit_porta(extra_door[0], eixo, fixo, lado, y0, extra_door[1], extra_door[3], "garagem")
                         self.add("doca", "box", (extra_door[0], 0.45, fixo + 1.15), [extra_door[1] + 0.8, 0.9, 2.3], "mat_pedra")
@@ -385,7 +393,7 @@ class Construtor:
                 y0 = self.floor_base(va, a["nivel"])
                 h = va["pe_pav"] if not (va["niveis"] == 1 and va["altura_total"] > va["pe_pav"] + 0.5) else va["altura_total"] - (y0 - 0.18)
                 porta = self.portas_int.get(frozenset((a["id"], b["id"])))
-                if abs(a["x"] + a["w"] - b["x"]) < 0.02 or abs(b["x"] + b["w"] - a["x"]) < 0.02:
+                if abs(a["x"] + a["w"] - b["x"]) < 0.12 or abs(b["x"] + b["w"] - a["x"]) < 0.12:
                     fixo = a["x"] + a["w"] if abs(a["x"] + a["w"] - b["x"]) < 0.02 else b["x"] + b["w"]
                     ini = max(a["z"], b["z"]); fim = min(a["z"] + a["d"], b["z"] + b["d"])
                     if fim - ini < 0.8:
@@ -394,7 +402,7 @@ class Construtor:
                     self.parede("z", fixo, ini, fim, y0, h, abert, "mat_parede", 0.09)
                     if abert:
                         self._porta_interna(porta, "z", fixo, y0, a, b)
-                elif abs(a["z"] + a["d"] - b["z"]) < 0.02 or abs(b["z"] + b["d"] - a["z"]) < 0.02:
+                elif abs(a["z"] + a["d"] - b["z"]) < 0.12 or abs(b["z"] + b["d"] - a["z"]) < 0.12:
                     fixo = a["z"] + a["d"] if abs(a["z"] + a["d"] - b["z"]) < 0.02 else b["z"] + b["d"]
                     ini = max(a["x"], b["x"]); fim = min(a["x"] + a["w"], b["x"] + b["w"])
                     if fim - ini < 0.8:
