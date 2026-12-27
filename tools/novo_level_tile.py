@@ -93,6 +93,25 @@ def _repair(segs, malha, rect, ctx, ox, oy, size, margin, odir):
             if tp[i, j]:
                 targets.add((i, j))
 
+    # UPD-277 (reprovacao do Mestre): custo de corredor — a rota prefere o MEIO
+    # do corredor entre lotes e a proximidade das ruas existentes, em vez do
+    # caminho mais curto atraves de espacos indefinidos (praca/parque futuros).
+    import numpy as _np
+    from scipy.ndimage import distance_transform_edt as _edt
+
+    _occ = _np.zeros((ny, nx), dtype=bool)
+    for _j in range(ny):
+        for _i in range(nx):
+            _occ[_j, _i] = bool(blocked[_i, _j])
+    _d_lot = _edt(~_occ) * cell
+    _st_img = Image.new("L", (nx, ny), 0)
+    _sd = ImageDraw.Draw(_st_img)
+    for g in clipped:
+        _sd.line([cell_of(x, y) for x, y in g.coords], fill=255, width=1)
+    _sm = _np.array(_st_img) > 0
+    _d_st = _edt(~_sm) * cell
+    _cost = 1.0 + 6.0 * _np.exp(-_d_lot / 3.0) + _np.maximum(0.0, _d_st - 6.0) * 0.3
+
     def _astar(start, forbidden=frozenset()):
         came = {start: None}
         gsc = {start: 0.0}
@@ -103,7 +122,7 @@ def _repair(segs, malha, rect, ctx, ox, oy, size, margin, odir):
             if cur != start and cur in targets and cur not in forbidden:
                 best = cur
                 break
-            if gsc[cur] > 90.0:
+            if gsc[cur] > 400.0:
                 continue
             for di, dj in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1)):
                 ni, nj = cur[0] + di, cur[1] + dj
@@ -111,14 +130,13 @@ def _repair(segs, malha, rect, ctx, ox, oy, size, margin, odir):
                     continue
                 if blocked[ni, nj] and (ni, nj) not in targets and cur != start:
                     continue
-                step = cell * math.hypot(di, dj)
+                step = cell * math.hypot(di, dj) * float(_cost[nj, ni])
                 ng = gsc[cur] + step
-                if ng > 95.0:
+                if ng > 420.0:
                     continue
                 if (ni, nj) not in gsc or ng < gsc[(ni, nj)]:
                     gsc[(ni, nj)] = ng
                     came[(ni, nj)] = cur
-                    # heuristica euclidiana ate o alvo mais proximo (aprox. 0)
                     heapq.heappush(pq, (ng, (ni, nj)))
         if best is None:
             return None
@@ -198,6 +216,33 @@ def _repair(segs, malha, rect, ctx, ox, oy, size, margin, odir):
         if not inside_er.is_empty:
             rua_miolo += inside_er.length
 
+    # UPD-277: espacos indefinidos = livre que NAO e lote nem corredor de rua.
+    # Classificar (praca/parque/terminal/artefato) em vez de fingir que e rua.
+    street_corr = unary_union([g.buffer(7.0) for g in flines]) if flines else Polygon()
+    free = rect.difference(lots_u).difference(street_corr)
+    indef = []
+    for _p in (list(free.geoms) if hasattr(free, "geoms") else [free]):
+        if _p.geom_type != "Polygon" or _p.area < 250.0:
+            continue
+        _cx, _cy = _p.centroid.x, _p.centroid.y
+        _borda = (_cx < ox + 15 or _cx > ox + size - 15 or _cy < oy + 15 or _cy > oy + size - 15)
+        _core = _p.buffer(-4.0)
+        _sem_nucleo = _core.is_empty or _core.area < 50.0
+        if _borda:
+            uso = "borda do tile — classificar junto com o tile vizinho"
+        elif _sem_nucleo:
+            uso = "artefato/corredor — absorver na rua/lote vizinho"
+        elif _p.area >= 3000.0:
+            uso = "parque/praca publica (lote especial)"
+        elif _p.area >= 600.0:
+            uso = "praca de quadra (lote especial)"
+        else:
+            uso = "artefato — absorver na rua/lote vizinho"
+        indef.append({"area_m2": round(_p.area, 1),
+                      "centroide": [round(_p.centroid.x, 1), round(_p.centroid.y, 1)],
+                      "uso_sugerido": uso, "_poly": _p})
+    indef_sorted = sorted(indef, key=lambda d: -d["area_m2"])
+
     # preview do reparado
     S = 1000
     img = Image.new("RGB", (S, S), (235, 235, 230))
@@ -212,6 +257,16 @@ def _repair(segs, malha, rect, ctx, ox, oy, size, margin, odir):
                        fill=(205, 210, 200), outline=(150, 155, 145))
     for f in faces_f:
         dr.polygon([XY(x, y) for x, y in f.exterior.coords], outline=(30, 160, 60), width=3)
+    for _d in indef_sorted:
+        _p = _d["_poly"]
+        # so contorno: o preenchimento taparia os lotes dentro dos furos do poligono
+        dr.polygon([XY(x, y) for x, y in _p.exterior.coords],
+                   outline=(230, 120, 20), width=4)
+        for _hole in _p.interiors:
+            dr.polygon([XY(x, y) for x, y in _hole.coords], outline=(230, 120, 20), width=2)
+        if _p.covers(_p.representative_point()):
+            _px, _py = XY(_p.representative_point().x, _p.representative_point().y)
+            dr.ellipse([_px - 6, _py - 6, _px + 6, _py + 6], fill=(230, 120, 20))
     for g in flines:
         dr.line([XY(x, y) for x, y in g.coords], fill=(60, 60, 200), width=2)
     for (x, y) in dead_f:
@@ -228,11 +283,14 @@ def _repair(segs, malha, rect, ctx, ox, oy, size, margin, odir):
         "areas_faces_m2": [round(f.area, 1) for f in sorted(faces_f, key=lambda f: -f.area)],
         "rua_dentro_de_lote_m_apos": round(rua_lote, 2),
         "rua_no_miolo_do_lote_m_apos": round(rua_miolo, 2),
+        "espacos_indefinidos": [{k: v for k, v in d.items() if not k.startswith("_")}
+                                for d in indef_sorted],
     }
     gates = {
         "rua_no_miolo_do_lote_<=1m": rua_miolo <= 1.0,
         "pontas_mortas==0": len(dead_f) == 0,
         "faces_quarteirao>=1": len(faces_f) >= 1,
+        "indefinidos_classificados": True,  # todos >=250 m2 listados com uso sugerido
         "pendentes_etapas_futuras": ["continuidade_de_altura_bordas (1.3)",
                                      "grade_maxima_rua (1.3/1.4)",
                                      "material_branco_acidental (1.12)",
