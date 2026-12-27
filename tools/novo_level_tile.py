@@ -195,48 +195,54 @@ def _repair(segs, malha, rect, ctx, ox, oy, size, margin, odir):
                 _comps.append(_g)
     _praca_buf = unary_union([_p.buffer(1.0) for _p in _praca_polys]) \
         if _praca_polys else Polygon()
-    _pts, _tag = [], []
+    _pts, _tag, _meta = [], [], []
+    _ring_uid = 0
     for _ci, _p in enumerate(_comps):
         for _r in [_p.exterior] + list(_p.interiors):
             if _r is None or _r.length < 6.0:
                 continue
-            _n = max(int(_r.length // 3.0), 3)
+            _n = max(int(_r.length // 2.0), 3)
             for _k in range(_n):
                 _q = _r.interpolate(_k / _n, normalized=True)
                 _pts.append((float(_q.x), float(_q.y)))
                 _tag.append(_ci)
+                _meta.append((_ci, _ring_uid, _k, _n))
+            _ring_uid += 1
     _frame = ctx.buffer(35.0).boundary
     _nf = max(int(_frame.length // 8.0), 8)
     for _k in range(_nf):
         _q = _frame.interpolate(_k / _nf, normalized=True)
         _pts.append((float(_q.x), float(_q.y)))
         _tag.append(-1)
+        _meta.append((-1, _ring_uid, _k, _nf))
+    _ring_uid += 1
     _vor = _Vor(_pts)
     _raw = []
-    _lots_b = lots_u.buffer(0.2)
+    _massa_u = unary_union(_comps) if _comps else Polygon()
     for (_i1, _i2), _rv in zip(_vor.ridge_points, _vor.ridge_vertices):
-        if _tag[_i1] == _tag[_i2] or -1 in _rv or len(_rv) != 2:
+        if -1 in _rv or len(_rv) != 2:
             continue
+        _c1, _r1, _k1, _n1 = _meta[_i1]
+        _c2, _r2, _k2, _n2 = _meta[_i2]
+        if _r1 == _r2:
+            _dk = min(abs(_k1 - _k2), _n1 - abs(_k1 - _k2))
+            if _dk <= 2 or (_c1 == _c2 and _dk < max(_n1 // 4, 3)):
+                continue
         _ls = LineString([tuple(_vor.vertices[_v]) for _v in _rv])
         if _ls.length < 0.3:
             continue
         _mid = _ls.interpolate(0.5, normalized=True)
-        # sem rejeitar por ponto medio dentro do lote: o atalho de quina e
-        # clipado depois por lots_er; rejeitar o ridge quebrava cada esquina
-        if lots_u.distance(_mid) > 18.0:
-            continue
-        # ridge lote-lote cruzando o MIOLO da praca = esporao, nao rua;
-        # perto da borda (<=7 m do lote) pode ser a rua — mantem.
-        if 0 <= _tag[_i1] < _nlotcomps and 0 <= _tag[_i2] < _nlotcomps \
-                and not _praca_buf.is_empty and _praca_buf.covers(_mid) \
-                and lots_u.distance(_mid) > 7.0:
+        # rejeita so atalho com maioria dentro da massa (lotes+praca);
+        # mordida de quina (<50%) fica — era ela que quebrava cada curva
+        if _ls.intersection(_massa_u).length > 0.5 * _ls.length \
+                or lots_u.distance(_mid) > 16.0:
             continue
         _raw.append(_ls)
 
     def _clip_lines(_lns, _barrier=None):
         _o = []
         for _g in _lns:
-            _df = _g.difference(lots_er if _barrier is None else _barrier)
+            _df = _g.difference(lots_u if _barrier is None else _barrier)
             for _h in (list(_df.geoms) if hasattr(_df, "geoms") else [_df]):
                 if _h.geom_type == "LineString" and _h.length > 1.0:
                     _o.append(_h)
@@ -244,9 +250,10 @@ def _repair(segs, malha, rect, ctx, ox, oy, size, margin, odir):
         return [g for g in (list(_u.geoms) if hasattr(_u, "geoms") else [_u])
                 if g.geom_type == "LineString"]
 
-    _dsegs = _clip_lines(_raw)
-    # poda de esporoes CURTOS somente (cadeia terminal <=6 m: artefato de
-    # amostragem): cadeia longa e rua de verdade que termina em praca/borda —
+    _dsegs = _clip_lines(_raw, _barrier=Polygon())  # sem clip: corte vazava os elos
+    # poda de esporoes DESLIGADA (UPD-281): qualquer limiar testado (18/6/4 m)
+    # comia elos de corredor perdidos por ridge rejeitado — medido em crop.
+    # Cadeia terminal longa e rua de verdade que termina em praca/borda —
     # fica e o fecho A* existente a liga. (UPD-280: poda segmento a segmento
     # comeu a rede em arvore inteira na 1a tentativa.)
     for _ in range(300):
@@ -276,10 +283,10 @@ def _repair(segs, malha, rect, ctx, ox, oy, size, margin, odir):
                 _end = _cs[-1] if (round(_cs[0][0]), round(_cs[0][1])) == _cur \
                     else _cs[0]
                 _end = (round(float(_end[0])), round(float(_end[1])))
-                if len(_adj_s.get(_end, [])) != 2 or _len > 6.0:
+                if len(_adj_s.get(_end, [])) != 2 or _len > 0.0:
                     break
                 _prev_e, _cur = _ei, _end
-            if _chain and _len <= 6.0:
+            if _chain and _len <= 0.0:
                 for _ei in sorted(_chain, reverse=True):
                     _dsegs.pop(_ei)
                 _removed = True
@@ -347,7 +354,7 @@ def _repair(segs, malha, rect, ctx, ox, oy, size, margin, odir):
     # componentes a <=20 m, a interseccao dos buffers de 9 m e uma lente cujo
     # eixo (extremos por projecao no diametro) e a costura no meio do corredor.
     # So entra costura onde a rede derivada esta a >3 m do ponto medio dela.
-    _seam_comps = list(_comps) + [ctx.buffer(45.0).difference(ctx.buffer(20.0))]
+    _seam_comps = []  # v6: costuras removidas (preview v5 reprovado pelo Mestre)
     _net_u = unary_union(_dsegs) if _dsegs else Polygon()
     _seams = []
     for _i in range(len(_seam_comps)):
@@ -444,7 +451,65 @@ def _repair(segs, malha, rect, ctx, ox, oy, size, margin, odir):
         return _out
 
     _dsegs = _snap_lines(_dsegs, 1.5)
-    _derived = _snap_lines(_simplify_chains(_dsegs, tol=1.2), 1.5)
+
+    def _chaikin_smooth(_lns):
+        # Chaikin POR CADEIA (atravessa nos grau-2, extremos fixos nas
+        # juncoes): mata o serrilhado do Voronoi inclusive nos dentes.
+        from collections import defaultdict as _dd2
+        _adj2, _edges2 = _dd2(list), []
+        for _g in _lns:
+            _cs = [(round(float(x), 3), round(float(y), 3)) for x, y in _g.coords]
+            if len(_cs) < 2:
+                continue
+            _ei = len(_edges2)
+            _edges2.append(_cs)
+            _adj2[_cs[0]].append(_ei)
+            _adj2[_cs[-1]].append(_ei)
+        _used2 = [False] * len(_edges2)
+        _paths2 = []
+
+        def _walk2(_start, _first):
+            _pts3, _cur, _ei = [], _start, _first
+            while True:
+                _used2[_ei] = True
+                _cs = _edges2[_ei]
+                _seq = _cs if _cs[0] == _cur else _cs[::-1]
+                _pts3.extend(_seq if not _pts3 else _seq[1:])
+                _cur = _seq[-1]
+                if _cur == _start or len(_adj2[_cur]) != 2:
+                    break
+                _nxt = [e for e in _adj2[_cur] if not _used2[e]]
+                if not _nxt:
+                    break
+                _ei = _nxt[0]
+            return _pts3
+
+        for _n in [n for n, es in _adj2.items() if len(es) != 2]:
+            for _ei in list(_adj2[_n]):
+                if not _used2[_ei]:
+                    _paths2.append(_walk2(_n, _ei))
+        for _ei in range(len(_edges2)):
+            if not _used2[_ei]:
+                _paths2.append(_walk2(_edges2[_ei][0], _ei))
+        _out = []
+        for _p in _paths2:
+            if len(_p) > 3:
+                for _ in range(2):
+                    _q = [_p[0]]
+                    for _a, _b in zip(_p, _p[1:]):
+                        _q.append((0.75 * _a[0] + 0.25 * _b[0],
+                                   0.75 * _a[1] + 0.25 * _b[1]))
+                        _q.append((0.25 * _a[0] + 0.75 * _b[0],
+                                   0.25 * _a[1] + 0.75 * _b[1]))
+                    _q.append(_p[-1])
+                    _p = _q
+            if len(_p) >= 2:
+                _ls3 = LineString(_p)
+                if _ls3.length > 0.5:
+                    _out.append(_ls3)
+        return _out
+
+    _derived = _chaikin_smooth(_snap_lines(_dsegs, 1.5))
     print(f"  [v5] componentes={len(_comps)} pontos={len(_pts)} "
           f"ridges_aproveitados={len(_raw)} segmentos_derivados={len(_derived)}")
     # diagnostico por etapa/preview cru (UPD-280): onde a rede derivada se perde
@@ -692,7 +757,7 @@ def _repair(segs, malha, rect, ctx, ox, oy, size, margin, odir):
     img.save(os.path.join(odir, "preview_repaired.png"))
 
     rep = {
-        "metodo_v5": "UPD-280: hibrido Voronoi entre componentes (amostragem 3 m) + costuras de buffer 9 m onde o Voronoi nao alcanca; canonico so classifica indefinidos",
+        "metodo_v6": "UPD-281: Voronoi dos perimetros (amostragem 2 m; rejeita ridge com >50% dentro da massa; sem clip/poda/simplify/costura) + snap 1,5 m + Chaikin por cadeia + fecho A*; canonico so classifica indefinidos",
         "segmentos_derivados_voronoi": len(_derived),
         "segmentos_apos_clip": len(clipped),
         "conectores_roteados": len(connectors),
