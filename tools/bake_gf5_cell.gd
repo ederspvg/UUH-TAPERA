@@ -6,103 +6,87 @@ extends SceneTree
 ## posicao/yaw do manifesto (raiz na origem do mundo; instancias absolutas).
 
 const WORLD_HALF := 2500.0
-const CANON_PATH := "res://GDD-UUH-TAPERA/mapa-level-design-tapera.json"
-
 var _mat_asfalto: StandardMaterial3D = null
 var _mat_calcada: StandardMaterial3D = null
+var _mat_tracejado: StandardMaterial3D = null
 
 
-func _clip_seg(p0: Vector2, p1: Vector2, rect: Rect2) -> Array:
-	# Liang-Barsky: corta o segmento no retangulo da celula (coords. da cidade).
-	var d: Vector2 = p1 - p0
-	var t0 := 0.0
-	var t1 := 1.0
-	var checks: Array = [[-d.x, p0.x - rect.position.x], [d.x, rect.end.x - p0.x], [-d.y, p0.y - rect.position.y], [d.y, rect.end.y - p0.y]]
-	for c in checks:
-		var p: float = c[0]
-		var q: float = c[1]
-		if abs(p) < 1e-9:
-			if q < 0.0:
-				return []
-		else:
-			var r: float = q / p
-			if p < 0.0:
-				t0 = max(t0, r)
-			else:
-				t1 = min(t1, r)
-			if t0 > t1:
-				return []
-	return [p0 + d * t0, p0 + d * t1]
-
-
-func _ribbon(parent: Node3D, root: Node, a: Vector2, b: Vector2, width: float, y: float, thick: float, mat: Material, nm: String) -> void:
-	var mid: Vector2 = (a + b) * 0.5
-	var dir: Vector2 = b - a
-	var length: float = dir.length()
-	if length < 0.05:
-		return
-	var mi := MeshInstance3D.new()
-	mi.name = nm
-	var bm := BoxMesh.new()
-	bm.size = Vector3(length, thick, width)
-	mi.mesh = bm
-	mi.material_override = mat
-	mi.position = Vector3(mid.x - WORLD_HALF, y, mid.y - WORLD_HALF)
-	mi.rotation.y = -atan2(dir.y, dir.x)
-	parent.add_child(mi)
-	mi.owner = root
+func _tex_mat(albedo: String, normal: String, rough: String, tint: Color) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = tint
+	m.roughness = 0.95
+	m.texture_repeat = true
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	var at: Texture2D = load(albedo) as Texture2D
+	if at != null:
+		m.albedo_texture = at
+	if normal != "" and ResourceLoader.exists(normal):
+		m.normal_texture = load(normal) as Texture2D
+	if rough != "" and ResourceLoader.exists(rough):
+		m.roughness_texture = load(rough) as Texture2D
+	return m
 
 
 func _build_streets(root: Node3D, cx: int, cy: int) -> void:
-	_mat_asfalto = StandardMaterial3D.new()
-	_mat_asfalto.albedo_color = Color(0.23, 0.23, 0.25)
-	_mat_asfalto.roughness = 0.95
-	_mat_calcada = StandardMaterial3D.new()
-	_mat_calcada.albedo_color = Color(0.60, 0.58, 0.53)
-	_mat_calcada.roughness = 0.9
-	if not FileAccess.file_exists(CANON_PATH):
-		printerr("[GF5 BAKE AVISO] canonico ausente, sem ruas: ", CANON_PATH)
+	# UPD-249: texturas reais em metros (tile asfalto 3,0 m / calcada 2,5 m).
+	_mat_asfalto = _tex_mat("res://assets/textures/asphalt_cracked_albedo.png", "res://assets/textures/asphalt_cracked_normal.png", "res://assets/textures/asphalt_cracked_roughness.png", Color(0.85, 0.85, 0.87))
+	_mat_calcada = _tex_mat("res://assets/textures/sidewalk_slab_albedo.png", "res://assets/textures/sidewalk_slab_normal.png", "res://assets/textures/sidewalk_slab_roughness.png", Color(0.92, 0.90, 0.86))
+	_mat_tracejado = StandardMaterial3D.new()
+	_mat_tracejado.albedo_color = Color(0.85, 0.80, 0.55)
+	_mat_tracejado.roughness = 0.9
+	_mat_tracejado.cull_mode = BaseMaterial3D.CULL_DISABLED
+	# UPD-250: superficie recortada pelos lotes (tools/gen_gf5_ruas.py) —
+	# triangulos em coords. da cidade; nunca invade lote por construcao.
+	var ruas_path := "res://data/gf5/cell_%02d_%02d/ruas.json" % [cx, cy]
+	if not FileAccess.file_exists(ruas_path):
+		printerr("[GF5 BAKE AVISO] ruas.json ausente (rode gen_gf5_ruas.py): ", ruas_path)
 		return
-	var parsed: Variant = JSON.parse_string(FileAccess.open(CANON_PATH, FileAccess.READ).get_as_text())
+	var parsed: Variant = JSON.parse_string(FileAccess.open(ruas_path, FileAccess.READ).get_as_text())
 	if not parsed is Dictionary:
-		printerr("[GF5 BAKE AVISO] canonico invalido, sem ruas")
+		printerr("[GF5 BAKE AVISO] ruas.json invalido, sem ruas")
 		return
-	var ruas: Array = (parsed as Dictionary).get("malha_urbana_citygen", {}).get("ruas", [])
-	var rect := Rect2(cx * 50.0, cy * 50.0, 62.0, 62.0)  # +6 m de respiro nas bordas
-	rect.position -= Vector2(6, 6)
 	var holder := Node3D.new()
 	holder.name = "Ruas"
 	root.add_child(holder)
 	holder.owner = root
 	var y_jitter: float = float((cx + cy) % 3) * 0.004  # evita coplanar entre celulas vizinhas
-	var n_seg := 0
-	for rua_v: Variant in ruas:
-		var rua: Dictionary = rua_v as Dictionary
-		var nome: String = String(rua.get("nome", ""))
-		var larg: float = 9.0
-		if nome.begins_with("Avenida") or nome.begins_with("Av."):
-			larg = 14.0
-		elif nome.begins_with("Estrada"):
-			larg = 10.0
-		for tr_v: Variant in rua.get("trechos", []):
-			var tr: Array = tr_v as Array
-			if tr.size() < 2:
-				continue
-			var p0cat: Array = tr[0] as Array
-			var p1cat: Array = tr[1] as Array
-			var seg: Array = _clip_seg(Vector2(float(p0cat[0]), float(p0cat[1])), Vector2(float(p1cat[0]), float(p1cat[1])), rect)
-			if seg.size() < 2:
-				continue
-			var a: Vector2 = seg[0]
-			var b: Vector2 = seg[1]
-			var dirn: Vector2 = (b - a).normalized()
-			var perp: Vector2 = Vector2(-dirn.y, dirn.x)
-			# calcadas dos dois lados (faixas de 2 m encostadas no asfalto)
-			_ribbon(holder, root, a + perp * (larg / 2.0 + 1.0), b + perp * (larg / 2.0 + 1.0), 2.0, 0.06 + y_jitter, 0.12, _mat_calcada, "Calcada")
-			_ribbon(holder, root, a - perp * (larg / 2.0 + 1.0), b - perp * (larg / 2.0 + 1.0), 2.0, 0.06 + y_jitter, 0.12, _mat_calcada, "Calcada")
-			_ribbon(holder, root, a, b, larg, 0.02 + y_jitter, 0.04, _mat_asfalto, "Asfalto")
-			n_seg += 1
-	print("[GF5 BAKE] ruas trechos na celula=", n_seg)
+	var tipos: Array = [
+		["asfalto", _mat_asfalto, 0.04 + y_jitter, 3.0],
+		["calcada", _mat_calcada, 0.12 + y_jitter, 2.5],
+		["tracejado", _mat_tracejado, 0.048 + y_jitter, 1.0],
+	]
+	for td in tipos:
+		var tris: Array = (parsed as Dictionary).get(td[0], [])
+		if tris.is_empty():
+			continue
+		var y: float = td[2]
+		var tile: float = td[3]
+		var verts := PackedVector3Array()
+		var norms := PackedVector3Array()
+		var uvs := PackedVector2Array()
+		for tri_v: Variant in tris:
+			for p_v: Variant in tri_v:
+				var p: Array = p_v as Array
+				var px: float = float(p[0])
+				var py: float = float(p[1])
+				verts.append(Vector3(px - WORLD_HALF, y, py - WORLD_HALF))
+				norms.append(Vector3(0, 1, 0))
+				uvs.append(Vector2(px / tile, py / tile))
+		var arrays: Array = []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = verts
+		arrays[Mesh.ARRAY_NORMAL] = norms
+		arrays[Mesh.ARRAY_TEX_UV] = uvs
+		var am := ArrayMesh.new()
+		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		var mi := MeshInstance3D.new()
+		mi.name = String(td[0]).capitalize()
+		mi.mesh = am
+		mi.material_override = td[1]
+		holder.add_child(mi)
+		mi.owner = root
+		print("[GF5 BAKE] ruas ", td[0], " tris=", tris.size())
 
 
 func _initialize() -> void:
