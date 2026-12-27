@@ -105,12 +105,13 @@ def _chains(trechos):
     return chains
 
 
-def _chaikin(pts, iters=2, sharp_deg=60.0):
-    """Suaviza a polilinha (Chaikin) REINSERINDO os vertices bruscos originais
-    (deflexao > sharp_deg) — curva suave fica suave, curva brusca fica brusca."""
+def _chaikin(pts, iters=2, sharp_deg=45.0):
+    """Chaikin PONDERADO (UPD-251 fix): cortes de 0,25 normais, mas 0,12 junto
+    a vertice brusco (deflexao > sharp_deg) — raio apertado na curva brusca,
+    SEM reinserir o vertice (reinsercao espetava as juncoes, print circulado)."""
     import math as _m
 
-    def _sharp(p, a, b):
+    def _is_sharp(p, a, b):
         v1 = (p[0] - a[0], p[1] - a[1])
         v2 = (b[0] - p[0], b[1] - p[1])
         n1 = _m.hypot(*v1)
@@ -120,29 +121,20 @@ def _chaikin(pts, iters=2, sharp_deg=60.0):
         cosang = max(-1.0, min(1.0, (v1[0] * v2[0] + v1[1] * v2[1]) / (n1 * n2)))
         return _m.degrees(_m.acos(cosang)) > sharp_deg
 
-    sharp = [pts[i] for i in range(1, len(pts) - 1) if _sharp(pts[i], pts[i - 1], pts[i + 1])]
     cur = list(pts)
     for _ in range(iters):
+        sharp = [False] * len(cur)
+        for i in range(1, len(cur) - 1):
+            sharp[i] = _is_sharp(cur[i], cur[i - 1], cur[i + 1])
         out = [cur[0]]
         for i in range(len(cur) - 1):
             p, q = cur[i], cur[i + 1]
-            out.append((0.75 * p[0] + 0.25 * q[0], 0.75 * p[1] + 0.25 * q[1]))
-            out.append((0.25 * p[0] + 0.75 * q[0], 0.25 * p[1] + 0.75 * q[1]))
+            f1 = 0.12 if sharp[i] else 0.25        # corte junto a Pi
+            f2 = 0.88 if sharp[i + 1] else 0.75    # corte junto a Pi+1
+            out.append((p[0] + f1 * (q[0] - p[0]), p[1] + f1 * (q[1] - p[1])))
+            out.append((p[0] + f2 * (q[0] - p[0]), p[1] + f2 * (q[1] - p[1])))
         out.append(cur[-1])
         cur = out
-    for sp in sharp:
-        best = None
-        for i in range(len(cur) - 1):
-            a, b = cur[i], cur[i + 1]
-            abx, aby = b[0] - a[0], b[1] - a[1]
-            L2 = abx * abx + aby * aby
-            t = 0.0 if L2 < 1e-12 else max(0.0, min(1.0, ((sp[0] - a[0]) * abx + (sp[1] - a[1]) * aby) / L2))
-            px, py = a[0] + t * abx, a[1] + t * aby
-            d2 = (sp[0] - px) ** 2 + (sp[1] - py) ** 2
-            if best is None or d2 < best[0]:
-                best = (d2, i)
-        if best is not None and all(abs(sp[0] - q[0]) > 0.01 or abs(sp[1] - q[1]) > 0.01 for q in cur):
-            cur.insert(best[1] + 1, sp)
     return cur
 
 
