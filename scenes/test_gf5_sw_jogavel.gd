@@ -9,7 +9,7 @@ extends Node3D
 ## V toca a voz da Clara. Shader noir TWAU nos personagens e no cenario
 ## (converted no pack das celulas, UPD-264).
 
-const SPAWN: Vector3 = Vector3(-950.0, 0.1, 1806.0)  # Rua do Funileiro, celula (31,86)
+const SPAWN: Vector3 = Vector3(-865.0, 0.1, 1810.0)  # Rua do Funileiro can. (1635,4310) h=40,3 plano medido, celula (32,86) (UPD-268)
 const TIMES: Array = [[10, 0, "DIA"], [17, 1, "ENTARDECER"], [21, 2, "NOITE"], [2, 3, "MADRUGADA"]]
 const HOUR_REAL_S: float = 60.0  # 1 hora de jogo por 60 s reais
 
@@ -78,19 +78,22 @@ func _ready() -> void:
 	_cria_ceu()
 	_cria_chuva()
 
+	var spawn_y: float = _terrain_y_at(Vector2(SPAWN.x, SPAWN.z))
+	print("[SW] spawn_y=", spawn_y)
+	var spawn_pos: Vector3 = Vector3(SPAWN.x, spawn_y + 0.1, SPAWN.z)
 	var ps: PackedScene = load("res://scenes/player/Player.tscn") as PackedScene
 	var player_inst: Node3D = ps.instantiate() as Node3D
 	player_inst.name = "Player"
 	player_inst.set("default_model_path", "res://assets/models/characters/clara_vampire.glb")
-	player_inst.position = SPAWN
+	player_inst.position = spawn_pos
 	player_inst.rotation.y = 0.0  # UPD-263: -PI/2 entortava WASD/camera (caranguejo)
 	add_child(player_inst)
 	_player = player_inst
 
 	var fol_a: CompanionFollower = _make_follower("DimitriWolf", "dimitri_guerra",
-			"res://assets/models/characters/dimitri_werewolf.glb", SPAWN + Vector3(2.6, 0.0, 0.8))
+			"res://assets/models/characters/dimitri_werewolf.glb", spawn_pos + Vector3(2.6, 0.0, 0.8))
 	var fol_b: CompanionFollower = _make_follower("LucreciaV2", "lucrecia_vasquez",
-			"res://assets/models/characters/lucrecia_vasquez_v2.glb", SPAWN + Vector3(-2.6, 0.0, 0.8))
+			"res://assets/models/characters/lucrecia_vasquez_v2.glb", spawn_pos + Vector3(-2.6, 0.0, 0.8))
 	var player_body: Player = player_inst as Player
 	if player_body != null:
 		player_body.set_trio([fol_a, fol_b])
@@ -131,6 +134,36 @@ func _ready() -> void:
 	layer.add_child(_hud)
 	add_child(layer)
 	_atualiza_hud()
+
+
+func _terrain_y_at(world_xz: Vector2) -> float:
+	var cx: int = int(floor((world_xz.x + 2500.0) / 50.0))
+	var cy: int = int(floor((world_xz.y + 2500.0) / 50.0))
+	var path := "res://data/gf5/cell_%02d_%02d/terrain.json" % [cx, cy]
+	if not FileAccess.file_exists(path):
+		return 0.0
+	var parsed: Variant = JSON.parse_string(FileAccess.open(path, FileAccess.READ).get_as_text())
+	if not parsed is Dictionary:
+		return 0.0
+	var td: Dictionary = parsed as Dictionary
+	var org: Array = td.get("origem", [0, 0]) as Array
+	var passo: float = float(td.get("passo", 2.5))
+	var nx: int = int(td.get("nx", 0))
+	var ny: int = int(td.get("ny", 0))
+	var alt: Array = td.get("alturas", []) as Array
+	if nx < 2 or ny < 2 or alt.size() != nx * ny:
+		return 0.0
+	var gx: float = clampf((world_xz.x + 2500.0 - float(org[0])) / passo, 0.0, float(nx - 1))
+	var gy: float = clampf((world_xz.y + 2500.0 - float(org[1])) / passo, 0.0, float(ny - 1))
+	var ix: int = mini(int(gx), nx - 2)
+	var iy: int = mini(int(gy), ny - 2)
+	var fx: float = gx - float(ix)
+	var fy: float = gy - float(iy)
+	var a: float = float(alt[iy * nx + ix])
+	var b: float = float(alt[iy * nx + ix + 1])
+	var c: float = float(alt[(iy + 1) * nx + ix])
+	var d: float = float(alt[(iy + 1) * nx + ix + 1])
+	return lerpf(lerpf(a, b, fx), lerpf(c, d, fx), fy)
 
 
 func _night_factor(h: float) -> float:

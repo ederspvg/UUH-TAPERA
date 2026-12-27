@@ -157,6 +157,7 @@ def main():
                     log(f"so-ruas vazia {cx},{cy}: pulada")
                     processed += 1
                     continue
+            run([sys.executable, os.path.join(ROOT, "tools", "gen_gf5_terrain.py"), str(cx), str(cy)], timeout=600)
             ok_p, tail = run([GODOT, "--headless", "--path", ".", "-s", "res://tools/bake_gf5_cell.gd",
                               "--", f"--cell={cx},{cy}"], timeout=900)
             log(f"{'OK' if ok_p else 'FALHA pack'} {cx},{cy}")

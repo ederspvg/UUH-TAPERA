@@ -13,6 +13,49 @@ var _noir_cache: Dictionary = {}
 var _noir_shader: Shader = null
 var _noir_outline_mat: ShaderMaterial = null
 var _flat_white: Texture2D = null
+var _ter_ok: bool = false
+var _ter_origem: Vector2 = Vector2.ZERO
+var _ter_passo: float = 2.5
+var _ter_nx: int = 0
+var _ter_ny: int = 0
+var _ter_alturas: PackedFloat32Array = PackedFloat32Array()
+var _ter_plataformas: Dictionary = {}
+
+
+func _load_terrain(cx: int, cy: int) -> void:
+	var path := "res://data/gf5/cell_%02d_%02d/terrain.json" % [cx, cy]
+	if not FileAccess.file_exists(path):
+		return
+	var parsed: Variant = JSON.parse_string(FileAccess.open(path, FileAccess.READ).get_as_text())
+	if not parsed is Dictionary:
+		return
+	var td: Dictionary = parsed as Dictionary
+	var org: Array = td.get("origem", [0, 0]) as Array
+	_ter_origem = Vector2(float(org[0]), float(org[1]))
+	_ter_passo = float(td.get("passo", 2.5))
+	_ter_nx = int(td.get("nx", 0))
+	_ter_ny = int(td.get("ny", 0))
+	_ter_alturas.clear()
+	for v: Variant in (td.get("alturas", []) as Array):
+		_ter_alturas.append(float(v))
+	_ter_plataformas = td.get("plataformas", {}) as Dictionary
+	_ter_ok = _ter_nx > 1 and _ter_ny > 1 and _ter_alturas.size() == _ter_nx * _ter_ny
+
+
+func _terrain_h(x: float, y: float) -> float:
+	if not _ter_ok:
+		return 0.0
+	var gx: float = clampf((x - _ter_origem.x) / _ter_passo, 0.0, float(_ter_nx - 1))
+	var gy: float = clampf((y - _ter_origem.y) / _ter_passo, 0.0, float(_ter_ny - 1))
+	var ix: int = mini(int(gx), _ter_nx - 2)
+	var iy: int = mini(int(gy), _ter_ny - 2)
+	var fx: float = gx - float(ix)
+	var fy: float = gy - float(iy)
+	var a: float = _ter_alturas[iy * _ter_nx + ix]
+	var b: float = _ter_alturas[iy * _ter_nx + ix + 1]
+	var c: float = _ter_alturas[(iy + 1) * _ter_nx + ix]
+	var d: float = _ter_alturas[(iy + 1) * _ter_nx + ix + 1]
+	return lerpf(lerpf(a, b, fx), lerpf(c, d, fx), fy)
 
 
 ## Converte StandardMaterial -> par UUH Noir (UPD-264, pedido do Mestre:
@@ -176,8 +219,13 @@ func _build_streets(root: Node3D, cx: int, cy: int) -> void:
 				var p: Array = p_v as Array
 				var px: float = float(p[0])
 				var py: float = float(p[1])
-				verts.append(Vector3(px - WORLD_HALF, y, py - WORLD_HALF))
-				norms.append(Vector3(0, 1, 0))
+				verts.append(Vector3(px - WORLD_HALF, _terrain_h(px, py) + y, py - WORLD_HALF))
+				if _ter_ok:
+					var _hx: float = _terrain_h(px + 1.25, py) - _terrain_h(px - 1.25, py)
+					var _hz: float = _terrain_h(px, py + 1.25) - _terrain_h(px, py - 1.25)
+					norms.append(Vector3(-_hx / 2.5, 1.0, -_hz / 2.5).normalized())
+				else:
+					norms.append(Vector3(0, 1, 0))
 				uvs.append(Vector2(px / tile, py / tile))
 		var arrays: Array = []
 		arrays.resize(Mesh.ARRAY_MAX)
@@ -210,17 +258,13 @@ func _initialize() -> void:
 		printerr("[GF5 BAKE AVISO] manifesto ausente (celula so com ruas): ", man_path)
 	else:
 		man = JSON.parse_string(FileAccess.open(man_path, FileAccess.READ).get_as_text()) as Dictionary
+	_load_terrain(cx, cy)
 	var root := Node3D.new()
 	root.name = "GF5Cell_%02d_%02d" % [cx, cy]
-	# Chao de teste da celula (terreno/ruas reais entram na camada GF5 completa)
+	# UPD-268: terreno real da celula (grade de terrain.json com plataformas
+	# por quarteirao + taludes) com colisao concava; sem terrain.json, caixa plana.
 	var ground := MeshInstance3D.new()
 	ground.name = "GroundTest"
-	var bm := BoxMesh.new()
-	bm.size = Vector3(50.0, 0.1, 50.0)
-	ground.mesh = bm
-	var ccx: float = (float(cx) + 0.5) * 50.0 - WORLD_HALF
-	var ccz: float = (float(cy) + 0.5) * 50.0 - WORLD_HALF
-	ground.position = Vector3(ccx, -0.06, ccz)
 	var gm := StandardMaterial3D.new()
 	gm.albedo_color = Color(0.85, 0.88, 0.82)
 	gm.roughness = 0.95
@@ -234,9 +278,91 @@ func _initialize() -> void:
 	if grass_nt != null:
 		gm.normal_texture = grass_nt
 		gm.normal_enabled = true
-	ground.material_override = _noir_wrap(gm, 0.30, 0.30, 0.4, false, 0.45, 0.95)
-	root.add_child(ground)
-	ground.owner = root
+	if _ter_ok:
+		gm.uv1_scale = Vector3.ONE
+		var verts := PackedVector3Array()
+		var norms := PackedVector3Array()
+		var uvs := PackedVector2Array()
+		for j: int in range(_ter_ny - 1):
+			for i: int in range(_ter_nx - 1):
+				var quad_pts: Array[Vector2] = [
+					Vector2(_ter_origem.x + float(i) * _ter_passo, _ter_origem.y + float(j) * _ter_passo),
+					Vector2(_ter_origem.x + float(i + 1) * _ter_passo, _ter_origem.y + float(j) * _ter_passo),
+					Vector2(_ter_origem.x + float(i) * _ter_passo, _ter_origem.y + float(j + 1) * _ter_passo),
+					Vector2(_ter_origem.x + float(i + 1) * _ter_passo, _ter_origem.y + float(j + 1) * _ter_passo),
+				]
+				var order: Array[int] = [0, 2, 1, 1, 2, 3]
+				for oi: int in order:
+					var qp: Vector2 = quad_pts[oi]
+					verts.append(Vector3(qp.x - WORLD_HALF, _terrain_h(qp.x, qp.y) - 0.05, qp.y - WORLD_HALF))
+					var _hx2: float = _terrain_h(qp.x + 1.25, qp.y) - _terrain_h(qp.x - 1.25, qp.y)
+					var _hz2: float = _terrain_h(qp.x, qp.y + 1.25) - _terrain_h(qp.x, qp.y - 1.25)
+					norms.append(Vector3(-_hx2 / 2.5, 1.0, -_hz2 / 2.5).normalized())
+					uvs.append(Vector2(qp.x / 7.0, qp.y / 7.0))
+		# Saia de 4 m no perimetro: sem ela a borda da celula flutua vendo de fora
+		var _skirt_segs: Array = []
+		for i2: int in range(_ter_nx - 1):
+			_skirt_segs.append([Vector2(_ter_origem.x + float(i2) * _ter_passo, _ter_origem.y), Vector2(_ter_origem.x + float(i2 + 1) * _ter_passo, _ter_origem.y), Vector3(0, 0, -1)])
+			_skirt_segs.append([Vector2(_ter_origem.x + float(i2 + 1) * _ter_passo, _ter_origem.y + float(_ter_ny - 1) * _ter_passo), Vector2(_ter_origem.x + float(i2) * _ter_passo, _ter_origem.y + float(_ter_ny - 1) * _ter_passo), Vector3(0, 0, 1)])
+		for j2: int in range(_ter_ny - 1):
+			_skirt_segs.append([Vector2(_ter_origem.x + float(_ter_nx - 1) * _ter_passo, _ter_origem.y + float(j2) * _ter_passo), Vector2(_ter_origem.x + float(_ter_nx - 1) * _ter_passo, _ter_origem.y + float(j2 + 1) * _ter_passo), Vector3(1, 0, 0)])
+			_skirt_segs.append([Vector2(_ter_origem.x, _ter_origem.y + float(j2 + 1) * _ter_passo), Vector2(_ter_origem.x, _ter_origem.y + float(j2) * _ter_passo), Vector3(-1, 0, 0)])
+		for seg_v: Variant in _skirt_segs:
+			var seg: Array = seg_v as Array
+			var pa: Vector2 = seg[0] as Vector2
+			var pb: Vector2 = seg[1] as Vector2
+			var nout: Vector3 = seg[2] as Vector3
+			var ta := Vector3(pa.x - WORLD_HALF, _terrain_h(pa.x, pa.y) - 0.05, pa.y - WORLD_HALF)
+			var tb := Vector3(pb.x - WORLD_HALF, _terrain_h(pb.x, pb.y) - 0.05, pb.y - WORLD_HALF)
+			var ba := Vector3(ta.x, ta.y - 4.0, ta.z)
+			var bb := Vector3(tb.x, tb.y - 4.0, tb.z)
+			for pv: Vector3 in [ta, tb, ba, tb, bb, ba]:
+				verts.append(pv)
+				norms.append(nout)
+				uvs.append(Vector2(pv.x / 7.0, pv.z / 7.0))
+		var arrays: Array = []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = verts
+		arrays[Mesh.ARRAY_NORMAL] = norms
+		arrays[Mesh.ARRAY_TEX_UV] = uvs
+		var am := ArrayMesh.new()
+		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		ground.mesh = am
+		ground.position = Vector3.ZERO
+		ground.material_override = _noir_wrap(gm, 0.30, 0.30, 0.4, false, 0.45, 0.95)
+		root.add_child(ground)
+		ground.owner = root
+		var tbody := StaticBody3D.new()
+		tbody.name = "TerrainCollision"
+		root.add_child(tbody)
+		tbody.owner = root
+		# HeightMapShape3D a 1 m (51x51 sampleado da grade): superficie
+		# continua sem degraus; a versao anterior escalada era ignorada e
+		# caixas de 5 m bloqueavam/afundavam em rampa (medido no probe).
+		var _tshape := CollisionShape3D.new()
+		var _hmap := HeightMapShape3D.new()
+		_hmap.map_width = 51
+		_hmap.map_depth = 51
+		var _hdata := PackedFloat32Array()
+		for _gj: int in range(51):
+			for _gi: int in range(51):
+				_hdata.append(_terrain_h(_ter_origem.x + float(_gi), _ter_origem.y + float(_gj)) - 0.05)
+		_hmap.map_data = _hdata
+		_tshape.shape = _hmap
+		_tshape.position = Vector3(_ter_origem.x + 25.0 - WORLD_HALF, 0.0, _ter_origem.y + 25.0 - WORLD_HALF)
+		tbody.add_child(_tshape)
+		_tshape.owner = root
+		print("[GF5 BAKE] terreno tris=", verts.size() / 3)
+	else:
+		var bm := BoxMesh.new()
+		bm.size = Vector3(50.0, 0.1, 50.0)
+		ground.mesh = bm
+		var ccx: float = (float(cx) + 0.5) * 50.0 - WORLD_HALF
+		var ccz: float = (float(cy) + 0.5) * 50.0 - WORLD_HALF
+		ground.position = Vector3(ccx, -0.06, ccz)
+		ground.material_override = _noir_wrap(gm, 0.30, 0.30, 0.4, false, 0.45, 0.95)
+		root.add_child(ground)
+		ground.owner = root
 	var lotes: Array = man.get("lotes", [])
 	for item_v: Variant in lotes:
 		var item: Dictionary = item_v as Dictionary
@@ -250,6 +376,8 @@ func _initialize() -> void:
 		holder.name = "Lote_%d" % int(item.get("lote_id", 0))
 		var w: Array = item.get("mundo_godot", [0, 0, 0])
 		holder.position = Vector3(float(w[0]), float(w[1]), float(w[2]))
+		if _ter_plataformas.has(str(int(item.get("lote_id", 0)))):
+			holder.position.y = float(_ter_plataformas[str(int(item.get("lote_id", 0)))])
 		holder.rotation.y = deg_to_rad(float(item.get("yaw_deg_formula", 0.0)))
 		root.add_child(holder)
 		holder.owner = root
