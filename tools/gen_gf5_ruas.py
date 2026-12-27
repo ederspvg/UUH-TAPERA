@@ -41,6 +41,13 @@ def tris_of(poly, cell_rect):
     direto ao triangulate, filtrado pelo centróide dentro do poligono)."""
     if poly.is_empty:
         return []
+    if poly.geom_type == "MultiPolygon":
+        out_m = []
+        for g in poly.geoms:
+            out_m += tris_of(g, cell_rect)
+        return out_m
+    if poly.geom_type != "Polygon":
+        return []
     from shapely.geometry import Point
 
     pts = []
@@ -161,32 +168,54 @@ def _smooth_split(chain, junction_keys):
     return out
 
 
-def _guia_tris(lines, rect, lots_u):
-    """Guia (meio-fio) elevada ao longo das duas bordas de cada trecho (UPD-270).
-    Perfil por lado (dist. da linha de centro, dy sobre o terreno):
-      A (half+0,30; 0,02) -> B (half+0,30; 0,20) face externa
-      B -> C (half-0,02; 0,20) topo
-      C -> D (half-0,02; 0,02) face interna (desce ao asfalto +0,04)
-    Vertice [x, y, dy, nx, nup, nz] (normal Godot por face, orientada p/ fora).
-    Amarela em avenida; filtrada: triangulo cujo centroide cai em lote sai."""
+def _kit_tris(lines, rect, lots_er):
+    """Kit de pecas da rua por trecho (UPD-271, pedido do Mestre): NAO e pintura
+    no terreno — cada trecho vira pecas com perfil proprio sobre o perfil
+    nivelado da via: laje de asfalto (topo + saias laterais de aterro), sarjeta
+    (canaleta junto a guia), guia elevada — tudo com normais por face.
+    Vertice topo do asfalto: [x,y,dy]; pecas laterais: [x,y,dy,nx,nup,nz]."""
     from shapely.geometry import Point
 
     def _godot(p3):
         return (p3[0], p3[2], p3[1])
 
     def _cross(a, b, c):
-        ax, ay, az = a
-        bx, by, bz = b[0] - ax, b[1] - ay, b[2] - az
-        cx, cy, cz = c[0] - ax, c[1] - ay, c[2] - az
+        bx, by, bz = b[0] - a[0], b[1] - a[1], b[2] - a[2]
+        cx, cy, cz = c[0] - a[0], c[1] - a[1], c[2] - a[2]
         return (by * cz - bz * cy, bz * cx - bx * cz, bx * cy - by * cx)
 
-    out, out_av = [], []
+    asf_o, sar_o, guia_o, guia_av_o = [], [], [], []
     rect_b = rect.buffer(0.6)
-    # filtro por lote ERODIDO: guia na testada do lote (centroide ~0,14 m dentro)
-    # fica; so sai o que penetra fundo no lote (recorte do buffer em curva)
-    lots_er = lots_u.buffer(-0.4) if not lots_u.is_empty else lots_u
-    for ln0, larg in lines:
+
+    def emit(outl, tri, desired, fmt6, cull_back):
+        cen = ((tri[0][0] + tri[1][0] + tri[2][0]) / 3.0,
+               (tri[0][1] + tri[1][1] + tri[2][1]) / 3.0)
+        if not lots_er.is_empty and lots_er.covers(Point(cen)):
+            return
+        ga, gb, gc = _godot(tri[0]), _godot(tri[1]), _godot(tri[2])
+        nv = _cross(ga, gb, gc)
+        ln_n = math.sqrt(nv[0] ** 2 + nv[1] ** 2 + nv[2] ** 2) or 1.0
+        nv = (nv[0] / ln_n, nv[1] / ln_n, nv[2] / ln_n)
+        # desired em coords Godot (x, up, z)
+        dot = nv[0] * desired[0] + nv[1] * desired[1] + nv[2] * desired[2]
+        n_out = nv if dot > 0 else (-nv[0], -nv[1], -nv[2])
+        # Godot: frente visivel = lado oposto ao produto vetorial (CW)
+        if cull_back and (nv[0] * n_out[0] + nv[1] * n_out[1] + nv[2] * n_out[2]) > 0:
+            tri = (tri[0], tri[2], tri[1])
+        if fmt6:
+            outl.append([[round(v[0], 3), round(v[1], 3), round(v[2], 3),
+                          round(n_out[0], 4), round(n_out[1], 4), round(n_out[2], 4)]
+                         for v in tri])
+        else:
+            outl.append([[round(v[0], 3), round(v[1], 3), round(v[2], 3)] for v in tri])
+
+    def quad(outl, p00, p10, p11, p01, desired, fmt6, cull_back):
+        emit(outl, (p00, p10, p11), desired, fmt6, cull_back)
+        emit(outl, (p00, p11, p01), desired, fmt6, cull_back)
+
+    for li, (ln0, larg) in enumerate(lines):
         half = larg / 2.0
+        jit = (li % 5) * 0.004
         part_all = ln0.intersection(rect_b)
         if part_all.is_empty:
             continue
@@ -205,47 +234,41 @@ def _guia_tris(lines, rect, lots_u):
                 dx, dy = pb[0] - pa[0], pb[1] - pa[1]
                 n = math.hypot(dx, dy) or 1.0
                 dx, dy = dx / n, dy / n
-                stations.append((p, (-dy, dx)))  # normal esquerda (canonica)
-            profile = [(half + 0.30, 0.02), (half + 0.30, 0.20),
-                       (half - 0.02, 0.20), (half - 0.02, 0.02)]
-            desired = ["side_out", "top", "side_in"]
-            for s in (1.0, -1.0):
-                # pontos do perfil por estacao: (x, y, dy)
-                prof_pts = []
-                for (p, nor) in stations:
-                    row = []
-                    for dist, dyv in profile:
-                        row.append((p[0] + nor[0] * s * dist,
-                                    p[1] + nor[1] * s * dist, dyv))
-                    prof_pts.append(row)
-                for i in range(len(stations) - 1):
-                    nor = stations[i][1]
-                    for f in range(3):
-                        quad = [prof_pts[i][f], prof_pts[i + 1][f],
-                                prof_pts[i + 1][f + 1], prof_pts[i][f + 1]]
-                        if desired[f] == "top":
-                            des = (0.0, 1.0, 0.0)
-                        elif desired[f] == "side_out":
-                            des = (nor[0] * s, 0.0, nor[1] * s)
-                        else:
-                            des = (-nor[0] * s, 0.0, -nor[1] * s)
-                        for tri in ((quad[0], quad[1], quad[2]),
-                                    (quad[0], quad[2], quad[3])):
-                            cen = ((tri[0][0] + tri[1][0] + tri[2][0]) / 3.0,
-                                   (tri[0][1] + tri[1][1] + tri[2][1]) / 3.0)
-                            if not lots_er.is_empty and lots_er.covers(Point(cen)):
-                                continue
-                            ga, gb, gc = _godot(tri[0]), _godot(tri[1]), _godot(tri[2])
-                            nv = _cross(ga, gb, gc)
-                            ln_n = math.sqrt(nv[0] ** 2 + nv[1] ** 2 + nv[2] ** 2) or 1.0
-                            nv = (nv[0] / ln_n, nv[1] / ln_n, nv[2] / ln_n)
-                            if nv[0] * des[0] + nv[1] * des[1] + nv[2] * des[2] < 0:
-                                nv = (-nv[0], -nv[1], -nv[2])
-                            vert = [[round(v[0], 3), round(v[1], 3), round(v[2], 3),
-                                     round(nv[0], 4), round(nv[1], 4), round(nv[2], 4)]
-                                    for v in tri]
-                            (out_av if larg >= 14.0 else out).append(vert)
-    return out, out_av
+                stations.append((p, (-dy, dx)))
+
+            def P(i, dist, dyv):
+                (p, nor) = stations[i]
+                return (p[0] + nor[0] * dist, p[1] + nor[1] * dist, dyv + jit)
+
+            for i in range(len(stations) - 1):
+                nor = stations[i][1]
+                # --- laje de asfalto: topo (half-0,45) + saias de aterro dos dois lados
+                w = half - 0.45
+                quad(asf_o, P(i, -w, 0.05), P(i, w, 0.05), P(i + 1, w, 0.05), P(i + 1, -w, 0.05),
+                     (0.0, 1.0, 0.0), False, True)
+                quad(asf_o, P(i, -w, 0.05), P(i + 1, -w, 0.05), P(i + 1, -w, -1.0), P(i, -w, -1.0),
+                     (-nor[0], 0.0, -nor[1]), True, True)   # saia do lado -nor
+                quad(asf_o, P(i, w, 0.05), P(i, w, -1.0), P(i + 1, w, -1.0), P(i + 1, w, 0.05),
+                     (nor[0], 0.0, nor[1]), True, True)    # saia do lado +nor
+                # --- sarjeta + guia por lado
+                for s in (1.0, -1.0):
+                    prof = [(half - 0.48, 0.055), (half - 0.02, 0.075),
+                            (half - 0.02, 0.20), (half + 0.28, 0.20), (half + 0.28, 0.10)]
+                    des = [( -nor[0] * s * 0.35, 1.0, -nor[1] * s * 0.35),
+                           (-nor[0] * s, 0.0, -nor[1] * s),
+                           (0.0, 1.0, 0.0),
+                           (nor[0] * s, 0.0, nor[1] * s)]
+                    dests = [sar_o, guia_o if larg < 14.0 else guia_av_o,
+                             guia_o if larg < 14.0 else guia_av_o,
+                             guia_o if larg < 14.0 else guia_av_o]
+                    for f in range(4):
+                        q = [P(i, s * prof[f][0], prof[f][1]), P(i + 1, s * prof[f][0], prof[f][1]),
+                             P(i + 1, s * prof[f + 1][0], prof[f + 1][1]), P(i, s * prof[f + 1][0], prof[f + 1][1])]
+                        d = des[f]
+                        ln_d = math.sqrt(d[0] ** 2 + d[1] ** 2 + d[2] ** 2) or 1.0
+                        quad(dests[f], q[0], q[1], q[2], q[3],
+                             (d[0] / ln_d, d[1] / ln_d, d[2] / ln_d), True, False)
+    return asf_o, sar_o, guia_o, guia_av_o
 
 
 def main():
@@ -344,11 +367,20 @@ def main():
     asf_design = unary_union(asf_bufs).intersection(rect) if asf_bufs else Polygon()
     calc = wide.difference(asf_design)
 
-    out = {"asfalto": [], "calcada": [], "tracejado": []}
-    for poly in (asf.geoms if hasattr(asf, "geoms") else [asf]):
-        out["asfalto"] += tris_of(poly, rect)
+    out = {"asfalto": [], "calcada": [], "tracejado": [], "sarjeta": [], "lote_chao": []}
+    # UPD-271: asfalto/sarjeta/guia nascem do KIT DE PECAS por trecho (nao mais
+    # o poligono bufferizado "pintado"); calcada segue o anel buffer-lotes.
+    lots_er = lots_u.buffer(-0.4) if not lots_u.is_empty else lots_u
+    out["asfalto"], out["sarjeta"], out["guia"], out["guia_amarela"] = _kit_tris(curb_lines, rect, lots_er)
     for poly in (calc.geoms if hasattr(calc, "geoms") else [calc]):
         out["calcada"] += tris_of(poly, rect)
+    # lote_chao: placa do piso do terreo no formato de cada lote (UPD-271)
+    for lp in lots:
+        clipped = lp.intersection(rect)
+        if clipped.is_empty:
+            continue
+        for tri in tris_of(clipped, rect):
+            out["lote_chao"].append([[p[0], p[1], 0.03, 0.0, 1.0, 0.0] for p in tri])
     # tracejado: dashes filtrados pelo asfalto final
     for seg in avenidas:
         s = seg.intersection(rect)
@@ -372,13 +404,12 @@ def main():
                     q = [(p0.x + px, p0.y + py), (p0.x - px, p0.y - py), (p1.x - px, p1.y - py), (p1.x + px, p1.y + py)]
                     out["tracejado"] += [[q[0], q[1], q[2]], [q[0], q[2], q[3]]]
                 t += 6.0
-    out["guia"], out["guia_amarela"] = _guia_tris(curb_lines, rect, lots_u)
     out_j = {k: [[list(p) for p in tri] for tri in v] for k, v in out.items()}
     odir = os.path.join(ROOT, "data", "gf5", f"cell_{cx:02d}_{cy:02d}")
     os.makedirs(odir, exist_ok=True)
     with open(os.path.join(odir, "ruas.json"), "w", encoding="utf-8") as f:
         json.dump(out_j, f)
-    print(f"RUAS {cx},{cy} asfalto={len(out['asfalto'])} calcada={len(out['calcada'])} tracejado={len(out['tracejado'])} guia={len(out['guia'])} guia_av={len(out['guia_amarela'])} tris podas={n_podas[0]}")
+    print(f"RUAS {cx},{cy} asfalto={len(out['asfalto'])} calcada={len(out['calcada'])} tracejado={len(out['tracejado'])} sarjeta={len(out['sarjeta'])} lote_chao={len(out['lote_chao'])} guia={len(out['guia'])} guia_av={len(out['guia_amarela'])} tris podas={n_podas[0]}")
 
 
 if __name__ == "__main__":

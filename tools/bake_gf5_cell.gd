@@ -122,7 +122,7 @@ func _lot_local_aabb(mi: MeshInstance3D, holder: Node) -> AABB:
 
 ## Funde caixas sobrepostas (seguidas de uniao gulosa ate o teto) — colisao
 ## por peca fundida segue as paredes e deixa o interior livre (UPD-266).
-func _merge_collision_boxes(boxes: Array, max_n: int = 64) -> Array:
+func _merge_collision_boxes(boxes: Array, max_n: int = 128) -> Array:
 	var sorted_boxes: Array = boxes.duplicate()
 	sorted_boxes.sort_custom(func(a: AABB, b: AABB) -> bool: return a.get_volume() > b.get_volume())
 	var out: Array = []
@@ -140,15 +140,16 @@ func _merge_collision_boxes(boxes: Array, max_n: int = 64) -> Array:
 					break
 		if not placed:
 			out.append(b)
+	# UPD-271: acima do teto funde primeiro as MENORES caixas — pecas grandes
+	# (paredes) ficam exatas no tamanho da peca, sem cubo englobando vizinhos
 	while out.size() > max_n:
 		var best_i: int = -1
 		var best_j: int = -1
 		var best_d: float = 1e18
 		for i: int in range(out.size()):
-			var ca: Vector3 = (out[i] as AABB).get_center()
+			var va: float = (out[i] as AABB).get_volume()
 			for j: int in range(i + 1, out.size()):
-				var cb: Vector3 = (out[j] as AABB).get_center()
-				var d: float = ca.distance_squared_to(cb)
+				var d: float = va + (out[j] as AABB).get_volume()
 				if d < best_d:
 					best_d = d
 					best_i = i
@@ -188,6 +189,9 @@ func _build_streets(root: Node3D, cx: int, cy: int) -> void:
 	# UPD-270: guia (meio-fio) elevada — concreto texturizado escurecido, sem cull
 	var _mat_guia: Material = _tex_mat("res://assets/textures/sidewalk_pack_city_albedo.png", "res://assets/textures/sidewalk_pack_city_normal.png", "", Color(0.42, 0.40, 0.37))
 	var _mat_guia_amarela: Material = _tex_mat("res://assets/textures/sidewalk_pack_city_albedo.png", "res://assets/textures/sidewalk_pack_city_normal.png", "", Color(0.62, 0.44, 0.12))
+	# UPD-271: sarjeta (concreto escuro) + placa de piso do terreo por lote (ceramica)
+	var _mat_sarjeta: Material = _tex_mat("res://assets/textures/sidewalk_pack_city_albedo.png", "res://assets/textures/sidewalk_pack_city_normal.png", "", Color(0.34, 0.33, 0.30))
+	var _mat_lote_chao: Material = _tex_mat("res://assets/textures/sidewalk_pack_city_albedo.png", "res://assets/textures/sidewalk_pack_city_normal.png", "", Color(0.40, 0.37, 0.33))
 	# UPD-250: superficie recortada pelos lotes (tools/gen_gf5_ruas.py) —
 	# triangulos em coords. da cidade; nunca invade lote por construcao.
 	var ruas_path := "res://data/gf5/cell_%02d_%02d/ruas.json" % [cx, cy]
@@ -209,6 +213,8 @@ func _build_streets(root: Node3D, cx: int, cy: int) -> void:
 		["tracejado", _mat_tracejado, 0.048 + y_jitter, 1.0],
 		["guia", _mat_guia, 0.0, 1.0],
 		["guia_amarela", _mat_guia_amarela, 0.0, 1.0],
+		["sarjeta", _mat_sarjeta, 0.0, 1.0],
+		["lote_chao", _mat_lote_chao, 0.0, 2.0],
 	]
 	for td in tipos:
 		var tris: Array = (parsed as Dictionary).get(td[0], [])
@@ -247,6 +253,9 @@ func _build_streets(root: Node3D, cx: int, cy: int) -> void:
 		mi.name = String(td[0]).capitalize()
 		mi.mesh = am
 		mi.material_override = td[1]
+		# UPD-271: fitas finas do kit nao projetam sombra (acne em triangulos alternados)
+		if td[0] in ["sarjeta", "guia", "guia_amarela", "lote_chao"]:
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		holder.add_child(mi)
 		mi.owner = root
 		print("[GF5 BAKE] ruas ", td[0], " tris=", tris.size())
@@ -389,6 +398,10 @@ func _initialize() -> void:
 			var _s0: Vector3 = _a0.size
 			if _s0.x < 0.12 and _s0.y < 0.12 and _s0.z < 0.12:
 				continue
+			# UPD-271: telhado/peca alta fora do alcance nao colide — a AABB do
+			# telhado inclinado virava cubo gigante impedindo aproximar da casa
+			if _a0.position.y > 2.6 or mi0.name.to_lower().begins_with("telha"):
+				continue
 			var _glass: bool = false
 			for s0_idx: int in range(mi0.mesh.get_surface_count()):
 				var _m0: Material = mi0.mesh.surface_get_material(s0_idx)
@@ -398,7 +411,7 @@ func _initialize() -> void:
 			if _glass:
 				continue
 			_boxes.append(_a0)
-		_boxes = _merge_collision_boxes(_boxes, 64)
+		_boxes = _merge_collision_boxes(_boxes, 128)
 		if not _boxes.is_empty():
 			var _cbody := StaticBody3D.new()
 			_cbody.name = "CollisionBody"

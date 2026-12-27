@@ -23,7 +23,7 @@ from shapely.strtree import STRtree
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CANON = os.path.join(ROOT, "GDD-UUH-TAPERA", "mapa-level-design-tapera.json")
 DEM_P = os.path.join(ROOT, "data", "terrain_tapera_altura.npy")
-CACHE = os.path.join(ROOT, "data", "gf5", "terrain_components.pkl")
+CACHE = os.path.join(ROOT, "data", "gf5", "terrain_components_v2.pkl")
 # (blend antigo removido na UPD-269 — ver height_at/IDW)
 
 _dem = None
@@ -85,8 +85,13 @@ def build_components():
     groups = {}
     for i in range(len(lots)):
         groups.setdefault(find(i), []).append(i)
-    _comps = []
-    _lot_plateau = {}
+    # UPD-271 (pedido do Mestre): nivelamento PARA CIMA como aterro de loteamento.
+    # plateau0 = max(mediana de altitude_m dos lotes, P75 do DEM suavizado sobre
+    # o quarteirao dilatado 10 m) — o DEM atual esta ~12 m acima das medianas
+    # antigas na regiao do spawn (medido); aterrar p/ baixo cortava e deformava.
+    # Depois 3 passadas de suavizacao entre quarteiroes vizinhos (<=45 m) p/ o
+    # perfil longitudinal das ruas ser suave (sem degrau de plataforma a plataforma).
+    entries = []  # (poly, plateau0, idxs)
     for idxs in groups.values():
         alts = [lots[i].get("altitude_m") for i in idxs if lots[i].get("altitude_m") is not None]
         if alts:
@@ -97,9 +102,39 @@ def build_components():
         poly = unary_union([polys[i] for i in idxs])
         if poly.geom_type == "MultiPolygon":
             poly = max(poly.geoms, key=lambda g: g.area)
-        _comps.append((poly, plateau))
+        buf = poly.buffer(10.0)
+        minx, miny, maxx, maxy = buf.bounds
+        samp = []
+        gx = minx
+        while gx <= maxx:
+            gy = miny
+            while gy <= maxy:
+                if buf.covers(Point(gx, gy)):
+                    samp.append(dem_height(gx, gy))
+                gy += 5.0
+            gx += 5.0
+        if samp:
+            samp.sort()
+            plateau = max(plateau, samp[int(0.75 * (len(samp) - 1))])
+        entries.append((poly, plateau, idxs))
+    plats = [e[1] for e in entries]
+    ctree = STRtree([e[0] for e in entries])
+    neigh = []
+    for i, (poly, _pl, _ix) in enumerate(entries):
+        ns = [int(j) for j in ctree.query(poly.buffer(45.0)) if int(j) != i]
+        neigh.append(ns)
+    for _ in range(3):
+        newp = list(plats)
+        for i, ns in enumerate(neigh):
+            if ns:
+                newp[i] = 0.55 * plats[i] + 0.45 * (sum(plats[j] for j in ns) / len(ns))
+        plats = newp
+    _comps = []
+    _lot_plateau = {}
+    for (poly, _p0, idxs), plateau in zip(entries, plats):
+        _comps.append((poly, float(plateau)))
         for i in idxs:
-            _lot_plateau[int(lots[i]["id"])] = round(plateau, 3)
+            _lot_plateau[int(lots[i]["id"])] = round(float(plateau), 3)
     os.makedirs(os.path.dirname(CACHE), exist_ok=True)
     with open(CACHE, "wb") as f:
         pickle.dump((_comps, _lot_plateau), f)
@@ -117,28 +152,36 @@ def lot_plateau_map():
     return _lot_plateau
 
 
-IDW_R = 48.0
-IDW_DEM_DIST = 14.0
+IDW_R = 80.0
 
 
 def height_at(x, y):
-    # UPD-269: IDW entre plataformas vizinhas + DEM. O blend pelo componente
-    # mais proximo criava penhasco na linha media da rua (costura entre
-    # quarteiroes de cotas diferentes) e rua em "dique" sobre os lotes
-    # (puxada ao DEM). Dentro do quarteirao: plataforma exata. Fora:
-    # media ponderada por 1/(d+0,5)^2 dos quarteiroes a <=48 m + peso do DEM
-    # — rua entre dois quarteiroes interpola as duas plataformas, sem costura.
+    # UPD-269/271: dentro do quarteirao = plataforma nivelada (aterro). Na area
+    # urbanizada (ate 40 m de um quarteirao) = IDW puro entre plataformas
+    # vizinhas 1/(d+0,5)^2 — ruas interpolam as cotas dos dois lados SEM o DEM
+    # torto por baixo (era o DEM que deformava a rua em parede). Longe da
+    # malha (>40-80 m) mistura suave p/ o DEM natural (talude do aterro).
     _ensure()
     base = dem_height(x, y)
     pt = Point(x, y)
-    sw = 1.0 / (IDW_DEM_DIST * IDW_DEM_DIST)
-    sh = sw * base
+    sw = 0.0
+    sh = 0.0
+    dmin = 1e18
     for ci in _comp_tree.query(pt.buffer(IDW_R)):
         poly, plateau = _comps[ci]
         if poly.covers(pt):
             return plateau
         d = poly.distance(pt)
+        if d < dmin:
+            dmin = d
         w = 1.0 / ((d + 0.5) * (d + 0.5))
         sw += w
         sh += w * plateau
-    return sh / sw
+    if sw == 0.0:
+        return base
+    h_idw = sh / sw
+    if dmin <= 40.0:
+        return h_idw
+    t = (dmin - 40.0) / 40.0
+    t = t * t * (3.0 - 2.0 * t)
+    return h_idw * (1.0 - t) + base * t
