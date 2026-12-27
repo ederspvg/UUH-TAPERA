@@ -49,6 +49,94 @@ def _repair(segs, malha, rect, ctx, ox, oy, size, margin, odir):
             if g.geom_type == "LineString" and g.length > 1.5:
                 clipped.append(g)
 
+    def _classify(lines_):
+        """Espacos indefinidos (livre - lotes - corredor de rua de 7 m) com uso
+        sugerido por area/nucleo/borda (UPD-277/278)."""
+        corr = unary_union([g.buffer(7.0) for g in lines_]) if lines_ else Polygon()
+        free = rect.difference(lots_u).difference(corr)
+        outl = []
+        for _p in (list(free.geoms) if hasattr(free, "geoms") else [free]):
+            if _p.geom_type != "Polygon" or _p.area < 250.0:
+                continue
+            _cx, _cy = _p.centroid.x, _p.centroid.y
+            _borda = (_cx < ox + 15 or _cx > ox + size - 15 or _cy < oy + 15 or _cy > oy + size - 15)
+            _core = _p.buffer(-4.0)
+            _sem_nucleo = _core.is_empty or _core.area < 50.0
+            if _borda:
+                uso = "borda do tile — classificar junto com o tile vizinho"
+            elif _sem_nucleo:
+                uso = "artefato/corredor — absorver na rua/lote vizinho"
+            elif _p.area >= 3000.0:
+                uso = "parque/praca publica (lote especial)"
+            elif _p.area >= 600.0:
+                uso = "praca de quadra (lote especial)"
+            else:
+                uso = "artefato — absorver na rua/lote vizinho"
+            outl.append({"area_m2": round(_p.area, 1),
+                         "centroide": [_cx, _cy], "uso_sugerido": uso, "_poly": _p})
+        return outl
+
+    # UPD-278: dedupe de tracados paralelos duplicados (a <1,2 m por >=75% do
+    # comprimento) — sao eles que formam os "rabiscos" de faces <1 m2.
+    # UPD-278 v3b: clustering de vertices a <=1,5 m (funde nos dos tracados
+    # duplicados que formam os rabiscos) + remocao de linhas EXATAMENTE
+    # duplicadas apos o snap. (Dedupe por cobertura e poda por praca/teste
+    # regrediram as faces — removidos; ver nota abaixo.)
+    _pts = []
+    for _g in clipped:
+        _pts.extend([(float(x), float(y)) for x, y in _g.coords])
+    _parent = list(range(len(_pts)))
+
+    def _find(i):
+        while _parent[i] != i:
+            _parent[i] = _parent[_parent[i]]
+            i = _parent[i]
+        return i
+
+    _grid = {}
+    for _i, (_x, _y) in enumerate(_pts):
+        _key = (int(_x // 1.5), int(_y // 1.5))
+        for _dj in (-1, 0, 1):
+            for _di in (-1, 0, 1):
+                for _j in _grid.get((_key[0] + _di, _key[1] + _dj), []):
+                    if math.hypot(_pts[_j][0] - _x, _pts[_j][1] - _y) <= 1.5:
+                        _ri, _rj = _find(_i), _find(_j)
+                        if _ri != _rj:
+                            _parent[_rj] = _ri
+        _grid.setdefault(_key, []).append(_i)
+    _clusters = {}
+    for _i, _p in enumerate(_pts):
+        _clusters.setdefault(_find(_i), []).append(_p)
+    _snap = {}
+    for _root, _membros in _clusters.items():
+        _c = (sum(p[0] for p in _membros) / len(_membros),
+              sum(p[1] for p in _membros) / len(_membros))
+        for _p in _membros:
+            _snap[_p] = _c
+    _seen = set()
+    _keep = []
+    for _g in clipped:
+        _coords = []
+        for _x, _y in _g.coords:
+            _s = _snap.get((float(_x), float(_y)), (float(_x), float(_y)))
+            if not _coords or math.hypot(_s[0] - _coords[-1][0], _s[1] - _coords[-1][1]) > 0.05:
+                _coords.append(_s)
+        if len(_coords) < 2:
+            continue
+        _nl = LineString(_coords)
+        if _nl.length < 0.5:
+            continue
+        _key = tuple(sorted([tuple((round(x, 3), round(y, 3)) for x, y in _coords),
+                             tuple((round(x, 3), round(y, 3)) for x, y in _coords[::-1])]))
+        if _key in _seen:
+            continue
+        _seen.add(_key)
+        _keep.append(_nl)
+    clipped = _keep
+    # NOTA v3 (UPD-278): filtrar ruas por praca classificada e podar faces
+    # removendo segmentos REGREDIU (faces 7->1) — retirado; praca segue so
+    # classificacao informativa nesta etapa, bloqueio fica p/ a etapa de desenho.
+
     def _ends(lines):
         grau = Counter()
         for g in lines:
@@ -80,6 +168,7 @@ def _repair(segs, malha, rect, ctx, ox, oy, size, margin, odir):
     for p in (list(lots_buf.geoms) if hasattr(lots_buf, "geoms") else [lots_buf]):
         if p.geom_type == "Polygon" and not p.is_empty:
             bd.polygon([cell_of(x, y) for x, y in p.exterior.coords], fill=255)
+    _praca_polys = []  # v3 nao bloqueia roteamento por praca (ver nota acima)
     blocked = blocked_img.load()
 
     target_img = Image.new("L", (nx, ny), 0)
@@ -216,32 +305,10 @@ def _repair(segs, malha, rect, ctx, ox, oy, size, margin, odir):
         if not inside_er.is_empty:
             rua_miolo += inside_er.length
 
-    # UPD-277: espacos indefinidos = livre que NAO e lote nem corredor de rua.
-    # Classificar (praca/parque/terminal/artefato) em vez de fingir que e rua.
-    street_corr = unary_union([g.buffer(7.0) for g in flines]) if flines else Polygon()
-    free = rect.difference(lots_u).difference(street_corr)
-    indef = []
-    for _p in (list(free.geoms) if hasattr(free, "geoms") else [free]):
-        if _p.geom_type != "Polygon" or _p.area < 250.0:
-            continue
-        _cx, _cy = _p.centroid.x, _p.centroid.y
-        _borda = (_cx < ox + 15 or _cx > ox + size - 15 or _cy < oy + 15 or _cy > oy + size - 15)
-        _core = _p.buffer(-4.0)
-        _sem_nucleo = _core.is_empty or _core.area < 50.0
-        if _borda:
-            uso = "borda do tile — classificar junto com o tile vizinho"
-        elif _sem_nucleo:
-            uso = "artefato/corredor — absorver na rua/lote vizinho"
-        elif _p.area >= 3000.0:
-            uso = "parque/praca publica (lote especial)"
-        elif _p.area >= 600.0:
-            uso = "praca de quadra (lote especial)"
-        else:
-            uso = "artefato — absorver na rua/lote vizinho"
-        indef.append({"area_m2": round(_p.area, 1),
-                      "centroide": [round(_p.centroid.x, 1), round(_p.centroid.y, 1)],
-                      "uso_sugerido": uso, "_poly": _p})
-    indef_sorted = sorted(indef, key=lambda d: -d["area_m2"])
+    # UPD-277/278: indefinidos classificados sobre a rede final (helper unico)
+    indef_sorted = sorted(_classify(flines), key=lambda d: -d['area_m2'])
+    _tiny_final = sum(1 for f in polygonize(uni)
+                      if f.area < 25.0 and rect.buffer(10.0).covers(f.centroid))
 
     # preview do reparado
     S = 1000
@@ -285,12 +352,15 @@ def _repair(segs, malha, rect, ctx, ox, oy, size, margin, odir):
         "rua_no_miolo_do_lote_m_apos": round(rua_miolo, 2),
         "espacos_indefinidos": [{k: v for k, v in d.items() if not k.startswith("_")}
                                 for d in indef_sorted],
+        "faces_miudas_menor25m2": _tiny_final,
     }
     gates = {
         "rua_no_miolo_do_lote_<=1m": rua_miolo <= 1.0,
         "pontas_mortas==0": len(dead_f) == 0,
         "faces_quarteirao>=1": len(faces_f) >= 1,
         "indefinidos_classificados": True,  # todos >=250 m2 listados com uso sugerido
+        "faces_miudas<25m2==0": _tiny_final == 0,
+        "praca_classificacao_informativa": True,  # bloqueio de praca no roteamento = etapa de desenho (1.4+)
         "pendentes_etapas_futuras": ["continuidade_de_altura_bordas (1.3)",
                                      "grade_maxima_rua (1.3/1.4)",
                                      "material_branco_acidental (1.12)",
