@@ -138,6 +138,24 @@ def _chaikin(pts, iters=2, sharp_deg=45.0):
     return cur
 
 
+def _smooth_split(chain, junction_keys):
+    """Suaviza sub-cadeias ENTRE juncoes (UPD-255): ancora os vertices de
+    juncao e nunca corta caminho atraves deles (a calca no cruzamento)."""
+    parts = []
+    cur = [chain[0]]
+    for i in range(1, len(chain)):
+        cur.append(chain[i])
+        if 0 < i < len(chain) - 1 and (round(chain[i][0]), round(chain[i][1])) in junction_keys:
+            parts.append(cur)
+            cur = [chain[i]]
+    parts.append(cur)
+    out = []
+    for part in parts:
+        sm = _chaikin(part) if len(part) >= 3 else part
+        out += sm[1:] if out else sm
+    return out
+
+
 def main():
     cx, cy = int(sys.argv[1]), int(sys.argv[2])
     d = json.load(open(CANON, encoding="utf-8"))
@@ -159,6 +177,16 @@ def main():
                 continue
             for _p in (_tr[0], _tr[1]):
                 _grau[(round(float(_p[0])), round(float(_p[1])))] += 1
+
+    # UPD-255: vertices de juncao = extremos usados por >=2 ruas (ancoras da suavizacao)
+    _uso = {}
+    for _ri, _r in enumerate(malha.get("ruas", [])):
+        for _tr in _r.get("trechos", []):
+            if len(_tr) < 2:
+                continue
+            for _p in (_tr[0], _tr[1]):
+                _uso.setdefault((round(float(_p[0])), round(float(_p[1]))), set()).add(_ri)
+    _junction_keys = {k for k, v in _uso.items() if len(v) >= 2}
 
     def _poda(chain):
         """Corta pontas terminais (grau global 1) a >8 m de qualquer lote:
@@ -198,7 +226,7 @@ def main():
                 parts = list(ln.geoms) if hasattr(ln, "geoms") else [ln]
                 for part in parts:
                     if part.geom_type == "LineString" and len(part.coords) >= 2:
-                        lines.append(LineString(_chaikin(list(part.coords))))
+                        lines.append(LineString(_smooth_split(list(part.coords), _junction_keys)))
         else:  # ramificação: trecho a trecho (comportamento anterior)
             for tr in rua.get("trechos", []):
                 if len(tr) >= 2:
