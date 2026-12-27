@@ -225,6 +225,11 @@ class Construtor:
                 for (lado, fixo, a, b, eixo) in self.segmentos_expostos(vol, nivel_abs):
                     wins = [w for w in self.plan["janelas"] if w["room"] in room_ids and w["lado"] == lado
                             and a - 0.01 <= w["pos"] <= b + 0.01]
+                    # UPD-243 (encargo do Mestre): teto da janela ABAIXO do friso/
+                    # dentilhado do pavimento (alto-0,55) — o ornamento fica, o
+                    # cruzamento e que nao pode existir. Vale p/ abertura e vidro.
+                    for w in wins:
+                        w["altura"] = round(max(0.35, min(w["altura"], alto - w["sill"] - 0.55)), 3)
                     doors = [d for d in self.plan["portas_externas"] if d["room"] in room_ids and d["lado"] == lado
                              and a - 0.01 <= d["pos"] <= b + 0.01]
                     abert = []
@@ -284,14 +289,28 @@ class Construtor:
                                              [1.5, 1.4, 0.12], "mat_esquadria", "vidro", rot=(0, LADO_ROT[lado], 0),
                                              extra={"padrao": "industrial"})
                                 pz += 3.0
-                    # friso continuo no topo do segmento (relevo horizontal)
+                    # friso continuo no topo do segmento (relevo horizontal) —
+                    # UPD-243: contorna vaos cujo topo ainda cruze a faixa
+                    # (defesa em profundidade; o clamp acima cobre o caso comum)
                     if b - a > 1.2:
                         fy = y0 + alto - 0.28
                         fora = (1 if lado in ("frente", "direita") else -1)
-                        if eixo == "z":
-                            self.add("friso", "box", ((a + b) / 2, fy, fixo + fora * 0.1), [b - a, 0.16, 0.07], "mat_pedra", "ornamento")
-                        else:
-                            self.add("friso", "box", (fixo + fora * 0.1, fy, (a + b) / 2), [0.07, 0.16, b - a], "mat_pedra", "ornamento")
+                        spans = [(a, b)]
+                        for w in wins:
+                            if w["sill"] + w["altura"] > alto - 0.38:
+                                c0, c1 = w["pos"] - w["larg"] / 2 - 0.12, w["pos"] + w["larg"] / 2 + 0.12
+                                novos = []
+                                for s0, s1 in spans:
+                                    if c0 > s0:
+                                        novos.append((s0, min(s1, c0)))
+                                    if c1 < s1:
+                                        novos.append((max(s0, c1), s1))
+                                spans = [(s0, s1) for s0, s1 in novos if s1 - s0 > 0.18]
+                        for s0, s1 in spans:
+                            if eixo == "z":
+                                self.add("friso", "box", ((s0 + s1) / 2, fy, fixo + fora * 0.1), [s1 - s0, 0.16, 0.07], "mat_pedra", "ornamento")
+                            else:
+                                self.add("friso", "box", (fixo + fora * 0.1, fy, (s0 + s1) / 2), [0.07, 0.16, s1 - s0], "mat_pedra", "ornamento")
                     # base bicolor + dentilhado sob a cornija (relevo continuo da fachada)
                     eh_topo = nivel_abs == vol["nivel_ini"] + vol["niveis"] - 1
                     if eixo == "z":
@@ -300,8 +319,10 @@ class Construtor:
                         if eh_topo:
                             dx_ = a + 0.35
                             while dx_ < b - 0.2:
-                                self.add("dentil", "box", (dx_, y0 + alto - 0.44, fixo + fora * (esp / 2 + 0.04)),
-                                         [0.16, 0.13, 0.09], "mat_pedra", "ornamento")
+                                # UPD-243: dentilho nao cruza janela alta (contorna como o friso)
+                                if not any(w["sill"] + w["altura"] > alto - 0.56 and abs(dx_ - w["pos"]) < w["larg"] / 2 + 0.14 for w in wins):
+                                    self.add("dentil", "box", (dx_, y0 + alto - 0.44, fixo + fora * (esp / 2 + 0.04)),
+                                             [0.16, 0.13, 0.09], "mat_pedra", "ornamento")
                                 dx_ += 0.5
                     else:
                         self.add("base_faixa", "box", (fixo + fora * (esp / 2 + 0.025), y0 + 0.35, (a + b) / 2),
@@ -309,8 +330,9 @@ class Construtor:
                         if eh_topo:
                             dz_ = a + 0.35
                             while dz_ < b - 0.2:
-                                self.add("dentil", "box", (fixo + fora * (esp / 2 + 0.04), y0 + alto - 0.44, dz_),
-                                         [0.09, 0.13, 0.16], "mat_pedra", "ornamento")
+                                if not any(w["sill"] + w["altura"] > alto - 0.56 and abs(dz_ - w["pos"]) < w["larg"] / 2 + 0.14 for w in wins):
+                                    self.add("dentil", "box", (fixo + fora * (esp / 2 + 0.04), y0 + alto - 0.44, dz_),
+                                             [0.09, 0.13, 0.16], "mat_pedra", "ornamento")
                                 dz_ += 0.5
                     for w in wins:
                         if a - 0.01 <= w["pos"] <= b + 0.01:

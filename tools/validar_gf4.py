@@ -141,6 +141,25 @@ def validar_schema(path):
     ids = [p["id"] for p in s["pecas"]]
     if len(ids) != len(set(ids)):
         v.append(("ids_duplicados", "-"))
+    # UPD-243 (encargo do Mestre): ornamento (friso/dentil) nunca cruza janela —
+    # AABB 3D entre peca de ornamento e janela_modelada/vidro da mesma parede.
+    def _aabb(p):
+        c, d = p["posicao_m"], p["dimensoes_m"]
+        return tuple((c[i] - d[i] / 2, c[i] + d[i] / 2) for i in range(3))
+    def _cruza(aa, bb):
+        return all(aa[i][0] < bb[i][1] - 0.02 and bb[i][0] < aa[i][1] - 0.02 for i in range(3))
+    orn = [p for p in s["pecas"] if p["id"].startswith(("friso_", "dentil_"))]
+    jan = [p for p in s["pecas"] if p["tipo_primitiva"] == "janela_modelada"
+           or p["id"].startswith(("vidro_", "painel_", "cler_vidro"))]
+    n_cruz = 0
+    for o in orn:
+        oa = _aabb(o)
+        for j in jan:
+            if _cruza(oa, _aabb(j)):
+                n_cruz += 1
+                break
+    if n_cruz:
+        v.append(("ornamento_cruza_janela", f"ornamentos={n_cruz}"))
     return v
 
 
