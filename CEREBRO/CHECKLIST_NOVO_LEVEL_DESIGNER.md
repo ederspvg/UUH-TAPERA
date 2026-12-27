@@ -12,12 +12,12 @@
 ## Fase 0 — Congelamento e inventário
 - [x] `0.1` Parar o bake GF5 do SW (processo encerrado; índice parou em 792 células)
 - [~] `0.2` Inventário do que se reutiliza (DEM, canônico, gerador de plantas, assets, shaders) e do que se aposenta (pack GF5, ruas trianguladas, colisão por AABB)
-- [ ] `0.3` Orçamentos-alvo por tile: tempo de geração, triângulos visíveis no raio de streaming, nós/célula, FPS mínimo nesta máquina
-- [ ] `0.4` Portões automáticos por tile: lote fora de rua, rua fora de lote, sobreposição de lotes, continuidade de altura nas bordas, grade máxima de rua, material branco acidental, travessia de becos/portas por cápsula
+- [x] `0.3` Orçamentos-alvo por tile **definidos** (medir na fatia 1.x): geração ≤10 min/tile · ≤400 mil triângulos/tile · ≤600 nós de cena/tile · ≤40 materiais/tile · ≤1,5 milhão de triângulos carregados no raio de streaming · FPS alvo ≥30 no raio (medir)
+- [~] `0.4` Portões automáticos por tile: **grafo ✓** (rua no miolo do lote = 0, pontas mortas = 0, sobreposição de lotes = 0, faces ≥1 — `novo_level_tile.py --repair`); pendentes: continuidade de altura nas bordas, grade máxima de rua, material branco acidental, travessia de becos/portas por cápsula
 
 ## Fase 1 — Fatia vertical (tile piloto Rodoviária/Funileiro, origem canônica 1450,4100, 250 m)
 - [x] `1.1` Extrair o grafo viário do tile a partir do canônico (nós, arestas, interseções, pontas mortas) — `tools/novo_level_tile.py`: tile 1450,4100 = 265 segmentos nodeados, 135 nós, 68 junções, **3 pontas mortas**, 7 faces fechadas, 61 lotes, **0 sobreposições**, mas **127,5 m de rua dentro de lotes** (saída em `temp_assets/novo_level/tile_1450_4100/`)
-- [ ] `1.2` Reparar a topologia: fechar circuitos, derivar quarteirões como faces do grafo planar, eliminar pontas sem função
+- [x] `1.2` Reparar a topologia: fechar circuitos, derivar quarteirões como faces do grafo planar, eliminar pontas sem função — clip por lotes erodidos (−1,2 m: rua na divisa fica, rua no miolo sai) + conectores roteados A* (1 m, fora dos lotes) com snap na rua-alvo: **0 pontas mortas, 7 faces** (incl. rodoviária 13.709 m²), **rua no miolo do lote = 0,0 m** (166,8 m de eixo colado a <1,2 m da divisa, geometria válida); preview conferido em `preview_repaired.png`. Lições registradas no código: alvo A* não pode ser o próprio segmento; conector precisa de snap sobre a rua; clip cheio pelo polígono apaga ruas de divisa
 - [ ] `1.3` Campo de altura urbano único: plataforma por quarteirão (nivelada para cima a partir do DEM), rua 20–30 cm abaixo, grades limitadas, talude suave fora da malha
 - [ ] `1.4` Seção transversal paramétrica da rua: calçada / guia / sarjeta / asfalto / sarjeta / guia / calçada, com larguras por hierarquia e rampas de esquina
 - [ ] `1.5` Cruzamentos como peças próprias (guias param antes, calçadas com cantos, sarjeta conduz ao bueiro, asfalto do encontro)

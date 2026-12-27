@@ -10,7 +10,9 @@ Saida: temp_assets/novo_level/tile_<ox>_<oy>/graph.json + preview.png
 Nada disto altera o canonico: e diagnostico + fundacao do gerador novo.
 """
 import argparse
+import heapq
 import json
+import math
 import os
 from collections import Counter
 
@@ -22,11 +24,230 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CANON = os.path.join(ROOT, "GDD-UUH-TAPERA", "mapa-level-design-tapera.json")
 
 
+def _repair(segs, malha, rect, ctx, ox, oy, size, margin, odir):
+    """UPD-276 (etapa 1.2): repara o grafo do tile SEM tocar o canonico.
+    1) clipa os eixos das ruas pela uniao dos lotes (rua nunca dentro de lote);
+    2) cada ponta morta dentro do tile ganha conector roteado (A* em grade
+       2 m fora dos lotes dilatados 1 m) ate a rua mais proxima, teto 90 m;
+    3) recalcula faces/pontas/rua-em-lote e os portoes estruturais."""
+    from PIL import Image, ImageDraw
+
+    lots_ctx = []
+    for l in malha["lotes"]:
+        p = Polygon(l["poligono"])
+        if p.intersects(ctx):
+            lots_ctx.append(p)
+    lots_u = unary_union(lots_ctx) if lots_ctx else Polygon()
+
+    clipped = []
+    lots_er = lots_u.buffer(-1.2)  # rua colada na divisa fica; rua no miolo do lote sai
+    for s, _n in segs:
+        diff = s.difference(lots_er)
+        if diff.is_empty:
+            continue
+        for g in (list(diff.geoms) if hasattr(diff, "geoms") else [diff]):
+            if g.geom_type == "LineString" and g.length > 1.5:
+                clipped.append(g)
+
+    def _ends(lines):
+        grau = Counter()
+        for g in lines:
+            cs = list(g.coords)
+            grau[(round(cs[0][0]), round(cs[0][1]))] += 1
+            grau[(round(cs[-1][0]), round(cs[-1][1]))] += 1
+        return grau
+
+    def _dead(grau):
+        return [(x, y) for (x, y), v in grau.items() if v == 1
+                and ox <= x <= ox + size and oy <= y <= oy + size]
+
+    # grade de roteamento (1 m) sobre o contexto
+    cell = 1.0
+    x0, y0 = ox - margin, oy - margin
+    nx = int((size + 2 * margin) / cell) + 1
+    ny = nx
+
+    def cell_of(x, y):
+        return (min(max(int((x - x0) / cell), 0), nx - 1),
+                min(max(int((y - y0) / cell), 0), ny - 1))
+
+    def center_of(i, j):
+        return (x0 + (i + 0.5) * cell, y0 + (j + 0.5) * cell)
+
+    blocked_img = Image.new("L", (nx, ny), 0)
+    bd = ImageDraw.Draw(blocked_img)
+    lots_buf = lots_u.buffer(0.6)
+    for p in (list(lots_buf.geoms) if hasattr(lots_buf, "geoms") else [lots_buf]):
+        if p.geom_type == "Polygon" and not p.is_empty:
+            bd.polygon([cell_of(x, y) for x, y in p.exterior.coords], fill=255)
+    blocked = blocked_img.load()
+
+    target_img = Image.new("L", (nx, ny), 0)
+    td = ImageDraw.Draw(target_img)
+    for g in clipped:
+        td.line([cell_of(x, y) for x, y in g.coords], fill=255, width=3)
+    targets = set()
+    tp = target_img.load()
+    for j in range(ny):
+        for i in range(nx):
+            if tp[i, j]:
+                targets.add((i, j))
+
+    def _astar(start, forbidden=frozenset()):
+        came = {start: None}
+        gsc = {start: 0.0}
+        pq = [(0.0, start)]
+        best = None
+        while pq:
+            _f, cur = heapq.heappop(pq)
+            if cur != start and cur in targets and cur not in forbidden:
+                best = cur
+                break
+            if gsc[cur] > 90.0:
+                continue
+            for di, dj in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1)):
+                ni, nj = cur[0] + di, cur[1] + dj
+                if not (0 <= ni < nx and 0 <= nj < ny):
+                    continue
+                if blocked[ni, nj] and (ni, nj) not in targets and cur != start:
+                    continue
+                step = cell * math.hypot(di, dj)
+                ng = gsc[cur] + step
+                if ng > 95.0:
+                    continue
+                if (ni, nj) not in gsc or ng < gsc[(ni, nj)]:
+                    gsc[(ni, nj)] = ng
+                    came[(ni, nj)] = cur
+                    # heuristica euclidiana ate o alvo mais proximo (aprox. 0)
+                    heapq.heappush(pq, (ng, (ni, nj)))
+        if best is None:
+            return None
+        path = [best]
+        while came[path[-1]] is not None:
+            path.append(came[path[-1]])
+        return path[::-1]
+
+    from shapely.ops import nearest_points
+
+    connectors = []
+    lines_cur = list(clipped)
+    for _iter in range(24):
+        uni_now = unary_union(lines_cur)
+        noded_now = [g for g in (list(uni_now.geoms) if hasattr(uni_now, "geoms") else [uni_now])
+                     if g.geom_type == "LineString"]
+        dead_now = _dead(_ends(noded_now))
+        if not dead_now:
+            break
+        progress = False
+        for (dx_, dy_) in dead_now:
+            # celulas do segmento incidente (a propria rua nao e alvo valido)
+            forb = set()
+            for g in noded_now:
+                cs = list(g.coords)
+                if (round(cs[0][0]), round(cs[0][1])) == (dx_, dy_) or \
+                   (round(cs[-1][0]), round(cs[-1][1])) == (dx_, dy_):
+                    for t in range(int(g.length) + 1):
+                        _pt = g.interpolate(t)
+                        forb.add(cell_of(_pt.x, _pt.y))
+            path = _astar(cell_of(dx_, dy_), frozenset(forb))
+            if not path or len(path) < 2:
+                print(f"  [reparo] sem rota p/ ponta {dx_},{dy_} path={None if not path else len(path)}")
+                continue
+            pts = [center_of(i, j) for i, j in path]
+            pts[0] = (float(dx_), float(dy_))
+            # snap da ponta final SOBRE a rua mais proxima (senao vira ponta nova)
+            snap = nearest_points(LineString(pts), uni_now)[1]
+            pts[-1] = (float(snap.x), float(snap.y))
+            if len(pts) < 2:
+                print(f"  [reparo] ponta {dx_},{dy_} path degenerado len={len(path)}")
+                continue
+            _raw = LineString(pts)
+            ln = _raw.simplify(2.5) if _raw.length > 6.0 else _raw
+            if ln.intersection(lots_u).length > 0.05 and _raw.intersection(lots_u).length <= 0.05:
+                ln = _raw
+            if ln.length < 0.05:
+                print(f"  [reparo] ponta {dx_},{dy_} conector curto demais len={ln.length:.2f}")
+                continue
+            connectors.append(ln)
+            lines_cur.append(ln)
+            for (ci, cj) in path:
+                targets.add((ci, cj))
+            print(f"  [reparo] conector {dx_},{dy_} -> {round(float(snap.x))},{round(float(snap.y))} len={ln.length:.1f}m")
+            progress = True
+            break
+        if not progress:
+            break
+
+    final = clipped + connectors
+    uni = unary_union(final)
+    flines = [g for g in (list(uni.geoms) if hasattr(uni, "geoms") else [uni])
+              if g.geom_type == "LineString"]
+    grau_f = _ends(flines)
+    dead_f = _dead(grau_f)
+    faces_f = []
+    for f in polygonize(uni):
+        if rect.covers(f.centroid) and f.area > 80.0:
+            faces_f.append(f)
+    rua_lote = 0.0
+    rua_miolo = 0.0
+    for g in flines:
+        inside = g.intersection(lots_u)
+        if not inside.is_empty:
+            rua_lote += inside.length
+        inside_er = g.intersection(lots_er)
+        if not inside_er.is_empty:
+            rua_miolo += inside_er.length
+
+    # preview do reparado
+    S = 1000
+    img = Image.new("RGB", (S, S), (235, 235, 230))
+    dr = ImageDraw.Draw(img)
+
+    def XY(x, y):
+        return ((x - ox) / size * S, S - (y - oy) / size * S)
+
+    for p in lots_ctx:
+        if p.geom_type == "Polygon":
+            dr.polygon([XY(x, y) for x, y in p.exterior.coords],
+                       fill=(205, 210, 200), outline=(150, 155, 145))
+    for f in faces_f:
+        dr.polygon([XY(x, y) for x, y in f.exterior.coords], outline=(30, 160, 60), width=3)
+    for g in flines:
+        dr.line([XY(x, y) for x, y in g.coords], fill=(60, 60, 200), width=2)
+    for (x, y) in dead_f:
+        px, py = XY(x, y)
+        dr.ellipse([px - 5, py - 5, px + 5, py + 5], fill=(220, 30, 30))
+    img.save(os.path.join(odir, "preview_repaired.png"))
+
+    rep = {
+        "segmentos_apos_clip": len(clipped),
+        "conectores_roteados": len(connectors),
+        "pontas_mortas_apos_reparo": len(dead_f),
+        "pontas": dead_f[:20],
+        "faces_apos_reparo": len(faces_f),
+        "areas_faces_m2": [round(f.area, 1) for f in sorted(faces_f, key=lambda f: -f.area)],
+        "rua_dentro_de_lote_m_apos": round(rua_lote, 2),
+        "rua_no_miolo_do_lote_m_apos": round(rua_miolo, 2),
+    }
+    gates = {
+        "rua_no_miolo_do_lote_<=1m": rua_miolo <= 1.0,
+        "pontas_mortas==0": len(dead_f) == 0,
+        "faces_quarteirao>=1": len(faces_f) >= 1,
+        "pendentes_etapas_futuras": ["continuidade_de_altura_bordas (1.3)",
+                                     "grade_maxima_rua (1.3/1.4)",
+                                     "material_branco_acidental (1.12)",
+                                     "travessia_becos_portas (1.13/1.14)"],
+    }
+    return rep, gates
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--origin", nargs=2, type=float, default=[1450, 4100])
     ap.add_argument("--size", type=float, default=250.0)
     ap.add_argument("--margin", type=float, default=40.0)
+    ap.add_argument("--repair", action="store_true",
+                    help="UPD-276: clip ruas pelos lotes + fecho roteado de pontas mortas + portoes")
     a = ap.parse_args()
     ox, oy = a.origin
     rect = box(ox, oy, ox + a.size, oy + a.size)
@@ -108,6 +329,8 @@ def main():
     }
     odir = os.path.join(ROOT, "temp_assets", "novo_level", f"tile_{int(ox)}_{int(oy)}")
     os.makedirs(odir, exist_ok=True)
+    if a.repair:
+        out["reparo"], out["portoes"] = _repair(segs, malha, rect, ctx, ox, oy, a.size, a.margin, odir)
     with open(os.path.join(odir, "graph.json"), "w", encoding="utf-8") as fh:
         json.dump(out, fh, ensure_ascii=False, indent=2)
 
