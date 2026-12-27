@@ -99,11 +99,11 @@ func _initialize() -> void:
 			cy = int(p[1])
 	var base := "res://data/gf5/cell_%02d_%02d" % [cx, cy]
 	var man_path := base + "/manifesto.json"
+	var man: Dictionary = {}
 	if not FileAccess.file_exists(man_path):
-		printerr("[GF5 BAKE FAIL] manifesto ausente: ", man_path)
-		quit(1)
-		return
-	var man: Dictionary = JSON.parse_string(FileAccess.open(man_path, FileAccess.READ).get_as_text()) as Dictionary
+		printerr("[GF5 BAKE AVISO] manifesto ausente (celula so com ruas): ", man_path)
+	else:
+		man = JSON.parse_string(FileAccess.open(man_path, FileAccess.READ).get_as_text()) as Dictionary
 	var root := Node3D.new()
 	root.name = "GF5Cell_%02d_%02d" % [cx, cy]
 	# Chao de teste da celula (terreno/ruas reais entram na camada GF5 completa)
