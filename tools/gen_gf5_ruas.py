@@ -60,6 +60,92 @@ def tris_of(poly, cell_rect):
     return out
 
 
+def _chains(trechos):
+    """Monta cadeias ordenadas dos trechos (pares que compartilham extremos).
+    Retorna None se houver ramificacao (grau > 2) — o chamador cai p/ trecho a trecho."""
+    edges = []
+    adj = {}
+    for tr in trechos:
+        if len(tr) < 2:
+            continue
+        a = (float(tr[0][0]), float(tr[0][1]))
+        b = (float(tr[1][0]), float(tr[1][1]))
+        if a == b:
+            continue
+        i = len(edges)
+        edges.append((a, b))
+        adj.setdefault(a, []).append(i)
+        adj.setdefault(b, []).append(i)
+    if any(len(v) > 2 for v in adj.values()):
+        return None
+    used = [False] * len(edges)
+    chains = []
+    starts = [p for p, v in adj.items() if len(v) == 1]
+    order = starts + [p for p in adj if p not in starts]
+    for s in order:
+        for ei in adj[s]:
+            if used[ei]:
+                continue
+            a, b = edges[ei]
+            used[ei] = True
+            chain = [a, b] if s == a else [b, a]
+            # estende p/ frente
+            while True:
+                nxt = None
+                for ej in adj.get(chain[-1], []):
+                    if not used[ej]:
+                        nxt = ej
+                        break
+                if nxt is None:
+                    break
+                used[nxt] = True
+                x, y = edges[nxt]
+                chain.append(y if chain[-1] == x else x)
+            chains.append(chain)
+    return chains
+
+
+def _chaikin(pts, iters=2, sharp_deg=60.0):
+    """Suaviza a polilinha (Chaikin) REINSERINDO os vertices bruscos originais
+    (deflexao > sharp_deg) — curva suave fica suave, curva brusca fica brusca."""
+    import math as _m
+
+    def _sharp(p, a, b):
+        v1 = (p[0] - a[0], p[1] - a[1])
+        v2 = (b[0] - p[0], b[1] - p[1])
+        n1 = _m.hypot(*v1)
+        n2 = _m.hypot(*v2)
+        if n1 < 1e-9 or n2 < 1e-9:
+            return False
+        cosang = max(-1.0, min(1.0, (v1[0] * v2[0] + v1[1] * v2[1]) / (n1 * n2)))
+        return _m.degrees(_m.acos(cosang)) > sharp_deg
+
+    sharp = [pts[i] for i in range(1, len(pts) - 1) if _sharp(pts[i], pts[i - 1], pts[i + 1])]
+    cur = list(pts)
+    for _ in range(iters):
+        out = [cur[0]]
+        for i in range(len(cur) - 1):
+            p, q = cur[i], cur[i + 1]
+            out.append((0.75 * p[0] + 0.25 * q[0], 0.75 * p[1] + 0.25 * q[1]))
+            out.append((0.25 * p[0] + 0.75 * q[0], 0.25 * p[1] + 0.75 * q[1]))
+        out.append(cur[-1])
+        cur = out
+    for sp in sharp:
+        best = None
+        for i in range(len(cur) - 1):
+            a, b = cur[i], cur[i + 1]
+            abx, aby = b[0] - a[0], b[1] - a[1]
+            L2 = abx * abx + aby * aby
+            t = 0.0 if L2 < 1e-12 else max(0.0, min(1.0, ((sp[0] - a[0]) * abx + (sp[1] - a[1]) * aby) / L2))
+            px, py = a[0] + t * abx, a[1] + t * aby
+            d2 = (sp[0] - px) ** 2 + (sp[1] - py) ** 2
+            if best is None or d2 < best[0]:
+                best = (d2, i)
+        if best is not None and all(abs(sp[0] - q[0]) > 0.01 or abs(sp[1] - q[1]) > 0.01 for q in cur):
+            cur.insert(best[1] + 1, sp)
+    return cur
+
+
 def main():
     cx, cy = int(sys.argv[1]), int(sys.argv[2])
     d = json.load(open(CANON, encoding="utf-8"))
@@ -73,19 +159,32 @@ def main():
     lots_u = unary_union(lots) if lots else Polygon()
 
     asf_bufs, wide_bufs, avenidas = [], [], []
+    ctx = clip_rect(cx, cy, 30.0)  # contexto p/ suavizar antes de recortar na celula
     for rua in malha.get("ruas", []):
         nome = rua.get("nome", "")
         larg = 14.0 if nome.startswith(("Avenida", "Av.")) else (10.0 if nome.startswith("Estrada") else 9.0)
-        for tr in rua.get("trechos", []):
-            if len(tr) < 2:
+        chains = _chains(rua.get("trechos", []))
+        lines = []
+        if chains:
+            for ch in chains:
+                ln = LineString(ch).intersection(ctx)
+                if ln.is_empty:
+                    continue
+                parts = list(ln.geoms) if hasattr(ln, "geoms") else [ln]
+                for part in parts:
+                    if part.geom_type == "LineString" and len(part.coords) >= 2:
+                        lines.append(LineString(_chaikin(list(part.coords))))
+        else:  # ramificação: trecho a trecho (comportamento anterior)
+            for tr in rua.get("trechos", []):
+                if len(tr) >= 2:
+                    lines.append(LineString(tr))
+        for ln in lines:
+            if not ln.intersects(rect):
                 continue
-            seg = LineString(tr)
-            if not seg.intersects(rect):
-                continue
-            asf_bufs.append(seg.buffer(larg / 2.0, cap_style=1, join_style=1))
-            wide_bufs.append(seg.buffer(larg / 2.0 + 2.0, cap_style=1, join_style=1))
+            asf_bufs.append(ln.buffer(larg / 2.0, cap_style=1, join_style=1))
+            wide_bufs.append(ln.buffer(larg / 2.0 + 2.0, cap_style=1, join_style=1))
             if larg >= 14.0:
-                avenidas.append(seg)
+                avenidas.append(ln)
     asf = unary_union(asf_bufs).intersection(rect).difference(lots_u) if asf_bufs else Polygon()
     wide = unary_union(wide_bufs).intersection(rect).difference(lots_u) if wide_bufs else Polygon()
     # calcada = anel entre o buffer total e o buffer do asfalto (desenho), sem lotes
