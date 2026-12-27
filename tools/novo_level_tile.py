@@ -133,9 +133,33 @@ def _repair(segs, malha, rect, ctx, ox, oy, size, margin, odir):
         _seen.add(_key)
         _keep.append(_nl)
     clipped = _keep
-    # NOTA v3 (UPD-278): filtrar ruas por praca classificada e podar faces
-    # removendo segmentos REGREDIU (faces 7->1) — retirado; praca segue so
-    # classificacao informativa nesta etapa, bloqueio fica p/ a etapa de desenho.
+    # UPD-279 v4 (circulos do Mestre sobre azuis/verdes): cirurgia nos segmentos
+    # NODEADOS (nunca na rua inteira — foi o erro das tentativas anteriores):
+    # 1) remove segmento cujo miolo esta dentro de praca/parque classificada;
+    # 2) poda face miuda (<25 m2) removendo o MENOR segmento nodeado da borda.
+    _uni0 = unary_union(clipped) if clipped else Polygon()
+    _segs = [g for g in (list(_uni0.geoms) if hasattr(_uni0, "geoms") else [_uni0])
+             if g.geom_type == "LineString"]
+    _praca_polys = [d["_poly"] for d in _classify(_segs)
+                    if d["uso_sugerido"].startswith(("praca", "parque"))]
+    if _praca_polys:
+        _segs = [g for g in _segs
+                 if max(g.intersection(_p.buffer(1.0)).length / max(g.length, 1e-9)
+                        for _p in _praca_polys) <= 0.6]
+    for _ in range(60):
+        _u = unary_union(_segs) if _segs else Polygon()
+        if _u.is_empty:
+            break
+        _tiny = [f for f in polygonize(_u)
+                 if f.area < 25.0 and rect.buffer(10.0).covers(f.centroid)]
+        if not _tiny:
+            break
+        _f = min(_tiny, key=lambda f: f.area)
+        _cand = [g for g in _segs if g.intersection(_f.boundary).length > 0.3]
+        if not _cand:
+            break
+        _segs.remove(min(_cand, key=lambda g: g.length))
+    clipped = _segs
 
     def _ends(lines):
         grau = Counter()
@@ -168,7 +192,8 @@ def _repair(segs, malha, rect, ctx, ox, oy, size, margin, odir):
     for p in (list(lots_buf.geoms) if hasattr(lots_buf, "geoms") else [lots_buf]):
         if p.geom_type == "Polygon" and not p.is_empty:
             bd.polygon([cell_of(x, y) for x, y in p.exterior.coords], fill=255)
-    _praca_polys = []  # v3 nao bloqueia roteamento por praca (ver nota acima)
+    for p in _praca_polys:  # UPD-279: praca/parque bloqueia o roteamento (contorna)
+        bd.polygon([cell_of(x, y) for x, y in p.exterior.coords], fill=255)
     blocked = blocked_img.load()
 
     target_img = Image.new("L", (nx, ny), 0)
