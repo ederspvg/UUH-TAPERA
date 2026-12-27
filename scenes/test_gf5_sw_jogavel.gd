@@ -112,7 +112,7 @@ func _ready() -> void:
 	_music_player.play()
 	_amb_player = AudioStreamPlayer.new()
 	_amb_player.name = "AmbiencePlayer"
-	_amb_player.stream = load("res://assets/audio/sw/sw_dia.ogg") as AudioStream
+	_amb_player.stream = load("res://assets/audio/sw/sw_cidade_dia.ogg") as AudioStream
 	_amb_player.volume_db = -10.0
 	add_child(_amb_player)
 	_amb_player.play()
@@ -207,7 +207,7 @@ func _process(delta: float) -> void:
 
 func _troca_audio_periodo() -> void:
 	if _amb_player != null:
-		var amb_path: String = "res://assets/audio/sw/sw_chuva.ogg" if _weather == 2 else ("res://assets/audio/sw/sw_noite.ogg" if _time_idx >= 2 else "res://assets/audio/sw/sw_dia.ogg")
+		var amb_path: String = "res://assets/audio/sw/sw_chuva.ogg" if _weather == 2 else ("res://assets/audio/sw/sw_cidade_noite.ogg" if _time_idx >= 2 else "res://assets/audio/sw/sw_cidade_dia.ogg")
 		var amb_stream: AudioStream = load(amb_path) as AudioStream
 		if amb_stream != null and amb_stream != _amb_player.stream:
 			_amb_player.stream = amb_stream
