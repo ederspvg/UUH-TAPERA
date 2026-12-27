@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Bake resumivel do quadrante SW da GF5 (turno noturno, UPD-262).
 
-Ordem BFS a partir das celulas ja bakeadas (expansao contigua); lotes de 10:
-  A) gen_gf5_celula --bake --lod (Blender) nas celulas com lotes da prancha
+Ordem BFS a partir das celulas ja bakeadas (expansao contigua), lotes primeiro;
+lotes de 12:
+  A) gen_gf5_celula --bake --lod (Blender, 4 celulas em paralelo) nas com lotes
   B) godot --headless --import (uma vez por lote — GLB novo exige .import)
   C) gen_gf5_ruas + bake_gf5_cell (pack) em todas (inclui so-ruas)
 Atualiza o indice a cada lote. Retomavel: celula com cena montada + (manifesto
@@ -109,23 +110,32 @@ def main():
     x0, x1, y0, y1 = RECT
     all_done = {(cx, cy) for cx in range(x0, x1 + 1) for cy in range(y0, y1 + 1) if cell_done(cx, cy)}
     log(f"inicio: feitas={len(all_done)} com_lotes={len(with_lots)}")
-    order = [c for c in bfs_order(all_done) if c not in all_done]
-    # so-ruas sem lotes entram na ordem BFS mas so se tiverem rua (checagem no C)
+    _bfs = [c for c in bfs_order(all_done) if c not in all_done]
+    # lotes primeiro (construcoes), so-ruas depois (fecho de ruas do streaming)
+    order = [c for c in _bfs if c in with_lots] + [c for c in _bfs if c not in with_lots]
     if max_cells:
         order = order[:max_cells]
-    log(f"fila={len(order)}")
-    BATCH = 10
+    log(f"fila={len(order)} (com_lotes={sum(1 for c in order if c in with_lots)})")
+    BATCH = 12
+    WORKERS = 4
     processed = 0
     for bi in range(0, len(order), BATCH):
         batch = order[bi:bi + BATCH]
         t0 = time.time()
-        # Fase A: GLBs das celulas com lotes
-        for cx, cy in batch:
-            if (cx, cy) in with_lots:
-                ok, tail = run([sys.executable, os.path.join(ROOT, "tools", "gen_gf5_celula.py"),
-                                str(cx), str(cy), "--bake", "--lod"])
-                if not ok:
-                    log(f"FALHA bake {cx},{cy}: {tail[-200:]}")
+        # Fase A PARALELA: GLBs das celulas com lotes (pastas distintas por celula)
+        from concurrent.futures import ThreadPoolExecutor
+
+        def _gen(cell):
+            cx, cy = cell
+            return cell, run([sys.executable, os.path.join(ROOT, "tools", "gen_gf5_celula.py"),
+                              str(cx), str(cy), "--bake", "--lod"])
+
+        _alvo_a = [c for c in batch if c in with_lots]
+        if _alvo_a:
+            with ThreadPoolExecutor(max_workers=WORKERS) as _ex:
+                for (cx, cy), (ok, tail) in _ex.map(_gen, _alvo_a):
+                    if not ok:
+                        log(f"FALHA bake {cx},{cy}: {tail[-200:]}")
         # Fase B: import Godot uma vez
         run([GODOT, "--headless", "--path", ".", "--import"], timeout=1800)
         # Fase C: ruas + pack
