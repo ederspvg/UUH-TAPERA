@@ -205,6 +205,29 @@ func _initialize() -> void:
 		var inst: Node = packed.instantiate()
 		holder.add_child(inst)
 		inst.owner = root  # so a raiz da instancia; filhos seguem da cena GLB (sem embutir)
+		# UPD-265: colisao simples por lote (AABB local do GLB em caixa estatica;
+		# aproxima a pegada do predio — porta/vano viram parede, suficiente p/ teste)
+		var _mn := Vector3(1e9, 1e9, 1e9)
+		var _mx := Vector3(-1e9, -1e9, -1e9)
+		for node_v: Variant in inst.find_children("*", "MeshInstance3D", true, false):
+			var mi0: MeshInstance3D = node_v as MeshInstance3D
+			if mi0 != null and mi0.mesh != null:
+				var _a0: AABB = mi0.transform * mi0.get_aabb()
+				_mn = _mn.min(_a0.position)
+				_mx = _mx.max(_a0.position + _a0.size)
+		if _mx.x > _mn.x:
+			var _cbody := StaticBody3D.new()
+			_cbody.name = "CollisionBody"
+			var _cshape := CollisionShape3D.new()
+			var _box := BoxShape3D.new()
+			var _sz: Vector3 = _mx - _mn
+			_box.size = Vector3(maxf(_sz.x, 0.5), maxf(_sz.y, 0.5), maxf(_sz.z, 0.5))
+			_cshape.shape = _box
+			_cshape.position = (_mn + _mx) * 0.5
+			_cbody.add_child(_cshape)
+			_cshape.owner = root
+			holder.add_child(_cbody)
+			_cbody.owner = root
 		# UPD-264: noir TWAU no cenario — converte superficies opacas nao
 		# emissivas (vidro BLEND e janela acesa ficam intactos)
 		for node_v: Variant in inst.find_children("*", "MeshInstance3D", true, false):

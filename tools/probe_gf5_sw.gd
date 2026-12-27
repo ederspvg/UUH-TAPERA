@@ -58,6 +58,20 @@ func _process(_delta: float) -> bool:
 	elif _phase == 3 and _frames >= 90:
 		_set_time(2, 3)
 		_shot("sw_madrugada.png")
+		_phase = 33
+		_frames = 0
+	elif _phase == 33 and _frames >= 30:
+		var sc: Node = root.find_child("GF5SWJogavel", true, false)
+		if sc != null:
+			sc.set("_weather", 2)
+			if sc.get("_rain") != null:
+				(sc.get("_rain") as GPUParticles3D).emitting = true
+		_phase = 34
+		_frames = 0
+	elif _phase == 34 and _frames >= 90:
+		_shot("sw_chuva.png")
+		var nbody: int = root.find_children("*", "StaticBody3D", true, false).size()
+		print("[PROBE SW] static bodies (colisao predios+chao)=", nbody)
 		_phase = 4
 		_frames = 0
 	elif _phase == 4:

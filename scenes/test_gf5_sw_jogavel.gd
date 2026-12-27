@@ -1,27 +1,49 @@
 extends Node3D
 ## Cena jogavel do quadrante SW (turno noturno): Player (Clara vampira) +
 ## seguidores Dimitri werewolf e Lucrecia V2 no setor bakeado da GF5 ao
-## redor da Rodoviaria, com GF5Streamer, ciclo dia/noite/neblina do
-## TimeCycleManager e shader noir do Player. Teclas 1-4 trocam o horario.
+## redor da Rodoviaria, com GF5Streamer, ciclo dia/noite continuo com
+## passagem de tempo (1 h de jogo = 60 s reais), ciclo lunar por day_count,
+## estrelas do hemisferio sul (Via Lactea + Cruz do Sul), nuvens em
+## movimento, chuva com maquina de tempo (limpo/nublado/chuva) e neblina
+## do TimeCycleManager reforçada na chuva. Teclas 1-4 saltam de horario,
+## V toca a voz da Clara. Shader noir TWAU nos personagens e no cenario
+## (converted no pack das celulas, UPD-264).
 
 const SPAWN: Vector3 = Vector3(-950.0, 0.1, 1806.0)  # Rua do Funileiro, celula (31,86)
-const TIMES: Array = [[10, 0, "DIA 10h"], [17, 1, "ENTARDECER 17h"], [21, 2, "NOITE 21h"], [2, 3, "MADRUGADA 2h"]]
+const TIMES: Array = [[10, 0, "DIA"], [17, 1, "ENTARDECER"], [21, 2, "NOITE"], [2, 3, "MADRUGADA"]]
+const HOUR_REAL_S: float = 60.0  # 1 hora de jogo por 60 s reais
 
 var _hud: Label = null
 var _time_idx: int = 0
+var _demo_hour: float = 10.0
+var _last_hour_int: int = -1
+var _hud_timer: float = 0.0
 var _amb_player: AudioStreamPlayer = null
 var _voice_player: AudioStreamPlayer = null
 var _music_player: AudioStreamPlayer = null
+var _stars_mat: ShaderMaterial = null
+var _cloud_mat: ShaderMaterial = null
+var _stars: MeshInstance3D = null
+var _clouds: MeshInstance3D = null
+var _rain: GPUParticles3D = null
+var _player: Node3D = null
+var _weather: int = 0  # 0 limpo, 1 nublado, 2 chuva
+var _weather_timer: float = 0.0
+var _cloud_alpha: float = 0.0
 
 
 func _ready() -> void:
 	var tcm: Node = get_node_or_null("/root/TimeCycleManager")
 	if tcm != null:
 		tcm.call("ensure_world_environment", self)
-		tcm.set("force_full_moon", true)  # noite legivel p/ conferir shader/neblina
+		# Ciclo lunar real: nasce em lua cheia (day_count 3 -> fase 1,0) e
+		# avanca sozinho quando o relogio vira o dia (sem forcar cheia)
+		tcm.set("force_full_moon", false)
+		tcm.set("day_count", 3)
 		tcm.call("set_visual_time", 10, 0, true)
+		_last_hour_int = 10
 
-	# Chão: colisão plana global + visual preenchendo os vãos entre células
+	# Chão: colisão em caixa + visual texturizado preenchendo os vãos entre células
 	var body: StaticBody3D = StaticBody3D.new()
 	body.name = "GroundCollision"
 	var col: CollisionShape3D = CollisionShape3D.new()
@@ -53,6 +75,9 @@ func _ready() -> void:
 	body.add_child(mi)
 	add_child(body)
 
+	_cria_ceu()
+	_cria_chuva()
+
 	var ps: PackedScene = load("res://scenes/player/Player.tscn") as PackedScene
 	var player_inst: Node3D = ps.instantiate() as Node3D
 	player_inst.name = "Player"
@@ -60,6 +85,7 @@ func _ready() -> void:
 	player_inst.position = SPAWN
 	player_inst.rotation.y = 0.0  # UPD-263: -PI/2 entortava WASD/camera (caranguejo)
 	add_child(player_inst)
+	_player = player_inst
 
 	var fol_a: CompanionFollower = _make_follower("DimitriWolf", "dimitri_guerra",
 			"res://assets/models/characters/dimitri_werewolf.glb", SPAWN + Vector3(2.6, 0.0, 0.8))
@@ -76,8 +102,8 @@ func _ready() -> void:
 		add_child(gf5)
 	gf5.call("setup", player_inst)
 
-	# Audio MECHA-ORCHESTRA (lote noturno): trilha noir em loop + ambiente
-	# por periodo + fala da Clara (tecla V; toca uma vez na abertura apos 2 s)
+	# Audio MECHA-ORCHESTRA: trilha por periodo + ambiente por periodo/chuva
+	# + fala da Clara (tecla V; toca uma vez na abertura apos 2 s)
 	_music_player = AudioStreamPlayer.new()
 	_music_player.name = "MusicPlayer"
 	_music_player.stream = load("res://assets/audio/sw/music_dia_neural.ogg") as AudioStream
@@ -105,6 +131,263 @@ func _ready() -> void:
 	layer.add_child(_hud)
 	add_child(layer)
 	_atualiza_hud()
+
+
+func _night_factor(h: float) -> float:
+	# 0 de dia (7h-18h), sobe ao entardecer, cheio 21h-5h, desce ate 7h
+	if h < 5.0:
+		return 1.0
+	if h < 7.0:
+		return 1.0 - (h - 5.0) / 2.0
+	if h < 18.0:
+		return 0.0
+	if h < 21.0:
+		return (h - 18.0) / 3.0
+	return 1.0
+
+
+func _process(delta: float) -> void:
+	# Relogio continuo: 1 h de jogo a cada HOUR_REAL_S segundos
+	_demo_hour += delta / HOUR_REAL_S
+	if _demo_hour >= 24.0:
+		_demo_hour -= 24.0
+		var tcm0: Node = get_node_or_null("/root/TimeCycleManager")
+		if tcm0 != null:
+			tcm0.set("day_count", int(tcm0.get("day_count")) + 1)
+	var hi: int = int(_demo_hour)
+	if hi != _last_hour_int:
+		_last_hour_int = hi
+		var period: int = 0
+		if hi >= 6 and hi < 16:
+			period = 0
+		elif hi >= 16 and hi < 19:
+			period = 1
+		elif hi >= 19 or hi < 1:
+			period = 2
+		else:
+			period = 3
+		_time_idx = period
+		var tcm: Node = get_node_or_null("/root/TimeCycleManager")
+		if tcm != null:
+			tcm.call("set_visual_time", hi, period, false)
+		_troca_audio_periodo()
+	# Maquina de tempo: limpo(0) / nublado(1) / chuva(2), transicoes a cada ~4 min
+	_weather_timer += delta
+	if _weather_timer > 240.0:
+		_weather_timer = 0.0
+		_weather = randi_range(0, 2) if randf() > 0.35 else 0
+		if _rain != null:
+			_rain.emitting = _weather == 2
+		_troca_audio_periodo()
+	var alvo_alpha: float = [0.0, 0.55, 0.85][_weather]
+	_cloud_alpha = lerpf(_cloud_alpha, alvo_alpha, clampf(delta * 0.25, 0.0, 1.0))
+	# Neblina do TCM multiplicada na chuva (TCM roda antes: autoloads primeiro)
+	if _weather > 0:
+		var we: WorldEnvironment = get_node_or_null("CycleWorldEnvironment") as WorldEnvironment
+		if we != null and we.environment != null:
+			we.environment.fog_density = we.environment.fog_density * (1.6 if _weather == 2 else 1.25)
+	# Cupulas e chuva acompanham o jogador
+	var nf: float = _night_factor(_demo_hour)
+	if _stars != null and _player != null:
+		_stars.global_position = _player.global_position
+		_stars_mat.set_shader_parameter("night_alpha", nf)
+		_stars_mat.set_shader_parameter("time_s", Time.get_ticks_msec() / 1000.0)
+	if _clouds != null and _player != null:
+		_clouds.global_position = _player.global_position
+		_cloud_mat.set_shader_parameter("cloud_alpha", _cloud_alpha)
+		_cloud_mat.set_shader_parameter("night_factor", nf)
+		_cloud_mat.set_shader_parameter("time_s", Time.get_ticks_msec() / 1000.0)
+	if _rain != null and _player != null:
+		_rain.global_position = _player.global_position + Vector3(0, 12, 0)
+	_hud_timer += delta
+	if _hud_timer > 0.25:
+		_hud_timer = 0.0
+		_atualiza_hud()
+
+
+func _troca_audio_periodo() -> void:
+	if _amb_player != null:
+		var amb_path: String = "res://assets/audio/sw/sw_chuva.ogg" if _weather == 2 else ("res://assets/audio/sw/sw_noite.ogg" if _time_idx >= 2 else "res://assets/audio/sw/sw_dia.ogg")
+		var amb_stream: AudioStream = load(amb_path) as AudioStream
+		if amb_stream != null and amb_stream != _amb_player.stream:
+			_amb_player.stream = amb_stream
+			_amb_player.play()
+	if _music_player != null:
+		var mus_path: String = "res://assets/audio/sw/music_noite_orquestral.ogg" if _time_idx >= 2 else "res://assets/audio/sw/music_dia_neural.ogg"
+		var mus_stream: AudioStream = load(mus_path) as AudioStream
+		if mus_stream != null and mus_stream != _music_player.stream:
+			_music_player.stream = mus_stream
+			_music_player.play()
+
+
+func _cria_ceu() -> void:
+	# Estrelas do hemisferio sul: campo procedural + Via Lactea + Cruz do Sul
+	var star_shader := Shader.new()
+	star_shader.code = """
+shader_type spatial;
+render_mode unshaded, cull_front, depth_draw_never;
+uniform float night_alpha : hint_range(0.0, 1.0) = 0.0;
+uniform float time_s = 0.0;
+varying vec3 dir_v;
+float hash3(vec3 p) {
+	p = fract(p * 0.3183099 + vec3(0.1, 0.2, 0.3));
+	p *= 17.0;
+	return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+}
+float noise2(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	float a = hash3(vec3(i, 7.0));
+	float b = hash3(vec3(i + vec2(1.0, 0.0), 7.0));
+	float c = hash3(vec3(i + vec2(0.0, 1.0), 7.0));
+	float d = hash3(vec3(i + vec2(1.0, 1.0), 7.0));
+	return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+}
+void vertex() {
+	dir_v = normalize(VERTEX);
+}
+void fragment() {
+	vec3 dir = normalize(dir_v);
+	vec3 col = vec3(0.0);
+	float alpha_acc = 0.0;
+	if (dir.y >= -0.05) {
+	vec3 cell = dir * 55.0;
+	vec3 id = floor(cell);
+	vec3 f = fract(cell) - 0.5;
+	float h = hash3(id);
+	float star = smoothstep(0.32, 0.0, length(f)) * step(0.992, h);
+	star *= 0.75 + 0.25 * sin(time_s * (1.5 + h * 3.0) + h * 40.0);
+	// Via Lactea: faixa inclinada com nebulosidade
+	vec3 bn = normalize(vec3(0.45, 0.25, 0.86));
+	float band = exp(-pow(dot(dir, bn) * 3.2, 2.0));
+	float mw = band * (0.35 + 0.65 * noise2(dir.xz * 9.0 + dir.y * 5.0)) * 0.30;
+	// Cruz do Sul: 5 estrelas brilhantes perto do polo sul celeste
+	vec3 pole = normalize(vec3(0.15, -0.72, -0.67));
+	vec3 t1 = normalize(cross(pole, vec3(0.0, 1.0, 0.0)));
+	vec3 t2 = normalize(cross(pole, t1));
+	vec3 crux = vec3(0.0);
+	vec3 offs[5] = vec3[5](
+		pole + t1 * 0.16, pole - t1 * 0.13, pole + t2 * 0.15,
+		pole - t2 * 0.19, pole + (t1 + t2) * 0.06);
+	for (int k = 0; k < 5; k++) {
+		float dd = distance(dir, normalize(offs[k]));
+		crux += vec3(0.9, 0.95, 1.0) * smoothstep(0.035, 0.0, dd) * 2.2;
+	}
+	col = vec3(0.85, 0.90, 1.0) * star * 1.4 + vec3(0.55, 0.62, 0.85) * mw + crux;
+	alpha_acc = star + mw + crux.r;
+	}
+	ALBEDO = col;
+	ALPHA = clamp(alpha_acc * night_alpha, 0.0, 1.0);
+}
+"""
+	_stars_mat = ShaderMaterial.new()
+	_stars_mat.shader = star_shader
+	_stars_mat.render_priority = -10
+	var ss := SphereMesh.new()
+	ss.radius = 700.0
+	ss.height = 1400.0
+	ss.radial_segments = 32
+	ss.rings = 16
+	_stars = MeshInstance3D.new()
+	_stars.name = "StarDome"
+	_stars.mesh = ss
+	_stars.material_override = _stars_mat
+	_stars.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_stars)
+
+	# Nuvens: fbm em plano projetado, deriva com o vento, cobre na chuva
+	var cloud_shader := Shader.new()
+	cloud_shader.code = """
+shader_type spatial;
+render_mode unshaded, cull_front, depth_draw_never;
+uniform float cloud_alpha : hint_range(0.0, 1.0) = 0.0;
+uniform float night_factor : hint_range(0.0, 1.0) = 0.0;
+uniform float time_s = 0.0;
+varying vec3 dir_v;
+float hash2(vec2 p) {
+	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+float vnoise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash2(i), hash2(i + vec2(1.0, 0.0)), f.x),
+		mix(hash2(i + vec2(0.0, 1.0)), hash2(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+float fbm(vec2 p) {
+	float v = 0.0;
+	float a = 0.55;
+	for (int k = 0; k < 5; k++) {
+		v += a * vnoise(p);
+		p *= 2.03;
+		a *= 0.5;
+	}
+	return v;
+}
+void vertex() {
+	dir_v = normalize(VERTEX);
+}
+void fragment() {
+	vec3 dir = normalize(dir_v);
+	vec3 col = vec3(0.0);
+	float alpha_acc = 0.0;
+	if (dir.y >= 0.02) {
+		vec2 uv = dir.xz / (dir.y + 0.18) * 1.4 + vec2(time_s * 0.008, time_s * 0.003);
+		float n = fbm(uv);
+		float cov = smoothstep(0.72, 0.95, n + cloud_alpha * 0.35);
+		vec3 day_col = mix(vec3(0.62, 0.65, 0.72), vec3(0.92, 0.94, 0.97), n);
+		vec3 night_col = mix(vec3(0.05, 0.06, 0.10), vec3(0.13, 0.15, 0.22), n);
+		col = mix(day_col, night_col, night_factor);
+		alpha_acc = cov * cloud_alpha * smoothstep(0.02, 0.25, dir.y);
+	}
+	ALBEDO = col;
+	ALPHA = alpha_acc;
+}
+"""
+	_cloud_mat = ShaderMaterial.new()
+	_cloud_mat.shader = cloud_shader
+	_cloud_mat.render_priority = -9
+	var cs := SphereMesh.new()
+	cs.radius = 650.0
+	cs.height = 1300.0
+	cs.radial_segments = 32
+	cs.rings = 16
+	_clouds = MeshInstance3D.new()
+	_clouds.name = "CloudDome"
+	_clouds.mesh = cs
+	_clouds.material_override = _cloud_mat
+	_clouds.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_clouds)
+
+
+func _cria_chuva() -> void:
+	_rain = GPUParticles3D.new()
+	_rain.name = "Rain"
+	_rain.amount = 700
+	_rain.lifetime = 0.9
+	_rain.emitting = false
+	_rain.visibility_aabb = AABB(Vector3(-25, -15, -25), Vector3(50, 30, 50))
+	var pm := ParticleProcessMaterial.new()
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	pm.emission_box_extents = Vector3(18, 2, 18)
+	pm.direction = Vector3(0.12, -1.0, 0.03)
+	pm.spread = 3.0
+	pm.initial_velocity_min = 11.0
+	pm.initial_velocity_max = 14.0
+	pm.gravity = Vector3.ZERO
+	_rain.process_material = pm
+	var quad := QuadMesh.new()
+	quad.size = Vector2(0.02, 0.55)
+	var qm := StandardMaterial3D.new()
+	qm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	qm.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	qm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	qm.albedo_color = Color(0.75, 0.82, 0.95, 0.35)
+	qm.no_depth_test = false
+	quad.material = qm
+	_rain.draw_pass_1 = quad
+	add_child(_rain)
 
 
 func _make_follower(node_name: String, member_id: String, glb_path: String, pos: Vector3) -> CompanionFollower:
@@ -171,8 +454,19 @@ func _apply_noir_glb(root_node: Node) -> void:
 
 
 func _atualiza_hud() -> void:
-	if _hud != null:
-		_hud.text = "SW jogavel (GF5) — WASD mover · mouse camera · V voz da Clara · 1 DIA · 2 ENTARDECER · 3 NOITE · 4 MADRUGADA  [%s]" % String(TIMES[_time_idx][2])
+	if _hud == null:
+		return
+	var hh: int = int(_demo_hour)
+	var mm: int = int((_demo_hour - float(hh)) * 60.0)
+	var tcm: Node = get_node_or_null("/root/TimeCycleManager")
+	var fase: float = float(tcm.call("get_moon_phase_strength")) if tcm != null else 0.0
+	var fase_nome: String = "nova"
+	if fase > 0.8:
+		fase_nome = "cheia"
+	elif fase > 0.3:
+		fase_nome = "quarto"
+	var clima: String = ["limpo", "nublado", "CHUVA"][_weather]
+	_hud.text = "SW jogavel (GF5) — WASD mover · mouse camera · V voz da Clara · 1 DIA · 2 ENTARDECER · 3 NOITE · 4 MADRUGADA\n%02d:%02d · lua %s · %s" % [hh, mm, fase_nome, clima]
 
 
 func _input(event: InputEvent) -> void:
@@ -187,21 +481,12 @@ func _input(event: InputEvent) -> void:
 			KEY_2: idx = 1
 			KEY_3: idx = 2
 			KEY_4: idx = 3
-		if idx >= 0 and idx != _time_idx:
+		if idx >= 0:
 			_time_idx = idx
+			_demo_hour = float(TIMES[idx][0])
+			_last_hour_int = int(_demo_hour)
 			var tcm: Node = get_node_or_null("/root/TimeCycleManager")
 			if tcm != null:
 				tcm.call("set_visual_time", int(TIMES[idx][0]), int(TIMES[idx][1]), true)
-			if _amb_player != null:
-				var amb_path: String = "res://assets/audio/sw/sw_noite.ogg" if idx >= 2 else "res://assets/audio/sw/sw_dia.ogg"
-				var amb_stream: AudioStream = load(amb_path) as AudioStream
-				if amb_stream != null and amb_stream != _amb_player.stream:
-					_amb_player.stream = amb_stream
-					_amb_player.play()
-			if _music_player != null:
-				var mus_path: String = "res://assets/audio/sw/music_noite_orquestral.ogg" if idx >= 2 else "res://assets/audio/sw/music_dia_neural.ogg"
-				var mus_stream: AudioStream = load(mus_path) as AudioStream
-				if mus_stream != null and mus_stream != _music_player.stream:
-					_music_player.stream = mus_stream
-					_music_player.play()
+			_troca_audio_periodo()
 			_atualiza_hud()
