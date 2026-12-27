@@ -1,0 +1,682 @@
+{
+  "$nota": "Versao CORRIGIDA pelo CG999 do JSON do Mestre (original: categoria='mobiliario_urbano', residuo pos-JSON removido). Correcoes genericas: categoria; funcoes validas; materiais com cor_base_hex/padrao_procedural/tile_m do pack urbano; articulacao fixa onde faltava; totais pelo envelope medido. Original: Schema GOBLIN-SCENE-3D. Coordenadas: METROS, origem no centro do modulo no piso (y=0), Y para cima, frente em +Z, traseira em -Z. posicao_m = CENTRO da peca. dimensoes_m = [largura_x, altura_y, profun",
+  "modelo_id": "uuh_bus_terminal_bench_bin_04",
+  "titulo": "Rodoviaria Vintage Brasileira - 04 Conjunto Duplo de Bancos com Lixeiras",
+  "categoria": "prop",
+  "estilo_referencia": "mobiliario historico/vintage de plataforma, 2D Cartoon Noir (The Wolf Among Us), madeira escura ripada e ferro fundido preto em arcos",
+  "dimensoes_totais_m": {
+    "largura_x": 4.8,
+    "altura_y": 1.36,
+    "profundidade_z": 1.36
+  },
+  "escala_referencia": "1 unidade = 1 metro; assento em Y=0.45m, encosto em Y=0.92m, topo das lixeiras em Y=1.38m; duplicavel ao longo de X sob uuh_bus_terminal_canopy_module_03",
+  "materiais": [
+    {
+      "id": "mat_madeira_bancos",
+      "arquivo_textura": "madeira_fachada_comercio_urbano_ref01.png",
+      "nome": "Madeira Escura de Comércio / Fachada Histórica",
+      "descricao_textura": "Ripas de madeira envelhecida em nogueira/umbra dessaturado com veios em nanquim para assentos e encostos.",
+      "roughness": 0.82,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#6b4e33",
+      "padrao_procedural": "wood",
+      "tile_m": 4.0
+    },
+    {
+      "id": "mat_ferro_fundido",
+      "arquivo_textura": "metal_preto_painel_industrial_urbano_ref01.png",
+      "nome": "Metal Preto Rebitado (Painel Industrial com Grade)",
+      "descricao_textura": "Ferro fundido grafite-preto fosco com desgaste e rebites para pés em arco, colunas e corpo das lixeiras.",
+      "roughness": 0.56,
+      "metalness": 0.72,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#4d545c",
+      "padrao_procedural": "metal_painted",
+      "tile_m": 3.0
+    },
+    {
+      "id": "mat_base_lixeira_pedra",
+      "arquivo_textura": "pedra_calcario_base_predio_ref01.png",
+      "nome": "Alvenaria de Pedra Calcária Neoclássica (Base de Prédios)",
+      "descricao_textura": "Base baixa de apoio das lixeiras em pedra calcária cinza-bege.",
+      "roughness": 0.88,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#8a8478",
+      "padrao_procedural": "concrete",
+      "tile_m": 4.0
+    }
+  ],
+  "decals": [],
+  "pecas": [
+    {
+      "id": "lixeira_base_esq",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -2.18,
+        0.05,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.68,
+        0.1,
+        0.68
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_base_lixeira_pedra",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "lixeira_corpo_esq",
+      "parent_id": "lixeira_base_esq",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -2.18,
+        0.64,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.62,
+        1.08,
+        0.62
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_ferro_fundido",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "lixeira_tampa_esq",
+      "parent_id": "lixeira_corpo_esq",
+      "tipo_primitiva": "cylinder",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -2.18,
+        1.24,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        90
+      ],
+      "dimensoes_m": [
+        0.24,
+        0.66,
+        0.24
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_ferro_fundido",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "lixeira_base_dir",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.18,
+        0.05,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.68,
+        0.1,
+        0.68
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_base_lixeira_pedra",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "lixeira_corpo_dir",
+      "parent_id": "lixeira_base_dir",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        0.18,
+        0.64,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.62,
+        1.08,
+        0.62
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_ferro_fundido",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "lixeira_tampa_dir",
+      "parent_id": "lixeira_corpo_dir",
+      "tipo_primitiva": "cylinder",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.18,
+        1.24,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        90
+      ],
+      "dimensoes_m": [
+        0.24,
+        0.66,
+        0.24
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_ferro_fundido",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "banco_esq_frente_assento",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -1.0,
+        0.45,
+        0.42
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.8,
+        0.07,
+        0.52
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_madeira_bancos",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "assento"
+      }
+    },
+    {
+      "id": "banco_esq_tras_assento",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -1.0,
+        0.45,
+        -0.42
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.8,
+        0.07,
+        0.52
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_madeira_bancos",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "assento"
+      }
+    },
+    {
+      "id": "banco_esq_encosto_duplo",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -1.0,
+        0.86,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.8,
+        0.24,
+        0.12
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_madeira_bancos",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "encosto"
+      }
+    },
+    {
+      "id": "banco_esq_gradil_arco",
+      "parent_id": "banco_esq_encosto_duplo",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -1.0,
+        0.64,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.74,
+        0.34,
+        0.08
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_ferro_fundido",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "gradil"
+      }
+    },
+    {
+      "id": "banco_esq_pe_frente",
+      "parent_id": "banco_esq_frente_assento",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -1.0,
+        0.21,
+        0.56
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.62,
+        0.42,
+        0.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_ferro_fundido",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "pe"
+      }
+    },
+    {
+      "id": "banco_esq_pe_tras",
+      "parent_id": "banco_esq_tras_assento",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -1.0,
+        0.21,
+        -0.56
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.62,
+        0.42,
+        0.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_ferro_fundido",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "pe"
+      }
+    },
+    {
+      "id": "banco_dir_frente_assento",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        1.38,
+        0.45,
+        0.42
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.8,
+        0.07,
+        0.52
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_madeira_bancos",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "assento"
+      }
+    },
+    {
+      "id": "banco_dir_tras_assento",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        1.38,
+        0.45,
+        -0.42
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.8,
+        0.07,
+        0.52
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_madeira_bancos",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "assento"
+      }
+    },
+    {
+      "id": "banco_dir_encosto_duplo",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        1.38,
+        0.86,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.8,
+        0.24,
+        0.12
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_madeira_bancos",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "encosto"
+      }
+    },
+    {
+      "id": "banco_dir_gradil_arco",
+      "parent_id": "banco_dir_encosto_duplo",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        1.38,
+        0.64,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.74,
+        0.34,
+        0.08
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_ferro_fundido",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "gradil"
+      }
+    },
+    {
+      "id": "banco_dir_pe_frente",
+      "parent_id": "banco_dir_frente_assento",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        1.38,
+        0.21,
+        0.56
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.62,
+        0.42,
+        0.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_ferro_fundido",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "pe"
+      }
+    },
+    {
+      "id": "banco_dir_pe_tras",
+      "parent_id": "banco_dir_tras_assento",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        1.38,
+        0.21,
+        -0.56
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.62,
+        0.42,
+        0.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_ferro_fundido",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "pe"
+      }
+    }
+  ],
+  "fluxo_e_level_design": {
+    "entradas_saidas": [
+      "assento duplo costas-com-costas permite fluxo de passageiros dos dois lados do corredor da plataforma",
+      "duplicavel ao longo de X (passo sugerido 5.2m–5.6m) sob os modulos de cobertura 03"
+    ],
+    "alinhamento_vertical": "base em Y=0.00m (assentar diretamente sobre a cota util Y=0.42m da plataforma na cena principal)",
+    "colisao_sugerida": "box"
+  },
+  "instrucoes_agentes": {
+    "blender_python": "builder generico tools/goblin_scene_3d/build_glb.py le este JSON direto; refinar arcos e chanfros no pos-processo se necessario",
+    "godot_4": "importar o GLB como StaticBody3D ou MultiMeshInstance3D instanciado na plataforma",
+    "ia_pura_prompt": "conjunto duplo de bancos de passageiros vintage costas-com-costas (4.8x1.38x1.48 m) com madeira escura ripada, pes em ferro fundido preto com arcos e duas lixeiras embutidas sobre base de pedra calcaria"
+  }
+}

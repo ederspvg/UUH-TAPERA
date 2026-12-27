@@ -1,0 +1,715 @@
+{
+  "$nota": "Versao CORRIGIDA pelo CG999 do JSON do Mestre (original: categoria='mobiliario_interno', residuo pos-JSON removido). Correcoes genericas: categoria; funcoes validas; materiais com cor_base_hex/padrao_procedural/tile_m do pack urbano; articulacao fixa onde faltava; totais pelo envelope medido. Original: Schema GOBLIN-SCENE-3D. Coordenadas: METROS, origem no centro do piso (y=0), Y para cima, frente em +Z (exposicao para o cliente), traseira em -Z (encostada na parede). posicao_m = CENTRO da peca. dim",
+  "modelo_id": "uuh_bus_terminal_conv_wall_shelf_11",
+  "titulo": "Rodoviaria Vintage Brasileira - 11 Gondola de Parede Modular (Conveniencia)",
+  "categoria": "prop",
+  "estilo_referencia": "gondola de parede de minimercado/conveniencia com testeira superior e ripado, 2D Cartoon Noir (The Wolf Among Us)",
+  "dimensoes_totais_m": {
+    "largura_x": 3.6,
+    "altura_y": 2.45,
+    "profundidade_z": 0.61
+  },
+  "escala_referencia": "1 unidade = 1 metro; base em Y=0.00m, 5 prateleiras em Y=0.22, 0.62, 1.02, 1.42 e 1.82m, testeira superior em Y=2.24m; duplicavel ao longo de X (passo 3.60m) nas paredes de 7.0m",
+  "materiais": [
+    {
+      "id": "mat_metal_gondola",
+      "arquivo_textura": "metal_preto_painel_industrial_urbano_ref01.png",
+      "nome": "Metal Preto Rebitado (Painel Industrial com Grade)",
+      "descricao_textura": "Aco preto-grafite fosco com rebites e bordas em nanquim para colunas verticais, base, prateleiras e testeira superior.",
+      "roughness": 0.5,
+      "metalness": 0.76,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#4d545c",
+      "padrao_procedural": "metal_painted",
+      "tile_m": 3.0
+    },
+    {
+      "id": "mat_madeira_fundo_gondola",
+      "arquivo_textura": "madeira_fachada_comercio_urbano_ref01.png",
+      "nome": "Madeira Escura de Comércio / Fachada Histórica",
+      "descricao_textura": "Painel traseiro ripado em madeira escura envelhecida para dar profundidade visual entre os vãos.",
+      "roughness": 0.82,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#6b4e33",
+      "padrao_procedural": "wood",
+      "tile_m": 4.0
+    },
+    {
+      "id": "mat_borda_preco_calcario",
+      "arquivo_textura": "pedra_calcario_base_predio_ref01.png",
+      "nome": "Alvenaria de Pedra Calcária Neoclássica (Base de Prédios)",
+      "descricao_textura": "Réguas frontais de precificação/identificação em tom calcário dessaturado para leitura limpa no estilo Noir.",
+      "roughness": 0.84,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#cfc8b4",
+      "padrao_procedural": "concrete",
+      "tile_m": 3.0
+    },
+    {
+      "id": "mat_luz_testeira_quente",
+      "nome": "Pintura / Reboco Descascado (Creme / Calcário Envelhecido)",
+      "descricao_textura": "Faixa interna de iluminação quente sob a testeira superior para destacar secos, snacks e garrafas.",
+      "roughness": 0.45,
+      "metalness": 0.0,
+      "emissive_hex": "#ffcf70",
+      "emissive_strength": 1.5,
+      "cor_base_hex": "#ffe1a0",
+      "padrao_procedural": "glass"
+    }
+  ],
+  "decals": [
+    {
+      "id": "decal_faixa_minimart_topo",
+      "alvo_peca_id": "testeira_superior_gondola",
+      "tipo": "placa",
+      "texto_ou_descricao": "CONVENIÊNCIA 24H / TAPERA",
+      "posicao_local": [
+        0.0,
+        2.2,
+        0.14
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "escala": [
+        2.4,
+        0.3,
+        1
+      ]
+    }
+  ],
+  "pecas": [
+    {
+      "id": "rodape_base_gondola",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        0.06,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        3.56,
+        0.12,
+        0.56
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_gondola",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "painel_fundo_ripado",
+      "parent_id": "rodape_base_gondola",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        1.08,
+        -0.27
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        3.52,
+        1.98,
+        0.06
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_madeira_fundo_gondola",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "coluna_esq",
+      "parent_id": "rodape_base_gondola",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -1.76,
+        1.225,
+        0.14
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.08,
+        2.45,
+        0.34
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_gondola",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "coluna_centro_esq",
+      "parent_id": "rodape_base_gondola",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -0.58,
+        1.05,
+        0.14
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.06,
+        1.96,
+        0.32
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_gondola",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "coluna_centro_dir",
+      "parent_id": "rodape_base_gondola",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.58,
+        1.05,
+        0.14
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.06,
+        1.96,
+        0.32
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_gondola",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "coluna_dir",
+      "parent_id": "rodape_base_gondola",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        1.76,
+        1.225,
+        0.14
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.08,
+        2.45,
+        0.34
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_gondola",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "prateleira_01_base",
+      "parent_id": "rodape_base_gondola",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        0.0,
+        0.22,
+        0.02
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        3.44,
+        0.04,
+        0.54
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_gondola",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "prateleira_02",
+      "parent_id": "rodape_base_gondola",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        0.0,
+        0.62,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        3.44,
+        0.04,
+        0.5
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_gondola",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "prateleira_03",
+      "parent_id": "rodape_base_gondola",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        0.0,
+        1.02,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        3.44,
+        0.04,
+        0.5
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_gondola",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "prateleira_04",
+      "parent_id": "rodape_base_gondola",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        0.0,
+        1.42,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        3.44,
+        0.04,
+        0.5
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_gondola",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "prateleira_05_topo",
+      "parent_id": "rodape_base_gondola",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        0.0,
+        1.82,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        3.44,
+        0.04,
+        0.5
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_gondola",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "regua_preco_01",
+      "parent_id": "prateleira_01_base",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.0,
+        0.2,
+        0.3
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        3.44,
+        0.055,
+        0.025
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_borda_preco_calcario",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "regua_preco_02",
+      "parent_id": "prateleira_02",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.0,
+        0.6,
+        0.26
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        3.44,
+        0.055,
+        0.025
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_borda_preco_calcario",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "regua_preco_03",
+      "parent_id": "prateleira_03",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.0,
+        1.0,
+        0.26
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        3.44,
+        0.055,
+        0.025
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_borda_preco_calcario",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "regua_preco_04",
+      "parent_id": "prateleira_04",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.0,
+        1.4,
+        0.26
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        3.44,
+        0.055,
+        0.025
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_borda_preco_calcario",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "regua_preco_05",
+      "parent_id": "prateleira_05_topo",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.0,
+        1.8,
+        0.26
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        3.44,
+        0.055,
+        0.025
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_borda_preco_calcario",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "testeira_superior_gondola",
+      "parent_id": "coluna_esq",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.0,
+        2.24,
+        0.02
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        3.6,
+        0.42,
+        0.26
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_gondola",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "calha_led_testeira",
+      "parent_id": "testeira_superior_gondola",
+      "tipo_primitiva": "box",
+      "funcao": "emissivo",
+      "posicao_m": [
+        0.0,
+        2.01,
+        0.04
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        3.44,
+        0.04,
+        0.14
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_luz_testeira_quente",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "iluminacao superior"
+      }
+    }
+  ],
+  "fluxo_e_level_design": {
+    "entradas_saidas": [
+      "profundidade de 0.62m encosta na parede posterior das lojas (7.0x6.5m) deixando ~5.8m livres para balcao de checkout e circulacao",
+      "5 niveis de prateleiras prontos para instanciar props/itens de conveniencia sem embutir geometria de mercadoria"
+    ],
+    "alinhamento_vertical": "base em Y=0.00m, prateleiras de Y=0.22m a Y=1.82m, testeira ate Y=2.45m",
+    "colisao_sugerida": "box"
+  },
+  "instrucoes_agentes": {
+    "blender_python": "builder generico tools/goblin_scene_3d/build_glb.py le este JSON direto; manter vaos das prateleiras vazios para props",
+    "godot_4": "importar o GLB como StaticBody3D; controlar energia de mat_luz_testeira_quente no ciclo noturno",
+    "ia_pura_prompt": "gondola de parede modular de conveniencia (3.60x2.45x0.62 m) em metal preto rebitado, fundo ripado em madeira escura, 5 prateleiras com reguas calcarias e testeira superior com luz quente"
+  }
+}

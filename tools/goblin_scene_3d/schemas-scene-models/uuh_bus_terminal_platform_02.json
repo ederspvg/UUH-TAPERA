@@ -1,0 +1,935 @@
+{
+  "$nota": "Versao CORRIGIDA pelo CG999 do JSON do Mestre (original: categoria='infraestrutura_urbana', residuo pos-JSON removido). Correcoes genericas: categoria; funcoes validas; materiais com cor_base_hex/padrao_procedural/tile_m do pack urbano; articulacao fixa onde faltava; totais pelo envelope medido. Ori [UPD-212: calcada frontal unificada a 0,42 + degrau em cada porta frontal + escada de 2 degraus no calcadao oeste (limiares medidos no print do Mestre).]",
+  "modelo_id": "uuh_bus_terminal_platform_02",
+  "titulo": "Rodoviaria Vintage Brasileira - 02 Plataforma de Concreto (Anexo Base)",
+  "categoria": "arquitetura",
+  "estilo_referencia": "plataforma de embarque e calcada continua vintage brasileira, 2D Cartoon Noir (The Wolf Among Us)",
+  "dimensoes_totais_m": {
+    "largura_x": 87.81,
+    "altura_y": 1.23,
+    "profundidade_z": 27.7
+  },
+  "escala_referencia": "1 unidade = 1 metro; cota de assentamento do predio principal em Y=0.38m (com espessura de laje ate Y=0.00m); extensao da plataforma em L/retangular para embarque de onibus em +Z e +X",
+  "materiais": [
+    {
+      "id": "mat_calcada_plataforma",
+      "arquivo_textura": "cimento_calcada_placas_urbano_ref01.png",
+      "nome": "Calçada Urbana em Placas de Cimento",
+      "descricao_textura": "Placas de concreto cinza dessaturado com juntas de dilatacao e desgaste Cartoon Noir para o piso principal da plataforma.",
+      "roughness": 0.85,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#9aa0a3",
+      "padrao_procedural": "concrete",
+      "tile_m": 2.0
+    },
+    {
+      "id": "mat_concreto_estrutura",
+      "arquivo_textura": "cimento_concreto_predio_urbano_ref01.png",
+      "nome": "Concreto Arquitetônico / Brutalista (Fachadas e Viadutos)",
+      "descricao_textura": "Concreto frio com juntas horizontais e manchas de chuva para laje de base, rampas e testadas da plataforma.",
+      "roughness": 0.88,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#a8abad",
+      "padrao_procedural": "concrete",
+      "tile_m": 4.0
+    },
+    {
+      "id": "mat_pedra_guia",
+      "arquivo_textura": "pedra_calcario_base_predio_ref01.png",
+      "nome": "Alvenaria de Pedra Calcária Neoclássica (Base de Prédios)",
+      "descricao_textura": "Blocos de pedra calcária cinza-bege para guias, bordas elevadas e muretas de arrimo.",
+      "roughness": 0.88,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#8a8478",
+      "padrao_procedural": "concrete",
+      "tile_m": 4.0
+    },
+    {
+      "id": "mat_tijolo_borda",
+      "arquivo_textura": "tijolo_palha_fachada_historico_ref01.png",
+      "nome": "Tijolo Histórico Envelhecido (Terracota / Ocre)",
+      "descricao_textura": "Alvenaria histórica terracota/ocre para mureta baixa de fechamento posterior da plataforma.",
+      "roughness": 0.9,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#9a5a40",
+      "padrao_procedural": "stone_medieval",
+      "tile_m": 1.6
+    },
+    {
+      "id": "mat_metal_ancoragem",
+      "arquivo_textura": "metal_preto_painel_industrial_urbano_ref01.png",
+      "nome": "Metal Preto Rebitado (Painel Industrial com Grade)",
+      "descricao_textura": "Aço preto-grafite fosco com rebites para guarda-corpos baixos, cantoneiras de borda e chapas de ancoragem.",
+      "roughness": 0.52,
+      "metalness": 0.75,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#4a5058",
+      "padrao_procedural": "metal_painted",
+      "tile_m": 3.0
+    },
+    {
+      "id": "mat_asfalto_sarjeta",
+      "arquivo_textura": "asfalto_rua_urbano_tapera_ref01.png",
+      "nome": "Asfalto Urbano (Sem Faixas, Repetição Livre)",
+      "descricao_textura": "Faixa de contato/sarjeta e drenagem perimetral junto ao encontro com o patio de onibus.",
+      "roughness": 0.78,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#3c4145",
+      "padrao_procedural": "asphalt",
+      "tile_m": 6.0
+    }
+  ],
+  "decals": [
+    {
+      "id": "decal_faixa_seguranca_borda",
+      "alvo_peca_id": "plataforma_embarque_leste",
+      "tipo": "pintura",
+      "texto_ou_descricao": "Faixa amarela/oclre de seguranca e piso tatil de alerta a 0.60m da borda de embarque",
+      "posicao_local": [
+        20.5,
+        0.44,
+        8.85
+      ],
+      "rotacao_deg": [
+        -90,
+        0,
+        0
+      ],
+      "escala": [
+        42.0,
+        0.6,
+        1
+      ]
+    },
+    {
+      "id": "decal_numeracao_baias",
+      "alvo_peca_id": "plataforma_embarque_leste",
+      "tipo": "numeracao",
+      "texto_ou_descricao": "Marcacoes discretas de baias 01 a 06 na borda da plataforma",
+      "posicao_local": [
+        20.5,
+        0.445,
+        8.15
+      ],
+      "rotacao_deg": [
+        -90,
+        0,
+        0
+      ],
+      "escala": [
+        40.0,
+        0.45,
+        1
+      ]
+    }
+  ],
+  "pecas": [
+    {
+      "id": "laje_base_predio_principal",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -22.0,
+        0.19,
+        -3.5
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        42.0,
+        0.38,
+        19.0
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_concreto_estrutura",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "assento predio principal"
+      }
+    },
+    {
+      "id": "piso_calcada_predio_principal",
+      "parent_id": "laje_base_predio_principal",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -22.0,
+        0.38,
+        -3.5
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        42.0,
+        0.04,
+        19.0
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_calcada_plataforma",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "plataforma_embarque_leste",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        20.5,
+        0.19,
+        1.5
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        45.0,
+        0.38,
+        16.5
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_concreto_estrutura",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "plataforma principal de embarque"
+      }
+    },
+    {
+      "id": "piso_plataforma_leste",
+      "parent_id": "plataforma_embarque_leste",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        20.5,
+        0.38,
+        1.5
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        45.0,
+        0.04,
+        16.5
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_calcada_plataforma",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "extensao_calcada_frontal_esq",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -26.0,
+        0.21,
+        9.85
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        34.0,
+        0.42,
+        7.7
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_calcada_plataforma",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "calcada frontal esquerda"
+      }
+    },
+    {
+      "id": "guia_borda_embarque_frente",
+      "parent_id": "plataforma_embarque_leste",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        20.5,
+        0.21,
+        9.85
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        45.0,
+        0.42,
+        0.32
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_pedra_guia",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "meio-fio embarque"
+      }
+    },
+    {
+      "id": "guia_borda_frontal_esq",
+      "parent_id": "extensao_calcada_frontal_esq",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -26.0,
+        0.21,
+        13.85
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        34.0,
+        0.42,
+        0.3
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_pedra_guia",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "meio-fio frontal"
+      }
+    },
+    {
+      "id": "mureta_fundo_plataforma",
+      "parent_id": "plataforma_embarque_leste",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        20.5,
+        0.72,
+        -6.65
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        45.0,
+        0.68,
+        0.38
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_tijolo_borda",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "mureta traseira da plataforma"
+      }
+    },
+    {
+      "id": "rampa_acesso_patio_01",
+      "parent_id": "plataforma_embarque_leste",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -1.5,
+        0.19,
+        10.5
+      ],
+      "rotacao_deg": [
+        4,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        3.2,
+        0.38,
+        4.4
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_concreto_estrutura",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "rampa central"
+      }
+    },
+    {
+      "id": "rampa_acesso_patio_02",
+      "parent_id": "plataforma_embarque_leste",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        42.6,
+        0.19,
+        1.5
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        -4
+      ],
+      "dimensoes_m": [
+        4.4,
+        0.38,
+        3.2
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_concreto_estrutura",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "rampa extrema leste"
+      }
+    },
+    {
+      "id": "guarda_corpo_extremo_esq",
+      "parent_id": "extensao_calcada_frontal_esq",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -42.8,
+        0.72,
+        9.8
+      ],
+      "rotacao_deg": [
+        0,
+        90,
+        0
+      ],
+      "dimensoes_m": [
+        7.6,
+        0.72,
+        0.12
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_ancoragem",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "guarda-corpo lateral"
+      }
+    },
+    {
+      "id": "sarjeta_contato_patio",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        4.5,
+        0.03,
+        12.2
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        77.0,
+        0.06,
+        2.4
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_asfalto_sarjeta",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "faixa de drenagem junto ao patio"
+      }
+    },
+    {
+      "id": "ancora_cobertura_01",
+      "parent_id": "plataforma_embarque_leste",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        4.5,
+        0.42,
+        4.5
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.65,
+        0.06,
+        0.65
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_ancoragem",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "sapata pilar cobertura 01"
+      }
+    },
+    {
+      "id": "ancora_cobertura_02",
+      "parent_id": "plataforma_embarque_leste",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        15.5,
+        0.42,
+        4.5
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.65,
+        0.06,
+        0.65
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_ancoragem",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "sapata pilar cobertura 02"
+      }
+    },
+    {
+      "id": "ancora_cobertura_03",
+      "parent_id": "plataforma_embarque_leste",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        26.5,
+        0.42,
+        4.5
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.65,
+        0.06,
+        0.65
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_ancoragem",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "sapata pilar cobertura 03"
+      }
+    },
+    {
+      "id": "ancora_cobertura_04",
+      "parent_id": "plataforma_embarque_leste",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        37.5,
+        0.42,
+        4.5
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.65,
+        0.06,
+        0.65
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_ancoragem",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "sapata pilar cobertura 04"
+      }
+    },
+    {
+      "id": "calcada_frontal_leste",
+      "parent_id": "laje_base_predio_principal",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -5.0,
+        0.21,
+        7.875
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        8.0,
+        0.42,
+        3.75
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_calcada_plataforma",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "degrau_porta_turismo",
+      "parent_id": "laje_base_predio_principal",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -27.8,
+        0.285,
+        5.68
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.55,
+        0.57,
+        0.36
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_pedra_guia",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "degrau_porta_loja01",
+      "parent_id": "laje_base_predio_principal",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -16.5,
+        0.285,
+        5.68
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.8,
+        0.57,
+        0.36
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_pedra_guia",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "degrau_porta_loja02",
+      "parent_id": "laje_base_predio_principal",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -9.5,
+        0.285,
+        5.68
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.8,
+        0.57,
+        0.36
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_pedra_guia",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "degrau_porta_loja03",
+      "parent_id": "laje_base_predio_principal",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -2.5,
+        0.285,
+        5.68
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.8,
+        0.57,
+        0.36
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_pedra_guia",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "escada_calcadao_deg1",
+      "parent_id": "laje_base_predio_principal",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -26.0,
+        0.14,
+        13.95
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        16.0,
+        0.28,
+        0.5
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_concreto_estrutura",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "escada_calcadao_deg2",
+      "parent_id": "laje_base_predio_principal",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -26.0,
+        0.07,
+        14.45
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        16.0,
+        0.14,
+        0.5
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_concreto_estrutura",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    }
+  ],
+  "fluxo_e_level_design": {
+    "entradas_saidas": [
+      "assento nivelado do predio principal em X=-22.0, Z=-3.5 (cota Y=0.38m)",
+      "plataforma de embarque estendida para Leste (X até +43.0m) com 2 rampas de acesso ao patio e mureta de tijolo ao fundo",
+      "4 sapatas metalicas de ancoragem alinhadas em Z=4.5m para receber as futuras coberturas em zigue-zague"
+    ],
+    "alinhamento_vertical": "base em Y=0.00m, piso util da plataforma em Y=0.42m, meio-fio frontal em Y=0.42m, mureta traseira ate Y=1.06m",
+    "colisao_sugerida": "trimesh_estatico"
+  },
+  "instrucoes_agentes": {
+    "blender_python": "builder generico tools/goblin_scene_3d/build_glb.py le este JSON direto; nao adicionar coberturas, bancos ou moveis",
+    "godot_4": "importar o GLB como StaticBody3D base da rodoviaria; encaixar o predio principal sobre laje_base_predio_principal",
+    "ia_pura_prompt": "plataforma continua de concreto e placas de cimento de rodoviaria vintage (86x0.95x28 m), sem coberturas nem bancos, com laje de assento do predio principal, extensao de embarque com meio-fio em pedra calcaria, mureta baixa de tijolo historico, rampas de acessibilidade e sapatas metalicas de ancoragem"
+  }
+}

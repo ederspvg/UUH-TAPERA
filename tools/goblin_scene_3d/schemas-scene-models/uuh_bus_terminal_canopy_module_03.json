@@ -1,0 +1,764 @@
+{
+  "$nota": "Versao CORRIGIDA pelo CG999 do JSON do Mestre (original: categoria='cobertura_modular', residuo pos-JSON removido). Correcoes genericas: categoria; funcoes validas; materiais com cor_base_hex/padrao_procedural/tile_m do pack urbano; articulacao fixa onde faltava; totais pelo envelope medido. Original: Schema GOBLIN-SCENE-3D. Coordenadas: METROS, origem no centro do modulo no piso (y=0), Y para cima, frente em +Z (borda de embarque), traseira em -Z (mureta/apoio). posicao_m = CENTRO da peca. dimenso",
+  "modelo_id": "uuh_bus_terminal_canopy_module_03",
+  "titulo": "Rodoviaria Vintage Brasileira - 03 Modulo Duplicavel de Cobertura em Dente de Serra",
+  "categoria": "arquitetura",
+  "estilo_referencia": "cobertura industrial/vintage brasileira em zigue-zague (shed) com estrutura metalica e telhado cinza-grafite, 2D Cartoon Noir (The Wolf Among Us)",
+  "dimensoes_totais_m": {
+    "largura_x": 11.42,
+    "altura_y": 5.55,
+    "profundidade_z": 16.62
+  },
+  "escala_referencia": "1 unidade = 1 metro; passo modular em X = 11.0m (alinhado as sapatas em X=4.5, 15.5, 26.5, 37.5m da plataforma); base em Y=0.42m (cota util da plataforma), cumeeira do dente em Y=5.65m, calha/vale em Y=4.35m",
+  "materiais": [
+    {
+      "id": "mat_metal_estrutura",
+      "arquivo_textura": "metal_preto_painel_industrial_urbano_ref01.png",
+      "nome": "Metal Preto Rebitado (Painel Industrial com Grade)",
+      "descricao_textura": "Aco preto-grafite fosco com rebites e desgaste para pilares, chapas de base, trelicas e rufos frontais.",
+      "roughness": 0.52,
+      "metalness": 0.75,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#4a5058",
+      "padrao_procedural": "metal_painted",
+      "tile_m": 3.0
+    },
+    {
+      "id": "mat_telhado_shed",
+      "arquivo_textura": "paineis_metal_fachada_cyberpunk_ref01.png",
+      "nome": "Painéis Metálicos Arquitetônicos (Fachada Cyberpunk / Corporativa)",
+      "descricao_textura": "Paineis metalicos acinzentados com juntas e estrias de chuva para as aguas do telhado em zigue-zague.",
+      "roughness": 0.44,
+      "metalness": 0.62,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#565d63",
+      "padrao_procedural": "metal_painted",
+      "tile_m": 5.0
+    },
+    {
+      "id": "mat_concreto_vigas",
+      "arquivo_textura": "cimento_concreto_predio_urbano_ref01.png",
+      "nome": "Concreto Arquitetônico / Brutalista (Fachadas e Viadutos)",
+      "descricao_textura": "Concreto frio com juntas horizontais para o forro/sofre inferior, vigas transversais e testadas.",
+      "roughness": 0.88,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#a8abad",
+      "padrao_procedural": "concrete",
+      "tile_m": 4.0
+    },
+    {
+      "id": "mat_tijolo_mureta_apoio",
+      "arquivo_textura": "tijolo_palha_fachada_historico_ref01.png",
+      "nome": "Tijolo Histórico Envelhecido (Terracota / Ocre)",
+      "descricao_textura": "Alvenaria de apoio posterior integrada ao modulo para continuidade visual com a mureta da plataforma.",
+      "roughness": 0.9,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#9a5a40",
+      "padrao_procedural": "stone_medieval",
+      "tile_m": 1.6
+    },
+    {
+      "id": "mat_vidro_claraboia",
+      "nome": "Janelas de Prédio Histórico (Esquadria Bronze/Preto)",
+      "descricao_textura": "vidro REAL fumê transparente sem textura (UPD-207); estrutura em geometria de caixilho",
+      "roughness": 0.1,
+      "metalness": 0.2,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#7d95a6",
+      "padrao_procedural": "glass",
+      "alpha": 0.45
+    }
+  ],
+  "decals": [
+    {
+      "id": "decal_numero_modulo_borda",
+      "alvo_peca_id": "testada_frontal_zigue_zague",
+      "tipo": "placa",
+      "texto_ou_descricao": "Placa discreta de setor/plataforma na face frontal do modulo",
+      "posicao_local": [
+        0.0,
+        5.2,
+        8.45
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "escala": [
+        3.5,
+        0.45,
+        1
+      ]
+    }
+  ],
+  "pecas": [
+    {
+      "id": "sapata_base_frente",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        0.46,
+        3.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.85,
+        0.08,
+        0.85
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_estrutura",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "sapata_base_tras",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        0.46,
+        -5.2
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.85,
+        0.08,
+        0.85
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_estrutura",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "pilar_frontal_principal",
+      "parent_id": "sapata_base_frente",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        2.52,
+        3.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.42,
+        4.12,
+        0.42
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_estrutura",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "capitel_pilar_frontal",
+      "parent_id": "pilar_frontal_principal",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.0,
+        4.52,
+        3.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.92,
+        0.24,
+        0.92
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_concreto_vigas",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "pilar_traseiro_principal",
+      "parent_id": "sapata_base_tras",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        2.52,
+        -5.2
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.4,
+        4.12,
+        0.4
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_estrutura",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "mureta_apoio_traseira",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        1.02,
+        -8.05
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        11.0,
+        1.2,
+        0.38
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_tijolo_mureta_apoio",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "viga_mestra_x_frente",
+      "parent_id": "pilar_frontal_principal",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        4.68,
+        3.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        11.0,
+        0.34,
+        0.52
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_concreto_vigas",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "viga_mestra_x_meio",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        4.68,
+        -1.1
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        11.0,
+        0.34,
+        0.48
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_concreto_vigas",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "viga_mestra_x_tras",
+      "parent_id": "pilar_traseiro_principal",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        4.68,
+        -5.2
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        11.0,
+        0.34,
+        0.52
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_concreto_vigas",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "trelica_z_esq",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -5.35,
+        4.92,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.28,
+        0.72,
+        16.2
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_estrutura",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "trelica_z_dir",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        5.35,
+        4.92,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.28,
+        0.72,
+        16.2
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_estrutura",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "agua_telhado_esq_subida",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -2.75,
+        5.18,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        13.5
+      ],
+      "dimensoes_m": [
+        5.85,
+        0.22,
+        16.5
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_telhado_shed",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "agua esquerda do dente"
+      }
+    },
+    {
+      "id": "agua_telhado_dir_descida",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        2.75,
+        5.18,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        -13.5
+      ],
+      "dimensoes_m": [
+        5.85,
+        0.22,
+        16.5
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_telhado_shed",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "agua direita do dente"
+      }
+    },
+    {
+      "id": "cumeeira_central_dente",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.0,
+        5.76,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.55,
+        0.18,
+        16.55
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_estrutura",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "cumeeira"
+      }
+    },
+    {
+      "id": "testada_frontal_zigue_zague",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.0,
+        5.2,
+        8.22
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        11.0,
+        0.56,
+        0.26
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_estrutura",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "rufo frontal"
+      }
+    },
+    {
+      "id": "calha_vale_esq",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -5.5,
+        4.52,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.42,
+        0.24,
+        16.5
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_estrutura",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "calha esquerda"
+      }
+    },
+    {
+      "id": "calha_vale_dir",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        5.5,
+        4.52,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.42,
+        0.24,
+        16.5
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_estrutura",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "calha direita"
+      }
+    },
+    {
+      "id": "claraboia_dente_frontal",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        0.0,
+        5.05,
+        8.12
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        9.8,
+        0.42,
+        0.08
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_claraboia",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "iluminacao superior"
+      }
+    },
+    {
+      "id": "forro_inferior_modulo",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        4.82,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        10.8,
+        0.14,
+        16.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_concreto_vigas",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "forro inferior"
+      }
+    }
+  ],
+  "fluxo_e_level_design": {
+    "entradas_saidas": [
+      "duplicacao linear em X com passo de 11.0m para cobrir toda a extensao da plataforma (ex.: 4x modulos = 44.0m)",
+      "vao livre sob o modulo (11.0m x 16.5m, pe-direito util ~4.5m) para bancos de passageiros e circulacao",
+      "borda frontal em +Z alinhada ao meio-fio de embarque dos onibus"
+    ],
+    "alinhamento_vertical": "base em Y=0.42m (piso util da plataforma), vigas em Y=4.68m, cumeeira em Y=5.76m",
+    "colisao_sugerida": "trimesh_estatico"
+  },
+  "instrucoes_agentes": {
+    "blender_python": "builder generico tools/goblin_scene_3d/build_glb.py le este JSON direto; manter pivo em [0,0,0] para Array/Instancing em X com offset 11.0m",
+    "godot_4": "importar o GLB como MultiMeshInstance3D ou StaticBody3D duplicado ao longo de X (passo 11.0m)",
+    "ia_pura_prompt": "modulo duplicavel de cobertura de rodoviaria em dente de serra/shed (11x5.65x16.5 m) com pilares metalicos rebitados, vigas e forro em concreto, calhas laterais, claraboia superior e telhado em duas aguas cinza-grafite"
+  }
+}

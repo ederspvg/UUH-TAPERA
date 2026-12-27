@@ -1,0 +1,2463 @@
+{
+  "$nota": "Versao CORRIGIDA pelo CG999 do JSON do Mestre (original: categoria='arquitetura_cenario_jogavel', residuo pos-JSON removido). Correcoes genericas: categoria; funcoes validas; materiais com cor_base_hex/padrao_procedural/tile_m do pack urbano; articulacao fixa onde faltava; totais pelo envelope medido. Original: Schema GOBLIN-SCENE-3D. Coordenadas: METROS, origem no centro do piso externo/calcada (y=0), Y para cima, frente em +Z (fachada principal e varanda curva), traseira em -Z. posicao_m = CENTRO da peca. ",
+  "modelo_id": "uuh_house_eclectic_interior_exterior_01",
+  "titulo": "Casa Eclética Brasileira (Interior + Exterior) - Varanda Curva e Frontão (Janelas Reais)",
+  "categoria": "arquitetura",
+  "estilo_referencia": "casarao eclético/neoclássico brasileiro de esquina/rua, 2D Cartoon Noir (The Wolf Among Us)",
+  "dimensoes_totais_m": {
+    "largura_x": 15.6,
+    "altura_y": 8.96,
+    "profundidade_z": 16.2
+  },
+  "escala_referencia": "1 unidade = 1 metro; calcada/mureta frontal em Z=+7.2..+8.1m, fachada em Z=+4.8m, corpo principal de Z=-4.6m a Z=+4.8m, pe-direito interno util 3.60m, laje/platibanda superior ate Y=7.40m, frontao ate Y=8.40m",
+  "animacoes": {
+    "portao_esq_abrir": {
+      "alvo_id": "portao_frontal_esq",
+      "tipo": "rotacao_dobradica",
+      "eixo": "y",
+      "de_deg": 0.0,
+      "para_deg": 95.0,
+      "duracao_s": 0.8,
+      "curva": "ease_out"
+    },
+    "portao_dir_abrir": {
+      "alvo_id": "portao_frontal_dir",
+      "tipo": "rotacao_dobradica",
+      "eixo": "y",
+      "de_deg": 0.0,
+      "para_deg": -95.0,
+      "duracao_s": 0.8,
+      "curva": "ease_out"
+    },
+    "porta_varanda_abrir": {
+      "alvo_id": "porta_acesso_varanda",
+      "tipo": "rotacao_dobradica",
+      "eixo": "y",
+      "de_deg": 0.0,
+      "para_deg": -100.0,
+      "duracao_s": 0.6,
+      "curva": "ease_out"
+    },
+    "porta_cozinha_abrir": {
+      "alvo_id": "porta_interna_cozinha",
+      "tipo": "rotacao_dobradica",
+      "eixo": "y",
+      "de_deg": 0.0,
+      "para_deg": 90.0,
+      "duracao_s": 0.5,
+      "curva": "ease_out"
+    }
+  },
+  "materiais": [
+    {
+      "id": "mat_reboco_externo_noir",
+      "arquivo_textura": "pintura_reboco_predio_urbano_ref01.png",
+      "nome": "Pintura / Reboco Descascado (Creme / Calcário Envelhecido)",
+      "descricao_textura": "Fachada externa em reboco claro/branco-sujo envelhecido com escorridos verticais escuros e contorno Noir.",
+      "roughness": 0.86,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#d8cdb4",
+      "padrao_procedural": "plaster",
+      "tile_m": 4.0
+    },
+    {
+      "id": "mat_pedra_molduras_colunas",
+      "arquivo_textura": "pedra_calcario_base_predio_ref01.png",
+      "nome": "Alvenaria de Pedra Calcária Neoclássica (Base de Prédios)",
+      "descricao_textura": "Colunas, capiteis, balaústres, escada curva, cimalhas, peitoris, vergas e mureta frontal com desgaste de umidade.",
+      "roughness": 0.88,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#b8b0a0",
+      "padrao_procedural": "stone_medieval",
+      "tile_m": 1.6
+    },
+    {
+      "id": "mat_gradil_ferro",
+      "arquivo_textura": "metal_preto_painel_industrial_urbano_ref01.png",
+      "nome": "Metal Preto Rebitado (Painel Industrial com Grade)",
+      "descricao_textura": "Gradil frontal, portoes e ferragens em ferro pintado cinza-chumbo/preto com leve oxidacao.",
+      "roughness": 0.55,
+      "metalness": 0.72,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#333336",
+      "padrao_procedural": "metal_painted",
+      "tile_m": 1.5
+    },
+    {
+      "id": "mat_madeira_esquadrias_piso",
+      "arquivo_textura": "madeira_fachada_comercio_urbano_ref01.png",
+      "nome": "Madeira Escura de Comércio / Fachada Histórica",
+      "descricao_textura": "Batentes, montantes, travessas, portas de veneziana, assoalhos internos das salas e marcenaria da cozinha.",
+      "roughness": 0.78,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#6b4e33",
+      "padrao_procedural": "wood",
+      "tile_m": 2.0
+    },
+    {
+      "id": "mat_vidro_translucido_real",
+      "tipo_shader": "vidro_translucido_procedural",
+      "nome": "Vidro Translúcido Real (Sem Textura de Janela)",
+      "descricao_textura": "Material procedural de vidro translúcido sem textura de janela: alpha/transmissao suave, IOR ~1.52, rugosidade baixa e reflexo contido.",
+      "roughness": 0.1,
+      "metalness": 0.2,
+      "opacity": 0.28,
+      "ior": 1.52,
+      "tint_hex": "#dce8ec",
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#31454f",
+      "padrao_procedural": "glass",
+      "alpha": 0.35
+    },
+    {
+      "id": "mat_parede_interna_gesso",
+      "arquivo_textura": "cimento_concreto_predio_urbano_ref01.png",
+      "nome": "Concreto Arquitetônico / Brutalista (Fachadas e Viadutos)",
+      "descricao_textura": "Paredes internas rebocadas em tom cinza-quente/areia dessaturado para leitura clara de camera.",
+      "roughness": 0.88,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "tile_m": 3.0,
+      "cor_base_hex": "#a8abad",
+      "padrao_procedural": "concrete"
+    },
+    {
+      "id": "mat_azulejo_cozinha_banheiro",
+      "arquivo_textura": "azulejo_fachada_urbano_tapera_ref01.png",
+      "nome": "Azulejos / Pastilhas de Fachada (Verde-Pátina / Ardósia)",
+      "descricao_textura": "Revestimento ceramico de meia-parede na cozinha e banheiro interno.",
+      "roughness": 0.36,
+      "metalness": 0.05,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#4a6b5e",
+      "padrao_procedural": "plaster",
+      "tile_m": 1.2
+    },
+    {
+      "id": "mat_calcada_pedra_portuguesa",
+      "arquivo_textura": "cimento_calcada_placas_urbano_ref01.png",
+      "nome": "Asfalto Urbano (Sem Faixas, Repetição Livre)",
+      "descricao_textura": "Faixa de calcada/sarjeta externa e solo de canteiro rebaixado.",
+      "roughness": 0.86,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#9aa0a3",
+      "padrao_procedural": "concrete",
+      "tile_m": 2.0
+    }
+  ],
+  "decals": [
+    {
+      "id": "decal_mancha_umidade_frontao",
+      "alvo_peca_id": "platibanda_curva_frente",
+      "tipo": "pintura",
+      "texto_ou_descricao": "Escorridos de chuva e mofo escuro sob o frontao e cimalha",
+      "posicao_local": [
+        0.0,
+        -0.35,
+        0.25
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "escala": [
+        5.4,
+        0.85,
+        0.12
+      ]
+    },
+    {
+      "id": "decal_numero_residencia",
+      "alvo_peca_id": "mureta_frontal_esq",
+      "tipo": "placa",
+      "texto_ou_descricao": "Placa de numero historico da casa",
+      "posicao_local": [
+        0.0,
+        0.25,
+        0.24
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "escala": [
+        0.32,
+        0.16,
+        0.04
+      ]
+    }
+  ],
+  "pecas": [
+    {
+      "id": "terreno_base_lote",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        0.06,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        15.6,
+        0.12,
+        16.2
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_calcada_pedra_portuguesa",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "mureta_frontal_esq",
+      "parent_id": "terreno_base_lote",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -4.4,
+        0.62,
+        7.6
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        6.4,
+        1.0,
+        0.42
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_pedra_molduras_colunas",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "mureta_frontal_dir",
+      "parent_id": "terreno_base_lote",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        4.4,
+        0.62,
+        7.6
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        6.4,
+        1.0,
+        0.42
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_pedra_molduras_colunas",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "gradil_frontal_esq",
+      "parent_id": "mureta_frontal_esq",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -4.4,
+        1.66,
+        7.6
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        6.2,
+        1.08,
+        0.12
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_gradil_ferro",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "gradil_frontal_dir",
+      "parent_id": "mureta_frontal_dir",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        4.4,
+        1.66,
+        7.6
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        6.2,
+        1.08,
+        0.12
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_gradil_ferro",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "portao_frontal_esq",
+      "parent_id": "terreno_base_lote",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -0.62,
+        1.16,
+        7.6
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.24,
+        2.08,
+        0.14
+      ],
+      "pivo_local": [
+        -0.62,
+        0,
+        0
+      ],
+      "material_id": "mat_gradil_ferro",
+      "articulacao": {
+        "tipo": "rotacao_dobradica",
+        "eixo": "y",
+        "min": 0,
+        "max": 95,
+        "label": "Portao Esq"
+      }
+    },
+    {
+      "id": "portao_frontal_dir",
+      "parent_id": "terreno_base_lote",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        0.62,
+        1.16,
+        7.6
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.24,
+        2.08,
+        0.14
+      ],
+      "pivo_local": [
+        0.62,
+        0,
+        0
+      ],
+      "material_id": "mat_gradil_ferro",
+      "articulacao": {
+        "tipo": "rotacao_dobradica",
+        "eixo": "y",
+        "min": -95,
+        "max": 0,
+        "label": "Portao Dir"
+      }
+    },
+    {
+      "id": "embasamento_casa",
+      "parent_id": "terreno_base_lote",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        0.9,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        13.8,
+        1.56,
+        9.6
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_pedra_molduras_colunas",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "piso_interno_sala_estar",
+      "parent_id": "embasamento_casa",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -2.6,
+        1.72,
+        1.6
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        6.4,
+        0.16,
+        5.2
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_madeira_esquadrias_piso",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "Sala de Estar/Visitas"
+      }
+    },
+    {
+      "id": "piso_interno_escritorio_suite",
+      "parent_id": "embasamento_casa",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        3.8,
+        1.72,
+        1.6
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        5.6,
+        0.16,
+        5.2
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_madeira_esquadrias_piso",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "Quarto / Escritorio"
+      }
+    },
+    {
+      "id": "piso_interno_jantar",
+      "parent_id": "embasamento_casa",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -2.8,
+        1.72,
+        -2.7
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        6.0,
+        0.16,
+        3.4
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_madeira_esquadrias_piso",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "Sala de Jantar"
+      }
+    },
+    {
+      "id": "piso_interno_cozinha",
+      "parent_id": "embasamento_casa",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        2.2,
+        1.72,
+        -2.7
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        3.8,
+        0.16,
+        3.4
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_azulejo_cozinha_banheiro",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "Cozinha"
+      }
+    },
+    {
+      "id": "piso_interno_banheiro",
+      "parent_id": "embasamento_casa",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        5.3,
+        1.72,
+        -2.7
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        2.4,
+        0.16,
+        3.4
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_azulejo_cozinha_banheiro",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "Banheiro"
+      }
+    },
+    {
+      "id": "parede_ext_frente_esq_base",
+      "parent_id": "embasamento_casa",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -5.2,
+        2.25,
+        4.65
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        3.4,
+        1.1,
+        0.34
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_reboco_externo_noir",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "peitoril esq"
+      }
+    },
+    {
+      "id": "parede_ext_frente_esq_pilar_e",
+      "parent_id": "embasamento_casa",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -6.18,
+        3.75,
+        4.65
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.44,
+        1.9,
+        0.34
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_reboco_externo_noir",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "parede_ext_frente_esq_pilar_d",
+      "parent_id": "embasamento_casa",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -3.85,
+        3.75,
+        4.65
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.7,
+        1.9,
+        0.34
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_reboco_externo_noir",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "parede_ext_frente_esq_verga",
+      "parent_id": "embasamento_casa",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -5.2,
+        5.1,
+        4.65
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        3.4,
+        0.8,
+        0.34
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_reboco_externo_noir",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "verga esq"
+      }
+    },
+    {
+      "id": "parede_ext_frente_dir_base",
+      "parent_id": "embasamento_casa",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        5.2,
+        2.25,
+        4.65
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        3.4,
+        1.1,
+        0.34
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_reboco_externo_noir",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "peitoril dir"
+      }
+    },
+    {
+      "id": "parede_ext_frente_dir_pilar_e",
+      "parent_id": "embasamento_casa",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        4.18,
+        3.75,
+        4.65
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.36,
+        1.9,
+        0.34
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_reboco_externo_noir",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "parede_ext_frente_dir_pilar_d",
+      "parent_id": "embasamento_casa",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        6.39,
+        3.75,
+        4.65
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.02,
+        1.9,
+        0.34
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_reboco_externo_noir",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "parede_ext_frente_dir_verga",
+      "parent_id": "embasamento_casa",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        5.2,
+        5.1,
+        4.65
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        3.4,
+        0.8,
+        0.34
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_reboco_externo_noir",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "verga dir"
+      }
+    },
+    {
+      "id": "parede_ext_fundo",
+      "parent_id": "embasamento_casa",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        3.6,
+        -4.65
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        13.8,
+        3.8,
+        0.34
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_reboco_externo_noir",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "parede_ext_esq",
+      "parent_id": "embasamento_casa",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -6.75,
+        3.6,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        90,
+        0
+      ],
+      "dimensoes_m": [
+        9.6,
+        3.8,
+        0.34
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_reboco_externo_noir",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "parede_ext_dir",
+      "parent_id": "embasamento_casa",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        6.75,
+        3.6,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        90,
+        0
+      ],
+      "dimensoes_m": [
+        9.6,
+        3.8,
+        0.34
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_reboco_externo_noir",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "divisoria_int_corredor_x",
+      "parent_id": "embasamento_casa",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        3.6,
+        -0.95
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        13.2,
+        3.6,
+        0.22
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_parede_interna_gesso",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "Divisao Frente/Fundo"
+      }
+    },
+    {
+      "id": "divisoria_int_sala_quarto_z",
+      "parent_id": "embasamento_casa",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.9,
+        3.6,
+        1.85
+      ],
+      "rotacao_deg": [
+        0,
+        90,
+        0
+      ],
+      "dimensoes_m": [
+        5.4,
+        3.6,
+        0.22
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_parede_interna_gesso",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "Divisao Sala/Quarto"
+      }
+    },
+    {
+      "id": "divisoria_int_cozinha_banheiro_z",
+      "parent_id": "embasamento_casa",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        4.05,
+        3.6,
+        -2.7
+      ],
+      "rotacao_deg": [
+        0,
+        90,
+        0
+      ],
+      "dimensoes_m": [
+        3.3,
+        3.6,
+        0.22
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_parede_interna_gesso",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "Divisao Cozinha/Banheiro"
+      }
+    },
+    {
+      "id": "porta_acesso_varanda",
+      "parent_id": "parede_ext_frente_esq_base",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -3.1,
+        2.95,
+        4.58
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.05,
+        2.2,
+        0.1
+      ],
+      "pivo_local": [
+        -0.52,
+        0,
+        0
+      ],
+      "material_id": "mat_madeira_esquadrias_piso",
+      "articulacao": {
+        "tipo": "rotacao_dobradica",
+        "eixo": "y",
+        "min": -100,
+        "max": 0,
+        "label": "Porta Varanda"
+      }
+    },
+    {
+      "id": "porta_interna_cozinha",
+      "parent_id": "divisoria_int_corredor_x",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        2.2,
+        2.9,
+        -0.95
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.95,
+        2.15,
+        0.1
+      ],
+      "pivo_local": [
+        -0.47,
+        0,
+        0
+      ],
+      "material_id": "mat_madeira_esquadrias_piso",
+      "articulacao": {
+        "tipo": "rotacao_dobradica",
+        "eixo": "y",
+        "min": 0,
+        "max": 90,
+        "label": "Porta Cozinha"
+      }
+    },
+    {
+      "id": "jan_esq_peitoril",
+      "parent_id": "parede_ext_frente_esq_base",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        -4.83,
+        2.82,
+        4.73
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.38,
+        0.08,
+        0.44
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_pedra_molduras_colunas",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "peitoril janela esq"
+      }
+    },
+    {
+      "id": "jan_esq_verga",
+      "parent_id": "parede_ext_frente_esq_verga",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        -4.83,
+        4.72,
+        4.73
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.42,
+        0.1,
+        0.44
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_pedra_molduras_colunas",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "verga janela esq"
+      }
+    },
+    {
+      "id": "jan_esq_batente_esq",
+      "parent_id": "jan_esq_peitoril",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        -5.46,
+        3.77,
+        4.65
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.08,
+        1.84,
+        0.36
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_madeira_esquadrias_piso",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "batente esq"
+      }
+    },
+    {
+      "id": "jan_esq_batente_dir",
+      "parent_id": "jan_esq_peitoril",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        -4.2,
+        3.77,
+        4.65
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.08,
+        1.84,
+        0.36
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_madeira_esquadrias_piso",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "batente dir"
+      }
+    },
+    {
+      "id": "jan_esq_montante_centro",
+      "parent_id": "jan_esq_peitoril",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        -4.83,
+        3.77,
+        4.65
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.06,
+        1.84,
+        0.08
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_madeira_esquadrias_piso",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "montante"
+      }
+    },
+    {
+      "id": "jan_esq_travessa_bandeira",
+      "parent_id": "jan_esq_peitoril",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        -4.83,
+        4.28,
+        4.65
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.22,
+        0.06,
+        0.08
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_madeira_esquadrias_piso",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "travessa"
+      }
+    },
+    {
+      "id": "jan_esq_vidro",
+      "parent_id": "jan_esq_batente_esq",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        -4.83,
+        3.77,
+        4.65
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.2,
+        1.8,
+        0.02
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_translucido_real",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "vidro translucido"
+      }
+    },
+    {
+      "id": "jan_centro_peitoril",
+      "parent_id": "embasamento_casa",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        1.75,
+        2.82,
+        4.73
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.38,
+        0.08,
+        0.44
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_pedra_molduras_colunas",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "peitoril janela centro"
+      }
+    },
+    {
+      "id": "jan_centro_verga",
+      "parent_id": "embasamento_casa",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        1.75,
+        4.72,
+        4.73
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.42,
+        0.1,
+        0.44
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_pedra_molduras_colunas",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "verga janela centro"
+      }
+    },
+    {
+      "id": "jan_centro_batente_esq",
+      "parent_id": "jan_centro_peitoril",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        1.12,
+        3.77,
+        4.65
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.08,
+        1.84,
+        0.36
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_madeira_esquadrias_piso",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "batente esq"
+      }
+    },
+    {
+      "id": "jan_centro_batente_dir",
+      "parent_id": "jan_centro_peitoril",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        2.38,
+        3.77,
+        4.65
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.08,
+        1.84,
+        0.36
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_madeira_esquadrias_piso",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "batente dir"
+      }
+    },
+    {
+      "id": "jan_centro_montante_centro",
+      "parent_id": "jan_centro_peitoril",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        1.75,
+        3.77,
+        4.65
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.06,
+        1.84,
+        0.08
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_madeira_esquadrias_piso",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "montante"
+      }
+    },
+    {
+      "id": "jan_centro_travessa_bandeira",
+      "parent_id": "jan_centro_peitoril",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        1.75,
+        4.28,
+        4.65
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.22,
+        0.06,
+        0.08
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_madeira_esquadrias_piso",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "travessa"
+      }
+    },
+    {
+      "id": "jan_centro_vidro",
+      "parent_id": "jan_centro_batente_esq",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        1.75,
+        3.77,
+        4.65
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.2,
+        1.8,
+        0.02
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_translucido_real",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "vidro translucido"
+      }
+    },
+    {
+      "id": "jan_dir_peitoril",
+      "parent_id": "parede_ext_frente_dir_base",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        5.37,
+        2.82,
+        4.73
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.48,
+        0.08,
+        0.44
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_pedra_molduras_colunas",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "peitoril janela dir"
+      }
+    },
+    {
+      "id": "jan_dir_verga",
+      "parent_id": "parede_ext_frente_dir_verga",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        5.37,
+        4.72,
+        4.73
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.52,
+        0.1,
+        0.44
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_pedra_molduras_colunas",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "verga janela dir"
+      }
+    },
+    {
+      "id": "jan_dir_batente_esq",
+      "parent_id": "jan_dir_peitoril",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        4.74,
+        3.77,
+        4.65
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.08,
+        1.84,
+        0.36
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_madeira_esquadrias_piso",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "batente esq"
+      }
+    },
+    {
+      "id": "jan_dir_batente_dir",
+      "parent_id": "jan_dir_peitoril",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        6.0,
+        3.77,
+        4.65
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.08,
+        1.84,
+        0.36
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_madeira_esquadrias_piso",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "batente dir"
+      }
+    },
+    {
+      "id": "jan_dir_montante_centro",
+      "parent_id": "jan_dir_peitoril",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        5.37,
+        3.77,
+        4.65
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.06,
+        1.84,
+        0.08
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_madeira_esquadrias_piso",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "montante"
+      }
+    },
+    {
+      "id": "jan_dir_travessa_bandeira",
+      "parent_id": "jan_dir_peitoril",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        5.37,
+        4.28,
+        4.65
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.32,
+        0.06,
+        0.08
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_madeira_esquadrias_piso",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "travessa"
+      }
+    },
+    {
+      "id": "jan_dir_vidro",
+      "parent_id": "jan_dir_batente_esq",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        5.37,
+        3.77,
+        4.65
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.3,
+        1.8,
+        0.02
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_translucido_real",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "vidro translucido"
+      }
+    },
+    {
+      "id": "varanda_curva_laje",
+      "parent_id": "embasamento_casa",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        1.76,
+        4.85
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        6.6,
+        0.24,
+        5.2
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_pedra_molduras_colunas",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "Varanda Semicircular"
+      }
+    },
+    {
+      "id": "varanda_curva_balaus",
+      "parent_id": "varanda_curva_laje",
+      "tipo_primitiva": "torus",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.0,
+        2.38,
+        4.85
+      ],
+      "rotacao_deg": [
+        90,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        6.2,
+        0.22,
+        4.9
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_pedra_molduras_colunas",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "Balustrada Curva"
+      }
+    },
+    {
+      "id": "coluna_varanda_01",
+      "parent_id": "varanda_curva_laje",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -2.95,
+        3.7,
+        5.3
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.46,
+        3.6,
+        0.46
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_pedra_molduras_colunas",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "Coluna 1"
+      }
+    },
+    {
+      "id": "coluna_varanda_02",
+      "parent_id": "varanda_curva_laje",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -1.05,
+        3.7,
+        6.75
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.46,
+        3.6,
+        0.46
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_pedra_molduras_colunas",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "Coluna 2"
+      }
+    },
+    {
+      "id": "coluna_varanda_03",
+      "parent_id": "varanda_curva_laje",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        1.05,
+        3.7,
+        6.75
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.46,
+        3.6,
+        0.46
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_pedra_molduras_colunas",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "Coluna 3"
+      }
+    },
+    {
+      "id": "coluna_varanda_04",
+      "parent_id": "varanda_curva_laje",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        2.95,
+        3.7,
+        5.3
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.46,
+        3.6,
+        0.46
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_pedra_molduras_colunas",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "Coluna 4"
+      }
+    },
+    {
+      "id": "escada_curva_lateral_esq",
+      "parent_id": "terreno_base_lote",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -5.75,
+        0.92,
+        5.95
+      ],
+      "rotacao_deg": [
+        18,
+        22,
+        0
+      ],
+      "dimensoes_m": [
+        1.65,
+        1.85,
+        3.4
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_pedra_molduras_colunas",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "Escada Lateral Esquerda"
+      }
+    },
+    {
+      "id": "laje_forro_interna",
+      "parent_id": "embasamento_casa",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        5.56,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        13.8,
+        0.28,
+        9.6
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_parede_interna_gesso",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "Forro Interno"
+      }
+    },
+    {
+      "id": "platibanda_curva_frente",
+      "parent_id": "laje_forro_interna",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        6.45,
+        4.85
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        6.8,
+        1.7,
+        5.4
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_reboco_externo_noir",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "Platibanda Curva"
+      }
+    },
+    {
+      "id": "platibanda_reta_geral",
+      "parent_id": "laje_forro_interna",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        6.32,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        14.1,
+        1.44,
+        9.9
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_reboco_externo_noir",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "Platibanda Superior"
+      }
+    },
+    {
+      "id": "frontao_central_ornamento",
+      "parent_id": "platibanda_curva_frente",
+      "tipo_primitiva": "cone",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.0,
+        7.72,
+        6.95
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        3.8,
+        1.4,
+        0.45
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_pedra_molduras_colunas",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "Frontao Neoclassico"
+      }
+    },
+    {
+      "id": "sofa_sala_estar",
+      "parent_id": "piso_interno_sala_estar",
+      "tipo_primitiva": "box",
+      "funcao": "interior",
+      "posicao_m": [
+        -3.6,
+        2.22,
+        2.8
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        2.4,
+        0.85,
+        0.95
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_madeira_esquadrias_piso",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "Sofa Sala"
+      }
+    },
+    {
+      "id": "mesa_jantar_centro",
+      "parent_id": "piso_interno_jantar",
+      "tipo_primitiva": "box",
+      "funcao": "interior",
+      "posicao_m": [
+        -2.8,
+        2.18,
+        -2.7
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        2.6,
+        0.78,
+        1.15
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_madeira_esquadrias_piso",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "Mesa Jantar"
+      }
+    },
+    {
+      "id": "bancada_cozinha",
+      "parent_id": "piso_interno_cozinha",
+      "tipo_primitiva": "box",
+      "funcao": "interior",
+      "posicao_m": [
+        2.2,
+        2.24,
+        -3.95
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        3.2,
+        0.9,
+        0.65
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_pedra_molduras_colunas",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "Bancada Cozinha"
+      }
+    },
+    {
+      "id": "cama_escritorio_suite",
+      "parent_id": "piso_interno_escritorio_suite",
+      "tipo_primitiva": "box",
+      "funcao": "interior",
+      "posicao_m": [
+        4.4,
+        2.12,
+        2.9
+      ],
+      "rotacao_deg": [
+        0,
+        90,
+        0
+      ],
+      "dimensoes_m": [
+        2.1,
+        0.65,
+        1.65
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_madeira_esquadrias_piso",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "Cama/Sofa"
+      }
+    },
+    {
+      "id": "pia_banheiro",
+      "parent_id": "piso_interno_banheiro",
+      "tipo_primitiva": "box",
+      "funcao": "interior",
+      "posicao_m": [
+        5.3,
+        2.2,
+        -3.95
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.1,
+        0.84,
+        0.52
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_pedra_molduras_colunas",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "Pia Banheiro"
+      }
+    }
+  ],
+  "fluxo_e_level_design": {
+    "entradas_saidas": [
+      "acesso externo via portoes frontais (Z=+7.60m) e escada lateral esquerda (X=-5.75m) ate a varanda curva",
+      "circulacao interna continua: Varanda -> Sala de Estar (X=-2.60) / Quarto-Escritorio (X=+3.80) -> Corredor Central -> Sala de Jantar (X=-2.80), Cozinha (X=+2.20) e Banheiro (X=+5.30)"
+    ],
+    "alinhamento_vertical": "terreno em Y=0.00m, piso interno util em Y=1.80m, forro em Y=5.56m, platibanda em Y=7.04m, frontao ate Y=8.42m",
+    "colisao_sugerida": "trimesh_estatico"
+  },
+  "instrucoes_agentes": {
+    "blender_python": "builder generico tools/goblin_scene_3d/build_glb.py le este JSON direto; construir vãos reais de janela com batentes e atribuir shader de vidro translucido (sem textura de janela) em mat_vidro_translucido_real",
+    "godot_4": "importar o GLB como StaticBody3D; usar BaseMaterial3D/ShaderMaterial transparente (TRANSPARENCY_ALPHA, roughness 0.08, ior 1.52) em mat_vidro_translucido_real",
+    "ia_pura_prompt": "casarao eclético brasileiro jogavel (15.6x8.4x16.2 m) com janelas reais em vaos abertos com batentes, montantes, travessas e vidro translucido sem textura de janela, varanda curva com 4 colunas e balaústres, escada lateral, gradil frontal e interior completo"
+  }
+}

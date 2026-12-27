@@ -1,0 +1,625 @@
+{
+  "$nota": "Versao CORRIGIDA pelo CG999 do JSON do Mestre (original: categoria='vegetacao_modular', residuo pos-JSON removido). Correcoes genericas: categoria; funcoes validas; materiais com cor_base_hex/padrao_procedural/tile_m do pack urbano; articulacao fixa onde faltava; totais pelo envelope medido. Original: Schema GOBLIN-SCENE-3D. Coordenadas: METROS, origem no pivô de encaixe botanico (y=0 no plano de ancoragem SOCKET_PLANT_STD), Y para cima, frente em +Z. posicao_m = CENTRO da peca. dimensoes_m = [larg",
+  "modelo_id": "uuh_plant_red_roses_bush_03",
+  "titulo": "Kit Vasos & Plantas - Arranjo Roseira Vermelha (Encaixe Universal)",
+  "categoria": "vegetacao",
+  "estilo_referencia": "arbusto florido de rosas vermelhas com folhagem densa e contraste Noir, 2D Cartoon Noir (The Wolf Among Us)",
+  "dimensoes_totais_m": {
+    "largura_x": 0.96,
+    "altura_y": 1.16,
+    "profundidade_z": 0.96
+  },
+  "escala_referencia": "1 unidade = 1 metro; bucha/torrao de encaixe em Y=-0.16..0.04m (Ø 0.68m, compativel com cavidade de 0.72m dos vasos 01/02 e 1.18m do vaso 03), hastes e folhagem em Y=0.04..0.88m, coroa de rosas ate Y=1.00m",
+  "encaixe_botanico": {
+    "socket_id": "SOCKET_PLANT_STD",
+    "pivo_encaixe_m": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "diametro_torrao_m": 0.68,
+    "profundidade_imersao_m": 0.16,
+    "regras_adaptacao_vaso": {
+      "vaso_baixo_01": "escala 1.0x, ancorar em (0, 0.42, 0)",
+      "vaso_alto_02": "escala 1.0x, ancorar em (0, 0.92, 0)",
+      "vaso_quadrado_03": "escala 1.20x, ancorar em (0, 0.98, 0)"
+    }
+  },
+  "materiais": [
+    {
+      "id": "mat_substrato_bucha",
+      "nome": "Asfalto Urbano (Sem Faixas, Repetição Livre)",
+      "descricao_textura": "Torrao/substrato escuro fosco de encaixe para vedar frestas no soquete do vaso.",
+      "roughness": 1.0,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#4a3826",
+      "padrao_procedural": "concrete"
+    },
+    {
+      "id": "mat_folhagem_rosa_noir",
+      "arquivo_textura": "leaf_cluster_avocado.png",
+      "nome": "Azulejos / Pastilhas de Fachada (Verde-Pátina / Ardósia)",
+      "descricao_textura": "Base de textura dessaturada para tintagem em verde-pinheiro/musgo escuro com contorno de nanquim nas folhas e caules da roseira.",
+      "roughness": 0.54,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "tile_m": 0.7,
+      "cor_base_hex": "#3f6b34",
+      "padrao_procedural": "fabric"
+    },
+    {
+      "id": "mat_petala_rosa_vermelha",
+      "nome": "Tijolo Histórico Envelhecido (Terracota / Ocre)",
+      "descricao_textura": "Base de textura com dobras e sulcos em nanquim para tintagem em vermelho-carmesim/vinho profundo nas petalas das rosas.",
+      "roughness": 0.6,
+      "metalness": 0.02,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#b03a3a",
+      "padrao_procedural": "fabric"
+    }
+  ],
+  "decals": [],
+  "pecas": [
+    {
+      "id": "torrao_encaixe_base",
+      "parent_id": "",
+      "tipo_primitiva": "cylinder",
+      "funcao": "acessorio",
+      "posicao_m": [
+        0.0,
+        -0.06,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.68,
+        0.2,
+        0.68
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_substrato_bucha",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "bucha SOCKET_PLANT_STD"
+      }
+    },
+    {
+      "id": "macico_folhagem_base",
+      "parent_id": "torrao_encaixe_base",
+      "tipo_primitiva": "sphere",
+      "funcao": "acessorio",
+      "posicao_m": [
+        0.0,
+        0.42,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.96,
+        0.64,
+        0.96
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_folhagem_rosa_noir",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "massa de folhas"
+      }
+    },
+    {
+      "id": "macico_folhagem_meio",
+      "parent_id": "macico_folhagem_base",
+      "tipo_primitiva": "sphere",
+      "funcao": "acessorio",
+      "posicao_m": [
+        0.0,
+        0.64,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.8,
+        0.46,
+        0.8
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_folhagem_rosa_noir",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "volume superior"
+      }
+    },
+    {
+      "id": "haste_rosa_01",
+      "parent_id": "macico_folhagem_meio",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        0.78,
+        0.04
+      ],
+      "rotacao_deg": [
+        4,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.025,
+        0.44,
+        0.025
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_folhagem_rosa_noir",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "rosa_01_centro",
+      "parent_id": "haste_rosa_01",
+      "tipo_primitiva": "sphere",
+      "funcao": "acessorio",
+      "posicao_m": [
+        0.0,
+        0.901,
+        0.044
+      ],
+      "rotacao_deg": [
+        12,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.114,
+        0.084,
+        0.114
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_petala_rosa_vermelha",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "rosa"
+      }
+    },
+    {
+      "id": "rosa_02_topo_esq",
+      "parent_id": "macico_folhagem_meio",
+      "tipo_primitiva": "sphere",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -0.192,
+        0.87,
+        0.104
+      ],
+      "rotacao_deg": [
+        22,
+        0,
+        26
+      ],
+      "dimensoes_m": [
+        0.108,
+        0.078,
+        0.108
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_petala_rosa_vermelha",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "rosa"
+      }
+    },
+    {
+      "id": "rosa_03_topo_dir",
+      "parent_id": "macico_folhagem_meio",
+      "tipo_primitiva": "sphere",
+      "funcao": "acessorio",
+      "posicao_m": [
+        0.207,
+        0.854,
+        0.074
+      ],
+      "rotacao_deg": [
+        18,
+        0,
+        -24
+      ],
+      "dimensoes_m": [
+        0.108,
+        0.078,
+        0.108
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_petala_rosa_vermelha",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "rosa"
+      }
+    },
+    {
+      "id": "rosa_04_topo_tras_esq",
+      "parent_id": "macico_folhagem_meio",
+      "tipo_primitiva": "sphere",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -0.104,
+        0.885,
+        -0.178
+      ],
+      "rotacao_deg": [
+        -24,
+        0,
+        14
+      ],
+      "dimensoes_m": [
+        0.108,
+        0.078,
+        0.108
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_petala_rosa_vermelha",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "rosa"
+      }
+    },
+    {
+      "id": "rosa_05_topo_tras_dir",
+      "parent_id": "macico_folhagem_meio",
+      "tipo_primitiva": "sphere",
+      "funcao": "acessorio",
+      "posicao_m": [
+        0.133,
+        0.862,
+        -0.163
+      ],
+      "rotacao_deg": [
+        -22,
+        0,
+        -18
+      ],
+      "dimensoes_m": [
+        0.108,
+        0.078,
+        0.108
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_petala_rosa_vermelha",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "rosa"
+      }
+    },
+    {
+      "id": "rosa_06_anel_frente_esq",
+      "parent_id": "macico_folhagem_base",
+      "tipo_primitiva": "sphere",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -0.311,
+        0.683,
+        0.252
+      ],
+      "rotacao_deg": [
+        38,
+        0,
+        34
+      ],
+      "dimensoes_m": [
+        0.114,
+        0.084,
+        0.114
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_petala_rosa_vermelha",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "rosa"
+      }
+    },
+    {
+      "id": "rosa_07_anel_frente_centro",
+      "parent_id": "macico_folhagem_base",
+      "tipo_primitiva": "sphere",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -0.104,
+        0.605,
+        0.355
+      ],
+      "rotacao_deg": [
+        44,
+        0,
+        8
+      ],
+      "dimensoes_m": [
+        0.12,
+        0.084,
+        0.12
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_petala_rosa_vermelha",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "rosa"
+      }
+    },
+    {
+      "id": "rosa_08_anel_frente_dir",
+      "parent_id": "macico_folhagem_base",
+      "tipo_primitiva": "sphere",
+      "funcao": "acessorio",
+      "posicao_m": [
+        0.207,
+        0.636,
+        0.311
+      ],
+      "rotacao_deg": [
+        42,
+        0,
+        -28
+      ],
+      "dimensoes_m": [
+        0.114,
+        0.084,
+        0.114
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_petala_rosa_vermelha",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "rosa"
+      }
+    },
+    {
+      "id": "rosa_09_anel_dir",
+      "parent_id": "macico_folhagem_base",
+      "tipo_primitiva": "sphere",
+      "funcao": "acessorio",
+      "posicao_m": [
+        0.37,
+        0.698,
+        0.015
+      ],
+      "rotacao_deg": [
+        26,
+        0,
+        -48
+      ],
+      "dimensoes_m": [
+        0.114,
+        0.084,
+        0.114
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_petala_rosa_vermelha",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "rosa"
+      }
+    },
+    {
+      "id": "rosa_10_anel_esq",
+      "parent_id": "macico_folhagem_base",
+      "tipo_primitiva": "sphere",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -0.385,
+        0.651,
+        -0.044
+      ],
+      "rotacao_deg": [
+        24,
+        0,
+        50
+      ],
+      "dimensoes_m": [
+        0.114,
+        0.084,
+        0.114
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_petala_rosa_vermelha",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "rosa"
+      }
+    },
+    {
+      "id": "rosa_11_anel_tras_esq",
+      "parent_id": "macico_folhagem_base",
+      "tipo_primitiva": "sphere",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -0.266,
+        0.698,
+        -0.266
+      ],
+      "rotacao_deg": [
+        -38,
+        0,
+        34
+      ],
+      "dimensoes_m": [
+        0.108,
+        0.078,
+        0.108
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_petala_rosa_vermelha",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "rosa"
+      }
+    },
+    {
+      "id": "rosa_12_anel_tras_dir",
+      "parent_id": "macico_folhagem_base",
+      "tipo_primitiva": "sphere",
+      "funcao": "acessorio",
+      "posicao_m": [
+        0.281,
+        0.698,
+        -0.252
+      ],
+      "rotacao_deg": [
+        -36,
+        0,
+        -36
+      ],
+      "dimensoes_m": [
+        0.108,
+        0.078,
+        0.108
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_petala_rosa_vermelha",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "rosa"
+      }
+    }
+  ],
+  "fluxo_e_level_design": {
+    "entradas_saidas": [
+      "sem vaso acoplado: instanciar como filha de SOCKET_PLANT_STD em qualquer vaso do kit (baixo arredondado, alto ondulado ou quadrado gregoriano)",
+      "torrao de 0.68m encaixa na cavidade de 0.72m dos vasos menores e usa escala 1.20x no vaso quadrado gregoriano de praca"
+    ],
+    "alinhamento_vertical": "pivo [0,0,0] na linha do soquete; imersao de -0.16m para assentamento no substrato",
+    "colisao_sugerida": "none (usar colisao do vaso hospedeiro)"
+  },
+  "instrucoes_agentes": {
+    "blender_python": "builder generico tools/goblin_scene_3d/build_glb.py le este JSON direto; substituir esferas das rosas por malha de petalas/alpha cards no pos-processo se desejar mais recorte",
+    "godot_4": "importar o GLB como Node3D filho de Marker3D 'SOCKET_PLANT_STD'; aplicar vento leve via shader no Vertex",
+    "ia_pura_prompt": "arranjo botanico florido modular sem vaso (1.18x1.16x1.18 m) de roseira com folhagem verde-escura densa e 12 rosas vermelhas em camadas, base em bucha de 0.68m para encaixe universal"
+  }
+}

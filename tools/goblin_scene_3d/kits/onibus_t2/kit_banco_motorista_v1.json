@@ -1,0 +1,401 @@
+{
+  "modelo_id": "kit_banco_motorista_v1",
+  "titulo": "Banco do motorista c/ suspensao e bracos",
+  "categoria": "prop",
+  "dimensoes_totais_m": {
+    "largura_x": 0.73,
+    "altura_y": 1.55,
+    "profundidade_z": 0.66
+  },
+  "materiais": [
+    {
+      "id": "banco_tecido",
+      "nome": "Tecido de banco cinza-azulado",
+      "descricao_textura": "tecido de assento de onibus, cinza azulado gasto",
+      "cor_base_hex": "#8494a8",
+      "roughness": 0.9,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "padrao_procedural": "fabric",
+      "weathering": 0.35
+    },
+    {
+      "id": "metal_escuro",
+      "nome": "Metal escuro/fuligem",
+      "descricao_textura": "Metal escuro/fuligem (procedural v1: cor+roughness; textura dedicada entra por material_id no catalogador)",
+      "cor_base_hex": "#3a3d40",
+      "roughness": 0.6,
+      "metalness": 0.7,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "padrao_procedural": "metal_rusted",
+      "weathering": 0.55
+    },
+    {
+      "id": "plastico_preto",
+      "nome": "Plástico preto (para-choques)",
+      "descricao_textura": "Plástico preto (para-choques) (procedural v1: cor+roughness; textura dedicada entra por material_id no catalogador)",
+      "cor_base_hex": "#1d1f22",
+      "roughness": 0.8,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "padrao_procedural": "metal_rusted",
+      "weathering": 0.5
+    }
+  ],
+  "decals": [],
+  "pecas": [
+    {
+      "id": "suspensao",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        0.16,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.42,
+        0.32,
+        0.42
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "metal_escuro",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "assento",
+      "parent_id": "suspensao",
+      "tipo_primitiva": "box",
+      "funcao": "interior",
+      "posicao_m": [
+        0.0,
+        0.42,
+        0.02
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.56,
+        0.16,
+        0.52
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "banco_tecido",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "encosto",
+      "parent_id": "assento",
+      "tipo_primitiva": "box",
+      "funcao": "interior",
+      "posicao_m": [
+        0.0,
+        0.95,
+        -0.26
+      ],
+      "rotacao_deg": [
+        -10,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.56,
+        0.85,
+        0.14
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "banco_tecido",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "apoiacabeca",
+      "parent_id": "encosto",
+      "tipo_primitiva": "box",
+      "funcao": "interior",
+      "posicao_m": [
+        0.0,
+        1.45,
+        -0.33
+      ],
+      "rotacao_deg": [
+        -10,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.34,
+        0.2,
+        0.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "banco_tecido",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "braco_esq",
+      "parent_id": "assento",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -0.33,
+        0.68,
+        0.02
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.07,
+        0.05,
+        0.42
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "plastico_preto",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "suporte_braco_esq",
+      "parent_id": "assento",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -0.33,
+        0.52,
+        -0.12
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.05,
+        0.3,
+        0.05
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "metal_escuro",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "braco_dir",
+      "parent_id": "assento",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        0.33,
+        0.68,
+        0.02
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.07,
+        0.05,
+        0.42
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "plastico_preto",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "suporte_braco_dir",
+      "parent_id": "assento",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.33,
+        0.52,
+        -0.12
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.05,
+        0.3,
+        0.05
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "metal_escuro",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "assento_estofado",
+      "parent_id": "assento",
+      "tipo_primitiva": "box",
+      "funcao": "interior",
+      "posicao_m": [
+        0.0,
+        0.525,
+        0.04
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.52,
+        0.09,
+        0.48
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "banco_tecido",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "encosto_lombar",
+      "parent_id": "assento",
+      "tipo_primitiva": "box",
+      "funcao": "interior",
+      "posicao_m": [
+        0.0,
+        0.82,
+        -0.24
+      ],
+      "rotacao_deg": [
+        -10,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.56,
+        0.34,
+        0.13
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "banco_tecido",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    }
+  ],
+  "fluxo_e_level_design": {
+    "entradas_saidas": [],
+    "alinhamento_vertical": "origem propria do kit (ver README do kit)",
+    "colisao_sugerida": "box"
+  },
+  "instrucoes_agentes": {
+    "blender_python": "montar via tools/goblin_scene_3d/assemble.py + montagem.json",
+    "godot_4": "",
+    "ia_pura_prompt": "Banco do motorista c/ suspensao e bracos"
+  }
+}

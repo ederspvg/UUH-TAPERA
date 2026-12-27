@@ -1,0 +1,4582 @@
+{
+  "$nota": "Versao CORRIGIDA pelo CG999 do JSON do Mestre (validado: crit=1 categoria invalida + warn=46). Correcoes: categoria; materiais com cor/padrao/tile_m do pack urbano; funcoes validas (divisoria/porta/abertura->estrutural/acessorio); **painel de enchimento atras de cada vitrine/guiche** (havia vaos vazios de ~0,4 m visiveis pela fachada); ventilacao do WC desenterrada da parede; decal de setores repo [UPD-216: rodape 10cm abaixo do piso — topo coplanar brigava com a ceramica.]",
+  "modelo_id": "uuh_bus_terminal_building_01",
+  "titulo": "Rodoviária Vintage Brasileira - 01 Prédio Principal (Externo e Interno Modular)",
+  "categoria": "arquitetura",
+  "estilo_referencia": "arquitetura vintage brasileira (tijolo histórico, reboco creme, pastilhas verde-pátina, madeira escura e aço), 2D Cartoon Noir (The Wolf Among Us)",
+  "dimensoes_totais_m": {
+    "largura_x": 42.5,
+    "altura_y": 9.75,
+    "profundidade_z": 18.5
+  },
+  "escala_referencia": "1 unidade = 1 metro; pé-direito principal 4.2m (nível 0.0m a 4.2m), platibanda em 5.6m, casa de máquinas/caixa d'água superior até 9.8m; cabines de bilhetes 3.0m (X) x 6.0m (Z) com janela de vidro e abertura de atendimento",
+  "materiais": [
+    {
+      "id": "mat_tijolo_historico",
+      "arquivo_textura": "tijolo_palha_fachada_historico_ref01.png",
+      "nome": "Tijolo Histórico Envelhecido (Terracota / Ocre)",
+      "descricao_textura": "Alvenaria histórica terracota/ocre envelhecida em amarração corrida, com juntas escuras, trincas finas e desgaste Cartoon Noir.",
+      "roughness": 0.9,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#9a5a40",
+      "padrao_procedural": "stone_medieval",
+      "tile_m": 1.6
+    },
+    {
+      "id": "mat_reboco_creme",
+      "arquivo_textura": "tijolo_palha_fachada_historico_ref01.png",
+      "nome": "Tijolinho Palha Aparente (pack urbano)",
+      "descricao_textura": "UPD-211: tijolo palha historico do pack urbano (vintage rodoviaria antiga); tile 1,6m = tijolinho ~21cm",
+      "roughness": 0.88,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#c8a878",
+      "padrao_procedural": "stone_medieval",
+      "tile_m": 1.6
+    },
+    {
+      "id": "mat_pedra_base",
+      "arquivo_textura": "pedra_calcario_base_predio_ref01.png",
+      "nome": "Alvenaria de Pedra Calcária Neoclássica (Base de Prédios)",
+      "descricao_textura": "Pedra calcária rústica para rodapé externo e embasamento.",
+      "roughness": 0.88,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#8a8478",
+      "padrao_procedural": "concrete",
+      "tile_m": 4.0
+    },
+    {
+      "id": "mat_azulejo_patina",
+      "arquivo_textura": "azulejo_fachada_urbano_tapera_ref01.png",
+      "nome": "Azulejos / Pastilhas de Fachada (Verde-Pátina / Ardósia)",
+      "descricao_textura": "Pastilhas verde-pátina para revestimento de áreas úmidas (banheiros masculino e feminino) e frisos externos.",
+      "roughness": 0.4,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#4a6b5e",
+      "padrao_procedural": "plaster",
+      "tile_m": 3.0
+    },
+    {
+      "id": "mat_madeira_escura",
+      "arquivo_textura": "madeira_fachada_comercio_urbano_ref01.png",
+      "nome": "Madeira Escura de Comércio / Fachada Histórica",
+      "descricao_textura": "Portas de serviço das cabines, batentes e detalhes de atendimento ao turista.",
+      "roughness": 0.84,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#4c3a28",
+      "padrao_procedural": "wood",
+      "tile_m": 4.0
+    },
+    {
+      "id": "mat_vitrine_lojas",
+      "nome": "Vitrine de Comércio de Térreo (Vidro e Esquadria Metálica)",
+      "descricao_textura": "vidro REAL fumê transparente sem textura (UPD-207); estrutura em geometria de caixilho",
+      "roughness": 0.1,
+      "metalness": 0.2,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#3d5563",
+      "padrao_procedural": "glass",
+      "alpha": 0.38
+    },
+    {
+      "id": "mat_vidro_guiche",
+      "nome": "Janelas de Prédio Histórico (Esquadria Bronze/Preto)",
+      "descricao_textura": "vidro REAL fumê transparente sem textura (UPD-207); estrutura em geometria de caixilho",
+      "roughness": 0.1,
+      "metalness": 0.2,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#2f4250",
+      "padrao_procedural": "glass",
+      "alpha": 0.32
+    },
+    {
+      "id": "mat_porta_aco",
+      "arquivo_textura": "porta_aco_corrugado_comercio_ref01.png",
+      "nome": "Porta de Aço Corrugado (Comércio Fechado)",
+      "descricao_textura": "Portas de enrolar/serviço e fechamento secundário das lojas.",
+      "roughness": 0.55,
+      "metalness": 0.7,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#5a646e",
+      "padrao_procedural": "metal_painted",
+      "tile_m": 1.4
+    },
+    {
+      "id": "mat_concreto_piso_laje",
+      "arquivo_textura": "cimento_concreto_predio_urbano_ref01.png",
+      "nome": "Concreto Arquitetônico / Brutalista (Fachadas e Viadutos)",
+      "descricao_textura": "Laje de cobertura, vigas e platibanda superior.",
+      "roughness": 0.88,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#9aa0a3",
+      "padrao_procedural": "concrete",
+      "tile_m": 5.0
+    },
+    {
+      "id": "mat_calcada_saguao",
+      "arquivo_textura": "floor_ceramic_albedo.jpg",
+      "nome": "Piso Ceramico Interno (saguao/lojas)",
+      "descricao_textura": "UPD-213: ceramica de piso do pack Mansao (4 pecas/repeticao; tile 1,6m = peca de 40cm). Antes: calcada externa em placas de 2,5m.",
+      "roughness": 0.35,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#9aa39c",
+      "padrao_procedural": "concrete",
+      "tile_m": 1.6
+    },
+    {
+      "id": "mat_metal_preto_grade",
+      "arquivo_textura": "metal_preto_painel_industrial_urbano_ref01.png",
+      "nome": "Metal Preto Rebitado (Painel Industrial com Grade)",
+      "descricao_textura": "Grelhas de ventilação dos banheiros, molduras de abertura dos guichês e rufos.",
+      "roughness": 0.52,
+      "metalness": 0.75,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#333336",
+      "padrao_procedural": "metal_painted",
+      "tile_m": 4.0
+    }
+  ],
+  "decals": [
+    {
+      "id": "decal_placas_setores",
+      "alvo_peca_id": "fachada_frontal_faixa_superior",
+      "tipo": "placa",
+      "texto_ou_descricao": "BILHETERIAS | TURISMO | LOJAS | SANITÁRIOS (textura local urban/decal_rodoviaria_setores.png)",
+      "posicao_local": [
+        0.0,
+        4.7,
+        9.06
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "escala": [
+        20.0,
+        1.1,
+        1
+      ]
+    }
+  ],
+  "pecas": [
+    {
+      "id": "piso_saguao_base",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        0.15,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        42.0,
+        0.3,
+        18.0
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_calcada_saguao",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "rodape_perimetral_pedra",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.0,
+        0.1,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        42.2,
+        0.2,
+        18.2
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_pedra_base",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "parede_externa_traseira_norte",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        2.8,
+        -8.8
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        42.0,
+        5.2,
+        0.4
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_tijolo_historico",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "parede_externa_esq_oeste",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -20.8,
+        2.8,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.4,
+        5.2,
+        18.0
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_tijolo_historico",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "parede_externa_dir_leste",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        20.8,
+        2.8,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.4,
+        5.2,
+        18.0
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_tijolo_historico",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "fachada_frontal_faixa_superior",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.0,
+        4.7,
+        8.8
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        42.0,
+        1.4,
+        0.45
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_reboco_creme",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "platibanda_perimetral_topo",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.0,
+        5.65,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        42.5,
+        0.65,
+        18.5
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_concreto_piso_laje",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "laje_cobertura_principal",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        5.25,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        41.8,
+        0.45,
+        17.8
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_concreto_piso_laje",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "bloco_tecnico_caixa_dagua",
+      "parent_id": "laje_cobertura_principal",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -14.0,
+        7.6,
+        -2.5
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        11.0,
+        4.3,
+        8.0
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_reboco_creme",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "cabine_01_parede_esq",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -20.5,
+        2.3,
+        5.8
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.2,
+        4.2,
+        6.0
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_reboco_creme",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "cabine_01 (3x6m)"
+      }
+    },
+    {
+      "id": "cabine_01_div_02",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -17.5,
+        2.3,
+        5.8
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.2,
+        4.2,
+        6.0
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_reboco_creme",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "cabine_01/02"
+      }
+    },
+    {
+      "id": "cabine_01_fundo",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -19.0,
+        2.3,
+        2.8
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        3.0,
+        4.2,
+        0.2
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_reboco_creme",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "cabine_01 fundo"
+      }
+    },
+    {
+      "id": "cabine_01_porta_acesso",
+      "parent_id": "cabine_01_fundo",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -19.0,
+        1.35,
+        2.8
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.95,
+        2.1,
+        0.14
+      ],
+      "pivo_local": [
+        -0.475,
+        0,
+        0
+      ],
+      "material_id": "mat_madeira_escura",
+      "articulacao": {
+        "tipo": "rotacao_dobradica",
+        "eixo": "y",
+        "min": 0,
+        "max": 90,
+        "label": "Porta Cabine 01"
+      }
+    },
+    {
+      "id": "cabine_01_vidro_guiche",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        -19.0,
+        1.4,
+        8.75
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        2.2,
+        1.1,
+        0.08
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_guiche",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "vidro guiche 01"
+      }
+    },
+    {
+      "id": "cabine_01_abertura_fala",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -19.0,
+        0.65,
+        8.78
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.65,
+        0.28,
+        0.12
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_preto_grade",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "abertura atendimento 01"
+      }
+    },
+    {
+      "id": "cabine_02_div_03",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -14.5,
+        2.3,
+        5.8
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.2,
+        4.2,
+        6.0
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_reboco_creme",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "cabine_02/03"
+      }
+    },
+    {
+      "id": "cabine_02_fundo",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -16.0,
+        2.3,
+        2.8
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        3.0,
+        4.2,
+        0.2
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_reboco_creme",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "cabine_02 fundo"
+      }
+    },
+    {
+      "id": "cabine_02_porta_acesso",
+      "parent_id": "cabine_02_fundo",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -16.0,
+        1.35,
+        2.8
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.95,
+        2.1,
+        0.14
+      ],
+      "pivo_local": [
+        -0.475,
+        0,
+        0
+      ],
+      "material_id": "mat_madeira_escura",
+      "articulacao": {
+        "tipo": "rotacao_dobradica",
+        "eixo": "y",
+        "min": 0,
+        "max": 90,
+        "label": "Porta Cabine 02"
+      }
+    },
+    {
+      "id": "cabine_02_vidro_guiche",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        -16.0,
+        1.4,
+        8.75
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        2.2,
+        1.1,
+        0.08
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_guiche",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "vidro guiche 02"
+      }
+    },
+    {
+      "id": "cabine_02_abertura_fala",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -16.0,
+        0.65,
+        8.78
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.65,
+        0.28,
+        0.12
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_preto_grade",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "abertura atendimento 02"
+      }
+    },
+    {
+      "id": "cabine_03_div_04",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -11.5,
+        2.3,
+        5.8
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.2,
+        4.2,
+        6.0
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_reboco_creme",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "cabine_03/04"
+      }
+    },
+    {
+      "id": "cabine_03_fundo",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -13.0,
+        2.3,
+        2.8
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        3.0,
+        4.2,
+        0.2
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_reboco_creme",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "cabine_03 fundo"
+      }
+    },
+    {
+      "id": "cabine_03_porta_acesso",
+      "parent_id": "cabine_03_fundo",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -13.0,
+        1.35,
+        2.8
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.95,
+        2.1,
+        0.14
+      ],
+      "pivo_local": [
+        -0.475,
+        0,
+        0
+      ],
+      "material_id": "mat_madeira_escura",
+      "articulacao": {
+        "tipo": "rotacao_dobradica",
+        "eixo": "y",
+        "min": 0,
+        "max": 90,
+        "label": "Porta Cabine 03"
+      }
+    },
+    {
+      "id": "cabine_03_vidro_guiche",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        -13.0,
+        1.4,
+        8.75
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        2.2,
+        1.1,
+        0.08
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_guiche",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "vidro guiche 03"
+      }
+    },
+    {
+      "id": "cabine_03_abertura_fala",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -13.0,
+        0.65,
+        8.78
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.65,
+        0.28,
+        0.12
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_preto_grade",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "abertura atendimento 03"
+      }
+    },
+    {
+      "id": "cabine_04_div_dir",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -8.5,
+        2.3,
+        5.8
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.2,
+        4.2,
+        6.0
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_reboco_creme",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "cabine_04 limite"
+      }
+    },
+    {
+      "id": "cabine_04_fundo",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -10.0,
+        2.3,
+        2.8
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        3.0,
+        4.2,
+        0.2
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_reboco_creme",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "cabine_04 fundo"
+      }
+    },
+    {
+      "id": "cabine_04_porta_acesso",
+      "parent_id": "cabine_04_fundo",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -10.0,
+        1.35,
+        2.8
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.95,
+        2.1,
+        0.14
+      ],
+      "pivo_local": [
+        -0.475,
+        0,
+        0
+      ],
+      "material_id": "mat_madeira_escura",
+      "articulacao": {
+        "tipo": "rotacao_dobradica",
+        "eixo": "y",
+        "min": 0,
+        "max": 90,
+        "label": "Porta Cabine 04"
+      }
+    },
+    {
+      "id": "cabine_04_vidro_guiche",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        -10.0,
+        1.4,
+        8.75
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        2.2,
+        1.1,
+        0.08
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_guiche",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "vidro guiche 04"
+      }
+    },
+    {
+      "id": "cabine_04_abertura_fala",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -10.0,
+        0.65,
+        8.78
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.65,
+        0.28,
+        0.12
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_preto_grade",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "abertura atendimento 04"
+      }
+    },
+    {
+      "id": "turismo_parede_esq",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -6.5,
+        2.3,
+        5.55
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.22,
+        4.2,
+        6.5
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_reboco_creme",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "turismo parede esq"
+      }
+    },
+    {
+      "id": "turismo_parede_dir",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -1.0,
+        2.3,
+        5.55
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.22,
+        4.2,
+        6.5
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_reboco_creme",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "turismo parede dir"
+      }
+    },
+    {
+      "id": "turismo_vitrine_frente",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        -3.75,
+        2.0,
+        8.75
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        4.2,
+        3.5,
+        0.12
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vitrine_lojas",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "vitrine atendimento turista"
+      }
+    },
+    {
+      "id": "turismo_porta_entrada",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -5.8,
+        1.35,
+        8.75
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.05,
+        2.2,
+        0.14
+      ],
+      "pivo_local": [
+        -0.525,
+        0,
+        0
+      ],
+      "material_id": "mat_madeira_escura",
+      "articulacao": {
+        "tipo": "rotacao_dobradica",
+        "eixo": "y",
+        "min": 0,
+        "max": 90,
+        "label": "Porta Turismo"
+      }
+    },
+    {
+      "id": "loja_01_parede_esq",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -0.5,
+        2.3,
+        5.55
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.22,
+        4.2,
+        6.5
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_reboco_creme",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "loja 01 parede esq"
+      }
+    },
+    {
+      "id": "loja_01_div_02",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        6.5,
+        2.3,
+        5.55
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.22,
+        4.2,
+        6.5
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_reboco_creme",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "loja 01/02"
+      }
+    },
+    {
+      "id": "loja_01_vitrine",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        2.2,
+        2.0,
+        8.75
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        4.6,
+        3.5,
+        0.12
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vitrine_lojas",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "vitrine loja 01"
+      }
+    },
+    {
+      "id": "loja_01_porta",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        5.5,
+        1.4,
+        8.75
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.3,
+        2.4,
+        0.14
+      ],
+      "pivo_local": [
+        -0.65,
+        0,
+        0
+      ],
+      "material_id": "mat_porta_aco",
+      "articulacao": {
+        "tipo": "deslizante",
+        "eixo": "y",
+        "min": 0,
+        "max": 2.4,
+        "label": "Porta Loja 01"
+      }
+    },
+    {
+      "id": "loja_02_div_03",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        13.5,
+        2.3,
+        5.55
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.22,
+        4.2,
+        6.5
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_reboco_creme",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "loja 02/03"
+      }
+    },
+    {
+      "id": "loja_02_vitrine",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        9.2,
+        2.0,
+        8.75
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        4.6,
+        3.5,
+        0.12
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vitrine_lojas",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "vitrine loja 02"
+      }
+    },
+    {
+      "id": "loja_02_porta",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        12.5,
+        1.4,
+        8.75
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.3,
+        2.4,
+        0.14
+      ],
+      "pivo_local": [
+        -0.65,
+        0,
+        0
+      ],
+      "material_id": "mat_porta_aco",
+      "articulacao": {
+        "tipo": "deslizante",
+        "eixo": "y",
+        "min": 0,
+        "max": 2.4,
+        "label": "Porta Loja 02"
+      }
+    },
+    {
+      "id": "loja_03_parede_dir",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        20.5,
+        2.3,
+        5.55
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.22,
+        4.2,
+        6.5
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_reboco_creme",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "loja 03 parede dir"
+      }
+    },
+    {
+      "id": "loja_03_vitrine",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        16.2,
+        2.0,
+        8.75
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        4.6,
+        3.5,
+        0.12
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vitrine_lojas",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "vitrine loja 03"
+      }
+    },
+    {
+      "id": "loja_03_porta",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        19.5,
+        1.4,
+        8.75
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.3,
+        2.4,
+        0.14
+      ],
+      "pivo_local": [
+        -0.65,
+        0,
+        0
+      ],
+      "material_id": "mat_porta_aco",
+      "articulacao": {
+        "tipo": "deslizante",
+        "eixo": "y",
+        "min": 0,
+        "max": 2.4,
+        "label": "Porta Loja 03"
+      }
+    },
+    {
+      "id": "wc_masc_parede_esq",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        9.5,
+        2.3,
+        -6.35
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.22,
+        4.2,
+        4.5
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_azulejo_patina",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "WC Masc (5.5x4.5m, 3 pessoas)"
+      }
+    },
+    {
+      "id": "wc_div_masc_fem",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        15.0,
+        2.3,
+        -6.35
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.24,
+        4.2,
+        4.5
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_azulejo_patina",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "divisoria WC Masc/Fem"
+      }
+    },
+    {
+      "id": "wc_fem_parede_dir",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        20.5,
+        2.3,
+        -6.35
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.22,
+        4.2,
+        4.5
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_azulejo_patina",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "WC Fem (5.5x4.5m, 3 pessoas)"
+      }
+    },
+    {
+      "id": "wc_frente_divisoria",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        15.0,
+        2.3,
+        -4.1
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        11.0,
+        4.2,
+        0.22
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_azulejo_patina",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "frente WCs"
+      }
+    },
+    {
+      "id": "wc_masc_porta",
+      "parent_id": "wc_frente_divisoria",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        12.2,
+        1.35,
+        -4.1
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.1,
+        2.1,
+        0.14
+      ],
+      "pivo_local": [
+        -0.55,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_preto_grade",
+      "articulacao": {
+        "tipo": "rotacao_dobradica",
+        "eixo": "y",
+        "min": 0,
+        "max": 90,
+        "label": "Porta WC Masculino"
+      }
+    },
+    {
+      "id": "wc_fem_porta",
+      "parent_id": "wc_frente_divisoria",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        17.8,
+        1.35,
+        -4.1
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.1,
+        2.1,
+        0.14
+      ],
+      "pivo_local": [
+        -0.55,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_preto_grade",
+      "articulacao": {
+        "tipo": "rotacao_dobradica",
+        "eixo": "y",
+        "min": 0,
+        "max": 90,
+        "label": "Porta WC Feminino"
+      }
+    },
+    {
+      "id": "wc_ventilacao_traseira",
+      "parent_id": "parede_externa_traseira_norte",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        15.0,
+        3.6,
+        -8.74
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        8.4,
+        0.65,
+        0.12
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_preto_grade",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "grelhas exaustao WCs"
+      }
+    },
+    {
+      "id": "cabine_01_painel_baixo",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -19.0,
+        0.55,
+        8.7
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        2.76,
+        0.6,
+        0.12
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_madeira_escura",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "cabine_01_transoma_sup",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -19.0,
+        3.17,
+        8.7
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        2.76,
+        2.45,
+        0.12
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_reboco_creme",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "cabine_01_faixa_esq",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -20.22,
+        1.4,
+        8.7
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.34,
+        1.1,
+        0.12
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_reboco_creme",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "cabine_01_faixa_dir",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -17.78,
+        1.4,
+        8.7
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.34,
+        1.1,
+        0.12
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_reboco_creme",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "cabine_01_caixilho_sup",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -19.0,
+        2.0,
+        8.86
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        2.36,
+        0.1,
+        0.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_preto_grade",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "cabine_01_caixilho_inf",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -19.0,
+        0.8,
+        8.86
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        2.36,
+        0.1,
+        0.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_preto_grade",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "cabine_01_caixilho_esq",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -20.145,
+        1.4,
+        8.86
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.09,
+        1.3,
+        0.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_preto_grade",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "cabine_01_caixilho_dir",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -17.855,
+        1.4,
+        8.86
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.09,
+        1.3,
+        0.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_preto_grade",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "cabine_01_caixilho_centro",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -19.0,
+        1.4,
+        8.86
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.07,
+        1.1,
+        0.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_preto_grade",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "cabine_02_painel_baixo",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -16.0,
+        0.55,
+        8.7
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        2.76,
+        0.6,
+        0.12
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_madeira_escura",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "cabine_02_transoma_sup",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -16.0,
+        3.17,
+        8.7
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        2.76,
+        2.45,
+        0.12
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_reboco_creme",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "cabine_02_faixa_esq",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -17.22,
+        1.4,
+        8.7
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.34,
+        1.1,
+        0.12
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_reboco_creme",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "cabine_02_faixa_dir",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -14.78,
+        1.4,
+        8.7
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.34,
+        1.1,
+        0.12
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_reboco_creme",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "cabine_02_caixilho_sup",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -16.0,
+        2.0,
+        8.86
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        2.36,
+        0.1,
+        0.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_preto_grade",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "cabine_02_caixilho_inf",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -16.0,
+        0.8,
+        8.86
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        2.36,
+        0.1,
+        0.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_preto_grade",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "cabine_02_caixilho_esq",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -17.145,
+        1.4,
+        8.86
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.09,
+        1.3,
+        0.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_preto_grade",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "cabine_02_caixilho_dir",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -14.855,
+        1.4,
+        8.86
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.09,
+        1.3,
+        0.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_preto_grade",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "cabine_02_caixilho_centro",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -16.0,
+        1.4,
+        8.86
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.07,
+        1.1,
+        0.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_preto_grade",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "cabine_03_painel_baixo",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -13.0,
+        0.55,
+        8.7
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        2.76,
+        0.6,
+        0.12
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_madeira_escura",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "cabine_03_transoma_sup",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -13.0,
+        3.17,
+        8.7
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        2.76,
+        2.45,
+        0.12
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_reboco_creme",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "cabine_03_faixa_esq",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -14.22,
+        1.4,
+        8.7
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.34,
+        1.1,
+        0.12
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_reboco_creme",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "cabine_03_faixa_dir",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -11.78,
+        1.4,
+        8.7
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.34,
+        1.1,
+        0.12
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_reboco_creme",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "cabine_03_caixilho_sup",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -13.0,
+        2.0,
+        8.86
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        2.36,
+        0.1,
+        0.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_preto_grade",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "cabine_03_caixilho_inf",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -13.0,
+        0.8,
+        8.86
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        2.36,
+        0.1,
+        0.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_preto_grade",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "cabine_03_caixilho_esq",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -14.145,
+        1.4,
+        8.86
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.09,
+        1.3,
+        0.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_preto_grade",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "cabine_03_caixilho_dir",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -11.855,
+        1.4,
+        8.86
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.09,
+        1.3,
+        0.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_preto_grade",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "cabine_03_caixilho_centro",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -13.0,
+        1.4,
+        8.86
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.07,
+        1.1,
+        0.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_preto_grade",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "cabine_04_painel_baixo",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -10.0,
+        0.55,
+        8.7
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        2.76,
+        0.6,
+        0.12
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_madeira_escura",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "cabine_04_transoma_sup",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -10.0,
+        3.17,
+        8.7
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        2.76,
+        2.45,
+        0.12
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_reboco_creme",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "cabine_04_faixa_esq",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -11.22,
+        1.4,
+        8.7
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.34,
+        1.1,
+        0.12
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_reboco_creme",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "cabine_04_faixa_dir",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -8.78,
+        1.4,
+        8.7
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.34,
+        1.1,
+        0.12
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_reboco_creme",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "cabine_04_caixilho_sup",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -10.0,
+        2.0,
+        8.86
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        2.36,
+        0.1,
+        0.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_preto_grade",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "cabine_04_caixilho_inf",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -10.0,
+        0.8,
+        8.86
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        2.36,
+        0.1,
+        0.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_preto_grade",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "cabine_04_caixilho_esq",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -11.145,
+        1.4,
+        8.86
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.09,
+        1.3,
+        0.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_preto_grade",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "cabine_04_caixilho_dir",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -8.855,
+        1.4,
+        8.86
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.09,
+        1.3,
+        0.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_preto_grade",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "cabine_04_caixilho_centro",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -10.0,
+        1.4,
+        8.86
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.07,
+        1.1,
+        0.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_preto_grade",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "turismo_caixilho_sup",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -3.8,
+        3.79,
+        8.86
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        4.36,
+        0.1,
+        0.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_preto_grade",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "turismo_caixilho_inf",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -3.8,
+        0.29,
+        8.86
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        4.36,
+        0.1,
+        0.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_preto_grade",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "turismo_caixilho_esq",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -5.9350000000000005,
+        2.0,
+        8.86
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.09,
+        3.6,
+        0.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_preto_grade",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "turismo_caixilho_dir",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -1.6649999999999996,
+        2.0,
+        8.86
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.09,
+        3.6,
+        0.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_preto_grade",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "turismo_montante_1",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -4.5,
+        2.0,
+        8.86
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.07,
+        3.5,
+        0.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_preto_grade",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "turismo_montante_2",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -3.0999999999999996,
+        2.0,
+        8.86
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.07,
+        3.5,
+        0.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_preto_grade",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "turismo_faixa_dir",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -1.34,
+        2.12,
+        8.7
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.66,
+        3.75,
+        0.12
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_reboco_creme",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "turismo_acima_porta",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -5.8,
+        3.25,
+        8.7
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.05,
+        1.5,
+        0.12
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_reboco_creme",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "turismo_acima_vitrine",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -3.8,
+        3.875,
+        8.7
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        4.2,
+        0.25,
+        0.12
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_reboco_creme",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "loja_01_caixilho_sup",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        2.2,
+        3.79,
+        8.86
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        4.76,
+        0.1,
+        0.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_preto_grade",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "loja_01_caixilho_inf",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        2.2,
+        0.29,
+        8.86
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        4.76,
+        0.1,
+        0.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_preto_grade",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "loja_01_caixilho_esq",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -0.13499999999999973,
+        2.0,
+        8.86
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.09,
+        3.6,
+        0.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_preto_grade",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "loja_01_caixilho_dir",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        4.535,
+        2.0,
+        8.86
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.09,
+        3.6,
+        0.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_preto_grade",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "loja_01_montante_1",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        1.4333333333333336,
+        2.0,
+        8.86
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.07,
+        3.5,
+        0.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_preto_grade",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "loja_01_montante_2",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        2.966666666666667,
+        2.0,
+        8.86
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.07,
+        3.5,
+        0.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_preto_grade",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "loja_01_faixa_1",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -0.3,
+        2.12,
+        8.7
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.36,
+        3.75,
+        0.12
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_reboco_creme",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "loja_01_faixa_2",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        4.675,
+        2.12,
+        8.7
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.31,
+        3.75,
+        0.12
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_reboco_creme",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "loja_01_faixa_3",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        6.325,
+        2.12,
+        8.7
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.31,
+        3.75,
+        0.12
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_reboco_creme",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "loja_01_acima_porta",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        5.5,
+        3.3,
+        8.7
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.3,
+        1.4,
+        0.12
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_reboco_creme",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "loja_01_acima_vitrine",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        2.2,
+        3.875,
+        8.7
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        4.6,
+        0.25,
+        0.12
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_reboco_creme",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "loja_02_caixilho_sup",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        9.2,
+        3.79,
+        8.86
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        4.76,
+        0.1,
+        0.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_preto_grade",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "loja_02_caixilho_inf",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        9.2,
+        0.29,
+        8.86
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        4.76,
+        0.1,
+        0.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_preto_grade",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "loja_02_caixilho_esq",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        6.864999999999999,
+        2.0,
+        8.86
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.09,
+        3.6,
+        0.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_preto_grade",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "loja_02_caixilho_dir",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        11.534999999999998,
+        2.0,
+        8.86
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.09,
+        3.6,
+        0.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_preto_grade",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "loja_02_montante_1",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        8.433333333333334,
+        2.0,
+        8.86
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.07,
+        3.5,
+        0.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_preto_grade",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "loja_02_montante_2",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        9.966666666666665,
+        2.0,
+        8.86
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.07,
+        3.5,
+        0.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_preto_grade",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "loja_02_faixa_1",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        6.7,
+        2.12,
+        8.7
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.36,
+        3.75,
+        0.12
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_reboco_creme",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "loja_02_faixa_2",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        11.675,
+        2.12,
+        8.7
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.31,
+        3.75,
+        0.12
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_reboco_creme",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "loja_02_faixa_3",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        13.325,
+        2.12,
+        8.7
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.31,
+        3.75,
+        0.12
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_reboco_creme",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "loja_02_acima_porta",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        12.5,
+        3.3,
+        8.7
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.3,
+        1.4,
+        0.12
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_reboco_creme",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "loja_02_acima_vitrine",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        9.2,
+        3.875,
+        8.7
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        4.6,
+        0.25,
+        0.12
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_reboco_creme",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "loja_03_caixilho_sup",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        16.2,
+        3.79,
+        8.86
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        4.76,
+        0.1,
+        0.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_preto_grade",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "loja_03_caixilho_inf",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        16.2,
+        0.29,
+        8.86
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        4.76,
+        0.1,
+        0.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_preto_grade",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "loja_03_caixilho_esq",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        13.865,
+        2.0,
+        8.86
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.09,
+        3.6,
+        0.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_preto_grade",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "loja_03_caixilho_dir",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        18.534999999999997,
+        2.0,
+        8.86
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.09,
+        3.6,
+        0.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_preto_grade",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "loja_03_montante_1",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        15.433333333333334,
+        2.0,
+        8.86
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.07,
+        3.5,
+        0.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_preto_grade",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "loja_03_montante_2",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        16.966666666666665,
+        2.0,
+        8.86
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.07,
+        3.5,
+        0.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_preto_grade",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "loja_03_faixa_1",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        13.7,
+        2.12,
+        8.7
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.36,
+        3.75,
+        0.12
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_reboco_creme",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "loja_03_faixa_2",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        18.675,
+        2.12,
+        8.7
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.31,
+        3.75,
+        0.12
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_reboco_creme",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "loja_03_faixa_3",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        20.325,
+        2.12,
+        8.7
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.31,
+        3.75,
+        0.12
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_reboco_creme",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "loja_03_acima_porta",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        19.5,
+        3.3,
+        8.7
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.3,
+        1.4,
+        0.12
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_reboco_creme",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "loja_03_acima_vitrine",
+      "parent_id": "piso_saguao_base",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        16.2,
+        3.875,
+        8.7
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        4.6,
+        0.25,
+        0.12
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_reboco_creme",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    }
+  ],
+  "fluxo_e_level_design": {
+    "entradas_saidas": [
+      "4 cabines de bilhetes (3.0x6.0m cada) na ala frontal esquerda com porta de serviço nos fundos, vidro e abertura de atendimento",
+      "sala de atendimento ao turista (5.5x6.5m) com vitrine e porta frontal",
+      "3 lojas de conveniência amplas (7.0x6.5m cada) com vitrines e portas de acesso",
+      "banheiros masculino e feminino lado a lado (5.5x4.5m cada, até 3 pessoas simultâneas cada) nos fundos à direita"
+    ],
+    "alinhamento_vertical": "piso em Y=0.30m, pé-direito livre 4.2m, platibanda em Y=5.97m, bloco técnico superior até Y=9.8m",
+    "colisao_sugerida": "trimesh_estatico_com_portas_dinamicas"
+  },
+  "instrucoes_agentes": {
+    "blender_python": "builder generico tools/goblin_scene_3d/build_glb.py le direto (arquivo_textura + tile_m; decal de setores via DECAL_FILES placas_setores na pasta urban)",
+    "godot_4": "importar o GLB como StaticBody3D; configurar AnimatableBody3D/AnimationPlayer nas portas articuladas e deslizantes",
+    "ia_pura_prompt": "prédio retangular de rodoviária vintage brasileira (42x9.8x18 m) em tijolo histórico, reboco creme, pedra calcária e pastilhas verde-pátina, com 4 cabines de bilhetes (3x6 m cada), 3 lojas de conveniência, sala de turismo e banheiros masculino e feminino lado a lado (até 3 pessoas cada)"
+  }
+}

@@ -1,0 +1,544 @@
+{
+  "$nota": "Versao CORRIGIDA pelo CG999 do JSON do Mestre (original: categoria='mobiliario_interno', residuo pos-JSON removido). Correcoes genericas: categoria; funcoes validas; materiais com cor_base_hex/padrao_procedural/tile_m do pack urbano; articulacao fixa onde faltava; totais pelo envelope medido. Origin [UPD-215: tampo sem textura de pedra (parecia tijolo) — superficie lisa polida chapada.]",
+  "modelo_id": "uuh_bus_terminal_conv_island_13",
+  "titulo": "Rodoviaria Vintage Brasileira - 13 Ilha Central Baixa (Conveniencia)",
+  "categoria": "prop",
+  "estilo_referencia": "expositor central baixo modular de conveniencia com 3 niveis, topo plano e cabeceiras em arco, 2D Cartoon Noir (The Wolf Among Us)",
+  "dimensoes_totais_m": {
+    "largura_x": 2.36,
+    "altura_y": 1.24,
+    "profundidade_z": 1.16
+  },
+  "escala_referencia": "1 unidade = 1 metro; base em Y=0.00m, 3 niveis de prateleiras em Y=0.20, 0.56 e 0.92m, tampo superior util em Y=1.18m, cabeceiras ate Y=1.24m",
+  "materiais": [
+    {
+      "id": "mat_metal_ilha",
+      "arquivo_textura": "metal_preto_painel_industrial_urbano_ref01.png",
+      "nome": "Metal Preto Rebitado (Painel Industrial com Grade)",
+      "descricao_textura": "Aco preto-grafite fosco com rebites e bordas em nanquim para rodape, colunas, divisores e cabeceiras.",
+      "roughness": 0.5,
+      "metalness": 0.76,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#4d545c",
+      "padrao_procedural": "metal_painted",
+      "tile_m": 3.0
+    },
+    {
+      "id": "mat_madeira_nucleo_ilha",
+      "arquivo_textura": "madeira_fachada_comercio_urbano_ref01.png",
+      "nome": "Madeira Escura de Comércio / Fachada Histórica",
+      "descricao_textura": "Nucleo central e laterais em madeira escura envelhecida com veios em nanquim.",
+      "roughness": 0.82,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#6b4e33",
+      "padrao_procedural": "wood",
+      "tile_m": 4.0
+    },
+    {
+      "id": "mat_tampo_ilha_calcario",
+      "nome": "Alvenaria de Pedra Calcária Neoclássica (Base de Prédios)",
+      "descricao_textura": "Réguas de precificacao e borda do tampo superior em calcario dessaturado.",
+      "roughness": 0.32,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#d8cbb2",
+      "padrao_procedural": "concrete"
+    },
+    {
+      "id": "mat_luz_ilha_quente",
+      "nome": "Pintura / Reboco Descascado (Creme / Calcário Envelhecido)",
+      "descricao_textura": "Friso emissivo quente sob a borda do tampo para destacar itens promocionais sem estourar o contraste Noir.",
+      "roughness": 0.45,
+      "metalness": 0.0,
+      "emissive_hex": "#ffbf4d",
+      "emissive_strength": 1.6,
+      "cor_base_hex": "#ffcf70",
+      "padrao_procedural": "glass",
+      "tile_m": 3.0
+    }
+  ],
+  "decals": [
+    {
+      "id": "decal_oferta_ilha",
+      "alvo_peca_id": "cabeceira_ilha_frente",
+      "tipo": "placa",
+      "texto_ou_descricao": "OFERTAS / VIAGEM",
+      "posicao_local": [
+        0.0,
+        0.95,
+        0.55
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "escala": [
+        0.68,
+        0.16,
+        1
+      ]
+    }
+  ],
+  "pecas": [
+    {
+      "id": "rodape_base_ilha",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        2.34,
+        0.1,
+        1.08
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_ilha",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "nucleo_central_ilha",
+      "parent_id": "rodape_base_ilha",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        0.62,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        2.24,
+        1.04,
+        0.24
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_madeira_nucleo_ilha",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "prateleira_frente_01",
+      "parent_id": "nucleo_central_ilha",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        0.0,
+        0.2,
+        0.34
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        2.2,
+        0.04,
+        0.44
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_ilha",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "prateleira_frente_02",
+      "parent_id": "nucleo_central_ilha",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        0.0,
+        0.56,
+        0.32
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        2.2,
+        0.04,
+        0.4
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_ilha",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "prateleira_frente_03",
+      "parent_id": "nucleo_central_ilha",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        0.0,
+        0.92,
+        0.3
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        2.2,
+        0.04,
+        0.36
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_ilha",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "prateleira_tras_01",
+      "parent_id": "nucleo_central_ilha",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        0.0,
+        0.2,
+        -0.34
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        2.2,
+        0.04,
+        0.44
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_ilha",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "prateleira_tras_02",
+      "parent_id": "nucleo_central_ilha",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        0.0,
+        0.56,
+        -0.32
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        2.2,
+        0.04,
+        0.4
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_ilha",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "prateleira_tras_03",
+      "parent_id": "nucleo_central_ilha",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        0.0,
+        0.92,
+        -0.3
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        2.2,
+        0.04,
+        0.36
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_ilha",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "tampo_superior_ilha",
+      "parent_id": "nucleo_central_ilha",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.0,
+        1.18,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        2.36,
+        0.05,
+        1.12
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_tampo_ilha_calcario",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "faixa_led_ilha_frente",
+      "parent_id": "tampo_superior_ilha",
+      "tipo_primitiva": "box",
+      "funcao": "emissivo",
+      "posicao_m": [
+        0.0,
+        1.14,
+        0.56
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        2.32,
+        0.03,
+        0.025
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_luz_ilha_quente",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "faixa_led_ilha_tras",
+      "parent_id": "tampo_superior_ilha",
+      "tipo_primitiva": "box",
+      "funcao": "emissivo",
+      "posicao_m": [
+        0.0,
+        1.14,
+        -0.56
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        2.32,
+        0.03,
+        0.025
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_luz_ilha_quente",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "cabeceira_ilha_frente",
+      "parent_id": "rodape_base_ilha",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.0,
+        0.62,
+        0.54
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.96,
+        1.24,
+        0.08
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_ilha",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "cabeceira frontal"
+      }
+    },
+    {
+      "id": "cabeceira_ilha_tras",
+      "parent_id": "rodape_base_ilha",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.0,
+        0.62,
+        -0.54
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.96,
+        1.24,
+        0.08
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_ilha",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "cabeceira traseira"
+      }
+    }
+  ],
+  "fluxo_e_level_design": {
+    "entradas_saidas": [
+      "altura baixa (1.24m) preserva linha de visao entre entrada, gondolas e balcao de checkout dentro da sala de 7.0x6.5m",
+      "6 bandejas (3 frente + 3 tras) e tampo superior livres para instanciar props e caixas"
+    ],
+    "alinhamento_vertical": "base em Y=0.00m, prateleiras em Y=0.20/0.56/0.92m, tampo em Y=1.18m",
+    "colisao_sugerida": "box"
+  },
+  "instrucoes_agentes": {
+    "blender_python": "builder generico tools/goblin_scene_3d/build_glb.py le este JSON direto; manter bandejas desobstruidas para props",
+    "godot_4": "importar o GLB como StaticBody3D; controlar emissao de mat_luz_ilha_quente no ciclo noturno",
+    "ia_pura_prompt": "ilha central baixa de conveniencia (2.40x1.24x1.15 m) em metal preto rebitado e madeira escura, 3 niveis de prateleiras frente e verso, tampo calcario e faixa de luz quente"
+  }
+}

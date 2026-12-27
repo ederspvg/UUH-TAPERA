@@ -1,0 +1,8195 @@
+{
+  "$nota": "Paineira-rosa adulta (Ceiba speciosa) gerada pelo CG999 a partir do JSON do Mestre (UUH_Paineira/uuh_tree_paineira_01_full.json) validado: crit=1 totais + warn x4. Correcoes: totais medidos pela caixa real; decal de solo deitado no chao (rot -90, y=0,03) com tipo valido e decal de folhas incluido; flores em 27 clusters x3 planos menores (nao as velas de 4-5 m do original); 28 aculeos replicados no tronco-garrafa; capsulas+paina com haste; materiais so com textura entregue. Decals de chao: builder le DECAL_FILES ground_petals/ground_leaves (arquivos do Mestre na pasta DECALs).",
+  "modelo_id": "uuh_tree_paineira_01",
+  "titulo": "Paineira-rosa adulta (Ceiba speciosa) — tronco-garrafa florida monumental",
+  "categoria": "vegetacao",
+  "estilo_referencia": "paineira-rosa brasileira adulta monumental, 2D Cartoon Noir (The Wolf Among Us), tronco em garrafa acinzentado-esverdeado com aculeos conicos, copa globosa florida rosa-magenta, folhagem residual interna, capsulas com paina e tapete de petalas no chao",
+  "dimensoes_totais_m": {
+    "largura_x": 14.88,
+    "altura_y": 13.88,
+    "profundidade_z": 14.77
+  },
+  "escala_referencia": "1 unidade = 1 metro; caixa das pecas {'largura_x': 14.88, 'altura_y': 13.88, 'profundidade_z': 14.77} m (min [-7.25, -0.1, -7.02]); origem [0,0,0] no centro da base das sapopemas; forquilha ~5,5 m; copa florida Y~7-17 m; tapete de petalas/folhas no solo (decals)",
+  "materiais": [
+    {
+      "id": "tex_paineira_bark_adult",
+      "nome": "Casca acinzentada-esverdeada adulta",
+      "descricao_textura": "casca grossa acinzentada #6e7366-#535249, estrias horizontais, fissuras verticais rasas c/ nanquim, liquen claro, base escura; roughness .90",
+      "cor_base_hex": "#626659",
+      "roughness": 0.9,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "padrao_procedural": "wood",
+      "weathering": 0.6
+    },
+    {
+      "id": "tex_paineira_thorn",
+      "nome": "Aculeos conicos",
+      "descricao_textura": "base #5e5a50 mesclando com o tronco escurecendo p/ #2f2924 na ponta; roughness .78",
+      "cor_base_hex": "#453e37",
+      "roughness": 0.78,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "padrao_procedural": "wood",
+      "weathering": 0.4
+    },
+    {
+      "id": "tex_paineira_flower_cluster",
+      "nome": "Aglomerados de flores rosa-magenta (alpha cutout)",
+      "descricao_textura": "flores 5 petalas magenta/rosa #c83c7a-#e06399, miolo branco-creme #f0e2c8 c/ pintas marrons, botoes verde-oliva, nanquim; alpha scissor 0.45; roughness .72",
+      "cor_base_hex": "#d14c88",
+      "roughness": 0.72,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "padrao_procedural": "fabric",
+      "weathering": 0.15
+    },
+    {
+      "id": "tex_paineira_leaf_cluster",
+      "nome": "Folhagem composta residual (alpha cutout)",
+      "descricao_textura": "folhas palmadas 5-7 foliolos verde-oliva #344c28-#455e32, nervuras #6f8048, amarelo de outono nas bordas; alpha scissor 0.45; roughness .52",
+      "cor_base_hex": "#3c542d",
+      "roughness": 0.52,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "padrao_procedural": "fabric",
+      "weathering": 0.3
+    },
+    {
+      "id": "tex_paineira_pod_wood",
+      "nome": "Capsula lenhosa seca",
+      "descricao_textura": "casca lenhosa ovalada seca marrom-acinzentada #5c4a38 c/ linhas longitudinais (textura compartilhada tex_paineira_pod_and_floss); roughness .92",
+      "cor_base_hex": "#5c4a38",
+      "roughness": 0.92,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "padrao_procedural": "wood",
+      "weathering": 0.75
+    },
+    {
+      "id": "tex_paineira_floss",
+      "nome": "Paina (fibra branca)",
+      "descricao_textura": "fibra branca algodoada #ebe8df fosca (mesma textura pod_and_floss); roughness .95",
+      "cor_base_hex": "#ebe8df",
+      "roughness": 0.95,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "padrao_procedural": "fabric",
+      "weathering": 0.25
+    }
+  ],
+  "decals": [
+    {
+      "id": "ground_petals",
+      "alvo_peca_id": "paineira_root_base",
+      "tipo": "pintura",
+      "texto_ou_descricao": "Tapete de petalas rosa-magenta caidas (denso perto do tronco, esparso nas bordas)",
+      "posicao_local": [
+        0.0,
+        0.03,
+        0.0
+      ],
+      "rotacao_deg": [
+        -90,
+        0,
+        0
+      ],
+      "escala": [
+        10.0,
+        10.0,
+        1
+      ]
+    },
+    {
+      "id": "ground_leaves",
+      "alvo_peca_id": "paineira_root_base",
+      "tipo": "pintura",
+      "texto_ou_descricao": "Tapete de folhas caidas sob a copa",
+      "posicao_local": [
+        0.8,
+        0.025,
+        0.5
+      ],
+      "rotacao_deg": [
+        -90,
+        35,
+        0
+      ],
+      "escala": [
+        7.5,
+        7.5,
+        1
+      ]
+    }
+  ],
+  "pecas": [
+    {
+      "id": "paineira_root_base",
+      "parent_id": "",
+      "tipo_primitiva": "cone",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        0.75,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.9,
+        1.7,
+        1.8
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_bark_adult",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.0
+    },
+    {
+      "id": "sapopema_01",
+      "parent_id": "paineira_root_base",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.16,
+        0.52,
+        1.139
+      ],
+      "rotacao_deg": [
+        0,
+        -82,
+        0
+      ],
+      "dimensoes_m": [
+        1.75,
+        1.2,
+        0.22
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_bark_adult",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.0
+    },
+    {
+      "id": "sapopema_02",
+      "parent_id": "paineira_root_base",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        1.081,
+        0.52,
+        0.393
+      ],
+      "rotacao_deg": [
+        0,
+        -20,
+        0
+      ],
+      "dimensoes_m": [
+        1.75,
+        1.2,
+        0.22
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_bark_adult",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.0
+    },
+    {
+      "id": "sapopema_03",
+      "parent_id": "paineira_root_base",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.855,
+        0.52,
+        -0.77
+      ],
+      "rotacao_deg": [
+        0,
+        42,
+        0
+      ],
+      "dimensoes_m": [
+        1.75,
+        1.2,
+        0.22
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_bark_adult",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.0
+    },
+    {
+      "id": "sapopema_04",
+      "parent_id": "paineira_root_base",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -0.298,
+        0.52,
+        -1.111
+      ],
+      "rotacao_deg": [
+        0,
+        105,
+        0
+      ],
+      "dimensoes_m": [
+        1.75,
+        1.2,
+        0.22
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_bark_adult",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.0
+    },
+    {
+      "id": "sapopema_05",
+      "parent_id": "paineira_root_base",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -1.125,
+        0.52,
+        -0.239
+      ],
+      "rotacao_deg": [
+        0,
+        168,
+        0
+      ],
+      "dimensoes_m": [
+        1.75,
+        1.2,
+        0.22
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_bark_adult",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.0
+    },
+    {
+      "id": "sapopema_06",
+      "parent_id": "paineira_root_base",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -0.77,
+        0.52,
+        0.855
+      ],
+      "rotacao_deg": [
+        0,
+        228,
+        0
+      ],
+      "dimensoes_m": [
+        1.75,
+        1.2,
+        0.22
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_bark_adult",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.0
+    },
+    {
+      "id": "tronco_garrafa_01",
+      "parent_id": "paineira_root_base",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.03,
+        1.45,
+        0.015
+      ],
+      "rotacao_deg": [
+        2.6,
+        63.4,
+        0
+      ],
+      "dimensoes_m": [
+        1.5,
+        1.601,
+        1.5
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_bark_adult",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.15
+    },
+    {
+      "id": "tronco_garrafa_02",
+      "parent_id": "tronco_garrafa_01",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.04,
+        3.05,
+        0.0
+      ],
+      "rotacao_deg": [
+        2.4,
+        -146.3,
+        0
+      ],
+      "dimensoes_m": [
+        1.24,
+        1.802,
+        1.24
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_bark_adult",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.15
+    },
+    {
+      "id": "tronco_garrafa_03",
+      "parent_id": "tronco_garrafa_02",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.05,
+        4.7,
+        -0.005
+      ],
+      "rotacao_deg": [
+        2.8,
+        50.2,
+        0
+      ],
+      "dimensoes_m": [
+        0.98,
+        1.702,
+        0.98
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_bark_adult",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.15
+    },
+    {
+      "id": "aculeo_01",
+      "parent_id": "tronco_garrafa_02",
+      "tipo_primitiva": "cone",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -0.161,
+        4.805,
+        0.353
+      ],
+      "rotacao_deg": [
+        74.0,
+        -24.5,
+        0
+      ],
+      "dimensoes_m": [
+        0.11,
+        0.2,
+        0.11
+      ],
+      "pivo_local": [
+        0,
+        -0.1,
+        0
+      ],
+      "material_id": "tex_paineira_thorn",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.15
+    },
+    {
+      "id": "aculeo_02",
+      "parent_id": "tronco_garrafa_02",
+      "tipo_primitiva": "cone",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.417,
+        4.221,
+        -0.023
+      ],
+      "rotacao_deg": [
+        74.0,
+        93.1,
+        0
+      ],
+      "dimensoes_m": [
+        0.078,
+        0.142,
+        0.078
+      ],
+      "pivo_local": [
+        0,
+        -0.071,
+        0
+      ],
+      "material_id": "tex_paineira_thorn",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.15
+    },
+    {
+      "id": "aculeo_03",
+      "parent_id": "tronco_garrafa_01",
+      "tipo_primitiva": "cone",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.275,
+        1.843,
+        0.506
+      ],
+      "rotacao_deg": [
+        74.0,
+        28.6,
+        0
+      ],
+      "dimensoes_m": [
+        0.094,
+        0.171,
+        0.094
+      ],
+      "pivo_local": [
+        0,
+        -0.085,
+        0
+      ],
+      "material_id": "tex_paineira_thorn",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.15
+    },
+    {
+      "id": "aculeo_04",
+      "parent_id": "tronco_garrafa_02",
+      "tipo_primitiva": "cone",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.211,
+        3.728,
+        -0.392
+      ],
+      "rotacao_deg": [
+        74.0,
+        151.7,
+        0
+      ],
+      "dimensoes_m": [
+        0.102,
+        0.185,
+        0.102
+      ],
+      "pivo_local": [
+        0,
+        -0.093,
+        0
+      ],
+      "material_id": "tex_paineira_thorn",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.15
+    },
+    {
+      "id": "aculeo_05",
+      "parent_id": "tronco_garrafa_02",
+      "tipo_primitiva": "cone",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.38,
+        4.97,
+        0.018
+      ],
+      "rotacao_deg": [
+        74.0,
+        87.2,
+        0
+      ],
+      "dimensoes_m": [
+        0.101,
+        0.183,
+        0.101
+      ],
+      "pivo_local": [
+        0,
+        -0.092,
+        0
+      ],
+      "material_id": "tex_paineira_thorn",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.15
+    },
+    {
+      "id": "aculeo_06",
+      "parent_id": "tronco_garrafa_02",
+      "tipo_primitiva": "cone",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.353,
+        5.095,
+        0.124
+      ],
+      "rotacao_deg": [
+        74.0,
+        70.7,
+        0
+      ],
+      "dimensoes_m": [
+        0.079,
+        0.144,
+        0.079
+      ],
+      "pivo_local": [
+        0,
+        -0.072,
+        0
+      ],
+      "material_id": "tex_paineira_thorn",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.15
+    },
+    {
+      "id": "aculeo_07",
+      "parent_id": "tronco_garrafa_01",
+      "tipo_primitiva": "cone",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -0.026,
+        2.77,
+        0.509
+      ],
+      "rotacao_deg": [
+        74.0,
+        -2.9,
+        0
+      ],
+      "dimensoes_m": [
+        0.088,
+        0.161,
+        0.088
+      ],
+      "pivo_local": [
+        0,
+        -0.08,
+        0
+      ],
+      "material_id": "tex_paineira_thorn",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.15
+    },
+    {
+      "id": "aculeo_08",
+      "parent_id": "tronco_garrafa_01",
+      "tipo_primitiva": "cone",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -0.137,
+        3.014,
+        0.474
+      ],
+      "rotacao_deg": [
+        74.0,
+        -16.1,
+        0
+      ],
+      "dimensoes_m": [
+        0.072,
+        0.131,
+        0.072
+      ],
+      "pivo_local": [
+        0,
+        -0.065,
+        0
+      ],
+      "material_id": "tex_paineira_thorn",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.15
+    },
+    {
+      "id": "aculeo_09",
+      "parent_id": "tronco_garrafa_01",
+      "tipo_primitiva": "cone",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.168,
+        1.906,
+        -0.545
+      ],
+      "rotacao_deg": [
+        74.0,
+        162.8,
+        0
+      ],
+      "dimensoes_m": [
+        0.108,
+        0.196,
+        0.108
+      ],
+      "pivo_local": [
+        0,
+        -0.098,
+        0
+      ],
+      "material_id": "tex_paineira_thorn",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.15
+    },
+    {
+      "id": "aculeo_10",
+      "parent_id": "tronco_garrafa_02",
+      "tipo_primitiva": "cone",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -0.196,
+        5.056,
+        0.321
+      ],
+      "rotacao_deg": [
+        74.0,
+        -31.5,
+        0
+      ],
+      "dimensoes_m": [
+        0.109,
+        0.199,
+        0.109
+      ],
+      "pivo_local": [
+        0,
+        -0.1,
+        0
+      ],
+      "material_id": "tex_paineira_thorn",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.15
+    },
+    {
+      "id": "aculeo_11",
+      "parent_id": "tronco_garrafa_02",
+      "tipo_primitiva": "cone",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -0.165,
+        4.712,
+        0.357
+      ],
+      "rotacao_deg": [
+        74.0,
+        -24.9,
+        0
+      ],
+      "dimensoes_m": [
+        0.092,
+        0.168,
+        0.092
+      ],
+      "pivo_local": [
+        0,
+        -0.084,
+        0
+      ],
+      "material_id": "tex_paineira_thorn",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.15
+    },
+    {
+      "id": "aculeo_12",
+      "parent_id": "tronco_garrafa_01",
+      "tipo_primitiva": "cone",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -0.445,
+        2.362,
+        0.302
+      ],
+      "rotacao_deg": [
+        74.0,
+        -55.8,
+        0
+      ],
+      "dimensoes_m": [
+        0.09,
+        0.164,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        -0.082,
+        0
+      ],
+      "material_id": "tex_paineira_thorn",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.15
+    },
+    {
+      "id": "aculeo_13",
+      "parent_id": "tronco_garrafa_02",
+      "tipo_primitiva": "cone",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -0.361,
+        5.132,
+        -0.09
+      ],
+      "rotacao_deg": [
+        74.0,
+        -104.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.094,
+        0.17,
+        0.094
+      ],
+      "pivo_local": [
+        0,
+        -0.085,
+        0
+      ],
+      "material_id": "tex_paineira_thorn",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.15
+    },
+    {
+      "id": "aculeo_14",
+      "parent_id": "tronco_garrafa_02",
+      "tipo_primitiva": "cone",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -0.062,
+        5.179,
+        -0.365
+      ],
+      "rotacao_deg": [
+        74.0,
+        -170.4,
+        0
+      ],
+      "dimensoes_m": [
+        0.076,
+        0.138,
+        0.076
+      ],
+      "pivo_local": [
+        0,
+        -0.069,
+        0
+      ],
+      "material_id": "tex_paineira_thorn",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.15
+    },
+    {
+      "id": "aculeo_15",
+      "parent_id": "tronco_garrafa_02",
+      "tipo_primitiva": "cone",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -0.356,
+        5.247,
+        -0.086
+      ],
+      "rotacao_deg": [
+        74.0,
+        -103.6,
+        0
+      ],
+      "dimensoes_m": [
+        0.077,
+        0.139,
+        0.077
+      ],
+      "pivo_local": [
+        0,
+        -0.07,
+        0
+      ],
+      "material_id": "tex_paineira_thorn",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.15
+    },
+    {
+      "id": "aculeo_16",
+      "parent_id": "tronco_garrafa_02",
+      "tipo_primitiva": "cone",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -0.344,
+        4.452,
+        0.216
+      ],
+      "rotacao_deg": [
+        74.0,
+        -57.9,
+        0
+      ],
+      "dimensoes_m": [
+        0.083,
+        0.151,
+        0.083
+      ],
+      "pivo_local": [
+        0,
+        -0.075,
+        0
+      ],
+      "material_id": "tex_paineira_thorn",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.15
+    },
+    {
+      "id": "aculeo_17",
+      "parent_id": "tronco_garrafa_02",
+      "tipo_primitiva": "cone",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.413,
+        4.284,
+        -0.033
+      ],
+      "rotacao_deg": [
+        74.0,
+        94.6,
+        0
+      ],
+      "dimensoes_m": [
+        0.077,
+        0.141,
+        0.077
+      ],
+      "pivo_local": [
+        0,
+        -0.07,
+        0
+      ],
+      "material_id": "tex_paineira_thorn",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.15
+    },
+    {
+      "id": "aculeo_18",
+      "parent_id": "tronco_garrafa_01",
+      "tipo_primitiva": "cone",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -0.307,
+        1.409,
+        0.526
+      ],
+      "rotacao_deg": [
+        74.0,
+        -30.3,
+        0
+      ],
+      "dimensoes_m": [
+        0.094,
+        0.172,
+        0.094
+      ],
+      "pivo_local": [
+        0,
+        -0.086,
+        0
+      ],
+      "material_id": "tex_paineira_thorn",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.15
+    },
+    {
+      "id": "aculeo_19",
+      "parent_id": "tronco_garrafa_02",
+      "tipo_primitiva": "cone",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -0.279,
+        3.212,
+        0.39
+      ],
+      "rotacao_deg": [
+        74.0,
+        -35.6,
+        0
+      ],
+      "dimensoes_m": [
+        0.082,
+        0.149,
+        0.082
+      ],
+      "pivo_local": [
+        0,
+        -0.075,
+        0
+      ],
+      "material_id": "tex_paineira_thorn",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.15
+    },
+    {
+      "id": "aculeo_20",
+      "parent_id": "tronco_garrafa_02",
+      "tipo_primitiva": "cone",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -0.464,
+        3.44,
+        -0.001
+      ],
+      "rotacao_deg": [
+        74.0,
+        -90.1,
+        0
+      ],
+      "dimensoes_m": [
+        0.105,
+        0.191,
+        0.105
+      ],
+      "pivo_local": [
+        0,
+        -0.096,
+        0
+      ],
+      "material_id": "tex_paineira_thorn",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.15
+    },
+    {
+      "id": "aculeo_21",
+      "parent_id": "tronco_garrafa_02",
+      "tipo_primitiva": "cone",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -0.426,
+        3.913,
+        0.078
+      ],
+      "rotacao_deg": [
+        74.0,
+        -79.7,
+        0
+      ],
+      "dimensoes_m": [
+        0.108,
+        0.196,
+        0.108
+      ],
+      "pivo_local": [
+        0,
+        -0.098,
+        0
+      ],
+      "material_id": "tex_paineira_thorn",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.15
+    },
+    {
+      "id": "aculeo_22",
+      "parent_id": "tronco_garrafa_01",
+      "tipo_primitiva": "cone",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -0.495,
+        2.873,
+        -0.089
+      ],
+      "rotacao_deg": [
+        74.0,
+        -100.2,
+        0
+      ],
+      "dimensoes_m": [
+        0.103,
+        0.188,
+        0.103
+      ],
+      "pivo_local": [
+        0,
+        -0.094,
+        0
+      ],
+      "material_id": "tex_paineira_thorn",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.15
+    },
+    {
+      "id": "aculeo_23",
+      "parent_id": "tronco_garrafa_02",
+      "tipo_primitiva": "cone",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -0.453,
+        3.275,
+        -0.145
+      ],
+      "rotacao_deg": [
+        74.0,
+        -107.7,
+        0
+      ],
+      "dimensoes_m": [
+        0.105,
+        0.19,
+        0.105
+      ],
+      "pivo_local": [
+        0,
+        -0.095,
+        0
+      ],
+      "material_id": "tex_paineira_thorn",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.15
+    },
+    {
+      "id": "aculeo_24",
+      "parent_id": "tronco_garrafa_02",
+      "tipo_primitiva": "cone",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.182,
+        4.068,
+        -0.384
+      ],
+      "rotacao_deg": [
+        74.0,
+        154.7,
+        0
+      ],
+      "dimensoes_m": [
+        0.096,
+        0.174,
+        0.096
+      ],
+      "pivo_local": [
+        0,
+        -0.087,
+        0
+      ],
+      "material_id": "tex_paineira_thorn",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.15
+    },
+    {
+      "id": "aculeo_25",
+      "parent_id": "tronco_garrafa_01",
+      "tipo_primitiva": "cone",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -0.474,
+        1.621,
+        -0.356
+      ],
+      "rotacao_deg": [
+        74.0,
+        -126.9,
+        0
+      ],
+      "dimensoes_m": [
+        0.092,
+        0.167,
+        0.092
+      ],
+      "pivo_local": [
+        0,
+        -0.083,
+        0
+      ],
+      "material_id": "tex_paineira_thorn",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.15
+    },
+    {
+      "id": "aculeo_26",
+      "parent_id": "tronco_garrafa_01",
+      "tipo_primitiva": "cone",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.476,
+        2.707,
+        -0.195
+      ],
+      "rotacao_deg": [
+        74.0,
+        112.3,
+        0
+      ],
+      "dimensoes_m": [
+        0.095,
+        0.173,
+        0.095
+      ],
+      "pivo_local": [
+        0,
+        -0.087,
+        0
+      ],
+      "material_id": "tex_paineira_thorn",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.15
+    },
+    {
+      "id": "aculeo_27",
+      "parent_id": "tronco_garrafa_02",
+      "tipo_primitiva": "cone",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.243,
+        4.205,
+        -0.341
+      ],
+      "rotacao_deg": [
+        74.0,
+        144.5,
+        0
+      ],
+      "dimensoes_m": [
+        0.077,
+        0.141,
+        0.077
+      ],
+      "pivo_local": [
+        0,
+        -0.07,
+        0
+      ],
+      "material_id": "tex_paineira_thorn",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.15
+    },
+    {
+      "id": "aculeo_28",
+      "parent_id": "tronco_garrafa_01",
+      "tipo_primitiva": "cone",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.392,
+        1.534,
+        0.454
+      ],
+      "rotacao_deg": [
+        74.0,
+        40.8,
+        0
+      ],
+      "dimensoes_m": [
+        0.077,
+        0.139,
+        0.077
+      ],
+      "pivo_local": [
+        0,
+        -0.07,
+        0
+      ],
+      "material_id": "tex_paineira_thorn",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.15
+    },
+    {
+      "id": "galho_prim_01_a",
+      "parent_id": "tronco_garrafa_03",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.392,
+        6.191,
+        0.959
+      ],
+      "rotacao_deg": [
+        55.1,
+        18.4,
+        0
+      ],
+      "dimensoes_m": [
+        0.42,
+        2.514,
+        0.42
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_bark_adult",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.5
+    },
+    {
+      "id": "galho_prim_01_b",
+      "parent_id": "galho_prim_01_a",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        1.038,
+        7.268,
+        2.743
+      ],
+      "rotacao_deg": [
+        67.1,
+        21.6,
+        0
+      ],
+      "dimensoes_m": [
+        0.3,
+        2.075,
+        0.3
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_bark_adult",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.5
+    },
+    {
+      "id": "galho_sec_011_a",
+      "parent_id": "galho_prim_01_a",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.619,
+        7.383,
+        2.543
+      ],
+      "rotacao_deg": [
+        52.5,
+        -7.5,
+        0
+      ],
+      "dimensoes_m": [
+        0.18,
+        1.743,
+        0.18
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_bark_adult",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.5
+    },
+    {
+      "id": "galho_sec_011_b",
+      "parent_id": "galho_sec_011_a",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.436,
+        8.194,
+        3.776
+      ],
+      "rotacao_deg": [
+        62.5,
+        -9.5,
+        0
+      ],
+      "dimensoes_m": [
+        0.11,
+        1.444,
+        0.11
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_bark_adult",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.5
+    },
+    {
+      "id": "galho_sec_012_a",
+      "parent_id": "galho_prim_01_b",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        1.636,
+        8.23,
+        4.146
+      ],
+      "rotacao_deg": [
+        46.9,
+        25.3,
+        0
+      ],
+      "dimensoes_m": [
+        0.18,
+        1.789,
+        0.18
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_bark_adult",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.5
+    },
+    {
+      "id": "galho_sec_012_b",
+      "parent_id": "galho_sec_012_a",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        2.188,
+        9.184,
+        5.206
+      ],
+      "rotacao_deg": [
+        56.9,
+        29.9,
+        0
+      ],
+      "dimensoes_m": [
+        0.11,
+        1.482,
+        0.11
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_bark_adult",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.5
+    },
+    {
+      "id": "galho_prim_02_a",
+      "parent_id": "tronco_garrafa_03",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        1.04,
+        6.267,
+        0.088
+      ],
+      "rotacao_deg": [
+        51.4,
+        85.9,
+        0
+      ],
+      "dimensoes_m": [
+        0.42,
+        2.562,
+        0.42
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_bark_adult",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.5
+    },
+    {
+      "id": "galho_prim_02_b",
+      "parent_id": "galho_prim_02_a",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        2.897,
+        7.485,
+        0.236
+      ],
+      "rotacao_deg": [
+        63.4,
+        85.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.3,
+        2.114,
+        0.3
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_bark_adult",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.5
+    },
+    {
+      "id": "galho_sec_021_a",
+      "parent_id": "galho_prim_02_a",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        2.544,
+        7.638,
+        0.388
+      ],
+      "rotacao_deg": [
+        44.4,
+        67.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.18,
+        1.789,
+        0.18
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_bark_adult",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.5
+    },
+    {
+      "id": "galho_sec_021_b",
+      "parent_id": "galho_sec_021_a",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        3.601,
+        8.643,
+        0.848
+      ],
+      "rotacao_deg": [
+        54.4,
+        65.9,
+        0
+      ],
+      "dimensoes_m": [
+        0.11,
+        1.482,
+        0.11
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_bark_adult",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.5
+    },
+    {
+      "id": "galho_sec_022_a",
+      "parent_id": "galho_prim_02_b",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        4.42,
+        8.469,
+        0.383
+      ],
+      "rotacao_deg": [
+        49.7,
+        83.8,
+        0
+      ],
+      "dimensoes_m": [
+        0.18,
+        1.751,
+        0.18
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_bark_adult",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.5
+    },
+    {
+      "id": "galho_sec_022_b",
+      "parent_id": "galho_sec_022_a",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        5.621,
+        9.343,
+        0.553
+      ],
+      "rotacao_deg": [
+        59.7,
+        79.9,
+        0
+      ],
+      "dimensoes_m": [
+        0.11,
+        1.451,
+        0.11
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_bark_adult",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.5
+    },
+    {
+      "id": "galho_prim_03_a",
+      "parent_id": "tronco_garrafa_03",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.795,
+        6.259,
+        -0.785
+      ],
+      "rotacao_deg": [
+        54.8,
+        138.4,
+        0
+      ],
+      "dimensoes_m": [
+        0.42,
+        2.735,
+        0.42
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_bark_adult",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.5
+    },
+    {
+      "id": "galho_prim_03_b",
+      "parent_id": "galho_prim_03_a",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        2.132,
+        7.442,
+        -2.361
+      ],
+      "rotacao_deg": [
+        66.8,
+        141.2,
+        0
+      ],
+      "dimensoes_m": [
+        0.3,
+        2.256,
+        0.3
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_bark_adult",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.5
+    },
+    {
+      "id": "galho_sec_031_a",
+      "parent_id": "galho_prim_03_a",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        1.965,
+        7.602,
+        -1.984
+      ],
+      "rotacao_deg": [
+        45.8,
+        131.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.18,
+        1.777,
+        0.18
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_bark_adult",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.5
+    },
+    {
+      "id": "galho_sec_031_b",
+      "parent_id": "galho_sec_031_a",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        2.883,
+        8.572,
+        -2.705
+      ],
+      "rotacao_deg": [
+        55.8,
+        125.1,
+        0
+      ],
+      "dimensoes_m": [
+        0.11,
+        1.472,
+        0.11
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_bark_adult",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.5
+    },
+    {
+      "id": "galho_sec_032_a",
+      "parent_id": "galho_prim_03_b",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        3.336,
+        8.228,
+        -3.38
+      ],
+      "rotacao_deg": [
+        60.2,
+        113.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.18,
+        1.558,
+        0.18
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_bark_adult",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.5
+    },
+    {
+      "id": "galho_sec_032_b",
+      "parent_id": "galho_sec_032_a",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        4.422,
+        8.792,
+        -3.874
+      ],
+      "rotacao_deg": [
+        70.2,
+        116.1,
+        0
+      ],
+      "dimensoes_m": [
+        0.11,
+        1.293,
+        0.11
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_bark_adult",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.5
+    },
+    {
+      "id": "galho_prim_04_a",
+      "parent_id": "tronco_garrafa_03",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -0.35,
+        6.367,
+        -0.886
+      ],
+      "rotacao_deg": [
+        49.1,
+        -154.6,
+        0
+      ],
+      "dimensoes_m": [
+        0.42,
+        2.751,
+        0.42
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_bark_adult",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.5
+    },
+    {
+      "id": "galho_prim_04_b",
+      "parent_id": "galho_prim_04_a",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -1.176,
+        7.758,
+        -2.655
+      ],
+      "rotacao_deg": [
+        61.1,
+        -155.4,
+        0
+      ],
+      "dimensoes_m": [
+        0.3,
+        2.269,
+        0.3
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_bark_adult",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.5
+    },
+    {
+      "id": "galho_sec_041_a",
+      "parent_id": "galho_prim_04_a",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -1.375,
+        7.743,
+        -2.167
+      ],
+      "rotacao_deg": [
+        54.1,
+        -122.2,
+        0
+      ],
+      "dimensoes_m": [
+        0.18,
+        1.835,
+        0.18
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_bark_adult",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.5
+    },
+    {
+      "id": "galho_sec_041_b",
+      "parent_id": "galho_sec_041_a",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -2.516,
+        8.562,
+        -2.871
+      ],
+      "rotacao_deg": [
+        64.1,
+        -121.1,
+        0
+      ],
+      "dimensoes_m": [
+        0.11,
+        1.52,
+        0.11
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_bark_adult",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.5
+    },
+    {
+      "id": "galho_sec_042_a",
+      "parent_id": "galho_prim_04_b",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -1.809,
+        8.803,
+        -3.972
+      ],
+      "rotacao_deg": [
+        44.4,
+        -152.4,
+        0
+      ],
+      "dimensoes_m": [
+        0.18,
+        1.561,
+        0.18
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_bark_adult",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.5
+    },
+    {
+      "id": "galho_sec_042_b",
+      "parent_id": "galho_sec_042_a",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -2.225,
+        9.673,
+        -4.877
+      ],
+      "rotacao_deg": [
+        54.4,
+        -158.3,
+        0
+      ],
+      "dimensoes_m": [
+        0.11,
+        1.296,
+        0.11
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_bark_adult",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.5
+    },
+    {
+      "id": "galho_prim_05_a",
+      "parent_id": "tronco_garrafa_03",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -0.834,
+        6.441,
+        -0.018
+      ],
+      "rotacao_deg": [
+        44.2,
+        -92.4,
+        0
+      ],
+      "dimensoes_m": [
+        0.42,
+        2.724,
+        0.42
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_bark_adult",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.5
+    },
+    {
+      "id": "galho_prim_05_b",
+      "parent_id": "galho_prim_05_a",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -2.638,
+        7.979,
+        -0.114
+      ],
+      "rotacao_deg": [
+        56.2,
+        -93.8,
+        0
+      ],
+      "dimensoes_m": [
+        0.3,
+        2.247,
+        0.3
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_bark_adult",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.5
+    },
+    {
+      "id": "galho_sec_051_a",
+      "parent_id": "galho_prim_05_a",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -2.189,
+        7.942,
+        -0.228
+      ],
+      "rotacao_deg": [
+        40.2,
+        -111.4,
+        0
+      ],
+      "dimensoes_m": [
+        0.18,
+        1.567,
+        0.18
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_bark_adult",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.5
+    },
+    {
+      "id": "galho_sec_051_b",
+      "parent_id": "galho_sec_051_a",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -3.071,
+        8.886,
+        -0.537
+      ],
+      "rotacao_deg": [
+        50.2,
+        -107.1,
+        0
+      ],
+      "dimensoes_m": [
+        0.11,
+        1.301,
+        0.11
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_bark_adult",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.5
+    },
+    {
+      "id": "galho_sec_052_a",
+      "parent_id": "galho_prim_05_b",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -4.098,
+        9.091,
+        -0.499
+      ],
+      "rotacao_deg": [
+        51.9,
+        -119.8,
+        0
+      ],
+      "dimensoes_m": [
+        0.18,
+        1.769,
+        0.18
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_bark_adult",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.5
+    },
+    {
+      "id": "galho_sec_052_b",
+      "parent_id": "galho_sec_052_a",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -5.199,
+        9.927,
+        -1.11
+      ],
+      "rotacao_deg": [
+        61.9,
+        -118.2,
+        0
+      ],
+      "dimensoes_m": [
+        0.11,
+        1.466,
+        0.11
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_bark_adult",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.5
+    },
+    {
+      "id": "galho_prim_06_a",
+      "parent_id": "tronco_garrafa_03",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -0.514,
+        6.332,
+        0.82
+      ],
+      "rotacao_deg": [
+        50.1,
+        -36.6,
+        0
+      ],
+      "dimensoes_m": [
+        0.42,
+        2.697,
+        0.42
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_bark_adult",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.5
+    },
+    {
+      "id": "galho_prim_06_b",
+      "parent_id": "galho_prim_06_a",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -1.629,
+        7.661,
+        2.401
+      ],
+      "rotacao_deg": [
+        62.1,
+        -33.8,
+        0
+      ],
+      "dimensoes_m": [
+        0.3,
+        2.225,
+        0.3
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_bark_adult",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.5
+    },
+    {
+      "id": "galho_sec_061_a",
+      "parent_id": "galho_prim_06_a",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -1.462,
+        7.807,
+        2.098
+      ],
+      "rotacao_deg": [
+        42.8,
+        -36.6,
+        0
+      ],
+      "dimensoes_m": [
+        0.18,
+        1.849,
+        0.18
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_bark_adult",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.5
+    },
+    {
+      "id": "galho_sec_061_b",
+      "parent_id": "galho_sec_061_a",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -2.138,
+        8.881,
+        3.045
+      ],
+      "rotacao_deg": [
+        52.8,
+        -34.4,
+        0
+      ],
+      "dimensoes_m": [
+        0.11,
+        1.531,
+        0.11
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_bark_adult",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.5
+    },
+    {
+      "id": "galho_sec_062_a",
+      "parent_id": "galho_prim_06_b",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -2.646,
+        8.721,
+        3.396
+      ],
+      "rotacao_deg": [
+        43.8,
+        -66.7,
+        0
+      ],
+      "dimensoes_m": [
+        0.18,
+        1.66,
+        0.18
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_bark_adult",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.5
+    },
+    {
+      "id": "galho_sec_062_b",
+      "parent_id": "galho_sec_062_a",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -3.628,
+        9.661,
+        3.78
+      ],
+      "rotacao_deg": [
+        53.8,
+        -70.7,
+        0
+      ],
+      "dimensoes_m": [
+        0.11,
+        1.377,
+        0.11
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_bark_adult",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.5
+    },
+    {
+      "id": "galho_lider_a",
+      "parent_id": "tronco_garrafa_03",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.372,
+        6.598,
+        0.225
+      ],
+      "rotacao_deg": [
+        18.0,
+        55.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.3,
+        2.41,
+        0.3
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_bark_adult",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.5
+    },
+    {
+      "id": "galho_lider_b",
+      "parent_id": "galho_lider_a",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        1.001,
+        8.56,
+        0.616
+      ],
+      "rotacao_deg": [
+        24.0,
+        60.9,
+        0
+      ],
+      "dimensoes_m": [
+        0.2,
+        1.99,
+        0.2
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_bark_adult",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.5
+    },
+    {
+      "id": "galho_topo_a",
+      "parent_id": "galho_lider_b",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        1.487,
+        10.249,
+        0.391
+      ],
+      "rotacao_deg": [
+        28.0,
+        160.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.17,
+        1.97,
+        0.17
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_bark_adult",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.5
+    },
+    {
+      "id": "galho_topo_b",
+      "parent_id": "galho_topo_a",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        1.828,
+        11.694,
+        -0.429
+      ],
+      "rotacao_deg": [
+        36.0,
+        154.9,
+        0
+      ],
+      "dimensoes_m": [
+        0.11,
+        1.63,
+        0.11
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_bark_adult",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.5
+    },
+    {
+      "id": "flor_01_plano0",
+      "parent_id": "galho_prim_01_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        1.373,
+        7.653,
+        3.588
+      ],
+      "rotacao_deg": [
+        -22.9,
+        16.3,
+        24
+      ],
+      "dimensoes_m": [
+        3.25,
+        0.03,
+        2.19
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -1.095
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_01_plano1",
+      "parent_id": "galho_prim_01_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        1.373,
+        7.653,
+        3.588
+      ],
+      "rotacao_deg": [
+        -22.9,
+        16.3,
+        -24
+      ],
+      "dimensoes_m": [
+        3.25,
+        0.03,
+        2.19
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -1.095
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_01_plano2",
+      "parent_id": "galho_prim_01_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        1.373,
+        7.653,
+        3.588
+      ],
+      "rotacao_deg": [
+        -52.9,
+        104.3,
+        0
+      ],
+      "dimensoes_m": [
+        3.25,
+        0.03,
+        2.19
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -1.095
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_02_plano0",
+      "parent_id": "galho_sec_011_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.337,
+        8.505,
+        4.364
+      ],
+      "rotacao_deg": [
+        -8.4,
+        19.2,
+        24
+      ],
+      "dimensoes_m": [
+        3.29,
+        0.03,
+        2.79
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -1.395
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_02_plano1",
+      "parent_id": "galho_sec_011_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.337,
+        8.505,
+        4.364
+      ],
+      "rotacao_deg": [
+        -8.4,
+        19.2,
+        -24
+      ],
+      "dimensoes_m": [
+        3.29,
+        0.03,
+        2.79
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -1.395
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_02_plano2",
+      "parent_id": "galho_sec_011_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.337,
+        8.505,
+        4.364
+      ],
+      "rotacao_deg": [
+        -38.4,
+        107.2,
+        0
+      ],
+      "dimensoes_m": [
+        3.29,
+        0.03,
+        2.79
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -1.395
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_03_plano0",
+      "parent_id": "galho_sec_011_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.534,
+        7.883,
+        3.189
+      ],
+      "rotacao_deg": [
+        -16.4,
+        -10.5,
+        24
+      ],
+      "dimensoes_m": [
+        2.03,
+        0.03,
+        1.7
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.85
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_03_plano1",
+      "parent_id": "galho_sec_011_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.534,
+        7.883,
+        3.189
+      ],
+      "rotacao_deg": [
+        -16.4,
+        -10.5,
+        -24
+      ],
+      "dimensoes_m": [
+        2.03,
+        0.03,
+        1.7
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.85
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_03_plano2",
+      "parent_id": "galho_sec_011_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.534,
+        7.883,
+        3.189
+      ],
+      "rotacao_deg": [
+        -46.4,
+        77.5,
+        0
+      ],
+      "dimensoes_m": [
+        2.03,
+        0.03,
+        1.7
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.85
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_04_plano0",
+      "parent_id": "galho_sec_012_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        2.477,
+        9.561,
+        5.708
+      ],
+      "rotacao_deg": [
+        -24.9,
+        32.2,
+        24
+      ],
+      "dimensoes_m": [
+        3.01,
+        0.03,
+        3.01
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -1.505
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_04_plano1",
+      "parent_id": "galho_sec_012_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        2.477,
+        9.561,
+        5.708
+      ],
+      "rotacao_deg": [
+        -24.9,
+        32.2,
+        -24
+      ],
+      "dimensoes_m": [
+        3.01,
+        0.03,
+        3.01
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -1.505
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_04_plano2",
+      "parent_id": "galho_sec_012_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        2.477,
+        9.561,
+        5.708
+      ],
+      "rotacao_deg": [
+        -54.9,
+        120.2,
+        0
+      ],
+      "dimensoes_m": [
+        3.01,
+        0.03,
+        3.01
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -1.505
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_05_plano0",
+      "parent_id": "galho_sec_012_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        1.9,
+        8.807,
+        4.704
+      ],
+      "rotacao_deg": [
+        -25.9,
+        17.3,
+        24
+      ],
+      "dimensoes_m": [
+        1.87,
+        0.03,
+        1.84
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.92
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_05_plano1",
+      "parent_id": "galho_sec_012_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        1.9,
+        8.807,
+        4.704
+      ],
+      "rotacao_deg": [
+        -25.9,
+        17.3,
+        -24
+      ],
+      "dimensoes_m": [
+        1.87,
+        0.03,
+        1.84
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.92
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_05_plano2",
+      "parent_id": "galho_sec_012_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        1.9,
+        8.807,
+        4.704
+      ],
+      "rotacao_deg": [
+        -55.9,
+        105.3,
+        0
+      ],
+      "dimensoes_m": [
+        1.87,
+        0.03,
+        1.84
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.92
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_06_plano0",
+      "parent_id": "galho_prim_02_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        3.794,
+        7.936,
+        0.315
+      ],
+      "rotacao_deg": [
+        -18.8,
+        91.8,
+        24
+      ],
+      "dimensoes_m": [
+        3.23,
+        0.03,
+        2.68
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -1.34
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_06_plano1",
+      "parent_id": "galho_prim_02_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        3.794,
+        7.936,
+        0.315
+      ],
+      "rotacao_deg": [
+        -18.8,
+        91.8,
+        -24
+      ],
+      "dimensoes_m": [
+        3.23,
+        0.03,
+        2.68
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -1.34
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_06_plano2",
+      "parent_id": "galho_prim_02_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        3.794,
+        7.936,
+        0.315
+      ],
+      "rotacao_deg": [
+        -48.8,
+        179.8,
+        0
+      ],
+      "dimensoes_m": [
+        3.23,
+        0.03,
+        2.68
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -1.34
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_07_plano0",
+      "parent_id": "galho_sec_021_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        4.114,
+        9.045,
+        1.078
+      ],
+      "rotacao_deg": [
+        -7.2,
+        75.4,
+        24
+      ],
+      "dimensoes_m": [
+        3.18,
+        0.03,
+        2.78
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -1.39
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_07_plano1",
+      "parent_id": "galho_sec_021_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        4.114,
+        9.045,
+        1.078
+      ],
+      "rotacao_deg": [
+        -7.2,
+        75.4,
+        -24
+      ],
+      "dimensoes_m": [
+        3.18,
+        0.03,
+        2.78
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -1.39
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_07_plano2",
+      "parent_id": "galho_sec_021_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        4.114,
+        9.045,
+        1.078
+      ],
+      "rotacao_deg": [
+        -37.2,
+        163.4,
+        0
+      ],
+      "dimensoes_m": [
+        3.18,
+        0.03,
+        2.78
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -1.39
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_08_plano0",
+      "parent_id": "galho_sec_021_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        3.088,
+        8.241,
+        0.619
+      ],
+      "rotacao_deg": [
+        -13.3,
+        85.2,
+        24
+      ],
+      "dimensoes_m": [
+        2.24,
+        0.03,
+        1.58
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.79
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_08_plano1",
+      "parent_id": "galho_sec_021_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        3.088,
+        8.241,
+        0.619
+      ],
+      "rotacao_deg": [
+        -13.3,
+        85.2,
+        -24
+      ],
+      "dimensoes_m": [
+        2.24,
+        0.03,
+        1.58
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.79
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_08_plano2",
+      "parent_id": "galho_sec_021_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        3.088,
+        8.241,
+        0.619
+      ],
+      "rotacao_deg": [
+        -43.3,
+        173.2,
+        0
+      ],
+      "dimensoes_m": [
+        2.24,
+        0.03,
+        1.58
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.79
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_09_plano0",
+      "parent_id": "galho_sec_022_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        6.195,
+        9.683,
+        0.656
+      ],
+      "rotacao_deg": [
+        -25.5,
+        87.5,
+        24
+      ],
+      "dimensoes_m": [
+        2.7,
+        0.03,
+        2.21
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -1.105
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_09_plano1",
+      "parent_id": "galho_sec_022_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        6.195,
+        9.683,
+        0.656
+      ],
+      "rotacao_deg": [
+        -25.5,
+        87.5,
+        -24
+      ],
+      "dimensoes_m": [
+        2.7,
+        0.03,
+        2.21
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -1.105
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_09_plano2",
+      "parent_id": "galho_sec_022_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        6.195,
+        9.683,
+        0.656
+      ],
+      "rotacao_deg": [
+        -55.5,
+        175.5,
+        0
+      ],
+      "dimensoes_m": [
+        2.7,
+        0.03,
+        2.21
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -1.105
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_10_plano0",
+      "parent_id": "galho_sec_022_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        5.047,
+        9.002,
+        0.451
+      ],
+      "rotacao_deg": [
+        -22.5,
+        95.8,
+        24
+      ],
+      "dimensoes_m": [
+        2.01,
+        0.03,
+        1.64
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.82
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_10_plano1",
+      "parent_id": "galho_sec_022_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        5.047,
+        9.002,
+        0.451
+      ],
+      "rotacao_deg": [
+        -22.5,
+        95.8,
+        -24
+      ],
+      "dimensoes_m": [
+        2.01,
+        0.03,
+        1.64
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.82
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_10_plano2",
+      "parent_id": "galho_sec_022_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        5.047,
+        9.002,
+        0.451
+      ],
+      "rotacao_deg": [
+        -52.5,
+        183.8,
+        0
+      ],
+      "dimensoes_m": [
+        2.01,
+        0.03,
+        1.64
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.82
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_11_plano0",
+      "parent_id": "galho_prim_03_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        2.754,
+        7.866,
+        -3.133
+      ],
+      "rotacao_deg": [
+        -15.7,
+        142.7,
+        24
+      ],
+      "dimensoes_m": [
+        3.06,
+        0.03,
+        2.26
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -1.13
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_11_plano1",
+      "parent_id": "galho_prim_03_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        2.754,
+        7.866,
+        -3.133
+      ],
+      "rotacao_deg": [
+        -15.7,
+        142.7,
+        -24
+      ],
+      "dimensoes_m": [
+        3.06,
+        0.03,
+        2.26
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -1.13
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_11_plano2",
+      "parent_id": "galho_prim_03_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        2.754,
+        7.866,
+        -3.133
+      ],
+      "rotacao_deg": [
+        -45.7,
+        230.7,
+        0
+      ],
+      "dimensoes_m": [
+        3.06,
+        0.03,
+        2.26
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -1.13
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_12_plano0",
+      "parent_id": "galho_sec_031_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        3.348,
+        8.958,
+        -3.031
+      ],
+      "rotacao_deg": [
+        -11.1,
+        127.1,
+        24
+      ],
+      "dimensoes_m": [
+        3.07,
+        0.03,
+        2.59
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -1.295
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_12_plano1",
+      "parent_id": "galho_sec_031_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        3.348,
+        8.958,
+        -3.031
+      ],
+      "rotacao_deg": [
+        -11.1,
+        127.1,
+        -24
+      ],
+      "dimensoes_m": [
+        3.07,
+        0.03,
+        2.59
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -1.295
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_12_plano2",
+      "parent_id": "galho_sec_031_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        3.348,
+        8.958,
+        -3.031
+      ],
+      "rotacao_deg": [
+        -41.1,
+        215.1,
+        0
+      ],
+      "dimensoes_m": [
+        3.07,
+        0.03,
+        2.59
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -1.295
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_13_plano0",
+      "parent_id": "galho_sec_031_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        2.419,
+        8.187,
+        -2.379
+      ],
+      "rotacao_deg": [
+        -19.8,
+        128.2,
+        24
+      ],
+      "dimensoes_m": [
+        1.78,
+        0.03,
+        1.85
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.925
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_13_plano1",
+      "parent_id": "galho_sec_031_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        2.419,
+        8.187,
+        -2.379
+      ],
+      "rotacao_deg": [
+        -19.8,
+        128.2,
+        -24
+      ],
+      "dimensoes_m": [
+        1.78,
+        0.03,
+        1.85
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.925
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_13_plano2",
+      "parent_id": "galho_sec_031_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        2.419,
+        8.187,
+        -2.379
+      ],
+      "rotacao_deg": [
+        -49.8,
+        216.2,
+        0
+      ],
+      "dimensoes_m": [
+        1.78,
+        0.03,
+        1.85
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.925
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_14_plano0",
+      "parent_id": "galho_sec_032_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        4.925,
+        8.994,
+        -4.122
+      ],
+      "rotacao_deg": [
+        -10.4,
+        131.1,
+        24
+      ],
+      "dimensoes_m": [
+        2.87,
+        0.03,
+        2.35
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -1.175
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_14_plano1",
+      "parent_id": "galho_sec_032_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        4.925,
+        8.994,
+        -4.122
+      ],
+      "rotacao_deg": [
+        -10.4,
+        131.1,
+        -24
+      ],
+      "dimensoes_m": [
+        2.87,
+        0.03,
+        2.35
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -1.175
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_14_plano2",
+      "parent_id": "galho_sec_032_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        4.925,
+        8.994,
+        -4.122
+      ],
+      "rotacao_deg": [
+        -40.4,
+        219.1,
+        0
+      ],
+      "dimensoes_m": [
+        2.87,
+        0.03,
+        2.35
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -1.175
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_15_plano0",
+      "parent_id": "galho_sec_032_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        3.918,
+        8.59,
+        -3.627
+      ],
+      "rotacao_deg": [
+        -33.4,
+        141.2,
+        24
+      ],
+      "dimensoes_m": [
+        1.94,
+        0.03,
+        1.81
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.905
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_15_plano1",
+      "parent_id": "galho_sec_032_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        3.918,
+        8.59,
+        -3.627
+      ],
+      "rotacao_deg": [
+        -33.4,
+        141.2,
+        -24
+      ],
+      "dimensoes_m": [
+        1.94,
+        0.03,
+        1.81
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.905
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_15_plano2",
+      "parent_id": "galho_sec_032_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        3.918,
+        8.59,
+        -3.627
+      ],
+      "rotacao_deg": [
+        -63.4,
+        229.2,
+        0
+      ],
+      "dimensoes_m": [
+        1.94,
+        0.03,
+        1.81
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.905
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_16_plano0",
+      "parent_id": "galho_prim_04_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -1.572,
+        8.281,
+        -3.519
+      ],
+      "rotacao_deg": [
+        -23.4,
+        -140.1,
+        24
+      ],
+      "dimensoes_m": [
+        2.76,
+        0.03,
+        2.5
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -1.25
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_16_plano1",
+      "parent_id": "galho_prim_04_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -1.572,
+        8.281,
+        -3.519
+      ],
+      "rotacao_deg": [
+        -23.4,
+        -140.1,
+        -24
+      ],
+      "dimensoes_m": [
+        2.76,
+        0.03,
+        2.5
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -1.25
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_16_plano2",
+      "parent_id": "galho_prim_04_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -1.572,
+        8.281,
+        -3.519
+      ],
+      "rotacao_deg": [
+        -53.4,
+        -52.1,
+        0
+      ],
+      "dimensoes_m": [
+        2.76,
+        0.03,
+        2.5
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -1.25
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_17_plano0",
+      "parent_id": "galho_sec_041_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -3.063,
+        8.872,
+        -3.2
+      ],
+      "rotacao_deg": [
+        -24.0,
+        -128.2,
+        24
+      ],
+      "dimensoes_m": [
+        2.71,
+        0.03,
+        2.3
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -1.15
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_17_plano1",
+      "parent_id": "galho_sec_041_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -3.063,
+        8.872,
+        -3.2
+      ],
+      "rotacao_deg": [
+        -24.0,
+        -128.2,
+        -24
+      ],
+      "dimensoes_m": [
+        2.71,
+        0.03,
+        2.3
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -1.15
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_17_plano2",
+      "parent_id": "galho_sec_041_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -3.063,
+        8.872,
+        -3.2
+      ],
+      "rotacao_deg": [
+        -54.0,
+        -40.2,
+        0
+      ],
+      "dimensoes_m": [
+        2.71,
+        0.03,
+        2.3
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -1.15
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_18_plano0",
+      "parent_id": "galho_sec_041_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -1.969,
+        8.252,
+        -2.541
+      ],
+      "rotacao_deg": [
+        -28.8,
+        -136.5,
+        24
+      ],
+      "dimensoes_m": [
+        1.86,
+        0.03,
+        1.81
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.905
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_18_plano1",
+      "parent_id": "galho_sec_041_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -1.969,
+        8.252,
+        -2.541
+      ],
+      "rotacao_deg": [
+        -28.8,
+        -136.5,
+        -24
+      ],
+      "dimensoes_m": [
+        1.86,
+        0.03,
+        1.81
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.905
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_18_plano2",
+      "parent_id": "galho_sec_041_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -1.969,
+        8.252,
+        -2.541
+      ],
+      "rotacao_deg": [
+        -58.8,
+        -48.5,
+        0
+      ],
+      "dimensoes_m": [
+        1.86,
+        0.03,
+        1.81
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.905
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_19_plano0",
+      "parent_id": "galho_sec_042_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -2.405,
+        10.021,
+        -5.329
+      ],
+      "rotacao_deg": [
+        -15.3,
+        -149.4,
+        24
+      ],
+      "dimensoes_m": [
+        3.37,
+        0.03,
+        2.28
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -1.14
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_19_plano1",
+      "parent_id": "galho_sec_042_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -2.405,
+        10.021,
+        -5.329
+      ],
+      "rotacao_deg": [
+        -15.3,
+        -149.4,
+        -24
+      ],
+      "dimensoes_m": [
+        3.37,
+        0.03,
+        2.28
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -1.14
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_19_plano2",
+      "parent_id": "galho_sec_042_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -2.405,
+        10.021,
+        -5.329
+      ],
+      "rotacao_deg": [
+        -45.3,
+        -61.4,
+        0
+      ],
+      "dimensoes_m": [
+        3.37,
+        0.03,
+        2.28
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -1.14
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_20_plano0",
+      "parent_id": "galho_sec_042_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -2.046,
+        9.325,
+        -4.425
+      ],
+      "rotacao_deg": [
+        -30.1,
+        -148.8,
+        24
+      ],
+      "dimensoes_m": [
+        1.89,
+        0.03,
+        1.84
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.92
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_20_plano1",
+      "parent_id": "galho_sec_042_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -2.046,
+        9.325,
+        -4.425
+      ],
+      "rotacao_deg": [
+        -30.1,
+        -148.8,
+        -24
+      ],
+      "dimensoes_m": [
+        1.89,
+        0.03,
+        1.84
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.92
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_20_plano2",
+      "parent_id": "galho_sec_042_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -2.046,
+        9.325,
+        -4.425
+      ],
+      "rotacao_deg": [
+        -60.1,
+        -60.8,
+        0
+      ],
+      "dimensoes_m": [
+        1.89,
+        0.03,
+        1.84
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.92
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_21_plano0",
+      "parent_id": "galho_prim_05_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -3.528,
+        8.577,
+        -0.172
+      ],
+      "rotacao_deg": [
+        -32.4,
+        -86.2,
+        24
+      ],
+      "dimensoes_m": [
+        2.75,
+        0.03,
+        2.47
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -1.235
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_21_plano1",
+      "parent_id": "galho_prim_05_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -3.528,
+        8.577,
+        -0.172
+      ],
+      "rotacao_deg": [
+        -32.4,
+        -86.2,
+        -24
+      ],
+      "dimensoes_m": [
+        2.75,
+        0.03,
+        2.47
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -1.235
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_21_plano2",
+      "parent_id": "galho_prim_05_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -3.528,
+        8.577,
+        -0.172
+      ],
+      "rotacao_deg": [
+        -62.4,
+        1.8,
+        0
+      ],
+      "dimensoes_m": [
+        2.75,
+        0.03,
+        2.47
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -1.235
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_22_plano0",
+      "parent_id": "galho_sec_051_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -3.512,
+        9.27,
+        -0.673
+      ],
+      "rotacao_deg": [
+        -11.8,
+        -88.3,
+        24
+      ],
+      "dimensoes_m": [
+        3.37,
+        0.03,
+        2.32
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -1.16
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_22_plano1",
+      "parent_id": "galho_sec_051_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -3.512,
+        9.27,
+        -0.673
+      ],
+      "rotacao_deg": [
+        -11.8,
+        -88.3,
+        -24
+      ],
+      "dimensoes_m": [
+        3.37,
+        0.03,
+        2.32
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -1.16
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_22_plano2",
+      "parent_id": "galho_sec_051_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -3.512,
+        9.27,
+        -0.673
+      ],
+      "rotacao_deg": [
+        -41.8,
+        -0.3,
+        0
+      ],
+      "dimensoes_m": [
+        3.37,
+        0.03,
+        2.32
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -1.16
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_23_plano0",
+      "parent_id": "galho_sec_051_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -2.63,
+        8.502,
+        -0.401
+      ],
+      "rotacao_deg": [
+        -15.4,
+        -99.9,
+        24
+      ],
+      "dimensoes_m": [
+        1.88,
+        0.03,
+        1.7
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.85
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_23_plano1",
+      "parent_id": "galho_sec_051_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -2.63,
+        8.502,
+        -0.401
+      ],
+      "rotacao_deg": [
+        -15.4,
+        -99.9,
+        -24
+      ],
+      "dimensoes_m": [
+        1.88,
+        0.03,
+        1.7
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.85
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_23_plano2",
+      "parent_id": "galho_sec_051_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -2.63,
+        8.502,
+        -0.401
+      ],
+      "rotacao_deg": [
+        -45.4,
+        -11.9,
+        0
+      ],
+      "dimensoes_m": [
+        1.88,
+        0.03,
+        1.7
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.85
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_24_plano0",
+      "parent_id": "galho_sec_052_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -5.73,
+        10.248,
+        -1.395
+      ],
+      "rotacao_deg": [
+        -19.3,
+        -86.4,
+        24
+      ],
+      "dimensoes_m": [
+        2.98,
+        0.03,
+        2.36
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -1.18
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_24_plano1",
+      "parent_id": "galho_sec_052_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -5.73,
+        10.248,
+        -1.395
+      ],
+      "rotacao_deg": [
+        -19.3,
+        -86.4,
+        -24
+      ],
+      "dimensoes_m": [
+        2.98,
+        0.03,
+        2.36
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -1.18
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_24_plano2",
+      "parent_id": "galho_sec_052_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -5.73,
+        10.248,
+        -1.395
+      ],
+      "rotacao_deg": [
+        -49.3,
+        1.6,
+        0
+      ],
+      "dimensoes_m": [
+        2.98,
+        0.03,
+        2.36
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -1.18
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_25_plano0",
+      "parent_id": "galho_sec_052_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -4.668,
+        9.606,
+        -0.826
+      ],
+      "rotacao_deg": [
+        -22.0,
+        -119.2,
+        24
+      ],
+      "dimensoes_m": [
+        2.29,
+        0.03,
+        1.48
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.74
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_25_plano1",
+      "parent_id": "galho_sec_052_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -4.668,
+        9.606,
+        -0.826
+      ],
+      "rotacao_deg": [
+        -22.0,
+        -119.2,
+        -24
+      ],
+      "dimensoes_m": [
+        2.29,
+        0.03,
+        1.48
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.74
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_25_plano2",
+      "parent_id": "galho_sec_052_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -4.668,
+        9.606,
+        -0.826
+      ],
+      "rotacao_deg": [
+        -52.0,
+        -31.2,
+        0
+      ],
+      "dimensoes_m": [
+        2.29,
+        0.03,
+        1.48
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.74
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_26_plano0",
+      "parent_id": "galho_prim_06_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -2.151,
+        8.158,
+        3.182
+      ],
+      "rotacao_deg": [
+        -30.9,
+        -28.4,
+        24
+      ],
+      "dimensoes_m": [
+        2.83,
+        0.03,
+        2.18
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -1.09
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_26_plano1",
+      "parent_id": "galho_prim_06_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -2.151,
+        8.158,
+        3.182
+      ],
+      "rotacao_deg": [
+        -30.9,
+        -28.4,
+        -24
+      ],
+      "dimensoes_m": [
+        2.83,
+        0.03,
+        2.18
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -1.09
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_26_plano2",
+      "parent_id": "galho_prim_06_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -2.151,
+        8.158,
+        3.182
+      ],
+      "rotacao_deg": [
+        -60.9,
+        59.6,
+        0
+      ],
+      "dimensoes_m": [
+        2.83,
+        0.03,
+        2.18
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -1.09
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_27_plano0",
+      "parent_id": "galho_sec_061_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -2.46,
+        9.314,
+        3.515
+      ],
+      "rotacao_deg": [
+        -21.4,
+        -28.3,
+        24
+      ],
+      "dimensoes_m": [
+        3.17,
+        0.03,
+        2.52
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -1.26
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_27_plano1",
+      "parent_id": "galho_sec_061_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -2.46,
+        9.314,
+        3.515
+      ],
+      "rotacao_deg": [
+        -21.4,
+        -28.3,
+        -24
+      ],
+      "dimensoes_m": [
+        3.17,
+        0.03,
+        2.52
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -1.26
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_27_plano2",
+      "parent_id": "galho_sec_061_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -2.46,
+        9.314,
+        3.515
+      ],
+      "rotacao_deg": [
+        -51.4,
+        59.7,
+        0
+      ],
+      "dimensoes_m": [
+        3.17,
+        0.03,
+        2.52
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -1.26
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_28_plano0",
+      "parent_id": "galho_sec_061_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -1.816,
+        8.448,
+        2.575
+      ],
+      "rotacao_deg": [
+        -9.5,
+        -10.7,
+        24
+      ],
+      "dimensoes_m": [
+        2.1,
+        0.03,
+        1.51
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.755
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_28_plano1",
+      "parent_id": "galho_sec_061_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -1.816,
+        8.448,
+        2.575
+      ],
+      "rotacao_deg": [
+        -9.5,
+        -10.7,
+        -24
+      ],
+      "dimensoes_m": [
+        2.1,
+        0.03,
+        1.51
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.755
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_28_plano2",
+      "parent_id": "galho_sec_061_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -1.816,
+        8.448,
+        2.575
+      ],
+      "rotacao_deg": [
+        -39.5,
+        77.3,
+        0
+      ],
+      "dimensoes_m": [
+        2.1,
+        0.03,
+        1.51
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.755
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_29_plano0",
+      "parent_id": "galho_sec_062_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -4.114,
+        10.038,
+        3.95
+      ],
+      "rotacao_deg": [
+        -12.6,
+        -50.6,
+        24
+      ],
+      "dimensoes_m": [
+        2.97,
+        0.03,
+        2.71
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -1.355
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_29_plano1",
+      "parent_id": "galho_sec_062_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -4.114,
+        10.038,
+        3.95
+      ],
+      "rotacao_deg": [
+        -12.6,
+        -50.6,
+        -24
+      ],
+      "dimensoes_m": [
+        2.97,
+        0.03,
+        2.71
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -1.355
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_29_plano2",
+      "parent_id": "galho_sec_062_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -4.114,
+        10.038,
+        3.95
+      ],
+      "rotacao_deg": [
+        -42.6,
+        37.4,
+        0
+      ],
+      "dimensoes_m": [
+        2.97,
+        0.03,
+        2.71
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -1.355
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_30_plano0",
+      "parent_id": "galho_sec_062_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -3.142,
+        9.284,
+        3.61
+      ],
+      "rotacao_deg": [
+        -34.0,
+        -43.1,
+        24
+      ],
+      "dimensoes_m": [
+        1.83,
+        0.03,
+        1.47
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.735
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_30_plano1",
+      "parent_id": "galho_sec_062_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -3.142,
+        9.284,
+        3.61
+      ],
+      "rotacao_deg": [
+        -34.0,
+        -43.1,
+        -24
+      ],
+      "dimensoes_m": [
+        1.83,
+        0.03,
+        1.47
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.735
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_30_plano2",
+      "parent_id": "galho_sec_062_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -3.142,
+        9.284,
+        3.61
+      ],
+      "rotacao_deg": [
+        -64.0,
+        44.9,
+        0
+      ],
+      "dimensoes_m": [
+        1.83,
+        0.03,
+        1.47
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.735
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_31_plano0",
+      "parent_id": "galho_topo_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        1.637,
+        11.075,
+        -0.022
+      ],
+      "rotacao_deg": [
+        -14.6,
+        82.2,
+        24
+      ],
+      "dimensoes_m": [
+        2.18,
+        0.03,
+        1.87
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.935
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_31_plano1",
+      "parent_id": "galho_topo_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        1.637,
+        11.075,
+        -0.022
+      ],
+      "rotacao_deg": [
+        -14.6,
+        82.2,
+        -24
+      ],
+      "dimensoes_m": [
+        2.18,
+        0.03,
+        1.87
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.935
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_31_plano2",
+      "parent_id": "galho_topo_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        1.637,
+        11.075,
+        -0.022
+      ],
+      "rotacao_deg": [
+        -44.6,
+        170.2,
+        0
+      ],
+      "dimensoes_m": [
+        2.18,
+        0.03,
+        1.87
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.935
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_32_plano0",
+      "parent_id": "galho_topo_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        2.019,
+        12.312,
+        -0.836
+      ],
+      "rotacao_deg": [
+        -31.2,
+        109.0,
+        24
+      ],
+      "dimensoes_m": [
+        2.62,
+        0.03,
+        2.69
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -1.345
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_32_plano1",
+      "parent_id": "galho_topo_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        2.019,
+        12.312,
+        -0.836
+      ],
+      "rotacao_deg": [
+        -31.2,
+        109.0,
+        -24
+      ],
+      "dimensoes_m": [
+        2.62,
+        0.03,
+        2.69
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -1.345
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "flor_32_plano2",
+      "parent_id": "galho_topo_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        2.019,
+        12.312,
+        -0.836
+      ],
+      "rotacao_deg": [
+        -61.2,
+        197.0,
+        0
+      ],
+      "dimensoes_m": [
+        2.62,
+        0.03,
+        2.69
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -1.345
+      ],
+      "material_id": "tex_paineira_flower_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "folha_01_plano0",
+      "parent_id": "galho_prim_01_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.704,
+        6.883,
+        1.897
+      ],
+      "rotacao_deg": [
+        -3.2,
+        111.1,
+        20
+      ],
+      "dimensoes_m": [
+        2.28,
+        0.03,
+        1.78
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.89
+      ],
+      "material_id": "tex_paineira_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.7
+    },
+    {
+      "id": "folha_01_plano1",
+      "parent_id": "galho_prim_01_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.704,
+        6.883,
+        1.897
+      ],
+      "rotacao_deg": [
+        -3.2,
+        193.1,
+        -20
+      ],
+      "dimensoes_m": [
+        2.28,
+        0.03,
+        1.78
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.89
+      ],
+      "material_id": "tex_paineira_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.7
+    },
+    {
+      "id": "folha_02_plano0",
+      "parent_id": "galho_sec_011_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.534,
+        7.883,
+        3.189
+      ],
+      "rotacao_deg": [
+        -14.8,
+        350.4,
+        20
+      ],
+      "dimensoes_m": [
+        1.89,
+        0.03,
+        1.84
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.92
+      ],
+      "material_id": "tex_paineira_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.7
+    },
+    {
+      "id": "folha_02_plano1",
+      "parent_id": "galho_sec_011_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.534,
+        7.883,
+        3.189
+      ],
+      "rotacao_deg": [
+        -14.8,
+        432.4,
+        -20
+      ],
+      "dimensoes_m": [
+        1.89,
+        0.03,
+        1.84
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.92
+      ],
+      "material_id": "tex_paineira_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.7
+    },
+    {
+      "id": "folha_03_plano0",
+      "parent_id": "galho_prim_02_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        2.0,
+        7.035,
+        0.157
+      ],
+      "rotacao_deg": [
+        -15.0,
+        74.8,
+        20
+      ],
+      "dimensoes_m": [
+        2.38,
+        0.03,
+        1.83
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.915
+      ],
+      "material_id": "tex_paineira_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.7
+    },
+    {
+      "id": "folha_03_plano1",
+      "parent_id": "galho_prim_02_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        2.0,
+        7.035,
+        0.157
+      ],
+      "rotacao_deg": [
+        -15.0,
+        156.8,
+        -20
+      ],
+      "dimensoes_m": [
+        2.38,
+        0.03,
+        1.83
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.915
+      ],
+      "material_id": "tex_paineira_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.7
+    },
+    {
+      "id": "folha_04_plano0",
+      "parent_id": "galho_sec_022_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        5.047,
+        9.002,
+        0.451
+      ],
+      "rotacao_deg": [
+        -4.4,
+        159.7,
+        20
+      ],
+      "dimensoes_m": [
+        2.02,
+        0.03,
+        1.45
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.725
+      ],
+      "material_id": "tex_paineira_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.7
+    },
+    {
+      "id": "folha_04_plano1",
+      "parent_id": "galho_sec_022_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        5.047,
+        9.002,
+        0.451
+      ],
+      "rotacao_deg": [
+        -4.4,
+        241.7,
+        -20
+      ],
+      "dimensoes_m": [
+        2.02,
+        0.03,
+        1.45
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.725
+      ],
+      "material_id": "tex_paineira_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.7
+    },
+    {
+      "id": "folha_05_plano0",
+      "parent_id": "galho_prim_03_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        1.511,
+        7.018,
+        -1.59
+      ],
+      "rotacao_deg": [
+        -12.3,
+        81.9,
+        20
+      ],
+      "dimensoes_m": [
+        2.4,
+        0.03,
+        1.79
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.895
+      ],
+      "material_id": "tex_paineira_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.7
+    },
+    {
+      "id": "folha_05_plano1",
+      "parent_id": "galho_prim_03_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        1.511,
+        7.018,
+        -1.59
+      ],
+      "rotacao_deg": [
+        -12.3,
+        163.9,
+        -20
+      ],
+      "dimensoes_m": [
+        2.4,
+        0.03,
+        1.79
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.895
+      ],
+      "material_id": "tex_paineira_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.7
+    },
+    {
+      "id": "folha_06_plano0",
+      "parent_id": "galho_sec_031_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        2.419,
+        8.187,
+        -2.379
+      ],
+      "rotacao_deg": [
+        -16.5,
+        319.1,
+        20
+      ],
+      "dimensoes_m": [
+        2.01,
+        0.03,
+        1.77
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.885
+      ],
+      "material_id": "tex_paineira_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.7
+    },
+    {
+      "id": "folha_06_plano1",
+      "parent_id": "galho_sec_031_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        2.419,
+        8.187,
+        -2.379
+      ],
+      "rotacao_deg": [
+        -16.5,
+        401.1,
+        -20
+      ],
+      "dimensoes_m": [
+        2.01,
+        0.03,
+        1.77
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.885
+      ],
+      "material_id": "tex_paineira_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.7
+    },
+    {
+      "id": "folha_07_plano0",
+      "parent_id": "galho_prim_04_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -0.78,
+        7.234,
+        -1.792
+      ],
+      "rotacao_deg": [
+        -26.7,
+        2.8,
+        20
+      ],
+      "dimensoes_m": [
+        2.06,
+        0.03,
+        1.95
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.975
+      ],
+      "material_id": "tex_paineira_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.7
+    },
+    {
+      "id": "folha_07_plano1",
+      "parent_id": "galho_prim_04_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -0.78,
+        7.234,
+        -1.792
+      ],
+      "rotacao_deg": [
+        -26.7,
+        84.8,
+        -20
+      ],
+      "dimensoes_m": [
+        2.06,
+        0.03,
+        1.95
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.975
+      ],
+      "material_id": "tex_paineira_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.7
+    },
+    {
+      "id": "folha_08_plano0",
+      "parent_id": "galho_sec_042_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -2.046,
+        9.325,
+        -4.425
+      ],
+      "rotacao_deg": [
+        -5.0,
+        272.1,
+        20
+      ],
+      "dimensoes_m": [
+        1.66,
+        0.03,
+        1.83
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.915
+      ],
+      "material_id": "tex_paineira_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.7
+    },
+    {
+      "id": "folha_08_plano1",
+      "parent_id": "galho_sec_042_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -2.046,
+        9.325,
+        -4.425
+      ],
+      "rotacao_deg": [
+        -5.0,
+        354.1,
+        -20
+      ],
+      "dimensoes_m": [
+        1.66,
+        0.03,
+        1.83
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.915
+      ],
+      "material_id": "tex_paineira_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.7
+    },
+    {
+      "id": "folha_09_plano0",
+      "parent_id": "galho_prim_05_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -1.748,
+        7.382,
+        -0.055
+      ],
+      "rotacao_deg": [
+        -6.3,
+        171.2,
+        20
+      ],
+      "dimensoes_m": [
+        2.22,
+        0.03,
+        1.89
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.945
+      ],
+      "material_id": "tex_paineira_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.7
+    },
+    {
+      "id": "folha_09_plano1",
+      "parent_id": "galho_prim_05_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -1.748,
+        7.382,
+        -0.055
+      ],
+      "rotacao_deg": [
+        -6.3,
+        253.2,
+        -20
+      ],
+      "dimensoes_m": [
+        2.22,
+        0.03,
+        1.89
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.945
+      ],
+      "material_id": "tex_paineira_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.7
+    },
+    {
+      "id": "folha_10_plano0",
+      "parent_id": "galho_sec_051_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -2.63,
+        8.502,
+        -0.401
+      ],
+      "rotacao_deg": [
+        -10.4,
+        27.6,
+        20
+      ],
+      "dimensoes_m": [
+        1.79,
+        0.03,
+        1.73
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.865
+      ],
+      "material_id": "tex_paineira_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.7
+    },
+    {
+      "id": "folha_10_plano1",
+      "parent_id": "galho_sec_051_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -2.63,
+        8.502,
+        -0.401
+      ],
+      "rotacao_deg": [
+        -10.4,
+        109.6,
+        -20
+      ],
+      "dimensoes_m": [
+        1.79,
+        0.03,
+        1.73
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.865
+      ],
+      "material_id": "tex_paineira_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.7
+    },
+    {
+      "id": "folha_11_plano0",
+      "parent_id": "galho_prim_06_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -1.107,
+        7.165,
+        1.621
+      ],
+      "rotacao_deg": [
+        -26.1,
+        290.9,
+        20
+      ],
+      "dimensoes_m": [
+        2.21,
+        0.03,
+        1.78
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.89
+      ],
+      "material_id": "tex_paineira_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.7
+    },
+    {
+      "id": "folha_11_plano1",
+      "parent_id": "galho_prim_06_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -1.107,
+        7.165,
+        1.621
+      ],
+      "rotacao_deg": [
+        -26.1,
+        372.9,
+        -20
+      ],
+      "dimensoes_m": [
+        2.21,
+        0.03,
+        1.78
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.89
+      ],
+      "material_id": "tex_paineira_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.7
+    },
+    {
+      "id": "folha_12_plano0",
+      "parent_id": "galho_sec_062_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -3.142,
+        9.284,
+        3.61
+      ],
+      "rotacao_deg": [
+        -24.9,
+        1.4,
+        20
+      ],
+      "dimensoes_m": [
+        1.76,
+        0.03,
+        1.68
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.84
+      ],
+      "material_id": "tex_paineira_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.7
+    },
+    {
+      "id": "folha_12_plano1",
+      "parent_id": "galho_sec_062_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -3.142,
+        9.284,
+        3.61
+      ],
+      "rotacao_deg": [
+        -24.9,
+        83.4,
+        -20
+      ],
+      "dimensoes_m": [
+        1.76,
+        0.03,
+        1.68
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.84
+      ],
+      "material_id": "tex_paineira_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.7
+    },
+    {
+      "id": "folha_13_plano0",
+      "parent_id": "galho_lider_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        1.337,
+        9.424,
+        0.803
+      ],
+      "rotacao_deg": [
+        -21.6,
+        201.7,
+        20
+      ],
+      "dimensoes_m": [
+        1.72,
+        0.03,
+        1.6
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.8
+      ],
+      "material_id": "tex_paineira_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.7
+    },
+    {
+      "id": "folha_13_plano1",
+      "parent_id": "galho_lider_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        1.337,
+        9.424,
+        0.803
+      ],
+      "rotacao_deg": [
+        -21.6,
+        283.7,
+        -20
+      ],
+      "dimensoes_m": [
+        1.72,
+        0.03,
+        1.6
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.8
+      ],
+      "material_id": "tex_paineira_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.7
+    },
+    {
+      "id": "capsula_01_haste",
+      "parent_id": "tronco_garrafa_03",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        4.148,
+        8.49,
+        -3.725
+      ],
+      "rotacao_deg": [
+        180.0,
+        0.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.025,
+        0.1,
+        0.025
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_bark_adult",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.75
+    },
+    {
+      "id": "capsula_01",
+      "parent_id": "capsula_01_haste",
+      "tipo_primitiva": "sphere",
+      "funcao": "ornamento",
+      "posicao_m": [
+        4.148,
+        8.31,
+        -3.725
+      ],
+      "rotacao_deg": [
+        -4.196913811084353,
+        292.7747982971541,
+        0
+      ],
+      "dimensoes_m": [
+        0.17,
+        0.27,
+        0.17
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_pod_wood",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.75
+    },
+    {
+      "id": "paina_01",
+      "parent_id": "capsula_01",
+      "tipo_primitiva": "sphere",
+      "funcao": "ornamento",
+      "posicao_m": [
+        4.148,
+        8.24,
+        -3.725
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.2,
+        0.16,
+        0.2
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_floss",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.8
+    },
+    {
+      "id": "capsula_02_haste",
+      "parent_id": "tronco_garrafa_03",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -4.344,
+        9.938,
+        4.049
+      ],
+      "rotacao_deg": [
+        180.0,
+        0.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.025,
+        0.1,
+        0.025
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_bark_adult",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.75
+    },
+    {
+      "id": "capsula_02",
+      "parent_id": "capsula_02_haste",
+      "tipo_primitiva": "sphere",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -4.344,
+        9.758,
+        4.049
+      ],
+      "rotacao_deg": [
+        -5.753808986506498,
+        282.91804795853506,
+        0
+      ],
+      "dimensoes_m": [
+        0.17,
+        0.27,
+        0.17
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_pod_wood",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.75
+    },
+    {
+      "id": "paina_02",
+      "parent_id": "capsula_02",
+      "tipo_primitiva": "sphere",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -4.344,
+        9.688,
+        4.049
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.2,
+        0.16,
+        0.2
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_floss",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.8
+    },
+    {
+      "id": "capsula_03_haste",
+      "parent_id": "tronco_garrafa_03",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        6.444,
+        9.583,
+        0.683
+      ],
+      "rotacao_deg": [
+        180.0,
+        0.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.025,
+        0.1,
+        0.025
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_bark_adult",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.75
+    },
+    {
+      "id": "capsula_03",
+      "parent_id": "capsula_03_haste",
+      "tipo_primitiva": "sphere",
+      "funcao": "ornamento",
+      "posicao_m": [
+        6.444,
+        9.403,
+        0.683
+      ],
+      "rotacao_deg": [
+        11.107253091881674,
+        24.254801107104313,
+        0
+      ],
+      "dimensoes_m": [
+        0.17,
+        0.27,
+        0.17
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_pod_wood",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.75
+    },
+    {
+      "id": "paina_03",
+      "parent_id": "capsula_03",
+      "tipo_primitiva": "sphere",
+      "funcao": "ornamento",
+      "posicao_m": [
+        6.444,
+        9.333,
+        0.683
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.2,
+        0.16,
+        0.2
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_floss",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.8
+    },
+    {
+      "id": "capsula_04_haste",
+      "parent_id": "tronco_garrafa_03",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -2.161,
+        9.225,
+        -4.647
+      ],
+      "rotacao_deg": [
+        180.0,
+        0.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.025,
+        0.1,
+        0.025
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_bark_adult",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.75
+    },
+    {
+      "id": "capsula_04",
+      "parent_id": "capsula_04_haste",
+      "tipo_primitiva": "sphere",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -2.161,
+        9.045,
+        -4.647
+      ],
+      "rotacao_deg": [
+        1.225580756367636,
+        347.91458746333393,
+        0
+      ],
+      "dimensoes_m": [
+        0.17,
+        0.27,
+        0.17
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_pod_wood",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.75
+    },
+    {
+      "id": "paina_04",
+      "parent_id": "capsula_04",
+      "tipo_primitiva": "sphere",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -2.161,
+        8.975,
+        -4.647
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.2,
+        0.16,
+        0.2
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_floss",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.8
+    },
+    {
+      "id": "capsula_05_haste",
+      "parent_id": "tronco_garrafa_03",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -5.947,
+        10.148,
+        -1.519
+      ],
+      "rotacao_deg": [
+        180.0,
+        0.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.025,
+        0.1,
+        0.025
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_bark_adult",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.75
+    },
+    {
+      "id": "capsula_05",
+      "parent_id": "capsula_05_haste",
+      "tipo_primitiva": "sphere",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -5.947,
+        9.968,
+        -1.519
+      ],
+      "rotacao_deg": [
+        -8.73717977205409,
+        48.87801266419935,
+        0
+      ],
+      "dimensoes_m": [
+        0.17,
+        0.27,
+        0.17
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_pod_wood",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.75
+    },
+    {
+      "id": "paina_05",
+      "parent_id": "capsula_05",
+      "tipo_primitiva": "sphere",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -5.947,
+        9.898,
+        -1.519
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.2,
+        0.16,
+        0.2
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_floss",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.8
+    },
+    {
+      "id": "capsula_06_haste",
+      "parent_id": "tronco_garrafa_03",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.305,
+        8.405,
+        4.612
+      ],
+      "rotacao_deg": [
+        180.0,
+        0.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.025,
+        0.1,
+        0.025
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_bark_adult",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.75
+    },
+    {
+      "id": "capsula_06",
+      "parent_id": "capsula_06_haste",
+      "tipo_primitiva": "sphere",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.305,
+        8.225,
+        4.612
+      ],
+      "rotacao_deg": [
+        4.398618121915391,
+        245.6486109364087,
+        0
+      ],
+      "dimensoes_m": [
+        0.17,
+        0.27,
+        0.17
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_pod_wood",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.75
+    },
+    {
+      "id": "paina_06",
+      "parent_id": "capsula_06",
+      "tipo_primitiva": "sphere",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.305,
+        8.155,
+        4.612
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.2,
+        0.16,
+        0.2
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_floss",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.8
+    },
+    {
+      "id": "capsula_07_haste",
+      "parent_id": "tronco_garrafa_03",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -2.521,
+        9.921,
+        -5.55
+      ],
+      "rotacao_deg": [
+        180.0,
+        0.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.025,
+        0.1,
+        0.025
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_bark_adult",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.75
+    },
+    {
+      "id": "capsula_07",
+      "parent_id": "capsula_07_haste",
+      "tipo_primitiva": "sphere",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -2.521,
+        9.741,
+        -5.55
+      ],
+      "rotacao_deg": [
+        -1.9803372074889243,
+        344.31499813511607,
+        0
+      ],
+      "dimensoes_m": [
+        0.17,
+        0.27,
+        0.17
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_pod_wood",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.75
+    },
+    {
+      "id": "paina_07",
+      "parent_id": "capsula_07",
+      "tipo_primitiva": "sphere",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -2.521,
+        9.671,
+        -5.55
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.2,
+        0.16,
+        0.2
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_floss",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.8
+    },
+    {
+      "id": "capsula_08_haste",
+      "parent_id": "tronco_garrafa_03",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -1.965,
+        8.348,
+        2.775
+      ],
+      "rotacao_deg": [
+        180.0,
+        0.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.025,
+        0.1,
+        0.025
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_bark_adult",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.75
+    },
+    {
+      "id": "capsula_08",
+      "parent_id": "capsula_08_haste",
+      "tipo_primitiva": "sphere",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -1.965,
+        8.168,
+        2.775
+      ],
+      "rotacao_deg": [
+        -1.8538387057940042,
+        326.6297140448007,
+        0
+      ],
+      "dimensoes_m": [
+        0.17,
+        0.27,
+        0.17
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_pod_wood",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.75
+    },
+    {
+      "id": "paina_08",
+      "parent_id": "capsula_08",
+      "tipo_primitiva": "sphere",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -1.965,
+        8.098,
+        2.775
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.2,
+        0.16,
+        0.2
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_floss",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.8
+    },
+    {
+      "id": "capsula_09_haste",
+      "parent_id": "tronco_garrafa_03",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -2.863,
+        8.402,
+        -0.492
+      ],
+      "rotacao_deg": [
+        180.0,
+        0.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.025,
+        0.1,
+        0.025
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_bark_adult",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.75
+    },
+    {
+      "id": "capsula_09",
+      "parent_id": "capsula_09_haste",
+      "tipo_primitiva": "sphere",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -2.863,
+        8.222,
+        -0.492
+      ],
+      "rotacao_deg": [
+        0.4718678889057628,
+        283.94894741121396,
+        0
+      ],
+      "dimensoes_m": [
+        0.17,
+        0.27,
+        0.17
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_pod_wood",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.75
+    },
+    {
+      "id": "paina_09",
+      "parent_id": "capsula_09",
+      "tipo_primitiva": "sphere",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -2.863,
+        8.152,
+        -0.492
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.2,
+        0.16,
+        0.2
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_floss",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.8
+    },
+    {
+      "id": "capsula_10_haste",
+      "parent_id": "tronco_garrafa_03",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        2.583,
+        9.461,
+        5.934
+      ],
+      "rotacao_deg": [
+        180.0,
+        0.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.025,
+        0.1,
+        0.025
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_bark_adult",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.75
+    },
+    {
+      "id": "capsula_10",
+      "parent_id": "capsula_10_haste",
+      "tipo_primitiva": "sphere",
+      "funcao": "ornamento",
+      "posicao_m": [
+        2.583,
+        9.281,
+        5.934
+      ],
+      "rotacao_deg": [
+        -4.855208532171336,
+        294.4041594540994,
+        0
+      ],
+      "dimensoes_m": [
+        0.17,
+        0.27,
+        0.17
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_pod_wood",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.75
+    },
+    {
+      "id": "paina_10",
+      "parent_id": "capsula_10",
+      "tipo_primitiva": "sphere",
+      "funcao": "ornamento",
+      "posicao_m": [
+        2.583,
+        9.211,
+        5.934
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.2,
+        0.16,
+        0.2
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_paineira_floss",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.8
+    }
+  ],
+  "fluxo_e_level_design": {
+    "entradas_saidas": [
+      "landmark florida monumental em pracas/bordas de mata; tapete de petalas/folhas no solo sob a copa (decals de chao)"
+    ],
+    "alinhamento_vertical": "sapopemas no piso; tronco-garrafa ate a forquilha ~5,5 m; copa florida globosa Y~7-17 m; vento_r documentado por peca (0 base -> 1.0 pontas florais)",
+    "colisao_sugerida": "cylinder no tronco/sapopemas; copa sem colisao rigida"
+  },
+  "instrucoes_agentes": {
+    "blender_python": "builder generico tools/goblin_scene_3d/build_glb.py (TEXTURE_MAP/DECAL_FILES incluem paineira); decals de chao planos rot -90; aculeos piramide via cone c/ pivo na base",
+    "godot_4": "importar GLB; alpha-scissor 0.45 nas texturas de flor/folha (auto no import); tapetes de chao acompanham o holder da arvore",
+    "ia_pura_prompt": "paineira-rosa adulta monumental de tronco em garrafa acinzentado-esverdeado coberto de aculeos conicos escuros e sapopemas tabulares, copa globosa densa de flores rosa-magenta com miolo creme, folhagem composta residual interna, capsulas lenhosas abertas com paina branca pendentes e tapete de petalas caidas no solo, estilo cartoon noir nanquim"
+  }
+}

@@ -1,0 +1,558 @@
+{
+  "$nota": "Versao CORRIGIDA pelo CG999 do JSON do Mestre (original: categoria='mobiliario_interno', residuo pos-JSON removido). Correcoes genericas: categoria; funcoes validas; materiais com cor_base_hex/padrao_procedural/tile_m do pack urbano; articulacao fixa onde faltava; totais pelo envelope medido. Original: Schema GOBLIN-SCENE-3D. Coordenadas: METROS, origem no centro do piso (y=0), Y para cima, frente em +Z (lado do publico no saguão), traseira em -Z (lado do NPC atendente). posicao_m = CENTRO da peca. ",
+  "modelo_id": "uuh_bus_terminal_ticket_counter_06",
+  "titulo": "Rodoviaria Vintage Brasileira - 06 Balcao Compacto de Guiche (Venda de Passagens)",
+  "categoria": "prop",
+  "estilo_referencia": "balcao de atendimento em dois niveis com vidro protetor e abertura de passagem, 2D Cartoon Noir (The Wolf Among Us)",
+  "dimensoes_totais_m": {
+    "largura_x": 2.1,
+    "altura_y": 1.82,
+    "profundidade_z": 0.78
+  },
+  "escala_referencia": "1 unidade = 1 metro; cabe dentro do vao de 3.0m da cabine (deixando ~0.90m livre para passagem/porta); base em Y=0.00m, tampo de trabalho em Y=0.77m, topo do vidro protetor em Y=1.82m",
+  "materiais": [
+    {
+      "id": "mat_madeira_balcao",
+      "arquivo_textura": "madeira_fachada_comercio_urbano_ref01.png",
+      "nome": "Madeira Escura de Comércio / Fachada Histórica",
+      "descricao_textura": "Painel frontal e laterais em madeira escura envelhecida com veios em nanquim para o corpo do balcao.",
+      "roughness": 0.82,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#6b4e33",
+      "padrao_procedural": "wood",
+      "tile_m": 4.0
+    },
+    {
+      "id": "mat_reboco_tampo",
+      "arquivo_textura": "pintura_reboco_predio_urbano_ref01.png",
+      "nome": "Pintura / Reboco Descascado (Creme / Calcário Envelhecido)",
+      "descricao_textura": "Acabamento creme/calcario claro para o tampo corrido e modulo elevado frontal de apoio.",
+      "roughness": 0.86,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#d8cdb4",
+      "padrao_procedural": "plaster",
+      "tile_m": 3.0
+    },
+    {
+      "id": "mat_metal_rodape_moldura",
+      "arquivo_textura": "metal_preto_painel_industrial_urbano_ref01.png",
+      "nome": "Metal Preto Rebitado (Painel Industrial com Grade)",
+      "descricao_textura": "Rodape recuado, montantes verticais do vidro e perfil da abertura de passagem em metal preto-grafite.",
+      "roughness": 0.52,
+      "metalness": 0.75,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#4a5058",
+      "padrao_procedural": "metal_painted",
+      "tile_m": 3.0
+    },
+    {
+      "id": "mat_vidro_guiche",
+      "nome": "Janelas de Prédio Histórico (Esquadria Bronze/Preto)",
+      "descricao_textura": "vidro REAL fumê transparente sem textura (UPD-207); estrutura em geometria de caixilho",
+      "roughness": 0.1,
+      "metalness": 0.2,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#2f4250",
+      "padrao_procedural": "glass",
+      "alpha": 0.32
+    }
+  ],
+  "decals": [],
+  "pecas": [
+    {
+      "id": "rodape_base_balcao",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        0.04,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        2.04,
+        0.08,
+        0.68
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_rodape_moldura",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_madeira_balcao",
+      "parent_id": "rodape_base_balcao",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        0.42,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        2.1,
+        0.68,
+        0.72
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_madeira_balcao",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "tampo_trabalho_corrido",
+      "parent_id": "corpo_madeira_balcao",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.0,
+        0.785,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        2.1,
+        0.05,
+        0.78
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_reboco_tampo",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "modulo_elevado_esq",
+      "parent_id": "tampo_trabalho_corrido",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -0.66,
+        0.96,
+        0.16
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.76,
+        0.3,
+        0.36
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_reboco_tampo",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "bloco frontal elevado"
+      }
+    },
+    {
+      "id": "montante_vidro_esq",
+      "parent_id": "tampo_trabalho_corrido",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -1.02,
+        1.31,
+        -0.02
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.06,
+        1.02,
+        0.08
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_rodape_moldura",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "montante_vidro_centro_esq",
+      "parent_id": "tampo_trabalho_corrido",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -0.26,
+        1.31,
+        -0.02
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.06,
+        1.02,
+        0.08
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_rodape_moldura",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "montante_vidro_centro_dir",
+      "parent_id": "tampo_trabalho_corrido",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.56,
+        1.31,
+        -0.02
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.06,
+        1.02,
+        0.08
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_rodape_moldura",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "montante_vidro_dir",
+      "parent_id": "tampo_trabalho_corrido",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        1.02,
+        1.31,
+        -0.02
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.06,
+        1.02,
+        0.08
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_rodape_moldura",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "vidro_painel_esq",
+      "parent_id": "montante_vidro_esq",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        -0.64,
+        1.46,
+        -0.02
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.72,
+        0.72,
+        0.03
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_guiche",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "vidro_painel_centro_sup",
+      "parent_id": "montante_vidro_centro_esq",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        0.15,
+        1.56,
+        -0.02
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.76,
+        0.52,
+        0.03
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_guiche",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "vidro_painel_dir",
+      "parent_id": "montante_vidro_centro_dir",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        0.79,
+        1.31,
+        -0.02
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.4,
+        1.02,
+        0.03
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_guiche",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "moldura_abertura_passagem_esq",
+      "parent_id": "tampo_trabalho_corrido",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -0.24,
+        1.05,
+        -0.02
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.04,
+        0.5,
+        0.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_rodape_moldura",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "borda abertura"
+      }
+    },
+    {
+      "id": "moldura_abertura_passagem_dir",
+      "parent_id": "tampo_trabalho_corrido",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.54,
+        1.05,
+        -0.02
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.04,
+        0.5,
+        0.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_rodape_moldura",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "borda abertura"
+      }
+    },
+    {
+      "id": "bandeja_passagem_inferior",
+      "parent_id": "tampo_trabalho_corrido",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.15,
+        0.82,
+        0.04
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.76,
+        0.03,
+        0.24
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_rodape_moldura",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "bandeja de troco/bilhetes"
+      }
+    }
+  ],
+  "fluxo_e_level_design": {
+    "entradas_saidas": [
+      "largura de 2.10m deixa ~0.90m de folga dentro da cabine de 3.0m para passagem/porta sem travar o NPC",
+      "abertura central livre (0.74m L x 0.50m A) sobre o tampo para entrega de passagens e intercomunicacao"
+    ],
+    "alinhamento_vertical": "base em Y=0.00m, tampo de trabalho em Y=0.77m, modulo elevado em Y=0.96m, topo do vidro em Y=1.82m",
+    "colisao_sugerida": "box"
+  },
+  "instrucoes_agentes": {
+    "blender_python": "builder generico tools/goblin_scene_3d/build_glb.py le este JSON direto; manter abertura central desobstruida",
+    "godot_4": "importar o GLB como StaticBody3D; aplicar transparencia alpha no material mat_vidro_guiche",
+    "ia_pura_prompt": "balcao compacto de guiche de rodoviaria (2.10x1.82x0.78 m) em madeira escura, tampo creme em dois niveis, montantes em metal preto, vidro protetor e abertura central de atendimento"
+  }
+}

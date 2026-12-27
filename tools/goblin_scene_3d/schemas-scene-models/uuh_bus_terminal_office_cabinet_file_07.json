@@ -1,0 +1,920 @@
+{
+  "$nota": "Versao CORRIGIDA pelo CG999 do JSON do Mestre (original: categoria='mobiliario_interno', residuo pos-JSON removido). Correcoes genericas: categoria; funcoes validas; materiais com cor_base_hex/padrao_procedural/tile_m do pack urbano; articulacao fixa onde faltava; totais pelo envelope medido. Original: Schema GOBLIN-SCENE-3D. Coordenadas: METROS, origem no centro do piso (y=0), Y para cima, frente em +Z (portas e gavetas), traseira em -Z. posicao_m = CENTRO da peca. dimensoes_m = [largura_x, altura_ [CG999: corpo macico virou casca — portas e prateleiras estavam dentro do bloco solido.] [CG999: corpo macico virou casca — portas e prateleiras estavam dentro do bloco solido.]",
+  "modelo_id": "uuh_bus_terminal_office_cabinet_file_07",
+  "titulo": "Rodoviaria Vintage Brasileira - 07 Armario de Escritorio Arquivo Duplo (Modelo 1)",
+  "categoria": "prop",
+  "estilo_referencia": "armario arquivo metalico duplo de escritorio com vidros superiores, gavetas e portas articuladas, 2D Cartoon Noir (The Wolf Among Us)",
+  "dimensoes_totais_m": {
+    "largura_x": 1.96,
+    "altura_y": 1.88,
+    "profundidade_z": 0.51
+  },
+  "escala_referencia": "1 unidade = 1 metro; base em Y=0.00m, topo em Y=1.85m; dois corpos acoplados de 0.90m cada (esquerdo com gavetas em Y=0.92m, direito com divisao em Y=0.72m)",
+  "materiais": [
+    {
+      "id": "mat_aco_arquivo",
+      "arquivo_textura": "cimento_concreto_predio_urbano_ref01.png",
+      "nome": "Concreto Arquitetônico / Brutalista (Fachadas e Viadutos)",
+      "descricao_textura": "Acabamento cinza-claro dessaturado com micro-desgaste e tracos de nanquim para corpo, portas e gavetas do armario de arquivo.",
+      "roughness": 0.68,
+      "metalness": 0.35,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#4a5058",
+      "padrao_procedural": "metal_painted",
+      "tile_m": 3.0
+    },
+    {
+      "id": "mat_vidro_porta_arquivo",
+      "nome": "Janelas de Prédio Histórico (Esquadria Bronze/Preto)",
+      "descricao_textura": "vidro REAL fumê transparente sem textura (UPD-207); estrutura em geometria de caixilho",
+      "roughness": 0.1,
+      "metalness": 0.2,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#6b7f88",
+      "padrao_procedural": "glass",
+      "alpha": 0.35
+    },
+    {
+      "id": "mat_puxador_ferragem",
+      "arquivo_textura": "metal_preto_painel_industrial_urbano_ref01.png",
+      "nome": "Metal Preto Rebitado (Painel Industrial com Grade)",
+      "descricao_textura": "Puxadores, fechaduras, porta-etiquetas e dobradicas em metal escuro rebitado.",
+      "roughness": 0.48,
+      "metalness": 0.8,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#4d545c",
+      "padrao_procedural": "metal_painted",
+      "tile_m": 3.0
+    },
+    {
+      "id": "mat_prateleira_interna",
+      "arquivo_textura": "madeira_fachada_comercio_urbano_ref01.png",
+      "nome": "Madeira Escura de Comércio / Fachada Histórica",
+      "descricao_textura": "Prateleiras internas de apoio para pastas e caixas-arquivo.",
+      "roughness": 0.82,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#8a7f63",
+      "padrao_procedural": "fabric",
+      "tile_m": 3.0
+    }
+  ],
+  "decals": [
+    {
+      "id": "decal_etiquetas_gavetas",
+      "alvo_peca_id": "gaveta_esq_frente",
+      "tipo": "placa",
+      "texto_ou_descricao": "Etiqueta de arquivo/protocolo no porta-etiquetas metalico",
+      "posicao_local": [
+        0.0,
+        0.0,
+        0.04
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "escala": [
+        0.14,
+        0.04,
+        0.02
+      ]
+    }
+  ],
+  "pecas": [
+    {
+      "id": "corpo_esq_caixa",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -0.45,
+        0.955,
+        -0.195
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.9,
+        1.85,
+        0.05
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_aco_arquivo",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_dir_caixa",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.45,
+        0.955,
+        -0.195
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.9,
+        1.85,
+        0.05
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_aco_arquivo",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "rodape_base_duplo",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.0,
+        0.03,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.8,
+        0.06,
+        0.45
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_puxador_ferragem",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "prateleira_esq_sup_meio",
+      "parent_id": "corpo_esq_caixa",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -0.45,
+        1.42,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.84,
+        0.03,
+        0.39
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_prateleira_interna",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "prateleira_dir_sup_01",
+      "parent_id": "corpo_dir_caixa",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.45,
+        1.12,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.84,
+        0.03,
+        0.39
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_prateleira_interna",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "prateleira_dir_sup_02",
+      "parent_id": "corpo_dir_caixa",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.45,
+        1.48,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.84,
+        0.03,
+        0.39
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_prateleira_interna",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "porta_esq_sup_e",
+      "parent_id": "corpo_esq_caixa",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -0.675,
+        1.42,
+        0.235
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.43,
+        0.68,
+        0.03
+      ],
+      "pivo_local": [
+        -0.215,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_porta_arquivo",
+      "articulacao": {
+        "tipo": "rotacao_dobradica",
+        "eixo": "y",
+        "min": 0,
+        "max": 110,
+        "label": "Porta Vidro Esq Sup 1"
+      }
+    },
+    {
+      "id": "porta_esq_sup_d",
+      "parent_id": "corpo_esq_caixa",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -0.225,
+        1.42,
+        0.235
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.43,
+        0.68,
+        0.03
+      ],
+      "pivo_local": [
+        0.215,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_porta_arquivo",
+      "articulacao": {
+        "tipo": "rotacao_dobradica",
+        "eixo": "y",
+        "min": -110,
+        "max": 0,
+        "label": "Porta Vidro Esq Sup 2"
+      }
+    },
+    {
+      "id": "gaveta_esq_frente",
+      "parent_id": "corpo_esq_caixa",
+      "tipo_primitiva": "box",
+      "funcao": "articulada",
+      "posicao_m": [
+        -0.675,
+        0.94,
+        0.235
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.43,
+        0.18,
+        0.04
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_aco_arquivo",
+      "articulacao": {
+        "tipo": "deslizante",
+        "eixo": "z",
+        "min": 0,
+        "max": 0.35,
+        "label": "Gaveta Arquivo 1"
+      }
+    },
+    {
+      "id": "gaveta_dir_frente",
+      "parent_id": "corpo_esq_caixa",
+      "tipo_primitiva": "box",
+      "funcao": "articulada",
+      "posicao_m": [
+        -0.225,
+        0.94,
+        0.235
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.43,
+        0.18,
+        0.04
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_aco_arquivo",
+      "articulacao": {
+        "tipo": "deslizante",
+        "eixo": "z",
+        "min": 0,
+        "max": 0.35,
+        "label": "Gaveta Arquivo 2"
+      }
+    },
+    {
+      "id": "porta_esq_inf_e",
+      "parent_id": "corpo_esq_caixa",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -0.675,
+        0.45,
+        0.235
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.43,
+        0.74,
+        0.03
+      ],
+      "pivo_local": [
+        -0.215,
+        0,
+        0
+      ],
+      "material_id": "mat_aco_arquivo",
+      "articulacao": {
+        "tipo": "rotacao_dobradica",
+        "eixo": "y",
+        "min": 0,
+        "max": 110,
+        "label": "Porta Inf Esq 1"
+      }
+    },
+    {
+      "id": "porta_esq_inf_d",
+      "parent_id": "corpo_esq_caixa",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -0.225,
+        0.45,
+        0.235
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.43,
+        0.74,
+        0.03
+      ],
+      "pivo_local": [
+        0.215,
+        0,
+        0
+      ],
+      "material_id": "mat_aco_arquivo",
+      "articulacao": {
+        "tipo": "rotacao_dobradica",
+        "eixo": "y",
+        "min": -110,
+        "max": 0,
+        "label": "Porta Inf Esq 2"
+      }
+    },
+    {
+      "id": "porta_dir_sup_e",
+      "parent_id": "corpo_dir_caixa",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        0.225,
+        1.31,
+        0.235
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.43,
+        1.06,
+        0.03
+      ],
+      "pivo_local": [
+        -0.215,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_porta_arquivo",
+      "articulacao": {
+        "tipo": "rotacao_dobradica",
+        "eixo": "y",
+        "min": 0,
+        "max": 110,
+        "label": "Porta Vidro Dir Sup 1"
+      }
+    },
+    {
+      "id": "porta_dir_sup_d",
+      "parent_id": "corpo_dir_caixa",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        0.675,
+        1.31,
+        0.235
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.43,
+        1.06,
+        0.03
+      ],
+      "pivo_local": [
+        0.215,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_porta_arquivo",
+      "articulacao": {
+        "tipo": "rotacao_dobradica",
+        "eixo": "y",
+        "min": -110,
+        "max": 0,
+        "label": "Porta Vidro Dir Sup 2"
+      }
+    },
+    {
+      "id": "porta_dir_inf_e",
+      "parent_id": "corpo_dir_caixa",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        0.225,
+        0.41,
+        0.235
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.43,
+        0.68,
+        0.03
+      ],
+      "pivo_local": [
+        -0.215,
+        0,
+        0
+      ],
+      "material_id": "mat_aco_arquivo",
+      "articulacao": {
+        "tipo": "rotacao_dobradica",
+        "eixo": "y",
+        "min": 0,
+        "max": 110,
+        "label": "Porta Inf Dir 1"
+      }
+    },
+    {
+      "id": "porta_dir_inf_d",
+      "parent_id": "corpo_dir_caixa",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        0.675,
+        0.41,
+        0.235
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.43,
+        0.68,
+        0.03
+      ],
+      "pivo_local": [
+        0.215,
+        0,
+        0
+      ],
+      "material_id": "mat_aco_arquivo",
+      "articulacao": {
+        "tipo": "rotacao_dobradica",
+        "eixo": "y",
+        "min": -110,
+        "max": 0,
+        "label": "Porta Inf Dir 2"
+      }
+    },
+    {
+      "id": "puxador_esq_sup",
+      "parent_id": "porta_esq_sup_e",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -0.48,
+        1.42,
+        0.265
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.025,
+        0.14,
+        0.03
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_puxador_ferragem",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "puxador_dir_sup",
+      "parent_id": "porta_dir_sup_d",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.48,
+        1.31,
+        0.265
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.025,
+        0.14,
+        0.03
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_puxador_ferragem",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "puxador_gaveta_esq",
+      "parent_id": "gaveta_esq_frente",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -0.675,
+        0.94,
+        0.265
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.14,
+        0.045,
+        0.02
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_puxador_ferragem",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "puxador_gaveta_dir",
+      "parent_id": "gaveta_dir_frente",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -0.225,
+        0.94,
+        0.265
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.14,
+        0.045,
+        0.02
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_puxador_ferragem",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "lateral_ext_esq",
+      "parent_id": "corpo_esq_caixa",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -0.96,
+        0.955,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.04,
+        1.85,
+        0.45
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_aco_arquivo",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "lateral_ext_dir",
+      "parent_id": "corpo_esq_caixa",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.96,
+        0.955,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.04,
+        1.85,
+        0.45
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_aco_arquivo",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "divisoria_central",
+      "parent_id": "corpo_esq_caixa",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        0.955,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.04,
+        1.85,
+        0.45
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_aco_arquivo",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "topo_duplo",
+      "parent_id": "corpo_esq_caixa",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        1.855,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.92,
+        0.05,
+        0.45
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_aco_arquivo",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    }
+  ],
+  "fluxo_e_level_design": {
+    "entradas_saidas": [
+      "profundidade de 0.45m encosta bem na parede posterior das cabines de bilhetes (3x6m) ou na sala de turismo sem travar circulacao",
+      "portas envidracadas superiores e gavetas articuladas permitem loot/investigacao no UUH"
+    ],
+    "alinhamento_vertical": "base em Y=0.00m, topo em Y=1.85m",
+    "colisao_sugerida": "box"
+  },
+  "instrucoes_agentes": {
+    "blender_python": "builder generico tools/goblin_scene_3d/build_glb.py le este JSON direto; manter pivo em [0,0,0]",
+    "godot_4": "importar o GLB; habilitar transparencia alpha em mat_vidro_porta_arquivo e animacoes nas portas/gavetas",
+    "ia_pura_prompt": "armario arquivo duplo de escritorio (1.80x1.85x0.45 m) com dois corpos acoplados, portas superiores envidracadas, duas gavetas centrais com porta-etiquetas, portas inferiores fechadas e ferragens escuras"
+  }
+}

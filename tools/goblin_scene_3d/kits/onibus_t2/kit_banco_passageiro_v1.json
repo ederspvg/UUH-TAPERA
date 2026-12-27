@@ -1,0 +1,605 @@
+{
+  "modelo_id": "kit_banco_passageiro_v1",
+  "titulo": "Banco duplo de passageiro (assento+encosto+pes)",
+  "categoria": "prop",
+  "dimensoes_totais_m": {
+    "largura_x": 0.98,
+    "altura_y": 1.32,
+    "profundidade_z": 0.64
+  },
+  "materiais": [
+    {
+      "id": "banco_tecido",
+      "nome": "Tecido de banco cinza-azulado",
+      "descricao_textura": "tecido de assento de onibus, cinza azulado gasto",
+      "cor_base_hex": "#8494a8",
+      "roughness": 0.9,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "padrao_procedural": "fabric",
+      "weathering": 0.35
+    },
+    {
+      "id": "metal_escuro",
+      "nome": "Metal escuro/fuligem",
+      "descricao_textura": "Metal escuro/fuligem (procedural v1: cor+roughness; textura dedicada entra por material_id no catalogador)",
+      "cor_base_hex": "#3a3d40",
+      "roughness": 0.6,
+      "metalness": 0.7,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "padrao_procedural": "metal_rusted",
+      "weathering": 0.55
+    },
+    {
+      "id": "plastico_preto",
+      "nome": "Plástico preto (para-choques)",
+      "descricao_textura": "Plástico preto (para-choques) (procedural v1: cor+roughness; textura dedicada entra por material_id no catalogador)",
+      "cor_base_hex": "#1d1f22",
+      "roughness": 0.8,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "padrao_procedural": "metal_rusted",
+      "weathering": 0.5
+    }
+  ],
+  "decals": [],
+  "pecas": [
+    {
+      "id": "pe_esq_tras",
+      "parent_id": "assento",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -0.4,
+        0.21,
+        -0.18
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.06,
+        0.42,
+        0.06
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "metal_escuro",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "pe_esq_frente",
+      "parent_id": "assento",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -0.4,
+        0.21,
+        0.18
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.06,
+        0.42,
+        0.06
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "metal_escuro",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "pe_dir_tras",
+      "parent_id": "assento",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.4,
+        0.21,
+        -0.18
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.06,
+        0.42,
+        0.06
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "metal_escuro",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "pe_dir_frente",
+      "parent_id": "assento",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.4,
+        0.21,
+        0.18
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.06,
+        0.42,
+        0.06
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "metal_escuro",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "assento",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "interior",
+      "posicao_m": [
+        0.0,
+        0.46,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.98,
+        0.13,
+        0.55
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "banco_tecido",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "assento_estofado",
+      "parent_id": "assento",
+      "tipo_primitiva": "box",
+      "funcao": "interior",
+      "posicao_m": [
+        0.0,
+        0.555,
+        0.02
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.92,
+        0.09,
+        0.5
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "banco_tecido",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "encosto_lombar",
+      "parent_id": "assento",
+      "tipo_primitiva": "box",
+      "funcao": "interior",
+      "posicao_m": [
+        0.0,
+        0.78,
+        -0.25
+      ],
+      "rotacao_deg": [
+        -8,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.98,
+        0.36,
+        0.13
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "banco_tecido",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "encosto",
+      "parent_id": "encosto_lombar",
+      "tipo_primitiva": "box",
+      "funcao": "interior",
+      "posicao_m": [
+        0.0,
+        1.07,
+        -0.3
+      ],
+      "rotacao_deg": [
+        -8,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.98,
+        0.52,
+        0.13
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "banco_tecido",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "apoio_cabeca",
+      "parent_id": "encosto",
+      "tipo_primitiva": "box",
+      "funcao": "interior",
+      "posicao_m": [
+        0.0,
+        1.4,
+        -0.35
+      ],
+      "rotacao_deg": [
+        -8,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.62,
+        0.18,
+        0.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "banco_tecido",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "suporte_encosto_esq",
+      "parent_id": "assento",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -0.42,
+        0.6,
+        -0.24
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.05,
+        0.32,
+        0.05
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "metal_escuro",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "suporte_encosto_dir",
+      "parent_id": "assento",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.42,
+        0.6,
+        -0.24
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.05,
+        0.32,
+        0.05
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "metal_escuro",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "braco_esq",
+      "parent_id": "assento",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -0.54,
+        0.74,
+        0.02
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.06,
+        0.05,
+        0.42
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "plastico_preto",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "suporte_braco_esq",
+      "parent_id": "braco_esq",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -0.54,
+        0.62,
+        -0.14
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.05,
+        0.22,
+        0.05
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "metal_escuro",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "braco_dir",
+      "parent_id": "assento",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        0.54,
+        0.74,
+        0.02
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.06,
+        0.05,
+        0.42
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "plastico_preto",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "suporte_braco_dir",
+      "parent_id": "braco_dir",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.54,
+        0.62,
+        -0.14
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.05,
+        0.22,
+        0.05
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "metal_escuro",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "barra_pes",
+      "parent_id": "assento",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        0.18,
+        0.3
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.84,
+        0.04,
+        0.04
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "metal_escuro",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    }
+  ],
+  "fluxo_e_level_design": {
+    "entradas_saidas": [],
+    "alinhamento_vertical": "origem propria do kit (ver README do kit)",
+    "colisao_sugerida": "box"
+  },
+  "instrucoes_agentes": {
+    "blender_python": "montar via tools/goblin_scene_3d/assemble.py + montagem.json",
+    "godot_4": "",
+    "ia_pura_prompt": "Banco duplo de passageiro (assento+encosto+pes)"
+  }
+}

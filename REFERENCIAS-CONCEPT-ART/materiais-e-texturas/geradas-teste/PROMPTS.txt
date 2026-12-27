@@ -1,0 +1,22 @@
+Lote de teste de texturas — referencia: capa noir chuvosa (neon vermelho, pedra molhada, tapume com cartazes).
+Gerado em: PENDENTE (cota Gemini API 429 + limite de gasto do gerador integrado, 2026-12-22).
+Para gerar (com a chave ativa no .env), rode com o mesmo estilo base:
+
+ESTILO BASE (acrescentar ao final de cada prompt):
+"Painterly graphic-novel illustration, cinematic film-noir mood, rain-wet surfaces with subtle reflections, muted desaturated teal-blue and charcoal palette with faint warm amber accents, even diffuse lighting, flat orthographic view filling the entire frame edge to edge, seamless tileable texture, edges wrap perfectly, no perspective, no objects, no people, no readable text, no watermark, square format."
+
+1) asfalto_molhado_ref01.png
+"Top-down flat view of a wet dark asphalt road surface texture, rain-soaked black asphalt with subtle puddle sheen reflections, fine cracks, worn repair patches, scattered grit speckles. <ESTILO BASE>"
+
+2) calcada_molhada_ref01.png
+"Top-down flat view of a wet concrete sidewalk pavement texture, large square concrete slabs with dark expansion joints, rain-wet sheen with puddle reflections, stains, fine cracks and gum speckles. <ESTILO BASE>"
+
+3) parede_pedra_molhada_ref01.png
+"Flat front view of a weathered dark stone block building facade wall texture, large ashlar stone blocks with dark mortar joints, vertical rain streaks, wet sheen, grime and subtle graffiti ghosts with abstract illegible marks only. <ESTILO BASE>"
+
+4) tapume_posteres_ref01.png
+"Flat front view of a boarded-up storefront texture, weathered plywood boards nailed over the whole surface, torn faded posters with abstract illegible shapes, scribbled graffiti marks only (no readable words), rusty nails, peeling edges, damp stains. <ESTILO BASE>"
+
+Comandos (cwd = raiz do projeto):
+python tools/gen_image_gemini.py --prompt "<prompt>" --out-dir "REFERENCIAS-CONCEPT-ART/materiais-e-texturas/geradas-teste" --name <nome> --aspect-ratio 1:1
+Apos gerar: tools/make_texture_maps.py --albedo <arquivo> --seamless (normal/roughness + tileavel)

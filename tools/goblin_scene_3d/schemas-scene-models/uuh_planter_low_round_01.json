@@ -1,0 +1,283 @@
+{
+  "$nota": "Versao CORRIGIDA pelo CG999 do JSON do Mestre (original: categoria='mobiliario_urbano_modular', residuo pos-JSON removido). Correcoes genericas: categoria; funcoes validas; materiais com cor_base_hex/padrao_procedural/tile_m do pack urbano; articulacao fixa onde faltava; totais pelo envelope medido. Original: Schema GOBLIN-SCENE-3D. Coordenadas: METROS, origem no centro do piso (y=0), Y para cima, frente em +Z. posicao_m = CENTRO da peca. dimensoes_m = [largura_x, altura_y, profundidade_z] (cilindro/cone: ",
+  "modelo_id": "uuh_planter_low_round_01",
+  "titulo": "Kit Vasos & Plantas - 01 Vaso Baixo e Arredondado (Sem Planta)",
+  "categoria": "prop",
+  "estilo_referencia": "vaso baixo e arredondado estilo urna/bojo neoclassico em calcario/reboco envelhecido, 2D Cartoon Noir (The Wolf Among Us)",
+  "dimensoes_totais_m": {
+    "largura_x": 0.9,
+    "altura_y": 0.64,
+    "profundidade_z": 0.9
+  },
+  "escala_referencia": "1 unidade = 1 metro; base em Y=0.00m, bojo arredondado em Y=0.22..0.54m, borda superior em Y=0.64m; soquete padrao SOCKET_PLANT_STD (Ø 0.72m, solo em Y=0.42m)",
+  "encaixe_botanico": {
+    "socket_id": "SOCKET_PLANT_STD",
+    "posicao_ancora_m": [
+      0.0,
+      0.42,
+      0.0
+    ],
+    "diametro_interno_m": 0.72,
+    "profundidade_cavidade_m": 0.22,
+    "escala_compatibilidade": "1.0x para vasos baixos/medios; plantas de outros vasos usam o mesmo socket_id e alinham pelo pivo [0,0,0] do arranjo"
+  },
+  "materiais": [
+    {
+      "id": "mat_vaso_calcario",
+      "arquivo_textura": "pedra_calcario_base_predio_ref01.png",
+      "nome": "Alvenaria de Pedra Calcária Neoclássica (Base de Prédios)",
+      "descricao_textura": "Pedra calcária cinza-bege dessaturada com juntas/sulcos discretos e desgaste Cartoon Noir para o corpo baixo e arredondado.",
+      "roughness": 0.88,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#b8b0a0",
+      "padrao_procedural": "stone_medieval",
+      "tile_m": 0.9
+    },
+    {
+      "id": "mat_borda_reboco",
+      "arquivo_textura": "pintura_reboco_predio_urbano_ref01.png",
+      "nome": "Pintura / Reboco Descascado (Creme / Calcário Envelhecido)",
+      "descricao_textura": "Reboco creme envelhecido com micro-trincas e manchas suaves para o colar/borda superior e base.",
+      "roughness": 0.9,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#d8cdb4",
+      "padrao_procedural": "plaster",
+      "tile_m": 1.5
+    },
+    {
+      "id": "mat_substrato_terra",
+      "nome": "Asfalto Urbano (Sem Faixas, Repetição Livre)",
+      "descricao_textura": "Camada de substrato/terra escura fosca no fundo do soquete para evitar vazamento de luz quando o arranjo for trocado.",
+      "roughness": 1.0,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#4a3826",
+      "padrao_procedural": "concrete"
+    }
+  ],
+  "decals": [],
+  "pecas": [
+    {
+      "id": "base_anel_inferior",
+      "parent_id": "",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        0.05,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.56,
+        0.1,
+        0.56
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_borda_reboco",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "pedestal_pescoco",
+      "parent_id": "base_anel_inferior",
+      "tipo_primitiva": "cone",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        0.17,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.48,
+        0.16,
+        0.48
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vaso_calcario",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "bojo_arredondado_corpo",
+      "parent_id": "pedestal_pescoco",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        0.39,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.9,
+        0.36,
+        0.9
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vaso_calcario",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "bojo baixo arredondado"
+      }
+    },
+    {
+      "id": "anel_decorativo_bojo",
+      "parent_id": "bojo_arredondado_corpo",
+      "tipo_primitiva": "torus",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.0,
+        0.47,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.86,
+        0.05,
+        0.86
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_borda_reboco",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "borda_superior_labio",
+      "parent_id": "bojo_arredondado_corpo",
+      "tipo_primitiva": "torus",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.0,
+        0.61,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.88,
+        0.06,
+        0.88
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_borda_reboco",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "labio superior"
+      }
+    },
+    {
+      "id": "fundo_soquete_terra",
+      "parent_id": "bojo_arredondado_corpo",
+      "tipo_primitiva": "cylinder",
+      "funcao": "acessorio",
+      "posicao_m": [
+        0.0,
+        0.585,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.72,
+        0.04,
+        0.72
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_substrato_terra",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "ancora SOCKET_PLANT_STD"
+      }
+    }
+  ],
+  "fluxo_e_level_design": {
+    "entradas_saidas": [
+      "encaixa qualquer planta/flor do kit via SOCKET_PLANT_STD (ancora em Y=0.42m, Ø 0.72m) sem exigir re-exportacao do vaso",
+      "porte baixo (0.64m) ideal para saguoes, plataformas e entradas de lojas sem bloquear visao"
+    ],
+    "alinhamento_vertical": "base em Y=0.00m, cavidade de encaixe em Y=0.42m, borda em Y=0.64m",
+    "colisao_sugerida": "cylinder"
+  },
+  "instrucoes_agentes": {
+    "blender_python": "builder generico tools/goblin_scene_3d/build_glb.py le este JSON direto; criar Empty/Marker socket_plant_std em [0, 0.42, 0]",
+    "godot_4": "importar o GLB e anexar cenas de plantas/flores como filhas de Marker3D 'SOCKET_PLANT_STD' em (0, 0.42, 0)",
+    "ia_pura_prompt": "vaso baixo e arredondado de jardim publico (0.92x0.64x0.92 m) em pedra calcario e reboco creme, sem plantas, com borda superior em anel e cavidade interna padrao para encaixe modular de flores"
+  }
+}

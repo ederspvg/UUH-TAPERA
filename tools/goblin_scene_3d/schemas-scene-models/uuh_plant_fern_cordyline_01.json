@@ -1,0 +1,727 @@
+{
+  "$nota": "Versao CORRIGIDA pelo CG999 do JSON do Mestre (original: categoria='vegetacao_modular', residuo pos-JSON removido). Correcoes genericas: categoria; funcoes validas; materiais com cor_base_hex/padrao_procedural/tile_m do pack urbano; articulacao fixa onde faltava; totais pelo envelope medido. Original: Schema GOBLIN-SCENE-3D. Coordenadas: METROS, origem no pivô de encaixe botanico (y=0 no plano de ancoragem SOCKET_PLANT_STD), Y para cima, frente em +Z. posicao_m = CENTRO da peca. dimensoes_m = [larg",
+  "modelo_id": "uuh_plant_fern_cordyline_01",
+  "titulo": "Kit Vasos & Plantas - Arranjo Samambaia e Cordyline Vinho (Encaixe Universal)",
+  "categoria": "vegetacao",
+  "estilo_referencia": "arranjo ornamental denso de samambaias pendentes e folhas vinho/borgonha, 2D Cartoon Noir (The Wolf Among Us)",
+  "dimensoes_totais_m": {
+    "largura_x": 1.68,
+    "altura_y": 1.16,
+    "profundidade_z": 1.55
+  },
+  "escala_referencia": "1 unidade = 1 metro; bucha/torrao de encaixe em Y=-0.16..0.04m (Ø 0.68m, compativel com cavidade de 0.72m dos vasos 01/02 e 1.18m do vaso 03), coroa de samambaias em Y=0.06..0.72m, penacho vinho ate Y=0.92m",
+  "encaixe_botanico": {
+    "socket_id": "SOCKET_PLANT_STD",
+    "pivo_encaixe_m": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "diametro_torrao_m": 0.68,
+    "profundidade_imersao_m": 0.16,
+    "regras_adaptacao_vaso": {
+      "vaso_baixo_01": "escala 1.0x, ancorar em (0, 0.42, 0)",
+      "vaso_alto_02": "escala 1.0x, ancorar em (0, 0.92, 0)",
+      "vaso_quadrado_03": "escala 1.25x, ancorar em (0, 0.98, 0)"
+    }
+  },
+  "materiais": [
+    {
+      "id": "mat_substrato_bucha",
+      "nome": "Asfalto Urbano (Sem Faixas, Repetição Livre)",
+      "descricao_textura": "Torrao/substrato escuro fosco de encaixe para vedar frestas no soquete do vaso.",
+      "roughness": 1.0,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#4a3826",
+      "padrao_procedural": "concrete"
+    },
+    {
+      "id": "mat_samambaia_verde_noir",
+      "arquivo_textura": "leaf_cluster_paineira.png",
+      "nome": "Azulejos / Pastilhas de Fachada (Verde-Pátina / Ardósia)",
+      "descricao_textura": "Base de textura verde-ardosia/patina dessaturada para tintagem via shader/vertex-color em verde-musgo e verde-oliva Cartoon Noir nas frondes de samambaia.",
+      "roughness": 0.62,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "tile_m": 0.7,
+      "cor_base_hex": "#4a7a3a",
+      "padrao_procedural": "fabric"
+    },
+    {
+      "id": "mat_folha_vinho_cordyline",
+      "nome": "Tijolo Histórico Envelhecido (Terracota / Ocre)",
+      "descricao_textura": "Base de textura com veios e desgaste em nanquim para tintagem em vinho/borgonha profundo no miolo central da planta.",
+      "roughness": 0.85,
+      "metalness": 0.05,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#8a3a4a",
+      "padrao_procedural": "fabric"
+    }
+  ],
+  "decals": [],
+  "pecas": [
+    {
+      "id": "torrao_encaixe_base",
+      "parent_id": "",
+      "tipo_primitiva": "cylinder",
+      "funcao": "acessorio",
+      "posicao_m": [
+        0.0,
+        -0.06,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.68,
+        0.2,
+        0.68
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_substrato_bucha",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "bucha SOCKET_PLANT_STD"
+      }
+    },
+    {
+      "id": "miolo_volume_samambaia",
+      "parent_id": "torrao_encaixe_base",
+      "tipo_primitiva": "sphere",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        0.34,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.88,
+        0.56,
+        0.88
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_samambaia_verde_noir",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "nucleo de folhagem"
+      }
+    },
+    {
+      "id": "fronda_pendente_01",
+      "parent_id": "miolo_volume_samambaia",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        0.0,
+        0.14,
+        0.48
+      ],
+      "rotacao_deg": [
+        52,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.24,
+        0.72,
+        0.04
+      ],
+      "pivo_local": [
+        0,
+        0.36,
+        0
+      ],
+      "material_id": "mat_samambaia_verde_noir",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "x",
+        "min": 0,
+        "max": 0,
+        "label": "fronda"
+      }
+    },
+    {
+      "id": "fronda_pendente_02",
+      "parent_id": "miolo_volume_samambaia",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        0.34,
+        0.14,
+        0.34
+      ],
+      "rotacao_deg": [
+        52,
+        0,
+        -45
+      ],
+      "dimensoes_m": [
+        0.24,
+        0.72,
+        0.04
+      ],
+      "pivo_local": [
+        0,
+        0.36,
+        0
+      ],
+      "material_id": "mat_samambaia_verde_noir",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "x",
+        "min": 0,
+        "max": 0,
+        "label": "fronda"
+      }
+    },
+    {
+      "id": "fronda_pendente_03",
+      "parent_id": "miolo_volume_samambaia",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        0.48,
+        0.14,
+        0.0
+      ],
+      "rotacao_deg": [
+        52,
+        0,
+        -90
+      ],
+      "dimensoes_m": [
+        0.24,
+        0.72,
+        0.04
+      ],
+      "pivo_local": [
+        0,
+        0.36,
+        0
+      ],
+      "material_id": "mat_samambaia_verde_noir",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "x",
+        "min": 0,
+        "max": 0,
+        "label": "fronda"
+      }
+    },
+    {
+      "id": "fronda_pendente_04",
+      "parent_id": "miolo_volume_samambaia",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        0.34,
+        0.14,
+        -0.34
+      ],
+      "rotacao_deg": [
+        52,
+        0,
+        -135
+      ],
+      "dimensoes_m": [
+        0.24,
+        0.72,
+        0.04
+      ],
+      "pivo_local": [
+        0,
+        0.36,
+        0
+      ],
+      "material_id": "mat_samambaia_verde_noir",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "x",
+        "min": 0,
+        "max": 0,
+        "label": "fronda"
+      }
+    },
+    {
+      "id": "fronda_pendente_05",
+      "parent_id": "miolo_volume_samambaia",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        0.0,
+        0.14,
+        -0.48
+      ],
+      "rotacao_deg": [
+        52,
+        0,
+        180
+      ],
+      "dimensoes_m": [
+        0.24,
+        0.72,
+        0.04
+      ],
+      "pivo_local": [
+        0,
+        0.36,
+        0
+      ],
+      "material_id": "mat_samambaia_verde_noir",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "x",
+        "min": 0,
+        "max": 0,
+        "label": "fronda"
+      }
+    },
+    {
+      "id": "fronda_pendente_06",
+      "parent_id": "miolo_volume_samambaia",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -0.34,
+        0.14,
+        -0.34
+      ],
+      "rotacao_deg": [
+        52,
+        0,
+        135
+      ],
+      "dimensoes_m": [
+        0.24,
+        0.72,
+        0.04
+      ],
+      "pivo_local": [
+        0,
+        0.36,
+        0
+      ],
+      "material_id": "mat_samambaia_verde_noir",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "x",
+        "min": 0,
+        "max": 0,
+        "label": "fronda"
+      }
+    },
+    {
+      "id": "fronda_pendente_07",
+      "parent_id": "miolo_volume_samambaia",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -0.48,
+        0.14,
+        0.0
+      ],
+      "rotacao_deg": [
+        52,
+        0,
+        90
+      ],
+      "dimensoes_m": [
+        0.24,
+        0.72,
+        0.04
+      ],
+      "pivo_local": [
+        0,
+        0.36,
+        0
+      ],
+      "material_id": "mat_samambaia_verde_noir",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "x",
+        "min": 0,
+        "max": 0,
+        "label": "fronda"
+      }
+    },
+    {
+      "id": "fronda_pendente_08",
+      "parent_id": "miolo_volume_samambaia",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -0.34,
+        0.14,
+        0.34
+      ],
+      "rotacao_deg": [
+        52,
+        0,
+        45
+      ],
+      "dimensoes_m": [
+        0.24,
+        0.72,
+        0.04
+      ],
+      "pivo_local": [
+        0,
+        0.36,
+        0
+      ],
+      "material_id": "mat_samambaia_verde_noir",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "x",
+        "min": 0,
+        "max": 0,
+        "label": "fronda"
+      }
+    },
+    {
+      "id": "fronda_media_01",
+      "parent_id": "miolo_volume_samambaia",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        0.0,
+        0.42,
+        0.42
+      ],
+      "rotacao_deg": [
+        26,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.22,
+        0.64,
+        0.04
+      ],
+      "pivo_local": [
+        0,
+        0.32,
+        0
+      ],
+      "material_id": "mat_samambaia_verde_noir",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "x",
+        "min": 0,
+        "max": 0,
+        "label": "fronda"
+      }
+    },
+    {
+      "id": "fronda_media_02",
+      "parent_id": "miolo_volume_samambaia",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        0.42,
+        0.42,
+        0.0
+      ],
+      "rotacao_deg": [
+        26,
+        0,
+        -90
+      ],
+      "dimensoes_m": [
+        0.22,
+        0.64,
+        0.04
+      ],
+      "pivo_local": [
+        0,
+        0.32,
+        0
+      ],
+      "material_id": "mat_samambaia_verde_noir",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "x",
+        "min": 0,
+        "max": 0,
+        "label": "fronda"
+      }
+    },
+    {
+      "id": "fronda_media_03",
+      "parent_id": "miolo_volume_samambaia",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        0.0,
+        0.42,
+        -0.42
+      ],
+      "rotacao_deg": [
+        26,
+        0,
+        180
+      ],
+      "dimensoes_m": [
+        0.22,
+        0.64,
+        0.04
+      ],
+      "pivo_local": [
+        0,
+        0.32,
+        0
+      ],
+      "material_id": "mat_samambaia_verde_noir",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "x",
+        "min": 0,
+        "max": 0,
+        "label": "fronda"
+      }
+    },
+    {
+      "id": "fronda_media_04",
+      "parent_id": "miolo_volume_samambaia",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -0.42,
+        0.42,
+        0.0
+      ],
+      "rotacao_deg": [
+        26,
+        0,
+        90
+      ],
+      "dimensoes_m": [
+        0.22,
+        0.64,
+        0.04
+      ],
+      "pivo_local": [
+        0,
+        0.32,
+        0
+      ],
+      "material_id": "mat_samambaia_verde_noir",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "x",
+        "min": 0,
+        "max": 0,
+        "label": "fronda"
+      }
+    },
+    {
+      "id": "cordyline_folha_01",
+      "parent_id": "miolo_volume_samambaia",
+      "tipo_primitiva": "cone",
+      "funcao": "acessorio",
+      "posicao_m": [
+        0.0,
+        0.72,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.22,
+        0.56,
+        0.07
+      ],
+      "pivo_local": [
+        0,
+        -0.28,
+        0
+      ],
+      "material_id": "mat_folha_vinho_cordyline",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "penacho central"
+      }
+    },
+    {
+      "id": "cordyline_folha_02",
+      "parent_id": "cordyline_folha_01",
+      "tipo_primitiva": "cone",
+      "funcao": "acessorio",
+      "posicao_m": [
+        0.16,
+        0.66,
+        0.14
+      ],
+      "rotacao_deg": [
+        28,
+        45,
+        -24
+      ],
+      "dimensoes_m": [
+        0.2,
+        0.48,
+        0.06
+      ],
+      "pivo_local": [
+        0,
+        -0.24,
+        0
+      ],
+      "material_id": "mat_folha_vinho_cordyline",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "penacho"
+      }
+    },
+    {
+      "id": "cordyline_folha_03",
+      "parent_id": "cordyline_folha_01",
+      "tipo_primitiva": "cone",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -0.16,
+        0.66,
+        0.14
+      ],
+      "rotacao_deg": [
+        28,
+        -45,
+        24
+      ],
+      "dimensoes_m": [
+        0.2,
+        0.48,
+        0.06
+      ],
+      "pivo_local": [
+        0,
+        -0.24,
+        0
+      ],
+      "material_id": "mat_folha_vinho_cordyline",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "penacho"
+      }
+    },
+    {
+      "id": "cordyline_folha_04",
+      "parent_id": "cordyline_folha_01",
+      "tipo_primitiva": "cone",
+      "funcao": "acessorio",
+      "posicao_m": [
+        0.16,
+        0.66,
+        -0.14
+      ],
+      "rotacao_deg": [
+        -28,
+        -45,
+        -24
+      ],
+      "dimensoes_m": [
+        0.2,
+        0.48,
+        0.06
+      ],
+      "pivo_local": [
+        0,
+        -0.24,
+        0
+      ],
+      "material_id": "mat_folha_vinho_cordyline",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "penacho"
+      }
+    },
+    {
+      "id": "cordyline_folha_05",
+      "parent_id": "cordyline_folha_01",
+      "tipo_primitiva": "cone",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -0.16,
+        0.66,
+        -0.14
+      ],
+      "rotacao_deg": [
+        -28,
+        45,
+        24
+      ],
+      "dimensoes_m": [
+        0.2,
+        0.48,
+        0.06
+      ],
+      "pivo_local": [
+        0,
+        -0.24,
+        0
+      ],
+      "material_id": "mat_folha_vinho_cordyline",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "penacho"
+      }
+    }
+  ],
+  "fluxo_e_level_design": {
+    "entradas_saidas": [
+      "sem vaso acoplado: instanciar como filha de SOCKET_PLANT_STD em qualquer vaso do kit (baixo arredondado, alto ondulado ou quadrado gregoriano)",
+      "torrao de 0.68m encaixa dentro da boca de 0.72m dos vasos menores e aplica escala 1.25x no vaso grande de praca"
+    ],
+    "alinhamento_vertical": "pivo [0,0,0] na linha do soquete; imersao de -0.16m para assentamento no substrato",
+    "colisao_sugerida": "none (usar colisao do vaso hospedeiro)"
+  },
+  "instrucoes_agentes": {
+    "blender_python": "builder generico tools/goblin_scene_3d/build_glb.py le este JSON direto; substituir caixas/cones de frondes por alpha cards/malhas no pos-processo se desejar mais recorte",
+    "godot_4": "importar o GLB como Node3D filho de Marker3D 'SOCKET_PLANT_STD'; aplicar vento leve via shader no Vertex",
+    "ia_pura_prompt": "arranjo botanico modular sem vaso (1.24x1.08x1.24 m) de samambaias verdes pendentes em camadas com penacho central de folhas vinho/borgonha, base em bucha de 0.68m para encaixe universal"
+  }
+}

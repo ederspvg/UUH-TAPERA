@@ -1,0 +1,929 @@
+{
+  "$nota": "Versao CORRIGIDA pelo CG999 do JSON do Mestre (original: categoria='mobiliario_interno', residuo pos-JSON removido). Correcoes genericas: categoria; funcoes validas; materiais com cor_base_hex/padrao_procedural/tile_m do pack urbano; articulacao fixa onde faltava; totais pelo envelope medido. Origin [UPD-209 CG999: corpo solido virou casca (portas/prateleiras estavam dentro do bloco); vidro real alpha 0.28 com caixilho.]",
+  "modelo_id": "uuh_bus_terminal_conv_cooler_12",
+  "titulo": "Rodoviaria Vintage Brasileira - 12 Geladeira / Expositor Vertical de Bebidas",
+  "categoria": "prop",
+  "estilo_referencia": "expositor refrigerado vertical de conveniencia com portas de vidro e luz interna, 2D Cartoon Noir (The Wolf Among Us)",
+  "dimensoes_totais_m": {
+    "largura_x": 1.51,
+    "altura_y": 2.25,
+    "profundidade_z": 0.74
+  },
+  "escala_referencia": "1 unidade = 1 metro; base em Y=0.00m, grelha inferior ate Y=0.32m, vao de exposicao de Y=0.34m a Y=1.88m, testeira superior ate Y=2.25m; encaixa ao lado de uuh_bus_terminal_conv_wall_shelf_11",
+  "materiais": [
+    {
+      "id": "mat_gabinete_metal",
+      "arquivo_textura": "metal_preto_painel_industrial_urbano_ref01.png",
+      "nome": "Metal Preto Rebitado (Painel Industrial com Grade)",
+      "descricao_textura": "Gabinete metalico preto-grafite fosco com rebites, bordas em nanquim e grelha inferior de ventilacao.",
+      "roughness": 0.5,
+      "metalness": 0.76,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#4d545c",
+      "padrao_procedural": "metal_painted",
+      "tile_m": 3.0
+    },
+    {
+      "id": "mat_madeira_moldura",
+      "arquivo_textura": "madeira_fachada_comercio_urbano_ref01.png",
+      "nome": "Madeira Escura de Comércio / Fachada Histórica",
+      "descricao_textura": "Moldura lateral/superior de embutir em madeira escura envelhecida para integrar ao estilo vintage da loja.",
+      "roughness": 0.82,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#6b4e33",
+      "padrao_procedural": "wood",
+      "tile_m": 4.0
+    },
+    {
+      "id": "mat_vidro_porta_geladeira",
+      "nome": "Janelas de Prédio Histórico (Esquadria Bronze/Preto)",
+      "descricao_textura": "Vidro duplo das portas com esquadria escura e leve reflexo frio/azulado para leitura de expositor refrigerado.",
+      "roughness": 0.08,
+      "metalness": 0.15,
+      "emissive_hex": "#9ad8e8",
+      "emissive_strength": 0.35,
+      "cor_base_hex": "#9fb6c0",
+      "padrao_procedural": "glass",
+      "alpha": 0.28
+    },
+    {
+      "id": "mat_luz_interna_fria",
+      "nome": "Painéis Metálicos Arquitetônicos (Fachada Cyberpunk / Corporativa)",
+      "descricao_textura": "Fundo interno reflexivo com barra de iluminacao fria/neutra para destacar garrafas e latas.",
+      "roughness": 0.28,
+      "metalness": 0.55,
+      "emissive_hex": "#bfe0f2",
+      "emissive_strength": 1.2,
+      "cor_base_hex": "#cfe6ef",
+      "padrao_procedural": "glass"
+    },
+    {
+      "id": "mat_testeira_bebidas",
+      "nome": "Pintura / Reboco Descascado (Creme / Calcário Envelhecido)",
+      "descricao_textura": "Faixa superior retroiluminada em tom quente/ambar para sinalizacao de bebidas.",
+      "roughness": 0.45,
+      "metalness": 0.0,
+      "emissive_hex": "#7fb8cc",
+      "emissive_strength": 0.5,
+      "cor_base_hex": "#1c4054",
+      "padrao_procedural": "metal_painted"
+    }
+  ],
+  "decals": [
+    {
+      "id": "decal_sinal_bebidas",
+      "alvo_peca_id": "testeira_superior_cooler",
+      "tipo": "placa",
+      "texto_ou_descricao": "BEBIDAS GELADAS",
+      "posicao_local": [
+        0.0,
+        2.1,
+        0.33
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "escala": [
+        1.15,
+        0.22,
+        1
+      ]
+    }
+  ],
+  "pecas": [
+    {
+      "id": "base_niveladora_cooler",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        0.04,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.44,
+        0.08,
+        0.68
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_gabinete_metal",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "grelha_ventilacao_inferior",
+      "parent_id": "base_niveladora_cooler",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.0,
+        0.2,
+        0.35
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.42,
+        0.24,
+        0.06
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_gabinete_metal",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "fundo_espelhado_interno",
+      "parent_id": "fundo_cooler",
+      "tipo_primitiva": "box",
+      "funcao": "emissivo",
+      "posicao_m": [
+        0.0,
+        1.1,
+        -0.25
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.34,
+        1.5,
+        0.04
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_luz_interna_fria",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "prateleira_cooler_01",
+      "parent_id": "fundo_cooler",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        0.0,
+        0.62,
+        0.04
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.34,
+        0.03,
+        0.48
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_gabinete_metal",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "prateleira_cooler_02",
+      "parent_id": "fundo_cooler",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        0.0,
+        0.98,
+        0.04
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.34,
+        0.03,
+        0.48
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_gabinete_metal",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "prateleira_cooler_03",
+      "parent_id": "fundo_cooler",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        0.0,
+        1.34,
+        0.04
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.34,
+        0.03,
+        0.48
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_gabinete_metal",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "prateleira_cooler_04",
+      "parent_id": "fundo_cooler",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        0.0,
+        1.7,
+        0.04
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.34,
+        0.03,
+        0.48
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_gabinete_metal",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "porta_vidro_esq",
+      "parent_id": "fundo_cooler",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        -0.35,
+        1.1,
+        0.3
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.66,
+        1.54,
+        0.04
+      ],
+      "pivo_local": [
+        -0.33,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_porta_geladeira",
+      "articulacao": {
+        "tipo": "rotacao_dobradica",
+        "eixo": "y",
+        "min": 0,
+        "max": 100,
+        "label": "Porta Vidro Esquerda"
+      }
+    },
+    {
+      "id": "porta_vidro_dir",
+      "parent_id": "fundo_cooler",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        0.35,
+        1.1,
+        0.3
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.66,
+        1.54,
+        0.04
+      ],
+      "pivo_local": [
+        0.33,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_porta_geladeira",
+      "articulacao": {
+        "tipo": "rotacao_dobradica",
+        "eixo": "y",
+        "min": -100,
+        "max": 0,
+        "label": "Porta Vidro Direita"
+      }
+    },
+    {
+      "id": "puxador_porta_esq",
+      "parent_id": "porta_vidro_esq",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -0.05,
+        1.1,
+        0.38
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.025,
+        0.42,
+        0.04
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_gabinete_metal",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "puxador_porta_dir",
+      "parent_id": "porta_vidro_dir",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.05,
+        1.1,
+        0.38
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.025,
+        0.42,
+        0.04
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_gabinete_metal",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "testeira_superior_cooler",
+      "parent_id": "fundo_cooler",
+      "tipo_primitiva": "box",
+      "funcao": "emissivo",
+      "posicao_m": [
+        0.0,
+        2.065,
+        0.04
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.46,
+        0.37,
+        0.64
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_testeira_bebidas",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "testeira retroiluminada"
+      }
+    },
+    {
+      "id": "fundo_cooler",
+      "parent_id": "base_niveladora_cooler",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0,
+        1.2,
+        -0.3
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.46,
+        1.82,
+        0.06
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_gabinete_metal",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "lateral_cooler_esq",
+      "parent_id": "base_niveladora_cooler",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -0.7,
+        1.2,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.06,
+        1.82,
+        0.66
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_gabinete_metal",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "lateral_cooler_dir",
+      "parent_id": "base_niveladora_cooler",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.7,
+        1.2,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.06,
+        1.82,
+        0.66
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_gabinete_metal",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "topo_cooler_interno",
+      "parent_id": "base_niveladora_cooler",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0,
+        2.08,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.46,
+        0.06,
+        0.66
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_gabinete_metal",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "base_cooler_interna",
+      "parent_id": "base_niveladora_cooler",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0,
+        0.35,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.46,
+        0.1,
+        0.66
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_gabinete_metal",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "moldura_front_esq",
+      "parent_id": "base_niveladora_cooler",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -0.71,
+        1.1,
+        0.32
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.09,
+        2.2,
+        0.05
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_madeira_moldura",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "moldura_front_dir",
+      "parent_id": "base_niveladora_cooler",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        0.71,
+        1.1,
+        0.32
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.09,
+        2.2,
+        0.05
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_madeira_moldura",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "moldura_front_central",
+      "parent_id": "base_niveladora_cooler",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        0.0,
+        1.1,
+        0.32
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.07,
+        1.7,
+        0.05
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_madeira_moldura",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "porta_caixilho_sup_esq",
+      "parent_id": "base_niveladora_cooler",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -0.3,
+        1.89,
+        0.33
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.7,
+        0.06,
+        0.05
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_gabinete_metal",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "porta_caixilho_inf_esq",
+      "parent_id": "base_niveladora_cooler",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -0.3,
+        0.31,
+        0.33
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.7,
+        0.06,
+        0.05
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_gabinete_metal",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "porta_caixilho_sup_dir",
+      "parent_id": "base_niveladora_cooler",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        0.3,
+        1.89,
+        0.33
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.7,
+        0.06,
+        0.05
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_gabinete_metal",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "porta_caixilho_inf_dir",
+      "parent_id": "base_niveladora_cooler",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        0.3,
+        0.31,
+        0.33
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.7,
+        0.06,
+        0.05
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_gabinete_metal",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    }
+  ],
+  "fluxo_e_level_design": {
+    "entradas_saidas": [
+      "encaixa lateralmente junto a uuh_bus_terminal_conv_wall_shelf_11 nas lojas de 7.0x6.5m",
+      "portas articuladas em Y permitem interacao de abertura/fechamento para saque de bebidas no UUH"
+    ],
+    "alinhamento_vertical": "base em Y=0.00m, vao expositor de Y=0.34m a Y=1.88m, testeira ate Y=2.25m",
+    "colisao_sugerida": "box"
+  },
+  "instrucoes_agentes": {
+    "blender_python": "builder generico tools/goblin_scene_3d/build_glb.py le este JSON direto; manter prateleiras internas livres para props",
+    "godot_4": "importar o GLB; habilitar transparencia alpha em mat_vidro_porta_geladeira e controlar emissao noturna de mat_testeira_bebidas",
+    "ia_pura_prompt": "expositor vertical refrigerado de bebidas (1.50x2.25x0.76 m) em metal preto rebitado e moldura de madeira escura, 2 portas de vidro articuladas, 4 prateleiras internas iluminadas e testeira superior quente"
+  }
+}

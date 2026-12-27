@@ -7,6 +7,12 @@ const FLORA := "res://assets/models/flora/"
 const LAMP := "res://assets/models/kits/cenji_street/Streetlight_Modern.glb"  # Cenji (uso comercial, ver CENJI_LICENSE.txt)
 const CENJI := "res://assets/models/kits/cenji_street/"  # Cenji (uso comercial, ver CENJI_LICENSE.txt)
 const VEH := "res://assets/models/kits/reodesuxz_vehicles/"  # reodesuxz (uso comercial, ver REODESUXZ_LICENSE.txt)
+const AVOCADO := "res://assets/models/goblin_scene_3d/uuh_tree_avocado_02_adult.glb"  # UPD-194: abacateiro adulto GOBLIN-SCENE-3D
+const PAINEIRA := "res://assets/models/goblin_scene_3d/uuh_tree_paineira_01.glb"  # UPD-197: paineira florida GOBLIN-SCENE-3D
+const AVOCADO_JOVEM := "res://assets/models/goblin_scene_3d/uuh_tree_avocado_01.glb"  # UPD-198
+const PAINEIRA_ADULTA := "res://assets/models/goblin_scene_3d/uuh_tree_paineira_02_adult.glb"  # UPD-198
+const PALM := "res://assets/models/goblin_scene_3d/uuh_palm_organic_01.glb"  # UPD-198
+const PALM_ADULTA := "res://assets/models/goblin_scene_3d/uuh_palm_organic_02_adult.glb"  # UPD-198
 
 var _created: Array[Node] = []
 var _seed: int = 1986
@@ -109,7 +115,7 @@ func _apply_noir_vegetation(root: Node) -> void:
 	var flat_img := Image.create(4, 4, false, Image.FORMAT_RGB8)
 	flat_img.fill(Color(1, 1, 1))
 	var flat_white: Texture2D = ImageTexture.create_from_image(flat_img)
-	var prefixes: Array[String] = ["ForestTree", "SideTree", "PlanterPalm", "PlanterShrub", "Banana", "Ivy", "CrackTuft", "StreetLamp", "Bench", "TrashBin", "Cone", "Vehicle"]
+	var prefixes: Array[String] = ["ForestTree", "ForestAvocado", "ForestPaineira", "SideTree", "SideAvocado", "PlanterPalm", "PlanterShrub", "Banana", "Ivy", "CrackTuft", "StreetLamp", "Bench", "TrashBin", "Cone", "Vehicle"]
 	var targets: Array = []
 	for node in root.find_children("*", "Node3D", true, false):
 		for p in prefixes:
@@ -178,8 +184,10 @@ func _apply_noir_vegetation(root: Node) -> void:
 
 
 func _initialize() -> void:
+	# UPD-187: --day gera a variante diurna (test_rodoviaria_tapera_day.tscn) p/ validar shader/modelos de dia
+	var day: bool = OS.get_cmdline_user_args().has("--day")
 	var root := Node3D.new()
-	root.name = "TestRodoviariaTapera"
+	root.name = "TestRodoviariaTaperaDay" if day else "TestRodoviariaTapera"
 	_track(root)
 
 	var we := WorldEnvironment.new()
@@ -188,27 +196,37 @@ func _initialize() -> void:
 	env.background_mode = Environment.BG_SKY
 	var sky := Sky.new()
 	var sky_mat := ProceduralSkyMaterial.new()
-	sky_mat.sky_top_color = Color(0.01, 0.03, 0.08)
-	sky_mat.sky_horizon_color = Color(0.10, 0.16, 0.20)
-	sky_mat.ground_bottom_color = Color(0.01, 0.015, 0.02)
-	sky_mat.ground_horizon_color = Color(0.06, 0.10, 0.13)
+	if day:
+		sky_mat.sky_top_color = Color(0.20, 0.42, 0.72)
+		sky_mat.sky_horizon_color = Color(0.72, 0.83, 0.93)
+		sky_mat.ground_bottom_color = Color(0.35, 0.33, 0.28)
+		sky_mat.ground_horizon_color = Color(0.62, 0.68, 0.72)
+	else:
+		sky_mat.sky_top_color = Color(0.01, 0.03, 0.08)
+		sky_mat.sky_horizon_color = Color(0.10, 0.16, 0.20)
+		sky_mat.ground_bottom_color = Color(0.01, 0.015, 0.02)
+		sky_mat.ground_horizon_color = Color(0.06, 0.10, 0.13)
 	sky.sky_material = sky_mat
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.10, 0.22, 0.26)
-	env.ambient_light_energy = 0.5
-	env.fog_enabled = true
-	env.fog_light_color = Color(0.03, 0.07, 0.09)
-	env.fog_density = 0.010
+	if day:
+		env.ambient_light_color = Color(0.52, 0.62, 0.72)
+		env.ambient_light_energy = 0.55  # UPD-195: dia reequilibrado (sol/ambiente lavavam a cena)
+	else:
+		env.ambient_light_color = Color(0.10, 0.22, 0.26)
+		env.ambient_light_energy = 0.5
+	env.fog_enabled = not day  # UPD-196: neblina combina com noite/manha/fim de tarde; dia limpo (ordem do Mestre)
+	env.fog_light_color = Color(0.62, 0.72, 0.82) if day else Color(0.03, 0.07, 0.09)
+	env.fog_density = 0.0028 if day else 0.010
 	we.environment = env
 	root.add_child(we)
 	_track(we)
 
 	var sun := DirectionalLight3D.new()
-	sun.name = "SunDusk"
-	sun.rotation_degrees = Vector3(-48.0, 35.0, 0.0)
-	sun.light_color = Color(0.55, 0.70, 0.90)
-	sun.light_energy = 0.75
+	sun.name = "SunDay" if day else "SunDusk"
+	sun.rotation_degrees = Vector3(-52.0, 35.0, 0.0) if day else Vector3(-48.0, 35.0, 0.0)
+	sun.light_color = Color(1.0, 0.95, 0.85) if day else Color(0.55, 0.70, 0.90)
+	sun.light_energy = 1.55 if day else 0.75
 	sun.shadow_enabled = true
 	root.add_child(sun)
 	_track(sun)
@@ -289,7 +307,7 @@ func _initialize() -> void:
 
 	# veiculos liberados (reodesuxz): onibus na plataforma, sedan/pickup estacionados, moto/scooter
 	# UPD-180: onibus GOBLIN-SCENE-3D (schema onibus_rodoviario_t1_v1 + texturas/decals do Mestre) substitui o city_bus
-	var bus := _inst(root, "res://assets/models/goblin_scene_3d/onibus_rodoviario_t1.glb", "VehicleBus", Vector3(-13.0, 0.03, -4.6), PI * 0.5) as Node3D
+	var bus := _inst(root, "res://assets/models/goblin_scene_3d/onibus_rodoviario_t2.glb", "VehicleBus", Vector3(-13.0, 0.03, -4.6), PI * 0.5) as Node3D
 	# UPD-181: farois do onibus com luz real (spots locais; frente local = +Z do holder)
 	if bus != null:
 		for sx in [-0.88, 0.88]:
@@ -368,23 +386,33 @@ func _initialize() -> void:
 		var bz: float = [-17.0, -12.5, -18.5, -12.0][i]
 		_inst(root, KIT + "banana_plant.glb", "Banana%d" % i, Vector3(bx, 0.01, bz), _randf(0.0, 6.28), _randf(0.9, 1.3))
 
-	# ---- mata broadleaf ao fundo + laterais (massas sobrepostas, nao fileira) ----
-	var broad_paths := [KIT + "broadleaf_tree_v1.glb", KIT + "broadleaf_tree_v2.glb", KIT + "broadleaf_tree_v3.glb"]
+	# ---- mata ao fundo + laterais: UPD-198 TODAS as arvores de cenario sao os 6 modelos detalhados
+	# (palmeira, abacateiro, paineira x versao normal/adulta), girando por posicao; escalas p/ o porte das vizinhas.
+	# Os broadleaf low-poly sairam de cena; palmeiras dos plantadores seguem as organicas (parametro proprio).
+	var tree_paths: Array[String] = [PALM, AVOCADO_JOVEM, PAINEIRA, AVOCADO, PALM_ADULTA, PAINEIRA_ADULTA]
+	var tree_smin := [1.0, 1.0, 0.68, 0.68, 0.78, 0.52]
+	var tree_smax := [1.2, 1.15, 0.82, 0.82, 0.92, 0.65]
 	var ti := 0
 	for row in range(3):
 		for i in range(9):
 			ti += 1
 			var tx := -34.0 + float(i) * 8.5 + _randf(-2.8, 2.8)
 			var tz := -29.0 - float(row) * 7.0 + _randf(-2.0, 2.0)
-			_inst(root, broad_paths[ti % 3], "ForestTree%d" % ti, Vector3(tx, 0, tz), _randf(0.0, 6.28), _randf(1.25, 2.2))
+			var mi := (ti - 1) % 6
+			_inst(root, tree_paths[mi], "ForestTree%d" % ti, Vector3(tx, 0, tz), _randf(0.0, 6.28), _randf(tree_smin[mi], tree_smax[mi]))
 	for i in range(3):
 		ti += 1
-		_inst(root, broad_paths[ti % 3], "SideTree%d" % ti, Vector3(_randf(-33.0, -29.0), 0, _randf(-14.0, 2.0)), _randf(0.0, 6.28), _randf(1.1, 1.7))
-		_inst(root, broad_paths[(ti + 1) % 3], "SideTreeR%d" % ti, Vector3(_randf(29.0, 33.0), 0, _randf(-14.0, 2.0)), _randf(0.0, 6.28), _randf(1.1, 1.7))
+		var mil := (ti - 1) % 6
+		var mir := ti % 6
+		_inst(root, tree_paths[mil], "SideTree%d" % ti, Vector3(_randf(-33.0, -29.0), 0, _randf(-14.0, 2.0)), _randf(0.0, 6.28), _randf(tree_smin[mil], tree_smax[mil]))
+		_inst(root, tree_paths[mir], "SideTreeR%d" % ti, Vector3(_randf(29.0, 33.0), 0, _randf(-14.0, 2.0)), _randf(0.0, 6.28), _randf(tree_smin[mir], tree_smax[mir]))
 
-	# ---- fundo distante: skyline ficticio + serra em silhueta ----
-	_inst(root, KIT + "skyline_backdrop.glb", "SkylineFar", Vector3(-6, 0, -54), 0.05, 2.3)
-	_inst(root, KIT + "skyline_backdrop.glb", "SkylineFarL", Vector3(-38, 0, -47), 0.35, 1.6)
+	# ---- fundo distante: predios de cenario detalhados (UPD-204, substituem o skyline chapado) + serra ----
+	_inst(root, "res://assets/models/goblin_scene_3d/uuh_bg_historic_tower_01.glb", "SkylineB1", Vector3(-34, 0, -56), 0.15, 0.62)
+	_inst(root, "res://assets/models/goblin_scene_3d/uuh_bg_historic_gothic_corner_03.glb", "SkylineB2", Vector3(-14, 0, -58), -0.1, 0.72)
+	_inst(root, "res://assets/models/goblin_scene_3d/uuh_bg_historic_corner_building_02.glb", "SkylineB3", Vector3(4, 0, -55), 0.3, 0.85)
+	_inst(root, "res://assets/models/goblin_scene_3d/uuh_bg_historic_tower_01.glb", "SkylineB4", Vector3(22, 0, -57), -0.2, 0.5)
+	_inst(root, "res://assets/models/goblin_scene_3d/uuh_bg_historic_gothic_corner_03.glb", "SkylineB5", Vector3(38, 0, -52), 0.45, 0.6)
 	for i in range(2):
 		var ridge := MeshInstance3D.new()
 		ridge.name = "Ridge%d" % i
@@ -458,7 +486,8 @@ func _initialize() -> void:
 	var err: int = packed_scene.pack(root)
 	print("pack err=", err)
 	if err == OK:
-		var serr: int = ResourceSaver.save(packed_scene, "res://scenes/test_rodoviaria_tapera.tscn")
-		print("save err=", serr, " -> res://scenes/test_rodoviaria_tapera.tscn")
+		var out_path: String = "res://scenes/test_rodoviaria_tapera_day.tscn" if day else "res://scenes/test_rodoviaria_tapera.tscn"
+		var serr: int = ResourceSaver.save(packed_scene, out_path)
+		print("save err=", serr, " -> ", out_path)
 	print("BUILD RODOVIARIA DONE")
 	quit()

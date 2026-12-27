@@ -1,0 +1,871 @@
+{
+  "$nota": "Versao CORRIGIDA pelo CG999 do JSON do Mestre (original: categoria='mobiliario_interno', residuo pos-JSON removido). Correcoes genericas: categoria; funcoes validas; materiais com cor_base_hex/padrao_procedural/tile_m do pack urbano; articulacao fixa onde faltava; totais pelo envelope medido. Original: Schema GOBLIN-SCENE-3D. Coordenadas: METROS, origem no centro do piso (y=0), Y para cima, frente em +Z (gavetas deslizantes), traseira em -Z. posicao_m = CENTRO da peca. dimensoes_m = [largura_x, altu",
+  "modelo_id": "uuh_bus_terminal_office_cabinet_3drawer_08",
+  "titulo": "Rodoviaria Vintage Brasileira - 08 Armario Arquivo 3 Gavetas Articuladas (Modelo 2)",
+  "categoria": "prop",
+  "estilo_referencia": "gaveteiro metalico vertical de arquivo 3 gavetas com desgaste e trilhos expostos, 2D Cartoon Noir (The Wolf Among Us)",
+  "dimensoes_totais_m": {
+    "largura_x": 0.48,
+    "altura_y": 1.06,
+    "profundidade_z": 0.65
+  },
+  "escala_referencia": "1 unidade = 1 metro; base em Y=0.00m, topo em Y=1.06m; 3 gavetas de 0.30m de altura cada (curso deslizante de 0.0m ate 0.44m em +Z)",
+  "animacoes": {
+    "gaveta_01_abrir": {
+      "alvo_id": "gaveta_01_conjunto",
+      "tipo": "deslizante",
+      "eixo": "z",
+      "de_m": 0.0,
+      "para_m": 0.44,
+      "duracao_s": 0.55,
+      "curva": "ease_out"
+    },
+    "gaveta_01_fechar": {
+      "alvo_id": "gaveta_01_conjunto",
+      "tipo": "deslizante",
+      "eixo": "z",
+      "de_m": 0.44,
+      "para_m": 0.0,
+      "duracao_s": 0.45,
+      "curva": "ease_in"
+    },
+    "gaveta_02_abrir": {
+      "alvo_id": "gaveta_02_conjunto",
+      "tipo": "deslizante",
+      "eixo": "z",
+      "de_m": 0.0,
+      "para_m": 0.44,
+      "duracao_s": 0.55,
+      "curva": "ease_out"
+    },
+    "gaveta_02_fechar": {
+      "alvo_id": "gaveta_02_conjunto",
+      "tipo": "deslizante",
+      "eixo": "z",
+      "de_m": 0.44,
+      "para_m": 0.0,
+      "duracao_s": 0.45,
+      "curva": "ease_in"
+    },
+    "gaveta_03_abrir": {
+      "alvo_id": "gaveta_03_conjunto",
+      "tipo_primitiva": "deslizante",
+      "tipo": "deslizante",
+      "eixo": "z",
+      "de_m": 0.0,
+      "para_m": 0.44,
+      "duracao_s": 0.55,
+      "curva": "ease_out"
+    },
+    "gaveta_03_fechar": {
+      "alvo_id": "gaveta_03_conjunto",
+      "tipo": "deslizante",
+      "eixo": "z",
+      "de_m": 0.44,
+      "para_m": 0.0,
+      "duracao_s": 0.45,
+      "curva": "ease_in"
+    }
+  },
+  "materiais": [
+    {
+      "id": "mat_aco_arquivo_azul_ardosia",
+      "arquivo_textura": "paineis_metal_fachada_cyberpunk_ref01.png",
+      "nome": "Painéis Metálicos Arquitetônicos (Fachada Cyberpunk / Corporativa)",
+      "descricao_textura": "Aco azul-ardosia/grafite dessaturado com micro-riscos e bordas em nanquim para o corpo e frentes das 3 gavetas.",
+      "roughness": 0.54,
+      "metalness": 0.62,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#4a5058",
+      "padrao_procedural": "metal_painted",
+      "tile_m": 3.0
+    },
+    {
+      "id": "mat_trilho_ferragem",
+      "arquivo_textura": "metal_preto_painel_industrial_urbano_ref01.png",
+      "nome": "Metal Preto Rebitado (Painel Industrial com Grade)",
+      "descricao_textura": "Trilhos telescopicos internos, fechaduras, porta-etiquetas e alcas em metal escuro rebitado.",
+      "roughness": 0.46,
+      "metalness": 0.82,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#4d545c",
+      "padrao_procedural": "metal_painted",
+      "tile_m": 3.0
+    },
+    {
+      "id": "mat_fundo_pastas",
+      "arquivo_textura": "madeira_fachada_comercio_urbano_ref01.png",
+      "nome": "Madeira Escura de Comércio / Fachada Histórica",
+      "descricao_textura": "Bloco interno de divisoes/pastas de arquivo (sem modelagem detalhada, apenas volume de preenchimento interno).",
+      "roughness": 0.85,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#8a7f63",
+      "padrao_procedural": "fabric",
+      "tile_m": 3.0
+    }
+  ],
+  "decals": [
+    {
+      "id": "decal_etiqueta_gaveta_01",
+      "alvo_peca_id": "gaveta_01_frente",
+      "tipo": "placa",
+      "texto_ou_descricao": "Etiqueta de arquivo superior (rotas / escalas)",
+      "posicao_local": [
+        0.0,
+        0.08,
+        0.03
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "escala": [
+        0.11,
+        0.035,
+        0.015
+      ]
+    },
+    {
+      "id": "decal_etiqueta_gaveta_02",
+      "alvo_peca_id": "gaveta_02_frente",
+      "tipo": "placa",
+      "texto_ou_descricao": "Etiqueta de arquivo intermediaria (manifestos)",
+      "posicao_local": [
+        0.0,
+        0.08,
+        0.03
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "escala": [
+        0.11,
+        0.035,
+        0.015
+      ]
+    },
+    {
+      "id": "decal_etiqueta_gaveta_03",
+      "alvo_peca_id": "gaveta_03_frente",
+      "tipo": "placa",
+      "texto_ou_descricao": "Etiqueta de arquivo inferior (registros antigos)",
+      "posicao_local": [
+        0.0,
+        0.08,
+        0.03
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "escala": [
+        0.11,
+        0.035,
+        0.015
+      ]
+    }
+  ],
+  "pecas": [
+    {
+      "id": "carcaca_lateral_esq",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -0.23,
+        0.53,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.02,
+        1.06,
+        0.62
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_aco_arquivo_azul_ardosia",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "carcaca_lateral_dir",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.23,
+        0.53,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.02,
+        1.06,
+        0.62
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_aco_arquivo_azul_ardosia",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "carcaca_fundo",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        0.53,
+        -0.3
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.46,
+        1.06,
+        0.02
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_aco_arquivo_azul_ardosia",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "carcaca_base",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        0.03,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.46,
+        0.06,
+        0.6
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_trilho_ferragem",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "carcaca_tampo",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.0,
+        1.045,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.48,
+        0.03,
+        0.62
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_aco_arquivo_azul_ardosia",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "gaveta_01_conjunto",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "articulada",
+      "posicao_m": [
+        0.0,
+        0.87,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.42,
+        0.28,
+        0.54
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.27
+      ],
+      "material_id": "mat_fundo_pastas",
+      "articulacao": {
+        "tipo": "deslizante",
+        "eixo": "z",
+        "min": 0.0,
+        "max": 0.44,
+        "label": "Gaveta 01 (Superior)"
+      }
+    },
+    {
+      "id": "gaveta_01_frente",
+      "parent_id": "gaveta_01_conjunto",
+      "tipo_primitiva": "box",
+      "funcao": "articulada",
+      "posicao_m": [
+        0.0,
+        0.87,
+        0.295
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.44,
+        0.29,
+        0.03
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_aco_arquivo_azul_ardosia",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "z",
+        "min": 0,
+        "max": 0,
+        "label": "frente gaveta 01"
+      }
+    },
+    {
+      "id": "gaveta_01_puxador",
+      "parent_id": "gaveta_01_frente",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.0,
+        0.84,
+        0.325
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.12,
+        0.035,
+        0.035
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_trilho_ferragem",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "z",
+        "min": 0,
+        "max": 0,
+        "label": "alca gaveta 01"
+      }
+    },
+    {
+      "id": "gaveta_01_trilho_esq",
+      "parent_id": "gaveta_01_conjunto",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -0.215,
+        0.87,
+        0.04
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.015,
+        0.04,
+        0.52
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_trilho_ferragem",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "z",
+        "min": 0,
+        "max": 0,
+        "label": "trilho 01"
+      }
+    },
+    {
+      "id": "gaveta_01_trilho_dir",
+      "parent_id": "gaveta_01_conjunto",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.215,
+        0.87,
+        0.04
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.015,
+        0.04,
+        0.52
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_trilho_ferragem",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "z",
+        "min": 0,
+        "max": 0,
+        "label": "trilho 01"
+      }
+    },
+    {
+      "id": "gaveta_02_conjunto",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "articulada",
+      "posicao_m": [
+        0.0,
+        0.56,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.42,
+        0.28,
+        0.54
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.27
+      ],
+      "material_id": "mat_fundo_pastas",
+      "articulacao": {
+        "tipo": "deslizante",
+        "eixo": "z",
+        "min": 0.0,
+        "max": 0.44,
+        "label": "Gaveta 02 (Meio)"
+      }
+    },
+    {
+      "id": "gaveta_02_frente",
+      "parent_id": "gaveta_02_conjunto",
+      "tipo_primitiva": "box",
+      "funcao": "articulada",
+      "posicao_m": [
+        0.0,
+        0.56,
+        0.295
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.44,
+        0.29,
+        0.03
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_aco_arquivo_azul_ardosia",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "z",
+        "min": 0,
+        "max": 0,
+        "label": "frente gaveta 02"
+      }
+    },
+    {
+      "id": "gaveta_02_puxador",
+      "parent_id": "gaveta_02_frente",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.0,
+        0.53,
+        0.325
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.12,
+        0.035,
+        0.035
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_trilho_ferragem",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "z",
+        "min": 0,
+        "max": 0,
+        "label": "alca gaveta 02"
+      }
+    },
+    {
+      "id": "gaveta_02_trilho_esq",
+      "parent_id": "gaveta_02_conjunto",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -0.215,
+        0.56,
+        0.04
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.015,
+        0.04,
+        0.52
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_trilho_ferragem",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "z",
+        "min": 0,
+        "max": 0,
+        "label": "trilho 02"
+      }
+    },
+    {
+      "id": "gaveta_02_trilho_dir",
+      "parent_id": "gaveta_02_conjunto",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.215,
+        0.56,
+        0.04
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.015,
+        0.04,
+        0.52
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_trilho_ferragem",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "z",
+        "min": 0,
+        "max": 0,
+        "label": "trilho 02"
+      }
+    },
+    {
+      "id": "gaveta_03_conjunto",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "articulada",
+      "posicao_m": [
+        0.0,
+        0.25,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.42,
+        0.28,
+        0.54
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.27
+      ],
+      "material_id": "mat_fundo_pastas",
+      "articulacao": {
+        "tipo": "deslizante",
+        "eixo": "z",
+        "min": 0.0,
+        "max": 0.44,
+        "label": "Gaveta 03 (Inferior)"
+      }
+    },
+    {
+      "id": "gaveta_03_frente",
+      "parent_id": "gaveta_03_conjunto",
+      "tipo_primitiva": "box",
+      "funcao": "articulada",
+      "posicao_m": [
+        0.0,
+        0.25,
+        0.295
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.44,
+        0.29,
+        0.03
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_aco_arquivo_azul_ardosia",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "z",
+        "min": 0,
+        "max": 0,
+        "label": "frente gaveta 03"
+      }
+    },
+    {
+      "id": "gaveta_03_puxador",
+      "parent_id": "gaveta_03_frente",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.0,
+        0.22,
+        0.325
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.12,
+        0.035,
+        0.035
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_trilho_ferragem",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "z",
+        "min": 0,
+        "max": 0,
+        "label": "alca gaveta 03"
+      }
+    },
+    {
+      "id": "gaveta_03_trilho_esq",
+      "parent_id": "gaveta_03_conjunto",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -0.215,
+        0.25,
+        0.04
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.015,
+        0.04,
+        0.52
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_trilho_ferragem",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "z",
+        "min": 0,
+        "max": 0,
+        "label": "trilho 03"
+      }
+    },
+    {
+      "id": "gaveta_03_trilho_dir",
+      "parent_id": "gaveta_03_conjunto",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.215,
+        0.25,
+        0.04
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.015,
+        0.04,
+        0.52
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_trilho_ferragem",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "z",
+        "min": 0,
+        "max": 0,
+        "label": "trilho 03"
+      }
+    }
+  ],
+  "fluxo_e_level_design": {
+    "entradas_saidas": [
+      "folga frontal recomendada de 0.70m para o curso completo das gavetas (0.44m) sem colidir com cadeira ou parede",
+      "animacoes individuais gaveta_01_abrir/fechar, gaveta_02_abrir/fechar e gaveta_03_abrir/fechar prontas para interacao/loot"
+    ],
+    "alinhamento_vertical": "base em Y=0.00m, topo em Y=1.06m",
+    "colisao_sugerida": "box"
+  },
+  "instrucoes_agentes": {
+    "blender_python": "builder generico tools/goblin_scene_3d/build_glb.py le este JSON direto e exporta os clips de animacao das gavetas em +Z",
+    "godot_4": "importar o GLB com AnimationPlayer; disparar gaveta_01_abrir..03_abrir via script de interacao",
+    "ia_pura_prompt": "armario arquivo vertical metalico de 3 gavetas (0.48x1.06x0.62 m) em azul-ardosia desgastado, trilhos laterais, porta-etiquetas, puxadores escuros e animacao deslizante para abrir cada gaveta"
+  }
+}

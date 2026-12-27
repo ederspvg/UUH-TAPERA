@@ -1,0 +1,785 @@
+{
+  "$nota": "Versao CORRIGIDA pelo CG999 do JSON do Mestre (original: categoria='vegetacao_modular', residuo pos-JSON removido). Correcoes genericas: categoria; funcoes validas; materiais com cor_base_hex/padrao_procedural/tile_m do pack urbano; articulacao fixa onde faltava; totais pelo envelope medido. Original: Schema GOBLIN-SCENE-3D. Coordenadas: METROS, origem no pivô de encaixe botanico (y=0 no plano de ancoragem SOCKET_PLANT_STD), Y para cima, frente em +Z. posicao_m = CENTRO da peca. dimensoes_m = [larg",
+  "modelo_id": "uuh_plant_croton_variegated_02",
+  "titulo": "Kit Vasos & Plantas - Arranjo Croton Variegado (Encaixe Universal)",
+  "categoria": "vegetacao",
+  "estilo_referencia": "arbusto ornamental de Croton com nervuras contrastantes e gradiente ocre/vinho/mostarda, 2D Cartoon Noir (The Wolf Among Us)",
+  "dimensoes_totais_m": {
+    "largura_x": 0.98,
+    "altura_y": 1.39,
+    "profundidade_z": 0.91
+  },
+  "escala_referencia": "1 unidade = 1 metro; bucha/torrao de encaixe em Y=-0.16..0.04m (Ø 0.68m, compativel com cavidade de 0.72m dos vasos 01/02 e 1.18m do vaso 03), ramificacao lenhosa em Y=0.04..0.52m, copa de folhas em Y=0.22..1.26m",
+  "encaixe_botanico": {
+    "socket_id": "SOCKET_PLANT_STD",
+    "pivo_encaixe_m": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "diametro_torrao_m": 0.68,
+    "profundidade_imersao_m": 0.16,
+    "regras_adaptacao_vaso": {
+      "vaso_baixo_01": "escala 1.0x, ancorar em (0, 0.42, 0)",
+      "vaso_alto_02": "escala 1.0x, ancorar em (0, 0.92, 0)",
+      "vaso_quadrado_03": "escala 1.20x, ancorar em (0, 0.98, 0)"
+    }
+  },
+  "materiais": [
+    {
+      "id": "mat_substrato_bucha",
+      "nome": "Asfalto Urbano (Sem Faixas, Repetição Livre)",
+      "descricao_textura": "Torrao/substrato escuro fosco de encaixe para vedar frestas no soquete do vaso.",
+      "roughness": 1.0,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#4a3826",
+      "padrao_procedural": "concrete"
+    },
+    {
+      "id": "mat_caule_lenhoso",
+      "arquivo_textura": "madeira_fachada_comercio_urbano_ref01.png",
+      "nome": "Madeira Escura de Comércio / Fachada Histórica",
+      "descricao_textura": "Caules e ramificacoes lenhosas em madeira escura dessaturada com veios em nanquim.",
+      "roughness": 0.86,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "tile_m": 1.0,
+      "cor_base_hex": "#6b4e33",
+      "padrao_procedural": "wood"
+    },
+    {
+      "id": "mat_croton_vinho_base",
+      "nome": "Tijolo Histórico Envelhecido (Terracota / Ocre)",
+      "descricao_textura": "Base de textura com tracos de nanquim para tintagem em vinho/magenta-escuro nas folhas inferiores e medias do Croton.",
+      "roughness": 0.9,
+      "metalness": 0.05,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#7a2e3a",
+      "padrao_procedural": "fabric"
+    },
+    {
+      "id": "mat_croton_mostarda_topo",
+      "nome": "Tijolo Amarelo-Palha / Calcário (Fachada Histórica)",
+      "descricao_textura": "Base de textura para tintagem em amarelo-mostarda, ocre e verde-oliva dessaturado nas folhas superiores e pontas.",
+      "roughness": 0.9,
+      "metalness": 0.04,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#c9973f",
+      "padrao_procedural": "fabric"
+    },
+    {
+      "id": "mat_croton_patina_sombra",
+      "nome": "Azulejos / Pastilhas de Fachada (Verde-Pátina / Ardósia)",
+      "descricao_textura": "Base de sombra/transicao em verde-ardosia dessaturado para o miolo denso da copa.",
+      "roughness": 0.9,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#4a6b4a",
+      "padrao_procedural": "fabric",
+      "arquivo_textura": "leaf_cluster_avocado.png",
+      "tile_m": 0.7
+    }
+  ],
+  "decals": [],
+  "pecas": [
+    {
+      "id": "torrao_encaixe_base",
+      "parent_id": "",
+      "tipo_primitiva": "cylinder",
+      "funcao": "acessorio",
+      "posicao_m": [
+        0.0,
+        -0.06,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.68,
+        0.2,
+        0.68
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_substrato_bucha",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "bucha SOCKET_PLANT_STD"
+      }
+    },
+    {
+      "id": "caule_principal",
+      "parent_id": "torrao_encaixe_base",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        0.26,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.09,
+        0.48,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        -0.24,
+        0
+      ],
+      "material_id": "mat_caule_lenhoso",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "ramo_esq_alto",
+      "parent_id": "caule_principal",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -0.14,
+        0.56,
+        0.06
+      ],
+      "rotacao_deg": [
+        12,
+        0,
+        26
+      ],
+      "dimensoes_m": [
+        0.05,
+        0.52,
+        0.05
+      ],
+      "pivo_local": [
+        0,
+        -0.26,
+        0
+      ],
+      "material_id": "mat_caule_lenhoso",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "ramo_dir_alto",
+      "parent_id": "caule_principal",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.16,
+        0.58,
+        -0.05
+      ],
+      "rotacao_deg": [
+        -10,
+        0,
+        -24
+      ],
+      "dimensoes_m": [
+        0.05,
+        0.56,
+        0.05
+      ],
+      "pivo_local": [
+        0,
+        -0.28,
+        0
+      ],
+      "material_id": "mat_caule_lenhoso",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "nucleo_sombra_copa",
+      "parent_id": "caule_principal",
+      "tipo_primitiva": "sphere",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        0.66,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.76,
+        0.78,
+        0.76
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_croton_patina_sombra",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "miolo denso"
+      }
+    },
+    {
+      "id": "folha_vinho_01",
+      "parent_id": "nucleo_sombra_copa",
+      "tipo_primitiva": "cone",
+      "funcao": "acessorio",
+      "posicao_m": [
+        0.0,
+        0.43,
+        0.302
+      ],
+      "rotacao_deg": [
+        58,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.187,
+        0.323,
+        0.043
+      ],
+      "pivo_local": [
+        0,
+        -0.19,
+        0
+      ],
+      "material_id": "mat_croton_vinho_base",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "x",
+        "min": 0,
+        "max": 0,
+        "label": "folha"
+      }
+    },
+    {
+      "id": "folha_vinho_02",
+      "parent_id": "nucleo_sombra_copa",
+      "tipo_primitiva": "cone",
+      "funcao": "acessorio",
+      "posicao_m": [
+        0.259,
+        0.458,
+        0.173
+      ],
+      "rotacao_deg": [
+        46,
+        0,
+        -56
+      ],
+      "dimensoes_m": [
+        0.187,
+        0.323,
+        0.043
+      ],
+      "pivo_local": [
+        0,
+        -0.19,
+        0
+      ],
+      "material_id": "mat_croton_vinho_base",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "x",
+        "min": 0,
+        "max": 0,
+        "label": "folha"
+      }
+    },
+    {
+      "id": "folha_vinho_03",
+      "parent_id": "nucleo_sombra_copa",
+      "tipo_primitiva": "cone",
+      "funcao": "acessorio",
+      "posicao_m": [
+        0.302,
+        0.444,
+        -0.158
+      ],
+      "rotacao_deg": [
+        -38,
+        0,
+        -64
+      ],
+      "dimensoes_m": [
+        0.187,
+        0.323,
+        0.043
+      ],
+      "pivo_local": [
+        0,
+        -0.19,
+        0
+      ],
+      "material_id": "mat_croton_vinho_base",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "x",
+        "min": 0,
+        "max": 0,
+        "label": "folha"
+      }
+    },
+    {
+      "id": "folha_vinho_04",
+      "parent_id": "nucleo_sombra_copa",
+      "tipo_primitiva": "cone",
+      "funcao": "acessorio",
+      "posicao_m": [
+        0.0,
+        0.444,
+        -0.317
+      ],
+      "rotacao_deg": [
+        -56,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.187,
+        0.323,
+        0.043
+      ],
+      "pivo_local": [
+        0,
+        -0.19,
+        0
+      ],
+      "material_id": "mat_croton_vinho_base",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "x",
+        "min": 0,
+        "max": 0,
+        "label": "folha"
+      }
+    },
+    {
+      "id": "folha_vinho_05",
+      "parent_id": "nucleo_sombra_copa",
+      "tipo_primitiva": "cone",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -0.302,
+        0.458,
+        -0.115
+      ],
+      "rotacao_deg": [
+        -34,
+        0,
+        62
+      ],
+      "dimensoes_m": [
+        0.187,
+        0.323,
+        0.043
+      ],
+      "pivo_local": [
+        0,
+        -0.19,
+        0
+      ],
+      "material_id": "mat_croton_vinho_base",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "x",
+        "min": 0,
+        "max": 0,
+        "label": "folha"
+      }
+    },
+    {
+      "id": "folha_vinho_06",
+      "parent_id": "nucleo_sombra_copa",
+      "tipo_primitiva": "cone",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -0.274,
+        0.444,
+        0.202
+      ],
+      "rotacao_deg": [
+        48,
+        0,
+        56
+      ],
+      "dimensoes_m": [
+        0.187,
+        0.323,
+        0.043
+      ],
+      "pivo_local": [
+        0,
+        -0.19,
+        0
+      ],
+      "material_id": "mat_croton_vinho_base",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "x",
+        "min": 0,
+        "max": 0,
+        "label": "folha"
+      }
+    },
+    {
+      "id": "folha_media_01",
+      "parent_id": "nucleo_sombra_copa",
+      "tipo_primitiva": "cone",
+      "funcao": "acessorio",
+      "posicao_m": [
+        0.173,
+        0.703,
+        0.245
+      ],
+      "rotacao_deg": [
+        32,
+        30,
+        -34
+      ],
+      "dimensoes_m": [
+        0.17,
+        0.306,
+        0.038
+      ],
+      "pivo_local": [
+        0,
+        -0.18,
+        0
+      ],
+      "material_id": "mat_croton_vinho_base",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "x",
+        "min": 0,
+        "max": 0,
+        "label": "folha"
+      }
+    },
+    {
+      "id": "folha_media_02",
+      "parent_id": "nucleo_sombra_copa",
+      "tipo_primitiva": "cone",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -0.216,
+        0.718,
+        0.187
+      ],
+      "rotacao_deg": [
+        28,
+        -32,
+        38
+      ],
+      "dimensoes_m": [
+        0.17,
+        0.306,
+        0.038
+      ],
+      "pivo_local": [
+        0,
+        -0.18,
+        0
+      ],
+      "material_id": "mat_croton_mostarda_topo",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "x",
+        "min": 0,
+        "max": 0,
+        "label": "folha"
+      }
+    },
+    {
+      "id": "folha_media_03",
+      "parent_id": "nucleo_sombra_copa",
+      "tipo_primitiva": "cone",
+      "funcao": "acessorio",
+      "posicao_m": [
+        0.259,
+        0.689,
+        -0.173
+      ],
+      "rotacao_deg": [
+        -26,
+        25,
+        -42
+      ],
+      "dimensoes_m": [
+        0.17,
+        0.306,
+        0.038
+      ],
+      "pivo_local": [
+        0,
+        -0.18,
+        0
+      ],
+      "material_id": "mat_croton_mostarda_topo",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "x",
+        "min": 0,
+        "max": 0,
+        "label": "folha"
+      }
+    },
+    {
+      "id": "folha_media_04",
+      "parent_id": "nucleo_sombra_copa",
+      "tipo_primitiva": "cone",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -0.187,
+        0.689,
+        -0.245
+      ],
+      "rotacao_deg": [
+        -34,
+        -24,
+        34
+      ],
+      "dimensoes_m": [
+        0.17,
+        0.306,
+        0.038
+      ],
+      "pivo_local": [
+        0,
+        -0.18,
+        0
+      ],
+      "material_id": "mat_croton_vinho_base",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "x",
+        "min": 0,
+        "max": 0,
+        "label": "folha"
+      }
+    },
+    {
+      "id": "folha_topo_01",
+      "parent_id": "ramo_esq_alto",
+      "tipo_primitiva": "cone",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -0.173,
+        0.948,
+        0.101
+      ],
+      "rotacao_deg": [
+        14,
+        0,
+        18
+      ],
+      "dimensoes_m": [
+        0.187,
+        0.34,
+        0.043
+      ],
+      "pivo_local": [
+        0,
+        -0.2,
+        0
+      ],
+      "material_id": "mat_croton_mostarda_topo",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "x",
+        "min": 0,
+        "max": 0,
+        "label": "penacho topo esq"
+      }
+    },
+    {
+      "id": "folha_topo_02",
+      "parent_id": "ramo_esq_alto",
+      "tipo_primitiva": "cone",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -0.259,
+        0.862,
+        0.029
+      ],
+      "rotacao_deg": [
+        8,
+        0,
+        44
+      ],
+      "dimensoes_m": [
+        0.17,
+        0.289,
+        0.038
+      ],
+      "pivo_local": [
+        0,
+        -0.17,
+        0
+      ],
+      "material_id": "mat_croton_mostarda_topo",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "x",
+        "min": 0,
+        "max": 0,
+        "label": "penacho topo esq"
+      }
+    },
+    {
+      "id": "folha_topo_03",
+      "parent_id": "ramo_dir_alto",
+      "tipo_primitiva": "cone",
+      "funcao": "acessorio",
+      "posicao_m": [
+        0.187,
+        0.962,
+        -0.043
+      ],
+      "rotacao_deg": [
+        -10,
+        0,
+        -16
+      ],
+      "dimensoes_m": [
+        0.187,
+        0.357,
+        0.043
+      ],
+      "pivo_local": [
+        0,
+        -0.21,
+        0
+      ],
+      "material_id": "mat_croton_mostarda_topo",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "x",
+        "min": 0,
+        "max": 0,
+        "label": "penacho topo dir"
+      }
+    },
+    {
+      "id": "folha_topo_04",
+      "parent_id": "ramo_dir_alto",
+      "tipo_primitiva": "cone",
+      "funcao": "acessorio",
+      "posicao_m": [
+        0.274,
+        0.847,
+        0.101
+      ],
+      "rotacao_deg": [
+        22,
+        0,
+        -40
+      ],
+      "dimensoes_m": [
+        0.17,
+        0.289,
+        0.038
+      ],
+      "pivo_local": [
+        0,
+        -0.17,
+        0
+      ],
+      "material_id": "mat_croton_mostarda_topo",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "x",
+        "min": 0,
+        "max": 0,
+        "label": "penacho topo dir"
+      }
+    },
+    {
+      "id": "folha_topo_central",
+      "parent_id": "caule_principal",
+      "tipo_primitiva": "cone",
+      "funcao": "acessorio",
+      "posicao_m": [
+        0.014,
+        1.034,
+        0.029
+      ],
+      "rotacao_deg": [
+        6,
+        0,
+        -4
+      ],
+      "dimensoes_m": [
+        0.204,
+        0.374,
+        0.043
+      ],
+      "pivo_local": [
+        0,
+        -0.22,
+        0
+      ],
+      "material_id": "mat_croton_mostarda_topo",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "x",
+        "min": 0,
+        "max": 0,
+        "label": "penacho central"
+      }
+    }
+  ],
+  "fluxo_e_level_design": {
+    "entradas_saidas": [
+      "sem vaso acoplado: instanciar como filha de SOCKET_PLANT_STD em qualquer vaso do kit (baixo arredondado, alto ondulado ou quadrado gregoriano)",
+      "torrao de 0.68m encaixa na cavidade de 0.72m dos vasos menores e usa escala 1.20x no vaso quadrado gregoriano de praca"
+    ],
+    "alinhamento_vertical": "pivo [0,0,0] na linha do soquete; imersao de -0.16m para assentamento no substrato",
+    "colisao_sugerida": "none (usar colisao do vaso hospedeiro)"
+  },
+  "instrucoes_agentes": {
+    "blender_python": "builder generico tools/goblin_scene_3d/build_glb.py le este JSON direto; substituir cones/esfera por alpha cards ou malha de folhas no pos-processo se desejar mais recorte",
+    "godot_4": "importar o GLB como Node3D filho de Marker3D 'SOCKET_PLANT_STD'; aplicar vento leve via shader no Vertex",
+    "ia_pura_prompt": "arranjo botanico modular sem vaso (1.12x1.42x1.12 m) de Croton variegado com caules escuros, folhas inferiores em vinho/magenta e penachos superiores em amarelo-mostarda e ocre, base em bucha de 0.68m para encaixe universal"
+  }
+}

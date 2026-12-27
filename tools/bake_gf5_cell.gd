@@ -299,7 +299,13 @@ func _initialize() -> void:
 					var _hz2: float = _terrain_h(qp.x, qp.y + 1.25) - _terrain_h(qp.x, qp.y - 1.25)
 					norms.append(Vector3(-_hx2 / 2.5, 1.0, -_hz2 / 2.5).normalized())
 					uvs.append(Vector2(qp.x / 7.0, qp.y / 7.0))
-		# Saia de 4 m no perimetro: sem ela a borda da celula flutua vendo de fora
+		# Saia no perimetro ate abaixo da cota minima da celula: sem ela (4 m)
+		# a borda a ~40 m contra vizinho plano deixava ver ceu/vazio por baixo
+		# (paredao da captura do Mestre, reprovado). UV: u ao longo da aresta,
+		# v = profundidade/7 — o mapeamento antigo (x,z) estirava na vertical.
+		var _cell_min: float = 1e18
+		for _hv: float in _ter_alturas:
+			_cell_min = minf(_cell_min, _hv)
 		var _skirt_segs: Array = []
 		for i2: int in range(_ter_nx - 1):
 			_skirt_segs.append([Vector2(_ter_origem.x + float(i2) * _ter_passo, _ter_origem.y), Vector2(_ter_origem.x + float(i2 + 1) * _ter_passo, _ter_origem.y), Vector3(0, 0, -1)])
@@ -314,12 +320,20 @@ func _initialize() -> void:
 			var nout: Vector3 = seg[2] as Vector3
 			var ta := Vector3(pa.x - WORLD_HALF, _terrain_h(pa.x, pa.y) - 0.05, pa.y - WORLD_HALF)
 			var tb := Vector3(pb.x - WORLD_HALF, _terrain_h(pb.x, pb.y) - 0.05, pb.y - WORLD_HALF)
-			var ba := Vector3(ta.x, ta.y - 4.0, ta.z)
-			var bb := Vector3(tb.x, tb.y - 4.0, tb.z)
-			for pv: Vector3 in [ta, tb, ba, tb, bb, ba]:
-				verts.append(pv)
+			var ba := Vector3(ta.x, minf(_cell_min - 2.0, ta.y - 4.0), ta.z)
+			var bb := Vector3(tb.x, minf(_cell_min - 2.0, tb.y - 4.0), tb.z)
+			var _u_a: float = (pa.x / 7.0) if absf(nout.z) > 0.5 else (pa.y / 7.0)
+			var _u_b: float = (pb.x / 7.0) if absf(nout.z) > 0.5 else (pb.y / 7.0)
+			var _uv_ta := Vector2(_u_a, 0.0)
+			var _uv_tb := Vector2(_u_b, 0.0)
+			var _uv_ba := Vector2(_u_a, (ta.y - ba.y) / 7.0)
+			var _uv_bb := Vector2(_u_b, (tb.y - bb.y) / 7.0)
+			var _spts: Array[Vector3] = [ta, tb, ba, tb, bb, ba]
+			var _suvs: Array[Vector2] = [_uv_ta, _uv_tb, _uv_ba, _uv_tb, _uv_bb, _uv_ba]
+			for _si: int in range(_spts.size()):
+				verts.append(_spts[_si])
 				norms.append(nout)
-				uvs.append(Vector2(pv.x / 7.0, pv.z / 7.0))
+				uvs.append(_suvs[_si])
 		var arrays: Array = []
 		arrays.resize(Mesh.ARRAY_MAX)
 		arrays[Mesh.ARRAY_VERTEX] = verts

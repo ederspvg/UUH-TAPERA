@@ -23,7 +23,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CANON = os.path.join(ROOT, "GDD-UUH-TAPERA", "mapa-level-design-tapera.json")
 DEM_P = os.path.join(ROOT, "data", "terrain_tapera_altura.npy")
 CACHE = os.path.join(ROOT, "data", "gf5", "terrain_components.pkl")
-BLEND_M = 8.0
+BLEND_M = 16.0
 
 _dem = None
 _comps = None  # list[(polygon, plateau)]

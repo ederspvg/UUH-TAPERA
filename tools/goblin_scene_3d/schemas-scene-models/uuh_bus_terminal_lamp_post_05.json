@@ -1,0 +1,850 @@
+{
+  "$nota": "Versao CORRIGIDA pelo CG999 do JSON do Mestre (original: categoria='iluminacao_urbana', residuo pos-JSON removido). Correcoes genericas: categoria; funcoes validas; materiais com cor_base_hex/padrao_procedural/tile_m do pack urbano; articulacao fixa onde faltava; totais pelo envelope medido. Original: Schema GOBLIN-SCENE-3D. Coordenadas: METROS, origem no centro do piso (y=0), Y para cima, frente em +Z, traseira em -Z. posicao_m = CENTRO da peca. dimensoes_m = [largura_x, altura_y, profundidade_z] ",
+  "modelo_id": "uuh_bus_terminal_lamp_post_05",
+  "titulo": "Rodoviaria Vintage Brasileira - 05 Poste de Luz Triplo Ornamental",
+  "categoria": "prop",
+  "estilo_referencia": "poste historico/vintage de ferro fundido com 3 lanternas, 2D Cartoon Noir (The Wolf Among Us)",
+  "dimensoes_totais_m": {
+    "largura_x": 1.4,
+    "altura_y": 5.0,
+    "profundidade_z": 0.58
+  },
+  "escala_referencia": "1 unidade = 1 metro; base assentada em Y=0.00m (ou sobre a cota util Y=0.42m da plataforma / calcada), topo dos pinaculos das lanternas em Y=4.95m",
+  "materiais": [
+    {
+      "id": "mat_ferro_poste",
+      "arquivo_textura": "metal_preto_painel_industrial_urbano_ref01.png",
+      "nome": "Metal Preto Rebitado (Painel Industrial com Grade)",
+      "descricao_textura": "Ferro fundido grafite-preto fosco com desgaste sutil, rebites e bordas em nanquim para base, coluna conica, bracos curvos e cupulas das lanternas.",
+      "roughness": 0.52,
+      "metalness": 0.78,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#4d545c",
+      "padrao_procedural": "metal_painted",
+      "tile_m": 3.0
+    },
+    {
+      "id": "mat_vidro_lanterna",
+      "nome": "Janelas de Prédio Histórico (Esquadria Bronze/Preto)",
+      "descricao_textura": "Vidro difuso quente/ambar empoeirado das 3 lanternas com esquadria bronze-preto e emissao noturna controlada.",
+      "roughness": 0.18,
+      "metalness": 0.15,
+      "emissive_hex": "#ffcf70",
+      "emissive_strength": 1.6,
+      "cor_base_hex": "#ffcf70",
+      "padrao_procedural": "glass",
+      "tile_m": 3.0
+    },
+    {
+      "id": "mat_pedra_ancoragem",
+      "arquivo_textura": "pedra_calcario_base_predio_ref01.png",
+      "nome": "Alvenaria de Pedra Calcária Neoclássica (Base de Prédios)",
+      "descricao_textura": "Anel/sapatilha de apoio inferior em pedra calcaria caso o poste seja instalado em area gramada ou borda.",
+      "roughness": 0.88,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#8a8478",
+      "padrao_procedural": "concrete",
+      "tile_m": 4.0
+    }
+  ],
+  "decals": [],
+  "pecas": [
+    {
+      "id": "base_flange_oitavada",
+      "parent_id": "",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        0.12,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.58,
+        0.24,
+        0.58
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_ferro_poste",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "pedestal_inferior_cone",
+      "parent_id": "base_flange_oitavada",
+      "tipo_primitiva": "cone",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        0.62,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.46,
+        0.82,
+        0.46
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_ferro_poste",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "pedestal_anel_base",
+      "parent_id": "pedestal_inferior_cone",
+      "tipo_primitiva": "torus",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.0,
+        0.26,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.5,
+        0.08,
+        0.5
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_ferro_poste",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "pedestal_fuste_decorado",
+      "parent_id": "pedestal_inferior_cone",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        1.32,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.34,
+        0.68,
+        0.34
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_ferro_poste",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "colar_transicao_fuste",
+      "parent_id": "pedestal_fuste_decorado",
+      "tipo_primitiva": "torus",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.0,
+        1.66,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.39,
+        0.09,
+        0.39
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_ferro_poste",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "coluna_tronco_inferior",
+      "parent_id": "colar_transicao_fuste",
+      "tipo_primitiva": "cone",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        2.38,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.25,
+        1.38,
+        0.25
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_ferro_poste",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "anel_meio_coluna",
+      "parent_id": "coluna_tronco_inferior",
+      "tipo_primitiva": "torus",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.0,
+        3.06,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.28,
+        0.08,
+        0.28
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_ferro_poste",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "coluna_tronco_superior",
+      "parent_id": "anel_meio_coluna",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        3.68,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        1.24,
+        0.16
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_ferro_poste",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "bravo_cabeca_yugo",
+      "parent_id": "coluna_tronco_superior",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        4.1,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.96,
+        0.1,
+        0.2
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_ferro_poste",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "bravo_curvo_esq_inf",
+      "parent_id": "bravo_cabeca_yugo",
+      "tipo_primitiva": "torus",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -0.26,
+        3.96,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        28
+      ],
+      "dimensoes_m": [
+        0.46,
+        0.05,
+        0.46
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_ferro_poste",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "bravo_curvo_dir_inf",
+      "parent_id": "bravo_cabeca_yugo",
+      "tipo_primitiva": "torus",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.26,
+        3.96,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        -28
+      ],
+      "dimensoes_m": [
+        0.46,
+        0.05,
+        0.46
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_ferro_poste",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "lanterna_esq_base",
+      "parent_id": "bravo_cabeca_yugo",
+      "tipo_primitiva": "cone",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -0.48,
+        4.14,
+        0.0
+      ],
+      "rotacao_deg": [
+        180,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        0.16,
+        0.16
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_ferro_poste",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "lanterna_esq_vidro",
+      "parent_id": "lanterna_esq_base",
+      "tipo_primitiva": "cylinder",
+      "funcao": "emissivo",
+      "posicao_m": [
+        -0.48,
+        4.42,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_lanterna",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "lanterna_esq_cupula",
+      "parent_id": "lanterna_esq_vidro",
+      "tipo_primitiva": "cone",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -0.48,
+        4.74,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.44,
+        0.24,
+        0.44
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_ferro_poste",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "lanterna_esq_pinaculo",
+      "parent_id": "lanterna_esq_cupula",
+      "tipo_primitiva": "cone",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -0.48,
+        4.9,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.08,
+        0.14,
+        0.08
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_ferro_poste",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "lanterna_dir_base",
+      "parent_id": "bravo_cabeca_yugo",
+      "tipo_primitiva": "cone",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.48,
+        4.14,
+        0.0
+      ],
+      "rotacao_deg": [
+        180,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        0.16,
+        0.16
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_ferro_poste",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "lanterna_dir_vidro",
+      "parent_id": "lanterna_dir_base",
+      "tipo_primitiva": "cylinder",
+      "funcao": "emissivo",
+      "posicao_m": [
+        0.48,
+        4.42,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.34,
+        0.44,
+        0.34
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_lanterna",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "lanterna_dir_cupula",
+      "parent_id": "lanterna_dir_vidro",
+      "tipo_primitiva": "cone",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.48,
+        4.74,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.44,
+        0.24,
+        0.44
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_ferro_poste",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "lanterna_dir_pinaculo",
+      "parent_id": "lanterna_dir_cupula",
+      "tipo_primitiva": "cone",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.48,
+        4.9,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.08,
+        0.14,
+        0.08
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_ferro_poste",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "lanterna_centro_base",
+      "parent_id": "coluna_tronco_superior",
+      "tipo_primitiva": "cone",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.0,
+        4.24,
+        0.0
+      ],
+      "rotacao_deg": [
+        180,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        0.16,
+        0.16
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_ferro_poste",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "lanterna_centro_vidro",
+      "parent_id": "lanterna_centro_base",
+      "tipo_primitiva": "cylinder",
+      "funcao": "emissivo",
+      "posicao_m": [
+        0.0,
+        4.5,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.3,
+        0.4,
+        0.3
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_lanterna",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "lanterna_centro_cupula",
+      "parent_id": "lanterna_centro_vidro",
+      "tipo_primitiva": "cone",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.0,
+        4.78,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.38,
+        0.22,
+        0.38
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_ferro_poste",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "lanterna_centro_pinaculo",
+      "parent_id": "lanterna_centro_cupula",
+      "tipo_primitiva": "cone",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.0,
+        4.94,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.07,
+        0.12,
+        0.07
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_ferro_poste",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    }
+  ],
+  "fluxo_e_level_design": {
+    "entradas_saidas": [
+      "distribuicao sugerida ao longo da calcada frontal esquerda (Z=13.5m, a cada 14-18m) e nas bordas externas do patio de onibus"
+    ],
+    "alinhamento_vertical": "base em Y=0.00m; adicionar OmniLight3D/SpotLight3D quente (#FFCF70) no centro das lanternas no Godot 4",
+    "colisao_sugerida": "cylinder"
+  },
+  "instrucoes_agentes": {
+    "blender_python": "builder generico tools/goblin_scene_3d/build_glb.py le este JSON direto; manter pivo em [0,0,0] para MultiMeshInstance3D",
+    "godot_4": "importar o GLB e ativar emission_energy_multiplier no material mat_vidro_lanterna apenas no ciclo noturno/chuva",
+    "ia_pura_prompt": "poste de iluminacao vintage triplo (1.38x4.95x1.38 m) em ferro fundido preto com base oitavada, anel central, bracos curvos e 3 lanternas com vidro quente"
+  }
+}

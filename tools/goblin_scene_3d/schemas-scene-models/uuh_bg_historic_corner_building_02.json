@@ -1,0 +1,7023 @@
+{
+  "$nota": "Versao CORRIGIDA pelo CG999 do JSON do Mestre (validado: crit=2 categoria invalida + largura declarada 14,4 x envelope medido 16,48; warn=26 padroes/funcoes). Correcoes: categoria->cenario; largura declarada = envelope do validador (16,5; beiral real 14,4 — AABB aproximada dos toros rotacionados); materiais ganham cor/padrao/tile_m; funcao fachada->vidro; **portas dos portais estavam enterradas dentro do bloco solido das molduras (invisiveis)** -> paineis de madeira na face frontal das molduras; vitrine traseira adicionada (faltava). Original: Schema GOBLIN-SCENE-3D. Coordenadas: METROS, orige | UPD-203: janelas geometricas (arcos romanos (toros existentes) + grade larga, pitch 2.2x3.4 m) sobre faixa de vidro fumê do onibus (mat_vidro_predio); a grade de textura esticada saiu (cortava janelas nas bordas e desalinhava andares).",
+  "modelo_id": "uuh_bg_historic_corner_building_02",
+  "titulo": "Edificio Historico de Esquina com Arcos (Modelo Dun Building) - Fachada Externa",
+  "categoria": "cenario",
+  "estilo_referencia": "edificio comercial historico estilo Romanico/Renascenca italiana de esquina, 2D Cartoon Noir",
+  "dimensoes_totais_m": {
+    "largura_x": 16.5,
+    "altura_y": 38.0,
+    "profundidade_z": 22.8
+  },
+  "escala_referencia": "1 unidade = 1 metro; base em Y=0.0m, topo do beiral/cornija superior em Y=38.0m",
+  "materiais": [
+    {
+      "id": "mat_pedra_calcario_base",
+      "arquivo_textura": "pedra_calcario_base_predio_ref01.png",
+      "nome": "Alvenaria de Pedra Calcária Neoclássica (Base de Prédios)",
+      "descricao_textura": "Blocos de pedra calcária cinza-bege com juntas horizontais rústicas para o rodapé/plinto inferior e molduras de base.",
+      "roughness": 0.88,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#8a8478",
+      "padrao_procedural": "concrete",
+      "tile_m": 4.0
+    },
+    {
+      "id": "mat_tijolo_palha_corpo",
+      "arquivo_textura": "tijolo_palha_fachada_historico_ref01.png",
+      "nome": "Tijolo Amarelo-Palha / Calcário (Fachada Histórica)",
+      "descricao_textura": "Tijolo histórico creme-palha e ocre claro em amarração corrida, com argamassa escura e escorridos de chuva para toda a fachada principal.",
+      "roughness": 0.9,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#c9ae7e",
+      "padrao_procedural": "stone_medieval",
+      "tile_m": 1.3
+    },
+    {
+      "id": "mat_tijolo_historico_terracota",
+      "arquivo_textura": "tijolo_fachada_historico_urbano_ref01.png",
+      "nome": "Tijolo Histórico Envelhecido (Terracota / Ocre)",
+      "descricao_textura": "Tijolo terracota/ocre envelhecido para contrastar em faixas horizontais, frisos de coroamento e detalhes de arcos.",
+      "roughness": 0.9,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#a85f3f",
+      "padrao_procedural": "stone_medieval",
+      "tile_m": 1.3
+    },
+    {
+      "id": "mat_pintura_reboco_molduras",
+      "arquivo_textura": "pintura_reboco_predio_urbano_ref01.png",
+      "nome": "Pintura / Reboco Descascado (Creme / Calcário Envelhecido)",
+      "descricao_textura": "Reboco creme descascado com manchas cinzas para cornijas horizontais, óculos ornamentados, peitoris e cimalhas.",
+      "roughness": 0.9,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#d8cdb4",
+      "padrao_procedural": "plaster",
+      "tile_m": 5.0
+    },
+    {
+      "id": "mat_madeira_escura_portais",
+      "arquivo_textura": "madeira_fachada_comercio_urbano_ref01.png",
+      "nome": "Madeira Escura de Comércio / Fachada Histórica",
+      "descricao_textura": "Tábuas verticais envelhecidas de madeira escura para as portas recuadas dos dois portais de entrada e esquadrias principais.",
+      "roughness": 0.85,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#4c3a28",
+      "padrao_procedural": "wood",
+      "tile_m": 4.0
+    },
+    {
+      "id": "mat_vidro_predio",
+      "nome": "Vidro fumê predial (do onibus)",
+      "descricao_textura": "vidro fume escuro azul-ardosia derivado da textura de vidro do onibus T1 (assets/textures/urban), reflexo suave; tile 1,2 m por repeticao",
+      "cor_base_hex": "#2c3a42",
+      "roughness": 0.18,
+      "metalness": 0.35,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "padrao_procedural": "glass",
+      "tile_m": 1.2
+    },
+    {
+      "id": "mat_metal_preto_beiral",
+      "arquivo_textura": "metal_preto_painel_industrial_urbano_ref01.png",
+      "nome": "Metal Preto Rebitado (Painel Industrial com Grade)",
+      "descricao_textura": "Aço preto-grafite fosco com rebites e desgaste para o beiral/cornija metálica saliente do topo e grades dos óculos.",
+      "roughness": 0.52,
+      "metalness": 0.72,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#333336",
+      "padrao_procedural": "metal_painted",
+      "tile_m": 4.0
+    },
+    {
+      "id": "mat_concreto_cobertura",
+      "arquivo_textura": "cimento_concreto_predio_urbano_ref01.png",
+      "nome": "Concreto Arquitetônico / Brutalista (Fachadas e Viadutos)",
+      "descricao_textura": "Concreto frio com juntas horizontais e manchas de chuva para a laje superior de cobertura.",
+      "roughness": 0.88,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#9aa0a3",
+      "padrao_procedural": "concrete",
+      "tile_m": 5.0
+    },
+    {
+      "id": "mat_bronze_janela",
+      "nome": "Bronze de esquadria (molduras geometricas)",
+      "descricao_textura": "bronze envelhecido #77603f metalico fosco p/ molduras de janela geometricas UPD-203",
+      "cor_base_hex": "#77603f",
+      "roughness": 0.5,
+      "metalness": 0.65,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "padrao_procedural": "metal_painted"
+    },
+    {
+      "id": "mat_vidro_acesso",
+      "nome": "Vidro aceso âmbar (noite)",
+      "descricao_textura": "vidro interno aceso ambar #ff9a3c emissivo p/ janelas ocupadas a noite; de dia le vidro ambar escuro",
+      "cor_base_hex": "#7a5226",
+      "roughness": 0.35,
+      "metalness": 0.1,
+      "emissive_hex": "#ff8a2a",
+      "emissive_strength": 0.85,
+      "padrao_procedural": "glass"
+    }
+  ],
+  "decals": [],
+  "pecas": [
+    {
+      "id": "rodape_plinto_pedra",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        0.8,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        13.2,
+        1.6,
+        21.6
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_pedra_calcario_base",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "terreo_bloco_principal",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        5.1,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        12.8,
+        7.0,
+        21.2
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_tijolo_palha_corpo",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "terreo_vitrine_frente",
+      "parent_id": "terreo_bloco_principal",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        0.0,
+        4.6,
+        10.62
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        3.2,
+        5.8,
+        0.16
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_predio",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "terreo_vitrine_frente_trav_01",
+      "parent_id": "terreo_vitrine_frente",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.0,
+        4.6,
+        10.725
+      ],
+      "rotacao_deg": [
+        0,
+        0.0,
+        0
+      ],
+      "dimensoes_m": [
+        3.2,
+        0.16,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "terreo_vitrine_frente_peitoril",
+      "parent_id": "terreo_vitrine_frente",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.0,
+        1.66,
+        10.77
+      ],
+      "rotacao_deg": [
+        0,
+        0.0,
+        0
+      ],
+      "dimensoes_m": [
+        3.38,
+        0.15,
+        0.22
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_pintura_reboco_molduras",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "terreo_vitrine_dir",
+      "parent_id": "terreo_bloco_principal",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        6.42,
+        4.8,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        90,
+        0
+      ],
+      "dimensoes_m": [
+        16.8,
+        5.6,
+        0.16
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_predio",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "terreo_vitrine_dir_mont_01",
+      "parent_id": "terreo_vitrine_dir",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        6.525,
+        4.8,
+        6.3
+      ],
+      "rotacao_deg": [
+        0,
+        90.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        5.6,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "terreo_vitrine_dir_mont_02",
+      "parent_id": "terreo_vitrine_dir",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        6.525,
+        4.8,
+        4.2
+      ],
+      "rotacao_deg": [
+        0,
+        90.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        5.6,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "terreo_vitrine_dir_mont_03",
+      "parent_id": "terreo_vitrine_dir",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        6.525,
+        4.8,
+        2.1
+      ],
+      "rotacao_deg": [
+        0,
+        90.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        5.6,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "terreo_vitrine_dir_mont_04",
+      "parent_id": "terreo_vitrine_dir",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        6.525,
+        4.8,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        90.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        5.6,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "terreo_vitrine_dir_mont_05",
+      "parent_id": "terreo_vitrine_dir",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        6.525,
+        4.8,
+        -2.1
+      ],
+      "rotacao_deg": [
+        0,
+        90.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        5.6,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "terreo_vitrine_dir_mont_06",
+      "parent_id": "terreo_vitrine_dir",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        6.525,
+        4.8,
+        -4.2
+      ],
+      "rotacao_deg": [
+        0,
+        90.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        5.6,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "terreo_vitrine_dir_mont_07",
+      "parent_id": "terreo_vitrine_dir",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        6.525,
+        4.8,
+        -6.3
+      ],
+      "rotacao_deg": [
+        0,
+        90.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        5.6,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "terreo_vitrine_dir_trav_01",
+      "parent_id": "terreo_vitrine_dir",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        6.525,
+        4.8,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        90.0,
+        0
+      ],
+      "dimensoes_m": [
+        16.8,
+        0.16,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "terreo_vitrine_dir_peitoril",
+      "parent_id": "terreo_vitrine_dir",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        6.57,
+        1.96,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        90.0,
+        0
+      ],
+      "dimensoes_m": [
+        16.98,
+        0.15,
+        0.22
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_pintura_reboco_molduras",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "terreo_vitrine_esq",
+      "parent_id": "terreo_bloco_principal",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        -6.42,
+        4.8,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        -90,
+        0
+      ],
+      "dimensoes_m": [
+        16.8,
+        5.6,
+        0.16
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_predio",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "terreo_vitrine_esq_mont_01",
+      "parent_id": "terreo_vitrine_esq",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -6.525,
+        4.8,
+        -6.3
+      ],
+      "rotacao_deg": [
+        0,
+        -90.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        5.6,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "terreo_vitrine_esq_mont_02",
+      "parent_id": "terreo_vitrine_esq",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -6.525,
+        4.8,
+        -4.2
+      ],
+      "rotacao_deg": [
+        0,
+        -90.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        5.6,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "terreo_vitrine_esq_mont_03",
+      "parent_id": "terreo_vitrine_esq",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -6.525,
+        4.8,
+        -2.1
+      ],
+      "rotacao_deg": [
+        0,
+        -90.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        5.6,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "terreo_vitrine_esq_mont_04",
+      "parent_id": "terreo_vitrine_esq",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -6.525,
+        4.8,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        -90.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        5.6,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "terreo_vitrine_esq_mont_05",
+      "parent_id": "terreo_vitrine_esq",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -6.525,
+        4.8,
+        2.1
+      ],
+      "rotacao_deg": [
+        0,
+        -90.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        5.6,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "terreo_vitrine_esq_mont_06",
+      "parent_id": "terreo_vitrine_esq",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -6.525,
+        4.8,
+        4.2
+      ],
+      "rotacao_deg": [
+        0,
+        -90.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        5.6,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "terreo_vitrine_esq_mont_07",
+      "parent_id": "terreo_vitrine_esq",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -6.525,
+        4.8,
+        6.3
+      ],
+      "rotacao_deg": [
+        0,
+        -90.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        5.6,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "terreo_vitrine_esq_trav_01",
+      "parent_id": "terreo_vitrine_esq",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -6.525,
+        4.8,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        -90.0,
+        0
+      ],
+      "dimensoes_m": [
+        16.8,
+        0.16,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "terreo_vitrine_esq_peitoril",
+      "parent_id": "terreo_vitrine_esq",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -6.57,
+        1.96,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        -90.0,
+        0
+      ],
+      "dimensoes_m": [
+        16.98,
+        0.15,
+        0.22
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_pintura_reboco_molduras",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "terreo_portal_esq_moldura",
+      "parent_id": "terreo_bloco_principal",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -3.8,
+        3.8,
+        10.85
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        2.8,
+        5.6,
+        0.7
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_pintura_reboco_molduras",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "terreo_portal_esq_porta",
+      "parent_id": "terreo_portal_esq_moldura",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        -3.8,
+        3.1,
+        11.18
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.8,
+        4.2,
+        0.18
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_madeira_escura_portais",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "terreo_portal_esq_oculo",
+      "parent_id": "terreo_portal_esq_moldura",
+      "tipo_primitiva": "torus",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -3.8,
+        6.2,
+        10.95
+      ],
+      "rotacao_deg": [
+        90,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.6,
+        0.25,
+        1.6
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_pintura_reboco_molduras",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "terreo_portal_dir_moldura",
+      "parent_id": "terreo_bloco_principal",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        3.8,
+        3.8,
+        10.85
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        2.8,
+        5.6,
+        0.7
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_pintura_reboco_molduras",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "terreo_portal_dir_porta",
+      "parent_id": "terreo_portal_dir_moldura",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        3.8,
+        3.1,
+        11.18
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.8,
+        4.2,
+        0.18
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_madeira_escura_portais",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "terreo_portal_dir_oculo",
+      "parent_id": "terreo_portal_dir_moldura",
+      "tipo_primitiva": "torus",
+      "funcao": "ornamento",
+      "posicao_m": [
+        3.8,
+        6.2,
+        10.95
+      ],
+      "rotacao_deg": [
+        90,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.6,
+        0.25,
+        1.6
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_pintura_reboco_molduras",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "cornija_acima_terreo",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.0,
+        8.9,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        13.6,
+        0.6,
+        22.0
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_pintura_reboco_molduras",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "mezanino_bloco",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        10.7,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        12.6,
+        3.0,
+        21.0
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_tijolo_palha_corpo",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "mezanino_janelas_frente",
+      "parent_id": "mezanino_bloco",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        0.0,
+        10.7,
+        10.52
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        10.8,
+        1.8,
+        0.14
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_predio",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "mezanino_janelas_frente_mont_01",
+      "parent_id": "mezanino_janelas_frente",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -3.24,
+        10.7,
+        10.615
+      ],
+      "rotacao_deg": [
+        0,
+        0.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        1.8,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "mezanino_janelas_frente_mont_02",
+      "parent_id": "mezanino_janelas_frente",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -1.08,
+        10.7,
+        10.615
+      ],
+      "rotacao_deg": [
+        0,
+        0.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        1.8,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "mezanino_janelas_frente_mont_03",
+      "parent_id": "mezanino_janelas_frente",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        1.08,
+        10.7,
+        10.615
+      ],
+      "rotacao_deg": [
+        0,
+        0.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        1.8,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "mezanino_janelas_frente_mont_04",
+      "parent_id": "mezanino_janelas_frente",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        3.24,
+        10.7,
+        10.615
+      ],
+      "rotacao_deg": [
+        0,
+        0.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        1.8,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "mezanino_janelas_frente_peitoril",
+      "parent_id": "mezanino_janelas_frente",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.0,
+        9.76,
+        10.66
+      ],
+      "rotacao_deg": [
+        0,
+        0.0,
+        0
+      ],
+      "dimensoes_m": [
+        10.98,
+        0.15,
+        0.22
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_pintura_reboco_molduras",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "mezanino_janelas_tras",
+      "parent_id": "mezanino_bloco",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        0.0,
+        10.7,
+        -10.52
+      ],
+      "rotacao_deg": [
+        0,
+        180,
+        0
+      ],
+      "dimensoes_m": [
+        10.8,
+        1.8,
+        0.14
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_predio",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "mezanino_janelas_tras_mont_01",
+      "parent_id": "mezanino_janelas_tras",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        3.24,
+        10.7,
+        -10.615
+      ],
+      "rotacao_deg": [
+        0,
+        180.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        1.8,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "mezanino_janelas_tras_mont_02",
+      "parent_id": "mezanino_janelas_tras",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        1.08,
+        10.7,
+        -10.615
+      ],
+      "rotacao_deg": [
+        0,
+        180.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        1.8,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "mezanino_janelas_tras_mont_03",
+      "parent_id": "mezanino_janelas_tras",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -1.08,
+        10.7,
+        -10.615
+      ],
+      "rotacao_deg": [
+        0,
+        180.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        1.8,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "mezanino_janelas_tras_mont_04",
+      "parent_id": "mezanino_janelas_tras",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -3.24,
+        10.7,
+        -10.615
+      ],
+      "rotacao_deg": [
+        0,
+        180.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        1.8,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "mezanino_janelas_tras_peitoril",
+      "parent_id": "mezanino_janelas_tras",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.0,
+        9.76,
+        -10.66
+      ],
+      "rotacao_deg": [
+        0,
+        180.0,
+        0
+      ],
+      "dimensoes_m": [
+        10.98,
+        0.15,
+        0.22
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_pintura_reboco_molduras",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "mezanino_janelas_dir",
+      "parent_id": "mezanino_bloco",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        6.32,
+        10.7,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        90,
+        0
+      ],
+      "dimensoes_m": [
+        18.4,
+        1.8,
+        0.14
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_predio",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "mezanino_janelas_dir_mont_01",
+      "parent_id": "mezanino_janelas_dir",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        6.415,
+        10.7,
+        6.9
+      ],
+      "rotacao_deg": [
+        0,
+        90.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        1.8,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "mezanino_janelas_dir_mont_02",
+      "parent_id": "mezanino_janelas_dir",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        6.415,
+        10.7,
+        4.6
+      ],
+      "rotacao_deg": [
+        0,
+        90.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        1.8,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "mezanino_janelas_dir_mont_03",
+      "parent_id": "mezanino_janelas_dir",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        6.415,
+        10.7,
+        2.3
+      ],
+      "rotacao_deg": [
+        0,
+        90.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        1.8,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "mezanino_janelas_dir_mont_04",
+      "parent_id": "mezanino_janelas_dir",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        6.415,
+        10.7,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        90.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        1.8,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "mezanino_janelas_dir_mont_05",
+      "parent_id": "mezanino_janelas_dir",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        6.415,
+        10.7,
+        -2.3
+      ],
+      "rotacao_deg": [
+        0,
+        90.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        1.8,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "mezanino_janelas_dir_mont_06",
+      "parent_id": "mezanino_janelas_dir",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        6.415,
+        10.7,
+        -4.6
+      ],
+      "rotacao_deg": [
+        0,
+        90.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        1.8,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "mezanino_janelas_dir_mont_07",
+      "parent_id": "mezanino_janelas_dir",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        6.415,
+        10.7,
+        -6.9
+      ],
+      "rotacao_deg": [
+        0,
+        90.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        1.8,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "mezanino_janelas_dir_peitoril",
+      "parent_id": "mezanino_janelas_dir",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        6.46,
+        9.76,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        90.0,
+        0
+      ],
+      "dimensoes_m": [
+        18.58,
+        0.15,
+        0.22
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_pintura_reboco_molduras",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "mezanino_janelas_esq",
+      "parent_id": "mezanino_bloco",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        -6.32,
+        10.7,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        -90,
+        0
+      ],
+      "dimensoes_m": [
+        18.4,
+        1.8,
+        0.14
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_predio",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "mezanino_janelas_esq_mont_01",
+      "parent_id": "mezanino_janelas_esq",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -6.415,
+        10.7,
+        -6.9
+      ],
+      "rotacao_deg": [
+        0,
+        -90.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        1.8,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "mezanino_janelas_esq_mont_02",
+      "parent_id": "mezanino_janelas_esq",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -6.415,
+        10.7,
+        -4.6
+      ],
+      "rotacao_deg": [
+        0,
+        -90.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        1.8,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "mezanino_janelas_esq_mont_03",
+      "parent_id": "mezanino_janelas_esq",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -6.415,
+        10.7,
+        -2.3
+      ],
+      "rotacao_deg": [
+        0,
+        -90.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        1.8,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "mezanino_janelas_esq_mont_04",
+      "parent_id": "mezanino_janelas_esq",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -6.415,
+        10.7,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        -90.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        1.8,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "mezanino_janelas_esq_mont_05",
+      "parent_id": "mezanino_janelas_esq",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -6.415,
+        10.7,
+        2.3
+      ],
+      "rotacao_deg": [
+        0,
+        -90.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        1.8,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "mezanino_janelas_esq_mont_06",
+      "parent_id": "mezanino_janelas_esq",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -6.415,
+        10.7,
+        4.6
+      ],
+      "rotacao_deg": [
+        0,
+        -90.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        1.8,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "mezanino_janelas_esq_mont_07",
+      "parent_id": "mezanino_janelas_esq",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -6.415,
+        10.7,
+        6.9
+      ],
+      "rotacao_deg": [
+        0,
+        -90.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        1.8,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "mezanino_janelas_esq_peitoril",
+      "parent_id": "mezanino_janelas_esq",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -6.46,
+        9.76,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        -90.0,
+        0
+      ],
+      "dimensoes_m": [
+        18.58,
+        0.15,
+        0.22
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_pintura_reboco_molduras",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "cornija_acima_mezanino",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.0,
+        12.5,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        13.4,
+        0.6,
+        21.8
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_tijolo_historico_terracota",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_arcos_bloco",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        20.0,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        12.4,
+        14.4,
+        20.8
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_tijolo_palha_corpo",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_janelas_frente",
+      "parent_id": "corpo_arcos_bloco",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        0.0,
+        19.6,
+        10.42
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        10.6,
+        13.0,
+        0.14
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_predio",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_janelas_frente_mont_01",
+      "parent_id": "corpo_janelas_frente",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -3.18,
+        19.6,
+        10.515
+      ],
+      "rotacao_deg": [
+        0,
+        0.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        13.0,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_janelas_frente_mont_02",
+      "parent_id": "corpo_janelas_frente",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -1.06,
+        19.6,
+        10.515
+      ],
+      "rotacao_deg": [
+        0,
+        0.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        13.0,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_janelas_frente_mont_03",
+      "parent_id": "corpo_janelas_frente",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        1.06,
+        19.6,
+        10.515
+      ],
+      "rotacao_deg": [
+        0,
+        0.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        13.0,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_janelas_frente_mont_04",
+      "parent_id": "corpo_janelas_frente",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        3.18,
+        19.6,
+        10.515
+      ],
+      "rotacao_deg": [
+        0,
+        0.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        13.0,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_janelas_frente_trav_01",
+      "parent_id": "corpo_janelas_frente",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.0,
+        16.35,
+        10.515
+      ],
+      "rotacao_deg": [
+        0,
+        0.0,
+        0
+      ],
+      "dimensoes_m": [
+        10.6,
+        0.16,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_janelas_frente_trav_02",
+      "parent_id": "corpo_janelas_frente",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.0,
+        19.6,
+        10.515
+      ],
+      "rotacao_deg": [
+        0,
+        0.0,
+        0
+      ],
+      "dimensoes_m": [
+        10.6,
+        0.16,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_janelas_frente_trav_03",
+      "parent_id": "corpo_janelas_frente",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.0,
+        22.85,
+        10.515
+      ],
+      "rotacao_deg": [
+        0,
+        0.0,
+        0
+      ],
+      "dimensoes_m": [
+        10.6,
+        0.16,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_janelas_frente_peitoril",
+      "parent_id": "corpo_janelas_frente",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.0,
+        13.06,
+        10.56
+      ],
+      "rotacao_deg": [
+        0,
+        0.0,
+        0
+      ],
+      "dimensoes_m": [
+        10.78,
+        0.15,
+        0.22
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_pintura_reboco_molduras",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_janelas_tras",
+      "parent_id": "corpo_arcos_bloco",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        0.0,
+        19.6,
+        -10.42
+      ],
+      "rotacao_deg": [
+        0,
+        180,
+        0
+      ],
+      "dimensoes_m": [
+        10.6,
+        13.0,
+        0.14
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_predio",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_janelas_tras_mont_01",
+      "parent_id": "corpo_janelas_tras",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        3.18,
+        19.6,
+        -10.515
+      ],
+      "rotacao_deg": [
+        0,
+        180.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        13.0,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_janelas_tras_mont_02",
+      "parent_id": "corpo_janelas_tras",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        1.06,
+        19.6,
+        -10.515
+      ],
+      "rotacao_deg": [
+        0,
+        180.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        13.0,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_janelas_tras_mont_03",
+      "parent_id": "corpo_janelas_tras",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -1.06,
+        19.6,
+        -10.515
+      ],
+      "rotacao_deg": [
+        0,
+        180.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        13.0,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_janelas_tras_mont_04",
+      "parent_id": "corpo_janelas_tras",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -3.18,
+        19.6,
+        -10.515
+      ],
+      "rotacao_deg": [
+        0,
+        180.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        13.0,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_janelas_tras_trav_01",
+      "parent_id": "corpo_janelas_tras",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.0,
+        16.35,
+        -10.515
+      ],
+      "rotacao_deg": [
+        0,
+        180.0,
+        0
+      ],
+      "dimensoes_m": [
+        10.6,
+        0.16,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_janelas_tras_trav_02",
+      "parent_id": "corpo_janelas_tras",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.0,
+        19.6,
+        -10.515
+      ],
+      "rotacao_deg": [
+        0,
+        180.0,
+        0
+      ],
+      "dimensoes_m": [
+        10.6,
+        0.16,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_janelas_tras_trav_03",
+      "parent_id": "corpo_janelas_tras",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.0,
+        22.85,
+        -10.515
+      ],
+      "rotacao_deg": [
+        0,
+        180.0,
+        0
+      ],
+      "dimensoes_m": [
+        10.6,
+        0.16,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_janelas_tras_peitoril",
+      "parent_id": "corpo_janelas_tras",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.0,
+        13.06,
+        -10.56
+      ],
+      "rotacao_deg": [
+        0,
+        180.0,
+        0
+      ],
+      "dimensoes_m": [
+        10.78,
+        0.15,
+        0.22
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_pintura_reboco_molduras",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_janelas_dir",
+      "parent_id": "corpo_arcos_bloco",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        6.22,
+        19.6,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        90,
+        0
+      ],
+      "dimensoes_m": [
+        18.2,
+        13.0,
+        0.14
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_predio",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_janelas_dir_mont_01",
+      "parent_id": "corpo_janelas_dir",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        6.315,
+        19.6,
+        6.825
+      ],
+      "rotacao_deg": [
+        0,
+        90.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        13.0,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_janelas_dir_mont_02",
+      "parent_id": "corpo_janelas_dir",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        6.315,
+        19.6,
+        4.55
+      ],
+      "rotacao_deg": [
+        0,
+        90.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        13.0,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_janelas_dir_mont_03",
+      "parent_id": "corpo_janelas_dir",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        6.315,
+        19.6,
+        2.275
+      ],
+      "rotacao_deg": [
+        0,
+        90.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        13.0,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_janelas_dir_mont_04",
+      "parent_id": "corpo_janelas_dir",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        6.315,
+        19.6,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        90.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        13.0,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_janelas_dir_mont_05",
+      "parent_id": "corpo_janelas_dir",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        6.315,
+        19.6,
+        -2.275
+      ],
+      "rotacao_deg": [
+        0,
+        90.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        13.0,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_janelas_dir_mont_06",
+      "parent_id": "corpo_janelas_dir",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        6.315,
+        19.6,
+        -4.55
+      ],
+      "rotacao_deg": [
+        0,
+        90.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        13.0,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_janelas_dir_mont_07",
+      "parent_id": "corpo_janelas_dir",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        6.315,
+        19.6,
+        -6.825
+      ],
+      "rotacao_deg": [
+        0,
+        90.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        13.0,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_janelas_dir_trav_01",
+      "parent_id": "corpo_janelas_dir",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        6.315,
+        16.35,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        90.0,
+        0
+      ],
+      "dimensoes_m": [
+        18.2,
+        0.16,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_janelas_dir_trav_02",
+      "parent_id": "corpo_janelas_dir",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        6.315,
+        19.6,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        90.0,
+        0
+      ],
+      "dimensoes_m": [
+        18.2,
+        0.16,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_janelas_dir_trav_03",
+      "parent_id": "corpo_janelas_dir",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        6.315,
+        22.85,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        90.0,
+        0
+      ],
+      "dimensoes_m": [
+        18.2,
+        0.16,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_janelas_dir_peitoril",
+      "parent_id": "corpo_janelas_dir",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        6.36,
+        13.06,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        90.0,
+        0
+      ],
+      "dimensoes_m": [
+        18.38,
+        0.15,
+        0.22
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_pintura_reboco_molduras",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_janelas_esq",
+      "parent_id": "corpo_arcos_bloco",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        -6.22,
+        19.6,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        -90,
+        0
+      ],
+      "dimensoes_m": [
+        18.2,
+        13.0,
+        0.14
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_predio",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_janelas_esq_mont_01",
+      "parent_id": "corpo_janelas_esq",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -6.315,
+        19.6,
+        -6.825
+      ],
+      "rotacao_deg": [
+        0,
+        -90.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        13.0,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_janelas_esq_mont_02",
+      "parent_id": "corpo_janelas_esq",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -6.315,
+        19.6,
+        -4.55
+      ],
+      "rotacao_deg": [
+        0,
+        -90.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        13.0,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_janelas_esq_mont_03",
+      "parent_id": "corpo_janelas_esq",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -6.315,
+        19.6,
+        -2.275
+      ],
+      "rotacao_deg": [
+        0,
+        -90.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        13.0,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_janelas_esq_mont_04",
+      "parent_id": "corpo_janelas_esq",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -6.315,
+        19.6,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        -90.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        13.0,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_janelas_esq_mont_05",
+      "parent_id": "corpo_janelas_esq",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -6.315,
+        19.6,
+        2.275
+      ],
+      "rotacao_deg": [
+        0,
+        -90.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        13.0,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_janelas_esq_mont_06",
+      "parent_id": "corpo_janelas_esq",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -6.315,
+        19.6,
+        4.55
+      ],
+      "rotacao_deg": [
+        0,
+        -90.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        13.0,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_janelas_esq_mont_07",
+      "parent_id": "corpo_janelas_esq",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -6.315,
+        19.6,
+        6.825
+      ],
+      "rotacao_deg": [
+        0,
+        -90.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        13.0,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_janelas_esq_trav_01",
+      "parent_id": "corpo_janelas_esq",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -6.315,
+        16.35,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        -90.0,
+        0
+      ],
+      "dimensoes_m": [
+        18.2,
+        0.16,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_janelas_esq_trav_02",
+      "parent_id": "corpo_janelas_esq",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -6.315,
+        19.6,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        -90.0,
+        0
+      ],
+      "dimensoes_m": [
+        18.2,
+        0.16,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_janelas_esq_trav_03",
+      "parent_id": "corpo_janelas_esq",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -6.315,
+        22.85,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        -90.0,
+        0
+      ],
+      "dimensoes_m": [
+        18.2,
+        0.16,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_janelas_esq_peitoril",
+      "parent_id": "corpo_janelas_esq",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -6.36,
+        13.06,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        -90.0,
+        0
+      ],
+      "dimensoes_m": [
+        18.38,
+        0.15,
+        0.22
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_pintura_reboco_molduras",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_arco_frente",
+      "parent_id": "corpo_arcos_bloco",
+      "tipo_primitiva": "torus",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.0,
+        23.6,
+        10.48
+      ],
+      "rotacao_deg": [
+        90,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        6.2,
+        0.55,
+        6.2
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_pintura_reboco_molduras",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_arco_dir_01",
+      "parent_id": "corpo_arcos_bloco",
+      "tipo_primitiva": "torus",
+      "funcao": "ornamento",
+      "posicao_m": [
+        6.28,
+        23.6,
+        3.8
+      ],
+      "rotacao_deg": [
+        90,
+        90,
+        0
+      ],
+      "dimensoes_m": [
+        6.0,
+        0.55,
+        6.0
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_pintura_reboco_molduras",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_arco_dir_02",
+      "parent_id": "corpo_arcos_bloco",
+      "tipo_primitiva": "torus",
+      "funcao": "ornamento",
+      "posicao_m": [
+        6.28,
+        23.6,
+        -3.8
+      ],
+      "rotacao_deg": [
+        90,
+        90,
+        0
+      ],
+      "dimensoes_m": [
+        6.0,
+        0.55,
+        6.0
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_pintura_reboco_molduras",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_pilastra_no",
+      "parent_id": "corpo_arcos_bloco",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -6.2,
+        20.0,
+        10.4
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.3,
+        14.4,
+        1.3
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_tijolo_palha_corpo",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_pilastra_ne",
+      "parent_id": "corpo_arcos_bloco",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        6.2,
+        20.0,
+        10.4
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.3,
+        14.4,
+        1.3
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_tijolo_palha_corpo",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_pilastra_so",
+      "parent_id": "corpo_arcos_bloco",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -6.2,
+        20.0,
+        -10.4
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.3,
+        14.4,
+        1.3
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_tijolo_palha_corpo",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_pilastra_se",
+      "parent_id": "corpo_arcos_bloco",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        6.2,
+        20.0,
+        -10.4
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.3,
+        14.4,
+        1.3
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_tijolo_palha_corpo",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "oculo_canto_sup_frente",
+      "parent_id": "corpo_arcos_bloco",
+      "tipo_primitiva": "torus",
+      "funcao": "ornamento",
+      "posicao_m": [
+        4.4,
+        25.0,
+        10.5
+      ],
+      "rotacao_deg": [
+        90,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.7,
+        0.25,
+        1.7
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_preto_beiral",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "cornija_acima_arcos",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.0,
+        27.5,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        13.2,
+        0.6,
+        21.6
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_pintura_reboco_molduras",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "topo_andares_bloco",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        32.0,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        12.4,
+        8.4,
+        20.8
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_tijolo_palha_corpo",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "topo_janelas_frente",
+      "parent_id": "topo_andares_bloco",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        0.0,
+        31.8,
+        10.42
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        10.6,
+        7.0,
+        0.14
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_predio",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "topo_janelas_frente_mont_01",
+      "parent_id": "topo_janelas_frente",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -3.18,
+        31.8,
+        10.515
+      ],
+      "rotacao_deg": [
+        0,
+        0.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        7.0,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "topo_janelas_frente_mont_02",
+      "parent_id": "topo_janelas_frente",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -1.06,
+        31.8,
+        10.515
+      ],
+      "rotacao_deg": [
+        0,
+        0.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        7.0,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "topo_janelas_frente_mont_03",
+      "parent_id": "topo_janelas_frente",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        1.06,
+        31.8,
+        10.515
+      ],
+      "rotacao_deg": [
+        0,
+        0.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        7.0,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "topo_janelas_frente_mont_04",
+      "parent_id": "topo_janelas_frente",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        3.18,
+        31.8,
+        10.515
+      ],
+      "rotacao_deg": [
+        0,
+        0.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        7.0,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "topo_janelas_frente_trav_01",
+      "parent_id": "topo_janelas_frente",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.0,
+        31.8,
+        10.515
+      ],
+      "rotacao_deg": [
+        0,
+        0.0,
+        0
+      ],
+      "dimensoes_m": [
+        10.6,
+        0.16,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "topo_janelas_frente_peitoril",
+      "parent_id": "topo_janelas_frente",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.0,
+        28.26,
+        10.56
+      ],
+      "rotacao_deg": [
+        0,
+        0.0,
+        0
+      ],
+      "dimensoes_m": [
+        10.78,
+        0.15,
+        0.22
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_pintura_reboco_molduras",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "topo_janelas_tras",
+      "parent_id": "topo_andares_bloco",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        0.0,
+        31.8,
+        -10.42
+      ],
+      "rotacao_deg": [
+        0,
+        180,
+        0
+      ],
+      "dimensoes_m": [
+        10.6,
+        7.0,
+        0.14
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_predio",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "topo_janelas_tras_mont_01",
+      "parent_id": "topo_janelas_tras",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        3.18,
+        31.8,
+        -10.515
+      ],
+      "rotacao_deg": [
+        0,
+        180.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        7.0,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "topo_janelas_tras_mont_02",
+      "parent_id": "topo_janelas_tras",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        1.06,
+        31.8,
+        -10.515
+      ],
+      "rotacao_deg": [
+        0,
+        180.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        7.0,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "topo_janelas_tras_mont_03",
+      "parent_id": "topo_janelas_tras",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -1.06,
+        31.8,
+        -10.515
+      ],
+      "rotacao_deg": [
+        0,
+        180.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        7.0,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "topo_janelas_tras_mont_04",
+      "parent_id": "topo_janelas_tras",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -3.18,
+        31.8,
+        -10.515
+      ],
+      "rotacao_deg": [
+        0,
+        180.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        7.0,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "topo_janelas_tras_trav_01",
+      "parent_id": "topo_janelas_tras",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.0,
+        31.8,
+        -10.515
+      ],
+      "rotacao_deg": [
+        0,
+        180.0,
+        0
+      ],
+      "dimensoes_m": [
+        10.6,
+        0.16,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "topo_janelas_tras_peitoril",
+      "parent_id": "topo_janelas_tras",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.0,
+        28.26,
+        -10.56
+      ],
+      "rotacao_deg": [
+        0,
+        180.0,
+        0
+      ],
+      "dimensoes_m": [
+        10.78,
+        0.15,
+        0.22
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_pintura_reboco_molduras",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "topo_janelas_dir",
+      "parent_id": "topo_andares_bloco",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        6.22,
+        31.8,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        90,
+        0
+      ],
+      "dimensoes_m": [
+        18.2,
+        7.0,
+        0.14
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_predio",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "topo_janelas_dir_mont_01",
+      "parent_id": "topo_janelas_dir",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        6.315,
+        31.8,
+        6.825
+      ],
+      "rotacao_deg": [
+        0,
+        90.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        7.0,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "topo_janelas_dir_mont_02",
+      "parent_id": "topo_janelas_dir",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        6.315,
+        31.8,
+        4.55
+      ],
+      "rotacao_deg": [
+        0,
+        90.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        7.0,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "topo_janelas_dir_mont_03",
+      "parent_id": "topo_janelas_dir",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        6.315,
+        31.8,
+        2.275
+      ],
+      "rotacao_deg": [
+        0,
+        90.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        7.0,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "topo_janelas_dir_mont_04",
+      "parent_id": "topo_janelas_dir",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        6.315,
+        31.8,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        90.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        7.0,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "topo_janelas_dir_mont_05",
+      "parent_id": "topo_janelas_dir",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        6.315,
+        31.8,
+        -2.275
+      ],
+      "rotacao_deg": [
+        0,
+        90.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        7.0,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "topo_janelas_dir_mont_06",
+      "parent_id": "topo_janelas_dir",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        6.315,
+        31.8,
+        -4.55
+      ],
+      "rotacao_deg": [
+        0,
+        90.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        7.0,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "topo_janelas_dir_mont_07",
+      "parent_id": "topo_janelas_dir",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        6.315,
+        31.8,
+        -6.825
+      ],
+      "rotacao_deg": [
+        0,
+        90.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        7.0,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "topo_janelas_dir_trav_01",
+      "parent_id": "topo_janelas_dir",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        6.315,
+        31.8,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        90.0,
+        0
+      ],
+      "dimensoes_m": [
+        18.2,
+        0.16,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "topo_janelas_dir_peitoril",
+      "parent_id": "topo_janelas_dir",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        6.36,
+        28.26,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        90.0,
+        0
+      ],
+      "dimensoes_m": [
+        18.38,
+        0.15,
+        0.22
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_pintura_reboco_molduras",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "topo_janelas_esq",
+      "parent_id": "topo_andares_bloco",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        -6.22,
+        31.8,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        -90,
+        0
+      ],
+      "dimensoes_m": [
+        18.2,
+        7.0,
+        0.14
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_predio",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "topo_janelas_esq_mont_01",
+      "parent_id": "topo_janelas_esq",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -6.315,
+        31.8,
+        -6.825
+      ],
+      "rotacao_deg": [
+        0,
+        -90.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        7.0,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "topo_janelas_esq_mont_02",
+      "parent_id": "topo_janelas_esq",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -6.315,
+        31.8,
+        -4.55
+      ],
+      "rotacao_deg": [
+        0,
+        -90.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        7.0,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "topo_janelas_esq_mont_03",
+      "parent_id": "topo_janelas_esq",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -6.315,
+        31.8,
+        -2.275
+      ],
+      "rotacao_deg": [
+        0,
+        -90.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        7.0,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "topo_janelas_esq_mont_04",
+      "parent_id": "topo_janelas_esq",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -6.315,
+        31.8,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        -90.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        7.0,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "topo_janelas_esq_mont_05",
+      "parent_id": "topo_janelas_esq",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -6.315,
+        31.8,
+        2.275
+      ],
+      "rotacao_deg": [
+        0,
+        -90.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        7.0,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "topo_janelas_esq_mont_06",
+      "parent_id": "topo_janelas_esq",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -6.315,
+        31.8,
+        4.55
+      ],
+      "rotacao_deg": [
+        0,
+        -90.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        7.0,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "topo_janelas_esq_mont_07",
+      "parent_id": "topo_janelas_esq",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -6.315,
+        31.8,
+        6.825
+      ],
+      "rotacao_deg": [
+        0,
+        -90.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        7.0,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "topo_janelas_esq_trav_01",
+      "parent_id": "topo_janelas_esq",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -6.315,
+        31.8,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        -90.0,
+        0
+      ],
+      "dimensoes_m": [
+        18.2,
+        0.16,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "topo_janelas_esq_peitoril",
+      "parent_id": "topo_janelas_esq",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -6.36,
+        28.26,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        -90.0,
+        0
+      ],
+      "dimensoes_m": [
+        18.38,
+        0.15,
+        0.22
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_pintura_reboco_molduras",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "friso_coroamento_terracota",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.0,
+        36.5,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        13.0,
+        0.9,
+        21.4
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_tijolo_historico_terracota",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "beiral_metalico_superior",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.0,
+        37.35,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        14.4,
+        0.85,
+        22.8
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_metal_preto_beiral",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "laje_cobertura_concreto",
+      "parent_id": "beiral_metalico_superior",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        37.85,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        12.4,
+        0.3,
+        20.8
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_concreto_cobertura",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "terreo_vitrine_tras",
+      "parent_id": "terreo_bloco_principal",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        0.0,
+        4.6,
+        -10.62
+      ],
+      "rotacao_deg": [
+        0,
+        180,
+        0
+      ],
+      "dimensoes_m": [
+        3.2,
+        5.8,
+        0.16
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_predio",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "terreo_vitrine_tras_trav_01",
+      "parent_id": "terreo_vitrine_tras",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.0,
+        4.6,
+        -10.725
+      ],
+      "rotacao_deg": [
+        0,
+        180.0,
+        0
+      ],
+      "dimensoes_m": [
+        3.2,
+        0.16,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_bronze_janela",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "terreo_vitrine_tras_peitoril",
+      "parent_id": "terreo_vitrine_tras",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.0,
+        1.66,
+        -10.77
+      ],
+      "rotacao_deg": [
+        0,
+        180.0,
+        0
+      ],
+      "dimensoes_m": [
+        3.38,
+        0.15,
+        0.22
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_pintura_reboco_molduras",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "terreo_vitrine_dir_aceso_0_1",
+      "parent_id": "terreo_vitrine_dir",
+      "tipo_primitiva": "box",
+      "funcao": "emissivo",
+      "posicao_m": [
+        6.535,
+        6.2,
+        7.35
+      ],
+      "rotacao_deg": [
+        0,
+        90.0,
+        0
+      ],
+      "dimensoes_m": [
+        1.92,
+        2.62,
+        0.03
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_acesso",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "terreo_vitrine_dir_aceso_2_0",
+      "parent_id": "terreo_vitrine_dir",
+      "tipo_primitiva": "box",
+      "funcao": "emissivo",
+      "posicao_m": [
+        6.535,
+        3.4,
+        3.15
+      ],
+      "rotacao_deg": [
+        0,
+        90.0,
+        0
+      ],
+      "dimensoes_m": [
+        1.92,
+        2.62,
+        0.03
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_acesso",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "terreo_vitrine_dir_aceso_2_1",
+      "parent_id": "terreo_vitrine_dir",
+      "tipo_primitiva": "box",
+      "funcao": "emissivo",
+      "posicao_m": [
+        6.535,
+        6.2,
+        3.15
+      ],
+      "rotacao_deg": [
+        0,
+        90.0,
+        0
+      ],
+      "dimensoes_m": [
+        1.92,
+        2.62,
+        0.03
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_acesso",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "terreo_vitrine_esq_aceso_1_0",
+      "parent_id": "terreo_vitrine_esq",
+      "tipo_primitiva": "box",
+      "funcao": "emissivo",
+      "posicao_m": [
+        -6.535,
+        3.4,
+        -5.25
+      ],
+      "rotacao_deg": [
+        0,
+        -90.0,
+        0
+      ],
+      "dimensoes_m": [
+        1.92,
+        2.62,
+        0.03
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_acesso",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "terreo_vitrine_esq_aceso_4_0",
+      "parent_id": "terreo_vitrine_esq",
+      "tipo_primitiva": "box",
+      "funcao": "emissivo",
+      "posicao_m": [
+        -6.535,
+        3.4,
+        1.05
+      ],
+      "rotacao_deg": [
+        0,
+        -90.0,
+        0
+      ],
+      "dimensoes_m": [
+        1.92,
+        2.62,
+        0.03
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_acesso",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "terreo_vitrine_esq_aceso_7_0",
+      "parent_id": "terreo_vitrine_esq",
+      "tipo_primitiva": "box",
+      "funcao": "emissivo",
+      "posicao_m": [
+        -6.535,
+        3.4,
+        7.35
+      ],
+      "rotacao_deg": [
+        0,
+        -90.0,
+        0
+      ],
+      "dimensoes_m": [
+        1.92,
+        2.62,
+        0.03
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_acesso",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "mezanino_janelas_frente_aceso_3_0",
+      "parent_id": "mezanino_janelas_frente",
+      "tipo_primitiva": "box",
+      "funcao": "emissivo",
+      "posicao_m": [
+        2.16,
+        10.7,
+        10.625
+      ],
+      "rotacao_deg": [
+        0,
+        0.0,
+        0
+      ],
+      "dimensoes_m": [
+        1.98,
+        1.62,
+        0.03
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_acesso",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "mezanino_janelas_frente_aceso_4_0",
+      "parent_id": "mezanino_janelas_frente",
+      "tipo_primitiva": "box",
+      "funcao": "emissivo",
+      "posicao_m": [
+        4.32,
+        10.7,
+        10.625
+      ],
+      "rotacao_deg": [
+        0,
+        0.0,
+        0
+      ],
+      "dimensoes_m": [
+        1.98,
+        1.62,
+        0.03
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_acesso",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "mezanino_janelas_tras_aceso_1_0",
+      "parent_id": "mezanino_janelas_tras",
+      "tipo_primitiva": "box",
+      "funcao": "emissivo",
+      "posicao_m": [
+        2.16,
+        10.7,
+        -10.625
+      ],
+      "rotacao_deg": [
+        0,
+        180.0,
+        0
+      ],
+      "dimensoes_m": [
+        1.98,
+        1.62,
+        0.03
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_acesso",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "mezanino_janelas_esq_aceso_3_0",
+      "parent_id": "mezanino_janelas_esq",
+      "tipo_primitiva": "box",
+      "funcao": "emissivo",
+      "posicao_m": [
+        -6.425,
+        10.7,
+        -1.15
+      ],
+      "rotacao_deg": [
+        0,
+        -90.0,
+        0
+      ],
+      "dimensoes_m": [
+        2.12,
+        1.62,
+        0.03
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_acesso",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "mezanino_janelas_esq_aceso_4_0",
+      "parent_id": "mezanino_janelas_esq",
+      "tipo_primitiva": "box",
+      "funcao": "emissivo",
+      "posicao_m": [
+        -6.425,
+        10.7,
+        1.15
+      ],
+      "rotacao_deg": [
+        0,
+        -90.0,
+        0
+      ],
+      "dimensoes_m": [
+        2.12,
+        1.62,
+        0.03
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_acesso",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_janelas_frente_aceso_0_0",
+      "parent_id": "corpo_janelas_frente",
+      "tipo_primitiva": "box",
+      "funcao": "emissivo",
+      "posicao_m": [
+        -4.24,
+        14.725,
+        10.525
+      ],
+      "rotacao_deg": [
+        0,
+        0.0,
+        0
+      ],
+      "dimensoes_m": [
+        1.94,
+        3.07,
+        0.03
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_acesso",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_janelas_frente_aceso_2_1",
+      "parent_id": "corpo_janelas_frente",
+      "tipo_primitiva": "box",
+      "funcao": "emissivo",
+      "posicao_m": [
+        0.0,
+        17.975,
+        10.525
+      ],
+      "rotacao_deg": [
+        0,
+        0.0,
+        0
+      ],
+      "dimensoes_m": [
+        1.94,
+        3.07,
+        0.03
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_acesso",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_janelas_frente_aceso_4_3",
+      "parent_id": "corpo_janelas_frente",
+      "tipo_primitiva": "box",
+      "funcao": "emissivo",
+      "posicao_m": [
+        4.24,
+        24.475,
+        10.525
+      ],
+      "rotacao_deg": [
+        0,
+        0.0,
+        0
+      ],
+      "dimensoes_m": [
+        1.94,
+        3.07,
+        0.03
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_acesso",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_janelas_tras_aceso_0_1",
+      "parent_id": "corpo_janelas_tras",
+      "tipo_primitiva": "box",
+      "funcao": "emissivo",
+      "posicao_m": [
+        4.24,
+        17.975,
+        -10.525
+      ],
+      "rotacao_deg": [
+        0,
+        180.0,
+        0
+      ],
+      "dimensoes_m": [
+        1.94,
+        3.07,
+        0.03
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_acesso",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_janelas_tras_aceso_1_2",
+      "parent_id": "corpo_janelas_tras",
+      "tipo_primitiva": "box",
+      "funcao": "emissivo",
+      "posicao_m": [
+        2.12,
+        21.225,
+        -10.525
+      ],
+      "rotacao_deg": [
+        0,
+        180.0,
+        0
+      ],
+      "dimensoes_m": [
+        1.94,
+        3.07,
+        0.03
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_acesso",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_janelas_tras_aceso_2_2",
+      "parent_id": "corpo_janelas_tras",
+      "tipo_primitiva": "box",
+      "funcao": "emissivo",
+      "posicao_m": [
+        -0.0,
+        21.225,
+        -10.525
+      ],
+      "rotacao_deg": [
+        0,
+        180.0,
+        0
+      ],
+      "dimensoes_m": [
+        1.94,
+        3.07,
+        0.03
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_acesso",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_janelas_tras_aceso_2_3",
+      "parent_id": "corpo_janelas_tras",
+      "tipo_primitiva": "box",
+      "funcao": "emissivo",
+      "posicao_m": [
+        -0.0,
+        24.475,
+        -10.525
+      ],
+      "rotacao_deg": [
+        0,
+        180.0,
+        0
+      ],
+      "dimensoes_m": [
+        1.94,
+        3.07,
+        0.03
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_acesso",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_janelas_tras_aceso_4_1",
+      "parent_id": "corpo_janelas_tras",
+      "tipo_primitiva": "box",
+      "funcao": "emissivo",
+      "posicao_m": [
+        -4.24,
+        17.975,
+        -10.525
+      ],
+      "rotacao_deg": [
+        0,
+        180.0,
+        0
+      ],
+      "dimensoes_m": [
+        1.94,
+        3.07,
+        0.03
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_acesso",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_janelas_tras_aceso_4_3",
+      "parent_id": "corpo_janelas_tras",
+      "tipo_primitiva": "box",
+      "funcao": "emissivo",
+      "posicao_m": [
+        -4.24,
+        24.475,
+        -10.525
+      ],
+      "rotacao_deg": [
+        0,
+        180.0,
+        0
+      ],
+      "dimensoes_m": [
+        1.94,
+        3.07,
+        0.03
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_acesso",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_janelas_dir_aceso_0_3",
+      "parent_id": "corpo_janelas_dir",
+      "tipo_primitiva": "box",
+      "funcao": "emissivo",
+      "posicao_m": [
+        6.325,
+        24.475,
+        7.962
+      ],
+      "rotacao_deg": [
+        0,
+        90.0,
+        0
+      ],
+      "dimensoes_m": [
+        2.095,
+        3.07,
+        0.03
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_acesso",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_janelas_dir_aceso_1_2",
+      "parent_id": "corpo_janelas_dir",
+      "tipo_primitiva": "box",
+      "funcao": "emissivo",
+      "posicao_m": [
+        6.325,
+        21.225,
+        5.688
+      ],
+      "rotacao_deg": [
+        0,
+        90.0,
+        0
+      ],
+      "dimensoes_m": [
+        2.095,
+        3.07,
+        0.03
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_acesso",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_janelas_dir_aceso_1_3",
+      "parent_id": "corpo_janelas_dir",
+      "tipo_primitiva": "box",
+      "funcao": "emissivo",
+      "posicao_m": [
+        6.325,
+        24.475,
+        5.688
+      ],
+      "rotacao_deg": [
+        0,
+        90.0,
+        0
+      ],
+      "dimensoes_m": [
+        2.095,
+        3.07,
+        0.03
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_acesso",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_janelas_dir_aceso_3_0",
+      "parent_id": "corpo_janelas_dir",
+      "tipo_primitiva": "box",
+      "funcao": "emissivo",
+      "posicao_m": [
+        6.325,
+        14.725,
+        1.138
+      ],
+      "rotacao_deg": [
+        0,
+        90.0,
+        0
+      ],
+      "dimensoes_m": [
+        2.095,
+        3.07,
+        0.03
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_acesso",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_janelas_dir_aceso_4_2",
+      "parent_id": "corpo_janelas_dir",
+      "tipo_primitiva": "box",
+      "funcao": "emissivo",
+      "posicao_m": [
+        6.325,
+        21.225,
+        -1.137
+      ],
+      "rotacao_deg": [
+        0,
+        90.0,
+        0
+      ],
+      "dimensoes_m": [
+        2.095,
+        3.07,
+        0.03
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_acesso",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_janelas_dir_aceso_5_0",
+      "parent_id": "corpo_janelas_dir",
+      "tipo_primitiva": "box",
+      "funcao": "emissivo",
+      "posicao_m": [
+        6.325,
+        14.725,
+        -3.412
+      ],
+      "rotacao_deg": [
+        0,
+        90.0,
+        0
+      ],
+      "dimensoes_m": [
+        2.095,
+        3.07,
+        0.03
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_acesso",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_janelas_dir_aceso_5_2",
+      "parent_id": "corpo_janelas_dir",
+      "tipo_primitiva": "box",
+      "funcao": "emissivo",
+      "posicao_m": [
+        6.325,
+        21.225,
+        -3.412
+      ],
+      "rotacao_deg": [
+        0,
+        90.0,
+        0
+      ],
+      "dimensoes_m": [
+        2.095,
+        3.07,
+        0.03
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_acesso",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_janelas_dir_aceso_6_3",
+      "parent_id": "corpo_janelas_dir",
+      "tipo_primitiva": "box",
+      "funcao": "emissivo",
+      "posicao_m": [
+        6.325,
+        24.475,
+        -5.688
+      ],
+      "rotacao_deg": [
+        0,
+        90.0,
+        0
+      ],
+      "dimensoes_m": [
+        2.095,
+        3.07,
+        0.03
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_acesso",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_janelas_dir_aceso_7_1",
+      "parent_id": "corpo_janelas_dir",
+      "tipo_primitiva": "box",
+      "funcao": "emissivo",
+      "posicao_m": [
+        6.325,
+        17.975,
+        -7.963
+      ],
+      "rotacao_deg": [
+        0,
+        90.0,
+        0
+      ],
+      "dimensoes_m": [
+        2.095,
+        3.07,
+        0.03
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_acesso",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_janelas_dir_aceso_7_3",
+      "parent_id": "corpo_janelas_dir",
+      "tipo_primitiva": "box",
+      "funcao": "emissivo",
+      "posicao_m": [
+        6.325,
+        24.475,
+        -7.963
+      ],
+      "rotacao_deg": [
+        0,
+        90.0,
+        0
+      ],
+      "dimensoes_m": [
+        2.095,
+        3.07,
+        0.03
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_acesso",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_janelas_esq_aceso_0_0",
+      "parent_id": "corpo_janelas_esq",
+      "tipo_primitiva": "box",
+      "funcao": "emissivo",
+      "posicao_m": [
+        -6.325,
+        14.725,
+        -7.962
+      ],
+      "rotacao_deg": [
+        0,
+        -90.0,
+        0
+      ],
+      "dimensoes_m": [
+        2.095,
+        3.07,
+        0.03
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_acesso",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_janelas_esq_aceso_1_0",
+      "parent_id": "corpo_janelas_esq",
+      "tipo_primitiva": "box",
+      "funcao": "emissivo",
+      "posicao_m": [
+        -6.325,
+        14.725,
+        -5.688
+      ],
+      "rotacao_deg": [
+        0,
+        -90.0,
+        0
+      ],
+      "dimensoes_m": [
+        2.095,
+        3.07,
+        0.03
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_acesso",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_janelas_esq_aceso_1_3",
+      "parent_id": "corpo_janelas_esq",
+      "tipo_primitiva": "box",
+      "funcao": "emissivo",
+      "posicao_m": [
+        -6.325,
+        24.475,
+        -5.688
+      ],
+      "rotacao_deg": [
+        0,
+        -90.0,
+        0
+      ],
+      "dimensoes_m": [
+        2.095,
+        3.07,
+        0.03
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_acesso",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_janelas_esq_aceso_2_2",
+      "parent_id": "corpo_janelas_esq",
+      "tipo_primitiva": "box",
+      "funcao": "emissivo",
+      "posicao_m": [
+        -6.325,
+        21.225,
+        -3.412
+      ],
+      "rotacao_deg": [
+        0,
+        -90.0,
+        0
+      ],
+      "dimensoes_m": [
+        2.095,
+        3.07,
+        0.03
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_acesso",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_janelas_esq_aceso_3_0",
+      "parent_id": "corpo_janelas_esq",
+      "tipo_primitiva": "box",
+      "funcao": "emissivo",
+      "posicao_m": [
+        -6.325,
+        14.725,
+        -1.138
+      ],
+      "rotacao_deg": [
+        0,
+        -90.0,
+        0
+      ],
+      "dimensoes_m": [
+        2.095,
+        3.07,
+        0.03
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_acesso",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_janelas_esq_aceso_3_2",
+      "parent_id": "corpo_janelas_esq",
+      "tipo_primitiva": "box",
+      "funcao": "emissivo",
+      "posicao_m": [
+        -6.325,
+        21.225,
+        -1.138
+      ],
+      "rotacao_deg": [
+        0,
+        -90.0,
+        0
+      ],
+      "dimensoes_m": [
+        2.095,
+        3.07,
+        0.03
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_acesso",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_janelas_esq_aceso_5_2",
+      "parent_id": "corpo_janelas_esq",
+      "tipo_primitiva": "box",
+      "funcao": "emissivo",
+      "posicao_m": [
+        -6.325,
+        21.225,
+        3.412
+      ],
+      "rotacao_deg": [
+        0,
+        -90.0,
+        0
+      ],
+      "dimensoes_m": [
+        2.095,
+        3.07,
+        0.03
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_acesso",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_janelas_esq_aceso_7_0",
+      "parent_id": "corpo_janelas_esq",
+      "tipo_primitiva": "box",
+      "funcao": "emissivo",
+      "posicao_m": [
+        -6.325,
+        14.725,
+        7.963
+      ],
+      "rotacao_deg": [
+        0,
+        -90.0,
+        0
+      ],
+      "dimensoes_m": [
+        2.095,
+        3.07,
+        0.03
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_acesso",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_janelas_esq_aceso_7_2",
+      "parent_id": "corpo_janelas_esq",
+      "tipo_primitiva": "box",
+      "funcao": "emissivo",
+      "posicao_m": [
+        -6.325,
+        21.225,
+        7.963
+      ],
+      "rotacao_deg": [
+        0,
+        -90.0,
+        0
+      ],
+      "dimensoes_m": [
+        2.095,
+        3.07,
+        0.03
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_acesso",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_janelas_esq_aceso_7_3",
+      "parent_id": "corpo_janelas_esq",
+      "tipo_primitiva": "box",
+      "funcao": "emissivo",
+      "posicao_m": [
+        -6.325,
+        24.475,
+        7.963
+      ],
+      "rotacao_deg": [
+        0,
+        -90.0,
+        0
+      ],
+      "dimensoes_m": [
+        2.095,
+        3.07,
+        0.03
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_acesso",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "topo_janelas_frente_aceso_0_0",
+      "parent_id": "topo_janelas_frente",
+      "tipo_primitiva": "box",
+      "funcao": "emissivo",
+      "posicao_m": [
+        -4.24,
+        30.05,
+        10.525
+      ],
+      "rotacao_deg": [
+        0,
+        0.0,
+        0
+      ],
+      "dimensoes_m": [
+        1.94,
+        3.32,
+        0.03
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_acesso",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "topo_janelas_tras_aceso_0_0",
+      "parent_id": "topo_janelas_tras",
+      "tipo_primitiva": "box",
+      "funcao": "emissivo",
+      "posicao_m": [
+        4.24,
+        30.05,
+        -10.525
+      ],
+      "rotacao_deg": [
+        0,
+        180.0,
+        0
+      ],
+      "dimensoes_m": [
+        1.94,
+        3.32,
+        0.03
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_acesso",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "topo_janelas_tras_aceso_3_1",
+      "parent_id": "topo_janelas_tras",
+      "tipo_primitiva": "box",
+      "funcao": "emissivo",
+      "posicao_m": [
+        -2.12,
+        33.55,
+        -10.525
+      ],
+      "rotacao_deg": [
+        0,
+        180.0,
+        0
+      ],
+      "dimensoes_m": [
+        1.94,
+        3.32,
+        0.03
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_acesso",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "topo_janelas_dir_aceso_6_0",
+      "parent_id": "topo_janelas_dir",
+      "tipo_primitiva": "box",
+      "funcao": "emissivo",
+      "posicao_m": [
+        6.325,
+        30.05,
+        -5.688
+      ],
+      "rotacao_deg": [
+        0,
+        90.0,
+        0
+      ],
+      "dimensoes_m": [
+        2.095,
+        3.32,
+        0.03
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_acesso",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "topo_janelas_esq_aceso_5_1",
+      "parent_id": "topo_janelas_esq",
+      "tipo_primitiva": "box",
+      "funcao": "emissivo",
+      "posicao_m": [
+        -6.325,
+        33.55,
+        3.412
+      ],
+      "rotacao_deg": [
+        0,
+        -90.0,
+        0
+      ],
+      "dimensoes_m": [
+        2.095,
+        3.32,
+        0.03
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_acesso",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    }
+  ],
+  "fluxo_e_level_design": {
+    "entradas_saidas": [
+      "nenhuma (edificacao decorativa de fundo sem interior)"
+    ],
+    "alinhamento_vertical": "base em Y=0.0m, topo da laje superior em Y=38.0m",
+    "colisao_sugerida": "box"
+  },
+  "instrucoes_agentes": {
+    "blender_python": "builder generico tools/goblin_scene_3d/build_glb.py le direto (arquivo_textura + tile_m por material); nao gerar interior",
+    "godot_4": "importar o GLB como objeto estatico de fundo; emissao noturna nas janelas via material vidro_historico quando houver variante noturna",
+    "ia_pura_prompt": "edificio historico de esquina (14.4x38x22.8 m) estilo The Dun Building: base em pedra calcario, dois portais frontais em madeira escura com oculares ornamentados, vitrines amplas no terreo, corpo em tijolo palha com grandes arcos plenos em reboco, faixas em tijolo terracota, janelas historicas e beiral superior saliente em metal preto rebitado"
+  }
+}

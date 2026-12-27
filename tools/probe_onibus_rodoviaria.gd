@@ -14,7 +14,11 @@ var _waited := 0
 
 
 func _initialize() -> void:
-	var packed := load("res://scenes/test_rodoviaria_tapera.tscn") as PackedScene
+	var scene_path := "res://scenes/test_rodoviaria_tapera.tscn"
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("--scene="):
+			scene_path = arg.trim_prefix("--scene=")
+	var packed := load(scene_path) as PackedScene
 	if packed == null:
 		printerr("[PROBE FAIL] cena nao carregou")
 		quit(1)
@@ -80,8 +84,9 @@ func _process(_d: float) -> bool:
 	var tgt := _center + Vector3(0, 0.2, 0)
 	var nomes := ["rodoviaria_onibus_01_hero.png", "rodoviaria_onibus_02_frente.png",
 		"rodoviaria_onibus_03_lateral_portas.png", "rodoviaria_onibus_04_lateral_oposta.png",
-		"rodoviaria_onibus_05_traseira.png"]
-	if _phase >= 5:
+		"rodoviaria_onibus_05_traseira.png", "rodoviaria_onibus_06_interior_frente.png",
+		"rodoviaria_onibus_07_interior_traseira.png"]
+	if _phase >= 7:
 		print("[PROBE DONE]")
 		quit(0)
 		return true
@@ -95,6 +100,10 @@ func _process(_d: float) -> bool:
 				_aim(_center + right * 13.0 + Vector3(0, 2.4, 0), tgt)
 			4:  # traseira baixa pelo oeste, fora da marquise
 				_aim(_center - _front * 10.0 + right * 2.0 + Vector3(0, 1.3, 0), tgt)
+			5:  # INTERIOR: do fundo do corredor olhando p/ frente (bancos, motorista, volante)
+				_aim(Vector3(-17.0, 2.30, -4.67), Vector3(-8.5, 1.85, -4.67))
+			6:  # INTERIOR: da cabine olhando p/ tras (fileiras)
+				_aim(Vector3(-9.3, 2.35, -4.67), Vector3(-20.0, 1.80, -4.67))
 	if _waited >= 14:
 		_shot("temp_assets/goblin_scene_3d/" + nomes[_phase])
 		_phase += 1

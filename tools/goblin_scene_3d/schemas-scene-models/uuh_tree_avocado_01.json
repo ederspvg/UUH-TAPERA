@@ -1,0 +1,6661 @@
+{
+  "$nota": "Abacateiro (Persea americana) criado pelo CG999 a partir da ficha do Mestre (Plano Tecnico 3D) complementada por pesquisa SearXNG 2026-12-25: NC State (selvagem ate 18 m x copa 9 m), UF/IFAS Florida (9,1-19,8 m), Gardenia (madura 9-18 m, copa 6-9 m; enxertada de paisagismo 9-12 m). Adotado: arvore enxertada madura 10,04 m de altura, copa ~10 m de envergadura (os planos dos clusters ultrapassam as pontas dos galhos). Fruto BR grande 0,10 x 0,145 m. Texturas PBR do Mestre em GOBLIN-ASSETS/UUH_Abacateiro/TEXTURAS (4 albedo: bark/twig/leaf_cluster/fruit) ligadas por material_id no builder.",
+  "modelo_id": "uuh_tree_avocado_01",
+  "titulo": "Abacateiro (Persea americana) — arvore frutifera da flora brasileira",
+  "categoria": "vegetacao",
+  "estilo_referencia": "2D Cartoon Noir (The Wolf Among Us), arvore frutifera tropical organica, copa ampla arredondada assimetrica",
+  "dimensoes_totais_m": {
+    "largura_x": 10.05,
+    "altura_y": 10.04,
+    "profundidade_z": 10.11
+  },
+  "escala_referencia": "1 unidade = 1 metro; caixa das pecas {'largura_x': 10.05, 'altura_y': 10.04, 'profundidade_z': 10.11} m (min [-4.47, -0.15, -5.46]); origem [0,0,0] no centro da base das raizes (raizes descem a y=-0,15 intencional); copa Y ~5,6-9,9 m",
+  "materiais": [
+    {
+      "id": "tex_avocado_bark",
+      "nome": "Casca do abacateiro (tronco, base, galhos primarios)",
+      "descricao_textura": "Casca grossa fissurada escamosa marrom-acinzentada #584e45-#3b332c, fendas com hachura de nanquim, liquen #8c8e84, base umida escura; normal placas alongadas; roughness .88-.95",
+      "cor_base_hex": "#4a4238",
+      "roughness": 0.92,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "padrao_procedural": "wood",
+      "weathering": 0.5
+    },
+    {
+      "id": "tex_avocado_twig",
+      "nome": "Galhos secundarios e hastes",
+      "descricao_textura": "Casca lisa marrom-oliva #5e5645-#4a4536, lenticelas claras, nos discretos; relevo longitudinal fino; roughness .78-.85",
+      "cor_base_hex": "#554d3d",
+      "roughness": 0.82,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "padrao_procedural": "wood",
+      "weathering": 0.35
+    },
+    {
+      "id": "tex_avocado_leaf_cluster",
+      "nome": "Aglomerados de folhas (alpha cutout)",
+      "descricao_textura": "Folhas lanceoladas/eliticas grandes em rosetas, alpha scissor 0.45, verde-escuro ceroso #27401e-#395929, nervura #6e8442, jovens #4c6b2d, contorno nanquim; roughness .40-.50",
+      "cor_base_hex": "#2e4a22",
+      "roughness": 0.45,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "padrao_procedural": "fabric",
+      "weathering": 0.15
+    },
+    {
+      "id": "tex_avocado_fruit",
+      "nome": "Abacate pendente",
+      "descricao_textura": "Casca verde-escuro quase preta #2e421f-#1f2b16 granulada, manchas marrons secas, brilho superior; roughness .38-.48 ceroso",
+      "cor_base_hex": "#2a3d1e",
+      "roughness": 0.43,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "padrao_procedural": "plaster",
+      "weathering": 0.1
+    }
+  ],
+  "decals": [],
+  "pecas": [
+    {
+      "id": "base_flare",
+      "parent_id": "",
+      "tipo_primitiva": "cone",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        0.42,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.85,
+        1.1,
+        0.85
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_bark",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.0
+    },
+    {
+      "id": "raiz_01_a",
+      "parent_id": "base_flare",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.128,
+        0.42,
+        0.352
+      ],
+      "rotacao_deg": [
+        118.1,
+        20.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.15,
+        0.609,
+        0.15
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_bark",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.0
+    },
+    {
+      "id": "raiz_01_b",
+      "parent_id": "raiz_01_a",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.29,
+        0.12,
+        0.797
+      ],
+      "rotacao_deg": [
+        125.8,
+        20.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.1,
+        0.715,
+        0.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_bark",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.0
+    },
+    {
+      "id": "raiz_02_a",
+      "parent_id": "base_flare",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.373,
+        0.42,
+        -0.033
+      ],
+      "rotacao_deg": [
+        118.1,
+        95.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.15,
+        0.609,
+        0.15
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_bark",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.0
+    },
+    {
+      "id": "raiz_02_b",
+      "parent_id": "raiz_02_a",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.845,
+        0.12,
+        -0.074
+      ],
+      "rotacao_deg": [
+        125.8,
+        95.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.1,
+        0.715,
+        0.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_bark",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.0
+    },
+    {
+      "id": "raiz_03_a",
+      "parent_id": "base_flare",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.065,
+        0.42,
+        -0.368
+      ],
+      "rotacao_deg": [
+        118.1,
+        170.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.15,
+        0.609,
+        0.15
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_bark",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.0
+    },
+    {
+      "id": "raiz_03_b",
+      "parent_id": "raiz_03_a",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.147,
+        0.12,
+        -0.835
+      ],
+      "rotacao_deg": [
+        125.8,
+        170.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.1,
+        0.715,
+        0.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_bark",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.0
+    },
+    {
+      "id": "raiz_04_a",
+      "parent_id": "base_flare",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -0.317,
+        0.42,
+        -0.198
+      ],
+      "rotacao_deg": [
+        118.1,
+        -122.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.15,
+        0.609,
+        0.15
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_bark",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.0
+    },
+    {
+      "id": "raiz_04_b",
+      "parent_id": "raiz_04_a",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -0.719,
+        0.12,
+        -0.449
+      ],
+      "rotacao_deg": [
+        125.8,
+        -122.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.1,
+        0.715,
+        0.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_bark",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.0
+    },
+    {
+      "id": "raiz_05_a",
+      "parent_id": "base_flare",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -0.287,
+        0.42,
+        0.24
+      ],
+      "rotacao_deg": [
+        118.1,
+        -50.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.15,
+        0.609,
+        0.15
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_bark",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.0
+    },
+    {
+      "id": "raiz_05_b",
+      "parent_id": "raiz_05_a",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -0.65,
+        0.12,
+        0.545
+      ],
+      "rotacao_deg": [
+        125.8,
+        -50.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.1,
+        0.715,
+        0.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_bark",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.0
+    },
+    {
+      "id": "tronco_seg_01",
+      "parent_id": "base_flare",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.06,
+        1.15,
+        0.025
+      ],
+      "rotacao_deg": [
+        5.3,
+        67.4,
+        0
+      ],
+      "dimensoes_m": [
+        0.52,
+        1.506,
+        0.52
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_bark",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.25
+    },
+    {
+      "id": "tronco_seg_02",
+      "parent_id": "tronco_seg_01",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.02,
+        2.5,
+        -0.005
+      ],
+      "rotacao_deg": [
+        10.0,
+        -118.8,
+        0
+      ],
+      "dimensoes_m": [
+        0.45,
+        1.42,
+        0.45
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_bark",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.25
+    },
+    {
+      "id": "tronco_seg_03",
+      "parent_id": "tronco_seg_02",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.01,
+        3.75,
+        -0.015
+      ],
+      "rotacao_deg": [
+        9.5,
+        63.4,
+        0
+      ],
+      "dimensoes_m": [
+        0.38,
+        1.317,
+        0.38
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_bark",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.25
+    },
+    {
+      "id": "tronco_no_01",
+      "parent_id": "tronco_seg_02",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.093,
+        1.987,
+        -0.092
+      ],
+      "rotacao_deg": [
+        72.0,
+        140.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.09,
+        0.34,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_twig",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.3
+    },
+    {
+      "id": "tronco_no_02",
+      "parent_id": "tronco_seg_02",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -0.058,
+        2.681,
+        0.05
+      ],
+      "rotacao_deg": [
+        72.0,
+        -55.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.09,
+        0.3,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_twig",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.3
+    },
+    {
+      "id": "galho_prim_01_a",
+      "parent_id": "tronco_seg_03",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.305,
+        5.063,
+        0.503
+      ],
+      "rotacao_deg": [
+        35.9,
+        23.5,
+        0
+      ],
+      "dimensoes_m": [
+        0.26,
+        1.859,
+        0.26
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_bark",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.55
+    },
+    {
+      "id": "galho_prim_01_b",
+      "parent_id": "galho_prim_01_a",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.756,
+        6.239,
+        1.468
+      ],
+      "rotacao_deg": [
+        49.9,
+        26.5,
+        0
+      ],
+      "dimensoes_m": [
+        0.19,
+        1.539,
+        0.19
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_bark",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.55
+    },
+    {
+      "id": "galho_sec_011_a",
+      "parent_id": "galho_prim_01_a",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.425,
+        5.711,
+        1.071
+      ],
+      "rotacao_deg": [
+        46.8,
+        5.1,
+        0
+      ],
+      "dimensoes_m": [
+        0.12,
+        1.112,
+        0.12
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_twig",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.55
+    },
+    {
+      "id": "galho_sec_011_b",
+      "parent_id": "galho_sec_011_a",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.499,
+        6.233,
+        1.81
+      ],
+      "rotacao_deg": [
+        64.8,
+        6.2,
+        0
+      ],
+      "dimensoes_m": [
+        0.08,
+        0.928,
+        0.08
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_twig",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.55
+    },
+    {
+      "id": "galho_sec_012_a",
+      "parent_id": "galho_prim_01_b",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        1.207,
+        7.145,
+        2.163
+      ],
+      "rotacao_deg": [
+        33.1,
+        45.5,
+        0
+      ],
+      "dimensoes_m": [
+        0.12,
+        1.157,
+        0.12
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_twig",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.55
+    },
+    {
+      "id": "galho_sec_012_b",
+      "parent_id": "galho_sec_012_a",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        1.666,
+        7.859,
+        2.588
+      ],
+      "rotacao_deg": [
+        51.1,
+        48.7,
+        0
+      ],
+      "dimensoes_m": [
+        0.08,
+        0.965,
+        0.08
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_twig",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.55
+    },
+    {
+      "id": "galho_sec_013_a",
+      "parent_id": "galho_prim_01_b",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        1.008,
+        7.166,
+        2.39
+      ],
+      "rotacao_deg": [
+        42.8,
+        0.8,
+        0
+      ],
+      "dimensoes_m": [
+        0.12,
+        1.363,
+        0.12
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_twig",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.55
+    },
+    {
+      "id": "galho_sec_013_b",
+      "parent_id": "galho_sec_013_a",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        1.015,
+        7.882,
+        3.269
+      ],
+      "rotacao_deg": [
+        60.8,
+        0.1,
+        0
+      ],
+      "dimensoes_m": [
+        0.08,
+        1.133,
+        0.08
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_twig",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.55
+    },
+    {
+      "id": "galho_prim_02_a",
+      "parent_id": "tronco_seg_03",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.684,
+        4.924,
+        0.079
+      ],
+      "rotacao_deg": [
+        45.6,
+        85.2,
+        0
+      ],
+      "dimensoes_m": [
+        0.26,
+        1.74,
+        0.26
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_bark",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.55
+    },
+    {
+      "id": "galho_prim_02_b",
+      "parent_id": "galho_prim_02_a",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        1.846,
+        5.836,
+        0.124
+      ],
+      "rotacao_deg": [
+        59.6,
+        90.5,
+        0
+      ],
+      "dimensoes_m": [
+        0.19,
+        1.441,
+        0.19
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_bark",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.55
+    },
+    {
+      "id": "galho_sec_021_a",
+      "parent_id": "galho_prim_02_a",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        1.881,
+        6.189,
+        -0.058
+      ],
+      "rotacao_deg": [
+        43.2,
+        119.6,
+        0
+      ],
+      "dimensoes_m": [
+        0.12,
+        1.329,
+        0.12
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_twig",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.55
+    },
+    {
+      "id": "galho_sec_021_b",
+      "parent_id": "galho_sec_021_a",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        2.609,
+        6.879,
+        -0.516
+      ],
+      "rotacao_deg": [
+        61.2,
+        124.7,
+        0
+      ],
+      "dimensoes_m": [
+        0.08,
+        1.105,
+        0.08
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_twig",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.55
+    },
+    {
+      "id": "galho_sec_022_a",
+      "parent_id": "galho_prim_02_b",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        2.879,
+        6.571,
+        -0.059
+      ],
+      "rotacao_deg": [
+        51.0,
+        111.4,
+        0
+      ],
+      "dimensoes_m": [
+        0.12,
+        1.357,
+        0.12
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_twig",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.55
+    },
+    {
+      "id": "galho_sec_022_b",
+      "parent_id": "galho_sec_022_a",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        3.772,
+        7.152,
+        -0.432
+      ],
+      "rotacao_deg": [
+        69.0,
+        113.9,
+        0
+      ],
+      "dimensoes_m": [
+        0.08,
+        1.128,
+        0.08
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_twig",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.55
+    },
+    {
+      "id": "galho_sec_023_a",
+      "parent_id": "galho_prim_02_b",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        2.957,
+        6.515,
+        0.145
+      ],
+      "rotacao_deg": [
+        57.5,
+        87.2,
+        0
+      ],
+      "dimensoes_m": [
+        0.12,
+        1.365,
+        0.12
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_twig",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.55
+    },
+    {
+      "id": "galho_sec_023_b",
+      "parent_id": "galho_sec_023_a",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        3.991,
+        6.985,
+        0.173
+      ],
+      "rotacao_deg": [
+        75.5,
+        89.7,
+        0
+      ],
+      "dimensoes_m": [
+        0.08,
+        1.135,
+        0.08
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_twig",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.55
+    },
+    {
+      "id": "galho_prim_03_a",
+      "parent_id": "tronco_seg_03",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.175,
+        4.963,
+        -0.56
+      ],
+      "rotacao_deg": [
+        44.1,
+        172.7,
+        0
+      ],
+      "dimensoes_m": [
+        0.26,
+        1.808,
+        0.26
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_bark",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.55
+    },
+    {
+      "id": "galho_prim_03_b",
+      "parent_id": "galho_prim_03_a",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.354,
+        5.945,
+        -1.734
+      ],
+      "rotacao_deg": [
+        58.1,
+        169.9,
+        0
+      ],
+      "dimensoes_m": [
+        0.19,
+        1.498,
+        0.19
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_bark",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.55
+    },
+    {
+      "id": "galho_sec_031_a",
+      "parent_id": "galho_prim_03_a",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.537,
+        6.045,
+        -1.701
+      ],
+      "rotacao_deg": [
+        57.0,
+        146.3,
+        0
+      ],
+      "dimensoes_m": [
+        0.12,
+        1.253,
+        0.12
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_twig",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.55
+    },
+    {
+      "id": "galho_sec_031_b",
+      "parent_id": "galho_sec_031_a",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        1.058,
+        6.481,
+        -2.483
+      ],
+      "rotacao_deg": [
+        75.0,
+        146.4,
+        0
+      ],
+      "dimensoes_m": [
+        0.08,
+        1.043,
+        0.08
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_twig",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.55
+    },
+    {
+      "id": "galho_sec_032_a",
+      "parent_id": "galho_prim_03_b",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.479,
+        6.752,
+        -2.75
+      ],
+      "rotacao_deg": [
+        44.6,
+        177.2,
+        0
+      ],
+      "dimensoes_m": [
+        0.12,
+        1.331,
+        0.12
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_twig",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.55
+    },
+    {
+      "id": "galho_sec_032_b",
+      "parent_id": "galho_sec_032_a",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.506,
+        7.421,
+        -3.629
+      ],
+      "rotacao_deg": [
+        62.6,
+        179.3,
+        0
+      ],
+      "dimensoes_m": [
+        0.08,
+        1.107,
+        0.08
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_twig",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.55
+    },
+    {
+      "id": "galho_sec_033_a",
+      "parent_id": "galho_prim_03_b",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.558,
+        6.744,
+        -2.739
+      ],
+      "rotacao_deg": [
+        45.1,
+        166.7,
+        0
+      ],
+      "dimensoes_m": [
+        0.12,
+        1.318,
+        0.12
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_twig",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.55
+    },
+    {
+      "id": "galho_sec_033_b",
+      "parent_id": "galho_sec_033_a",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.758,
+        7.398,
+        -3.592
+      ],
+      "rotacao_deg": [
+        63.1,
+        166.9,
+        0
+      ],
+      "dimensoes_m": [
+        0.08,
+        1.097,
+        0.08
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_twig",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.55
+    },
+    {
+      "id": "galho_prim_04_a",
+      "parent_id": "tronco_seg_03",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -0.421,
+        4.969,
+        -0.191
+      ],
+      "rotacao_deg": [
+        42.4,
+        -113.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.26,
+        1.778,
+        0.26
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_bark",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.55
+    },
+    {
+      "id": "galho_prim_04_b",
+      "parent_id": "galho_prim_04_a",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -1.448,
+        5.968,
+        -0.678
+      ],
+      "rotacao_deg": [
+        56.4,
+        -117.7,
+        0
+      ],
+      "dimensoes_m": [
+        0.19,
+        1.473,
+        0.19
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_bark",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.55
+    },
+    {
+      "id": "galho_sec_041_a",
+      "parent_id": "galho_prim_04_a",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -1.18,
+        5.782,
+        -0.431
+      ],
+      "rotacao_deg": [
+        47.0,
+        -101.8,
+        0
+      ],
+      "dimensoes_m": [
+        0.12,
+        1.176,
+        0.12
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_twig",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.55
+    },
+    {
+      "id": "galho_sec_041_b",
+      "parent_id": "galho_sec_041_a",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -1.957,
+        6.335,
+        -0.584
+      ],
+      "rotacao_deg": [
+        65.0,
+        -100.4,
+        0
+      ],
+      "dimensoes_m": [
+        0.08,
+        0.98,
+        0.08
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_twig",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.55
+    },
+    {
+      "id": "galho_sec_042_a",
+      "parent_id": "galho_prim_04_b",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -2.225,
+        6.643,
+        -1.261
+      ],
+      "rotacao_deg": [
+        54.7,
+        -139.6,
+        0
+      ],
+      "dimensoes_m": [
+        0.12,
+        1.121,
+        0.12
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_twig",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.55
+    },
+    {
+      "id": "galho_sec_042_b",
+      "parent_id": "galho_sec_042_a",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -2.729,
+        7.062,
+        -1.901
+      ],
+      "rotacao_deg": [
+        72.7,
+        -144.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.08,
+        0.935,
+        0.08
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_twig",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.55
+    },
+    {
+      "id": "galho_sec_043_a",
+      "parent_id": "galho_prim_04_b",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -2.207,
+        6.725,
+        -1.18
+      ],
+      "rotacao_deg": [
+        42.6,
+        -133.1,
+        0
+      ],
+      "dimensoes_m": [
+        0.12,
+        1.123,
+        0.12
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_twig",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.55
+    },
+    {
+      "id": "galho_sec_043_b",
+      "parent_id": "galho_sec_043_a",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -2.729,
+        7.306,
+        -1.662
+      ],
+      "rotacao_deg": [
+        60.6,
+        -132.3,
+        0
+      ],
+      "dimensoes_m": [
+        0.08,
+        0.937,
+        0.08
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_twig",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.55
+    },
+    {
+      "id": "galho_prim_05_a",
+      "parent_id": "tronco_seg_03",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -0.188,
+        5.008,
+        0.458
+      ],
+      "rotacao_deg": [
+        38.1,
+        -33.9,
+        0
+      ],
+      "dimensoes_m": [
+        0.26,
+        1.772,
+        0.26
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_bark",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.55
+    },
+    {
+      "id": "galho_prim_05_b",
+      "parent_id": "galho_prim_05_a",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -0.746,
+        6.086,
+        1.354
+      ],
+      "rotacao_deg": [
+        52.1,
+        -30.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.19,
+        1.468,
+        0.19
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_bark",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.55
+    },
+    {
+      "id": "galho_sec_051_a",
+      "parent_id": "galho_prim_05_a",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -0.658,
+        6.386,
+        1.386
+      ],
+      "rotacao_deg": [
+        36.2,
+        -12.2,
+        0
+      ],
+      "dimensoes_m": [
+        0.12,
+        1.261,
+        0.12
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_twig",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.55
+    },
+    {
+      "id": "galho_sec_051_b",
+      "parent_id": "galho_sec_051_a",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -0.773,
+        7.133,
+        2.104
+      ],
+      "rotacao_deg": [
+        54.2,
+        -6.3,
+        0
+      ],
+      "dimensoes_m": [
+        0.08,
+        1.05,
+        0.08
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_twig",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.55
+    },
+    {
+      "id": "galho_sec_052_a",
+      "parent_id": "galho_prim_05_b",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -1.304,
+        6.908,
+        2.164
+      ],
+      "rotacao_deg": [
+        48.1,
+        -40.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.12,
+        1.303,
+        0.12
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_twig",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.55
+    },
+    {
+      "id": "galho_sec_052_b",
+      "parent_id": "galho_sec_052_a",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -1.86,
+        7.508,
+        2.868
+      ],
+      "rotacao_deg": [
+        66.1,
+        -36.6,
+        0
+      ],
+      "dimensoes_m": [
+        0.08,
+        1.084,
+        0.08
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_twig",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.55
+    },
+    {
+      "id": "galho_sec_053_a",
+      "parent_id": "galho_prim_05_b",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -1.177,
+        6.917,
+        2.179
+      ],
+      "rotacao_deg": [
+        43.7,
+        -24.2,
+        0
+      ],
+      "dimensoes_m": [
+        0.12,
+        1.236,
+        0.12
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_twig",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.55
+    },
+    {
+      "id": "galho_sec_053_b",
+      "parent_id": "galho_sec_053_a",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -1.492,
+        7.548,
+        2.916
+      ],
+      "rotacao_deg": [
+        61.7,
+        -22.2,
+        0
+      ],
+      "dimensoes_m": [
+        0.08,
+        1.029,
+        0.08
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_twig",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.55
+    },
+    {
+      "id": "galho_lider_a",
+      "parent_id": "tronco_seg_03",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.271,
+        5.037,
+        0.129
+      ],
+      "rotacao_deg": [
+        16.0,
+        60.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.2,
+        1.53,
+        0.2
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_bark",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.55
+    },
+    {
+      "id": "galho_lider_b",
+      "parent_id": "galho_lider_a",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.626,
+        6.267,
+        0.345
+      ],
+      "rotacao_deg": [
+        22.0,
+        57.5,
+        0
+      ],
+      "dimensoes_m": [
+        0.14,
+        1.27,
+        0.14
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_bark",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.55
+    },
+    {
+      "id": "galho_topo_a",
+      "parent_id": "galho_lider_b",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.945,
+        7.412,
+        0.23
+      ],
+      "rotacao_deg": [
+        24.0,
+        150.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.12,
+        1.42,
+        0.12
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_twig",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.55
+    },
+    {
+      "id": "galho_topo_b",
+      "parent_id": "galho_topo_a",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        1.238,
+        8.473,
+        -0.241
+      ],
+      "rotacao_deg": [
+        32.0,
+        146.4,
+        0
+      ],
+      "dimensoes_m": [
+        0.08,
+        1.18,
+        0.08
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_twig",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.55
+    },
+    {
+      "id": "cluster_01_plano0",
+      "parent_id": "galho_prim_01_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        1.001,
+        6.703,
+        1.961
+      ],
+      "rotacao_deg": [
+        -15.9,
+        6.2,
+        26
+      ],
+      "dimensoes_m": [
+        2.4,
+        0.02,
+        1.51
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.755
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_01_plano1",
+      "parent_id": "galho_prim_01_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        1.001,
+        6.703,
+        1.961
+      ],
+      "rotacao_deg": [
+        -15.9,
+        6.2,
+        -26
+      ],
+      "dimensoes_m": [
+        2.4,
+        0.02,
+        1.51
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.755
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_01_plano2",
+      "parent_id": "galho_prim_01_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        1.001,
+        6.703,
+        1.961
+      ],
+      "rotacao_deg": [
+        -53.9,
+        94.2,
+        0
+      ],
+      "dimensoes_m": [
+        2.4,
+        0.02,
+        1.51
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.755
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_02_plano0",
+      "parent_id": "galho_prim_01_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.511,
+        5.775,
+        0.976
+      ],
+      "rotacao_deg": [
+        -15.5,
+        45.8,
+        26
+      ],
+      "dimensoes_m": [
+        1.32,
+        0.02,
+        1.14
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.57
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_02_plano1",
+      "parent_id": "galho_prim_01_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.511,
+        5.775,
+        0.976
+      ],
+      "rotacao_deg": [
+        -15.5,
+        45.8,
+        -26
+      ],
+      "dimensoes_m": [
+        1.32,
+        0.02,
+        1.14
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.57
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_02_plano2",
+      "parent_id": "galho_prim_01_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.511,
+        5.775,
+        0.976
+      ],
+      "rotacao_deg": [
+        -53.5,
+        133.8,
+        0
+      ],
+      "dimensoes_m": [
+        1.32,
+        0.02,
+        1.14
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.57
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_03_plano0",
+      "parent_id": "galho_sec_011_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.539,
+        6.409,
+        2.183
+      ],
+      "rotacao_deg": [
+        -34.2,
+        32.5,
+        26
+      ],
+      "dimensoes_m": [
+        2.13,
+        0.02,
+        1.39
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.695
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_03_plano1",
+      "parent_id": "galho_sec_011_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.539,
+        6.409,
+        2.183
+      ],
+      "rotacao_deg": [
+        -34.2,
+        32.5,
+        -26
+      ],
+      "dimensoes_m": [
+        2.13,
+        0.02,
+        1.39
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.695
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_03_plano2",
+      "parent_id": "galho_sec_011_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.539,
+        6.409,
+        2.183
+      ],
+      "rotacao_deg": [
+        -72.2,
+        120.5,
+        0
+      ],
+      "dimensoes_m": [
+        2.13,
+        0.02,
+        1.39
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.695
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_04_plano0",
+      "parent_id": "galho_sec_011_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.459,
+        6.057,
+        1.438
+      ],
+      "rotacao_deg": [
+        -11.7,
+        30.7,
+        26
+      ],
+      "dimensoes_m": [
+        1.56,
+        0.02,
+        0.97
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.485
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_04_plano1",
+      "parent_id": "galho_sec_011_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.459,
+        6.057,
+        1.438
+      ],
+      "rotacao_deg": [
+        -11.7,
+        30.7,
+        -26
+      ],
+      "dimensoes_m": [
+        1.56,
+        0.02,
+        0.97
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.485
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_04_plano2",
+      "parent_id": "galho_sec_011_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.459,
+        6.057,
+        1.438
+      ],
+      "rotacao_deg": [
+        -49.7,
+        118.7,
+        0
+      ],
+      "dimensoes_m": [
+        1.56,
+        0.02,
+        0.97
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.485
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_05_plano0",
+      "parent_id": "galho_sec_012_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        1.918,
+        8.13,
+        2.81
+      ],
+      "rotacao_deg": [
+        -14.7,
+        33.8,
+        26
+      ],
+      "dimensoes_m": [
+        2.44,
+        0.02,
+        1.9
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.95
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_05_plano1",
+      "parent_id": "galho_sec_012_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        1.918,
+        8.13,
+        2.81
+      ],
+      "rotacao_deg": [
+        -14.7,
+        33.8,
+        -26
+      ],
+      "dimensoes_m": [
+        2.44,
+        0.02,
+        1.9
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.95
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_05_plano2",
+      "parent_id": "galho_sec_012_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        1.918,
+        8.13,
+        2.81
+      ],
+      "rotacao_deg": [
+        -52.7,
+        121.8,
+        0
+      ],
+      "dimensoes_m": [
+        2.44,
+        0.02,
+        1.9
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.95
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_06_plano0",
+      "parent_id": "galho_sec_013_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        1.016,
+        8.134,
+        3.72
+      ],
+      "rotacao_deg": [
+        -10.2,
+        1.8,
+        26
+      ],
+      "dimensoes_m": [
+        2.24,
+        0.02,
+        1.49
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.745
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_06_plano1",
+      "parent_id": "galho_sec_013_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        1.016,
+        8.134,
+        3.72
+      ],
+      "rotacao_deg": [
+        -10.2,
+        1.8,
+        -26
+      ],
+      "dimensoes_m": [
+        2.24,
+        0.02,
+        1.49
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.745
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_06_plano2",
+      "parent_id": "galho_sec_013_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        1.016,
+        8.134,
+        3.72
+      ],
+      "rotacao_deg": [
+        -48.2,
+        89.8,
+        0
+      ],
+      "dimensoes_m": [
+        2.24,
+        0.02,
+        1.49
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.745
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_07_plano0",
+      "parent_id": "galho_prim_02_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        2.424,
+        6.176,
+        0.119
+      ],
+      "rotacao_deg": [
+        -22.0,
+        78.2,
+        26
+      ],
+      "dimensoes_m": [
+        2.37,
+        0.02,
+        1.39
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.695
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_07_plano1",
+      "parent_id": "galho_prim_02_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        2.424,
+        6.176,
+        0.119
+      ],
+      "rotacao_deg": [
+        -22.0,
+        78.2,
+        -26
+      ],
+      "dimensoes_m": [
+        2.37,
+        0.02,
+        1.39
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.695
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_07_plano2",
+      "parent_id": "galho_prim_02_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        2.424,
+        6.176,
+        0.119
+      ],
+      "rotacao_deg": [
+        -60.0,
+        166.2,
+        0
+      ],
+      "dimensoes_m": [
+        2.37,
+        0.02,
+        1.39
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.695
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_08_plano0",
+      "parent_id": "galho_prim_02_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        1.267,
+        5.497,
+        0.129
+      ],
+      "rotacao_deg": [
+        -19.0,
+        59.7,
+        26
+      ],
+      "dimensoes_m": [
+        1.57,
+        0.02,
+        1.02
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.51
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_08_plano1",
+      "parent_id": "galho_prim_02_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        1.267,
+        5.497,
+        0.129
+      ],
+      "rotacao_deg": [
+        -19.0,
+        59.7,
+        -26
+      ],
+      "dimensoes_m": [
+        1.57,
+        0.02,
+        1.02
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.51
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_08_plano2",
+      "parent_id": "galho_prim_02_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        1.267,
+        5.497,
+        0.129
+      ],
+      "rotacao_deg": [
+        -57.0,
+        147.7,
+        0
+      ],
+      "dimensoes_m": [
+        1.57,
+        0.02,
+        1.02
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.51
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_09_plano0",
+      "parent_id": "galho_sec_021_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        2.971,
+        7.122,
+        -0.767
+      ],
+      "rotacao_deg": [
+        -16.6,
+        121.7,
+        26
+      ],
+      "dimensoes_m": [
+        2.18,
+        0.02,
+        1.42
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.71
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_09_plano1",
+      "parent_id": "galho_sec_021_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        2.971,
+        7.122,
+        -0.767
+      ],
+      "rotacao_deg": [
+        -16.6,
+        121.7,
+        -26
+      ],
+      "dimensoes_m": [
+        2.18,
+        0.02,
+        1.42
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.71
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_09_plano2",
+      "parent_id": "galho_sec_021_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        2.971,
+        7.122,
+        -0.767
+      ],
+      "rotacao_deg": [
+        -54.6,
+        209.7,
+        0
+      ],
+      "dimensoes_m": [
+        2.18,
+        0.02,
+        1.42
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.71
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_10_plano0",
+      "parent_id": "galho_sec_021_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        2.247,
+        6.637,
+        -0.265
+      ],
+      "rotacao_deg": [
+        -34.6,
+        103.5,
+        26
+      ],
+      "dimensoes_m": [
+        1.53,
+        0.02,
+        1.03
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.515
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_10_plano1",
+      "parent_id": "galho_sec_021_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        2.247,
+        6.637,
+        -0.265
+      ],
+      "rotacao_deg": [
+        -34.6,
+        103.5,
+        -26
+      ],
+      "dimensoes_m": [
+        1.53,
+        0.02,
+        1.03
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.515
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_10_plano2",
+      "parent_id": "galho_sec_021_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        2.247,
+        6.637,
+        -0.265
+      ],
+      "rotacao_deg": [
+        -72.6,
+        191.5,
+        0
+      ],
+      "dimensoes_m": [
+        1.53,
+        0.02,
+        1.03
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.515
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_11_plano0",
+      "parent_id": "galho_sec_022_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        4.211,
+        7.336,
+        -0.627
+      ],
+      "rotacao_deg": [
+        -35.1,
+        93.2,
+        26
+      ],
+      "dimensoes_m": [
+        2.04,
+        0.02,
+        1.63
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.815
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_11_plano1",
+      "parent_id": "galho_sec_022_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        4.211,
+        7.336,
+        -0.627
+      ],
+      "rotacao_deg": [
+        -35.1,
+        93.2,
+        -26
+      ],
+      "dimensoes_m": [
+        2.04,
+        0.02,
+        1.63
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.815
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_11_plano2",
+      "parent_id": "galho_sec_022_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        4.211,
+        7.336,
+        -0.627
+      ],
+      "rotacao_deg": [
+        -73.1,
+        181.2,
+        0
+      ],
+      "dimensoes_m": [
+        2.04,
+        0.02,
+        1.63
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.815
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_12_plano0",
+      "parent_id": "galho_sec_023_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        4.492,
+        7.114,
+        0.175
+      ],
+      "rotacao_deg": [
+        -9.1,
+        94.8,
+        26
+      ],
+      "dimensoes_m": [
+        2.13,
+        0.02,
+        1.32
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.66
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_12_plano1",
+      "parent_id": "galho_sec_023_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        4.492,
+        7.114,
+        0.175
+      ],
+      "rotacao_deg": [
+        -9.1,
+        94.8,
+        -26
+      ],
+      "dimensoes_m": [
+        2.13,
+        0.02,
+        1.32
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.66
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_12_plano2",
+      "parent_id": "galho_sec_023_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        4.492,
+        7.114,
+        0.175
+      ],
+      "rotacao_deg": [
+        -47.1,
+        182.8,
+        0
+      ],
+      "dimensoes_m": [
+        2.13,
+        0.02,
+        1.32
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.66
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_13_plano0",
+      "parent_id": "galho_prim_03_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.458,
+        6.314,
+        -2.318
+      ],
+      "rotacao_deg": [
+        -18.5,
+        164.8,
+        26
+      ],
+      "dimensoes_m": [
+        2.4,
+        0.02,
+        1.55
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.775
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_13_plano1",
+      "parent_id": "galho_prim_03_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.458,
+        6.314,
+        -2.318
+      ],
+      "rotacao_deg": [
+        -18.5,
+        164.8,
+        -26
+      ],
+      "dimensoes_m": [
+        2.4,
+        0.02,
+        1.55
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.775
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_13_plano2",
+      "parent_id": "galho_prim_03_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.458,
+        6.314,
+        -2.318
+      ],
+      "rotacao_deg": [
+        -56.5,
+        252.8,
+        0
+      ],
+      "dimensoes_m": [
+        2.4,
+        0.02,
+        1.55
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.775
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_14_plano0",
+      "parent_id": "galho_prim_03_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.25,
+        5.576,
+        -1.15
+      ],
+      "rotacao_deg": [
+        -9.0,
+        182.1,
+        26
+      ],
+      "dimensoes_m": [
+        1.57,
+        0.02,
+        1.15
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.575
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_14_plano1",
+      "parent_id": "galho_prim_03_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.25,
+        5.576,
+        -1.15
+      ],
+      "rotacao_deg": [
+        -9.0,
+        182.1,
+        -26
+      ],
+      "dimensoes_m": [
+        1.57,
+        0.02,
+        1.15
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.575
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_14_plano2",
+      "parent_id": "galho_prim_03_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.25,
+        5.576,
+        -1.15
+      ],
+      "rotacao_deg": [
+        -47.0,
+        270.1,
+        0
+      ],
+      "dimensoes_m": [
+        1.57,
+        0.02,
+        1.15
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.575
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_15_plano0",
+      "parent_id": "galho_sec_031_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        1.31,
+        6.604,
+        -2.862
+      ],
+      "rotacao_deg": [
+        -36.3,
+        158.6,
+        26
+      ],
+      "dimensoes_m": [
+        2.59,
+        0.02,
+        1.62
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.81
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_15_plano1",
+      "parent_id": "galho_sec_031_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        1.31,
+        6.604,
+        -2.862
+      ],
+      "rotacao_deg": [
+        -36.3,
+        158.6,
+        -26
+      ],
+      "dimensoes_m": [
+        2.59,
+        0.02,
+        1.62
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.81
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_15_plano2",
+      "parent_id": "galho_sec_031_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        1.31,
+        6.604,
+        -2.862
+      ],
+      "rotacao_deg": [
+        -74.3,
+        246.6,
+        0
+      ],
+      "dimensoes_m": [
+        2.59,
+        0.02,
+        1.62
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.81
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_16_plano0",
+      "parent_id": "galho_sec_031_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.805,
+        6.359,
+        -2.104
+      ],
+      "rotacao_deg": [
+        -10.8,
+        142.1,
+        26
+      ],
+      "dimensoes_m": [
+        1.47,
+        0.02,
+        1.08
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.54
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_16_plano1",
+      "parent_id": "galho_sec_031_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.805,
+        6.359,
+        -2.104
+      ],
+      "rotacao_deg": [
+        -10.8,
+        142.1,
+        -26
+      ],
+      "dimensoes_m": [
+        1.47,
+        0.02,
+        1.08
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.54
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_16_plano2",
+      "parent_id": "galho_sec_031_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.805,
+        6.359,
+        -2.104
+      ],
+      "rotacao_deg": [
+        -48.8,
+        230.1,
+        0
+      ],
+      "dimensoes_m": [
+        1.47,
+        0.02,
+        1.08
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.54
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_17_plano0",
+      "parent_id": "galho_sec_032_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.511,
+        7.653,
+        -4.076
+      ],
+      "rotacao_deg": [
+        -25.8,
+        151.5,
+        26
+      ],
+      "dimensoes_m": [
+        2.32,
+        0.02,
+        1.8
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.9
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_17_plano1",
+      "parent_id": "galho_sec_032_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.511,
+        7.653,
+        -4.076
+      ],
+      "rotacao_deg": [
+        -25.8,
+        151.5,
+        -26
+      ],
+      "dimensoes_m": [
+        2.32,
+        0.02,
+        1.8
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.9
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_17_plano2",
+      "parent_id": "galho_sec_032_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.511,
+        7.653,
+        -4.076
+      ],
+      "rotacao_deg": [
+        -63.8,
+        239.5,
+        0
+      ],
+      "dimensoes_m": [
+        2.32,
+        0.02,
+        1.8
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.9
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_18_plano0",
+      "parent_id": "galho_sec_033_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.859,
+        7.624,
+        -4.025
+      ],
+      "rotacao_deg": [
+        -14.1,
+        150.3,
+        26
+      ],
+      "dimensoes_m": [
+        2.56,
+        0.02,
+        1.67
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.835
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_18_plano1",
+      "parent_id": "galho_sec_033_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.859,
+        7.624,
+        -4.025
+      ],
+      "rotacao_deg": [
+        -14.1,
+        150.3,
+        -26
+      ],
+      "dimensoes_m": [
+        2.56,
+        0.02,
+        1.67
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.835
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_18_plano2",
+      "parent_id": "galho_sec_033_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.859,
+        7.624,
+        -4.025
+      ],
+      "rotacao_deg": [
+        -52.1,
+        238.3,
+        0
+      ],
+      "dimensoes_m": [
+        2.56,
+        0.02,
+        1.67
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.835
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_19_plano0",
+      "parent_id": "galho_prim_04_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -1.954,
+        6.348,
+        -0.944
+      ],
+      "rotacao_deg": [
+        -35.0,
+        -99.6,
+        26
+      ],
+      "dimensoes_m": [
+        2.35,
+        0.02,
+        1.55
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.775
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_19_plano1",
+      "parent_id": "galho_prim_04_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -1.954,
+        6.348,
+        -0.944
+      ],
+      "rotacao_deg": [
+        -35.0,
+        -99.6,
+        -26
+      ],
+      "dimensoes_m": [
+        2.35,
+        0.02,
+        1.55
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.775
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_19_plano2",
+      "parent_id": "galho_prim_04_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -1.954,
+        6.348,
+        -0.944
+      ],
+      "rotacao_deg": [
+        -73.0,
+        -11.6,
+        0
+      ],
+      "dimensoes_m": [
+        2.35,
+        0.02,
+        1.55
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.775
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_20_plano0",
+      "parent_id": "galho_prim_04_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -0.941,
+        5.589,
+        -0.413
+      ],
+      "rotacao_deg": [
+        -17.7,
+        -110.7,
+        26
+      ],
+      "dimensoes_m": [
+        1.44,
+        0.02,
+        0.96
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.48
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_20_plano1",
+      "parent_id": "galho_prim_04_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -0.941,
+        5.589,
+        -0.413
+      ],
+      "rotacao_deg": [
+        -17.7,
+        -110.7,
+        -26
+      ],
+      "dimensoes_m": [
+        1.44,
+        0.02,
+        0.96
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.48
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_20_plano2",
+      "parent_id": "galho_prim_04_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -0.941,
+        5.589,
+        -0.413
+      ],
+      "rotacao_deg": [
+        -55.7,
+        -22.7,
+        0
+      ],
+      "dimensoes_m": [
+        1.44,
+        0.02,
+        0.96
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.48
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_21_plano0",
+      "parent_id": "galho_sec_041_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -2.349,
+        6.521,
+        -0.655
+      ],
+      "rotacao_deg": [
+        -25.8,
+        -81.6,
+        26
+      ],
+      "dimensoes_m": [
+        2.24,
+        0.02,
+        1.48
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.74
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_21_plano1",
+      "parent_id": "galho_sec_041_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -2.349,
+        6.521,
+        -0.655
+      ],
+      "rotacao_deg": [
+        -25.8,
+        -81.6,
+        -26
+      ],
+      "dimensoes_m": [
+        2.24,
+        0.02,
+        1.48
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.74
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_21_plano2",
+      "parent_id": "galho_sec_041_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -2.349,
+        6.521,
+        -0.655
+      ],
+      "rotacao_deg": [
+        -63.8,
+        6.4,
+        0
+      ],
+      "dimensoes_m": [
+        2.24,
+        0.02,
+        1.48
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.74
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_22_plano0",
+      "parent_id": "galho_sec_041_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -1.564,
+        6.149,
+        -0.512
+      ],
+      "rotacao_deg": [
+        -19.1,
+        -88.9,
+        26
+      ],
+      "dimensoes_m": [
+        1.43,
+        0.02,
+        1.06
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.53
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_22_plano1",
+      "parent_id": "galho_sec_041_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -1.564,
+        6.149,
+        -0.512
+      ],
+      "rotacao_deg": [
+        -19.1,
+        -88.9,
+        -26
+      ],
+      "dimensoes_m": [
+        1.43,
+        0.02,
+        1.06
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.53
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_22_plano2",
+      "parent_id": "galho_sec_041_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -1.564,
+        6.149,
+        -0.512
+      ],
+      "rotacao_deg": [
+        -57.1,
+        -0.9,
+        0
+      ],
+      "dimensoes_m": [
+        1.43,
+        0.02,
+        1.06
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.53
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_23_plano0",
+      "parent_id": "galho_sec_042_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -2.964,
+        7.186,
+        -2.224
+      ],
+      "rotacao_deg": [
+        -22.9,
+        -103.8,
+        26
+      ],
+      "dimensoes_m": [
+        2.64,
+        0.02,
+        1.71
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.855
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_23_plano1",
+      "parent_id": "galho_sec_042_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -2.964,
+        7.186,
+        -2.224
+      ],
+      "rotacao_deg": [
+        -22.9,
+        -103.8,
+        -26
+      ],
+      "dimensoes_m": [
+        2.64,
+        0.02,
+        1.71
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.855
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_23_plano2",
+      "parent_id": "galho_sec_042_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -2.964,
+        7.186,
+        -2.224
+      ],
+      "rotacao_deg": [
+        -60.9,
+        -15.8,
+        0
+      ],
+      "dimensoes_m": [
+        2.64,
+        0.02,
+        1.71
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.855
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_24_plano0",
+      "parent_id": "galho_sec_043_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -2.999,
+        7.512,
+        -1.908
+      ],
+      "rotacao_deg": [
+        -19.1,
+        -99.1,
+        26
+      ],
+      "dimensoes_m": [
+        2.43,
+        0.02,
+        1.72
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.86
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_24_plano1",
+      "parent_id": "galho_sec_043_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -2.999,
+        7.512,
+        -1.908
+      ],
+      "rotacao_deg": [
+        -19.1,
+        -99.1,
+        -26
+      ],
+      "dimensoes_m": [
+        2.43,
+        0.02,
+        1.72
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.86
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_24_plano2",
+      "parent_id": "galho_sec_043_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -2.999,
+        7.512,
+        -1.908
+      ],
+      "rotacao_deg": [
+        -57.1,
+        -11.1,
+        0
+      ],
+      "dimensoes_m": [
+        2.43,
+        0.02,
+        1.72
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.86
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_25_plano0",
+      "parent_id": "galho_prim_05_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -1.016,
+        6.506,
+        1.821
+      ],
+      "rotacao_deg": [
+        -20.9,
+        -40.8,
+        26
+      ],
+      "dimensoes_m": [
+        2.17,
+        0.02,
+        1.55
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.775
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_25_plano1",
+      "parent_id": "galho_prim_05_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -1.016,
+        6.506,
+        1.821
+      ],
+      "rotacao_deg": [
+        -20.9,
+        -40.8,
+        -26
+      ],
+      "dimensoes_m": [
+        2.17,
+        0.02,
+        1.55
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.775
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_25_plano2",
+      "parent_id": "galho_prim_05_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -1.016,
+        6.506,
+        1.821
+      ],
+      "rotacao_deg": [
+        -58.9,
+        47.2,
+        0
+      ],
+      "dimensoes_m": [
+        2.17,
+        0.02,
+        1.55
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.775
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_26_plano0",
+      "parent_id": "galho_prim_05_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -0.476,
+        5.666,
+        0.887
+      ],
+      "rotacao_deg": [
+        -16.4,
+        -30.1,
+        26
+      ],
+      "dimensoes_m": [
+        1.47,
+        0.02,
+        1.01
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.505
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_26_plano1",
+      "parent_id": "galho_prim_05_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -0.476,
+        5.666,
+        0.887
+      ],
+      "rotacao_deg": [
+        -16.4,
+        -30.1,
+        -26
+      ],
+      "dimensoes_m": [
+        1.47,
+        0.02,
+        1.01
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.505
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_26_plano2",
+      "parent_id": "galho_prim_05_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -0.476,
+        5.666,
+        0.887
+      ],
+      "rotacao_deg": [
+        -54.4,
+        57.9,
+        0
+      ],
+      "dimensoes_m": [
+        1.47,
+        0.02,
+        1.01
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.505
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_27_plano0",
+      "parent_id": "galho_sec_051_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -0.815,
+        7.411,
+        2.487
+      ],
+      "rotacao_deg": [
+        -20.6,
+        -23.0,
+        26
+      ],
+      "dimensoes_m": [
+        2.2,
+        0.02,
+        1.52
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.76
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_27_plano1",
+      "parent_id": "galho_sec_051_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -0.815,
+        7.411,
+        2.487
+      ],
+      "rotacao_deg": [
+        -20.6,
+        -23.0,
+        -26
+      ],
+      "dimensoes_m": [
+        2.2,
+        0.02,
+        1.52
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.76
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_27_plano2",
+      "parent_id": "galho_sec_051_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -0.815,
+        7.411,
+        2.487
+      ],
+      "rotacao_deg": [
+        -58.6,
+        65.0,
+        0
+      ],
+      "dimensoes_m": [
+        2.2,
+        0.02,
+        1.52
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.76
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_28_plano0",
+      "parent_id": "galho_sec_051_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -0.731,
+        6.855,
+        1.721
+      ],
+      "rotacao_deg": [
+        -26.0,
+        -34.8,
+        26
+      ],
+      "dimensoes_m": [
+        1.52,
+        0.02,
+        0.92
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.46
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_28_plano1",
+      "parent_id": "galho_sec_051_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -0.731,
+        6.855,
+        1.721
+      ],
+      "rotacao_deg": [
+        -26.0,
+        -34.8,
+        -26
+      ],
+      "dimensoes_m": [
+        1.52,
+        0.02,
+        0.92
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.46
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_28_plano2",
+      "parent_id": "galho_sec_051_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -0.731,
+        6.855,
+        1.721
+      ],
+      "rotacao_deg": [
+        -64.0,
+        53.2,
+        0
+      ],
+      "dimensoes_m": [
+        1.52,
+        0.02,
+        0.92
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.46
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_29_plano0",
+      "parent_id": "galho_sec_052_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -2.128,
+        7.707,
+        3.229
+      ],
+      "rotacao_deg": [
+        -26.8,
+        -38.9,
+        26
+      ],
+      "dimensoes_m": [
+        2.17,
+        0.02,
+        1.31
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.655
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_29_plano1",
+      "parent_id": "galho_sec_052_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -2.128,
+        7.707,
+        3.229
+      ],
+      "rotacao_deg": [
+        -26.8,
+        -38.9,
+        -26
+      ],
+      "dimensoes_m": [
+        2.17,
+        0.02,
+        1.31
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.655
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_29_plano2",
+      "parent_id": "galho_sec_052_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -2.128,
+        7.707,
+        3.229
+      ],
+      "rotacao_deg": [
+        -64.8,
+        49.1,
+        0
+      ],
+      "dimensoes_m": [
+        2.17,
+        0.02,
+        1.31
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.655
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_30_plano0",
+      "parent_id": "galho_sec_053_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -1.646,
+        7.769,
+        3.295
+      ],
+      "rotacao_deg": [
+        -22.3,
+        -6.9,
+        26
+      ],
+      "dimensoes_m": [
+        2.2,
+        0.02,
+        1.26
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.63
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_30_plano1",
+      "parent_id": "galho_sec_053_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -1.646,
+        7.769,
+        3.295
+      ],
+      "rotacao_deg": [
+        -22.3,
+        -6.9,
+        -26
+      ],
+      "dimensoes_m": [
+        2.2,
+        0.02,
+        1.26
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.63
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_30_plano2",
+      "parent_id": "galho_sec_053_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -1.646,
+        7.769,
+        3.295
+      ],
+      "rotacao_deg": [
+        -60.3,
+        81.1,
+        0
+      ],
+      "dimensoes_m": [
+        2.2,
+        0.02,
+        1.26
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.63
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_31_plano0",
+      "parent_id": "galho_topo_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        1.08,
+        8.015,
+        -0.003
+      ],
+      "rotacao_deg": [
+        -18.0,
+        69.2,
+        26
+      ],
+      "dimensoes_m": [
+        1.61,
+        0.02,
+        1.19
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.595
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_31_plano1",
+      "parent_id": "galho_topo_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        1.08,
+        8.015,
+        -0.003
+      ],
+      "rotacao_deg": [
+        -18.0,
+        69.2,
+        -26
+      ],
+      "dimensoes_m": [
+        1.61,
+        0.02,
+        1.19
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.595
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_31_plano2",
+      "parent_id": "galho_topo_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        1.08,
+        8.015,
+        -0.003
+      ],
+      "rotacao_deg": [
+        -56.0,
+        157.2,
+        0
+      ],
+      "dimensoes_m": [
+        1.61,
+        0.02,
+        1.19
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.595
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_32_plano0",
+      "parent_id": "galho_topo_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        1.397,
+        8.931,
+        -0.479
+      ],
+      "rotacao_deg": [
+        -13.5,
+        124.4,
+        26
+      ],
+      "dimensoes_m": [
+        2.21,
+        0.02,
+        1.48
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.74
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_32_plano1",
+      "parent_id": "galho_topo_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        1.397,
+        8.931,
+        -0.479
+      ],
+      "rotacao_deg": [
+        -13.5,
+        124.4,
+        -26
+      ],
+      "dimensoes_m": [
+        2.21,
+        0.02,
+        1.48
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.74
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "cluster_32_plano2",
+      "parent_id": "galho_topo_b",
+      "tipo_primitiva": "plane",
+      "funcao": "ornamento",
+      "posicao_m": [
+        1.397,
+        8.931,
+        -0.479
+      ],
+      "rotacao_deg": [
+        -51.5,
+        212.4,
+        0
+      ],
+      "dimensoes_m": [
+        2.21,
+        0.02,
+        1.48
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.74
+      ],
+      "material_id": "tex_avocado_leaf_cluster",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 1.0
+    },
+    {
+      "id": "abacate_01_haste",
+      "parent_id": "tronco_seg_03",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -1.733,
+        7.229,
+        2.676
+      ],
+      "rotacao_deg": [
+        180.0,
+        0.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.02,
+        0.08,
+        0.02
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_twig",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.75
+    },
+    {
+      "id": "abacate_01",
+      "parent_id": "abacate_01_haste",
+      "tipo_primitiva": "sphere",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -1.733,
+        7.114,
+        2.676
+      ],
+      "rotacao_deg": [
+        -5.066781392450228,
+        118.18097434956583,
+        0
+      ],
+      "dimensoes_m": [
+        0.1,
+        0.145,
+        0.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_fruit",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.75
+    },
+    {
+      "id": "abacate_02_haste",
+      "parent_id": "tronco_seg_03",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.478,
+        5.977,
+        1.657
+      ],
+      "rotacao_deg": [
+        180.0,
+        0.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.02,
+        0.08,
+        0.02
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_twig",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.75
+    },
+    {
+      "id": "abacate_02",
+      "parent_id": "abacate_02_haste",
+      "tipo_primitiva": "sphere",
+      "funcao": "acessorio",
+      "posicao_m": [
+        0.478,
+        5.862,
+        1.657
+      ],
+      "rotacao_deg": [
+        -12.210849447603733,
+        170.36043533675007,
+        0
+      ],
+      "dimensoes_m": [
+        0.1,
+        0.145,
+        0.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_fruit",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.75
+    },
+    {
+      "id": "abacate_03_haste",
+      "parent_id": "tronco_seg_03",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        3.162,
+        7.042,
+        -0.876
+      ],
+      "rotacao_deg": [
+        180.0,
+        0.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.02,
+        0.08,
+        0.02
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_twig",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.75
+    },
+    {
+      "id": "abacate_03",
+      "parent_id": "abacate_03_haste",
+      "tipo_primitiva": "sphere",
+      "funcao": "acessorio",
+      "posicao_m": [
+        3.162,
+        6.927,
+        -0.876
+      ],
+      "rotacao_deg": [
+        6.834880050301539,
+        242.36930557496078,
+        0
+      ],
+      "dimensoes_m": [
+        0.1,
+        0.145,
+        0.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_fruit",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.75
+    },
+    {
+      "id": "abacate_04_haste",
+      "parent_id": "tronco_seg_03",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        1.089,
+        6.623,
+        2.163
+      ],
+      "rotacao_deg": [
+        180.0,
+        0.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.02,
+        0.08,
+        0.02
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_twig",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.75
+    },
+    {
+      "id": "abacate_04",
+      "parent_id": "abacate_04_haste",
+      "tipo_primitiva": "sphere",
+      "funcao": "acessorio",
+      "posicao_m": [
+        1.089,
+        6.508,
+        2.163
+      ],
+      "rotacao_deg": [
+        -6.699735353647762,
+        43.73990688283336,
+        0
+      ],
+      "dimensoes_m": [
+        0.1,
+        0.145,
+        0.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_fruit",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.75
+    },
+    {
+      "id": "abacate_05_haste",
+      "parent_id": "tronco_seg_03",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -3.16,
+        7.432,
+        -2.058
+      ],
+      "rotacao_deg": [
+        180.0,
+        0.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.02,
+        0.08,
+        0.02
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_twig",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.75
+    },
+    {
+      "id": "abacate_05",
+      "parent_id": "abacate_05_haste",
+      "tipo_primitiva": "sphere",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -3.16,
+        7.317,
+        -2.058
+      ],
+      "rotacao_deg": [
+        2.807239764421272,
+        107.64986026495771,
+        0
+      ],
+      "dimensoes_m": [
+        0.1,
+        0.145,
+        0.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_fruit",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.75
+    },
+    {
+      "id": "abacate_06_haste",
+      "parent_id": "tronco_seg_03",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -2.564,
+        6.441,
+        -0.701
+      ],
+      "rotacao_deg": [
+        180.0,
+        0.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.02,
+        0.08,
+        0.02
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_twig",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.75
+    },
+    {
+      "id": "abacate_06",
+      "parent_id": "abacate_06_haste",
+      "tipo_primitiva": "sphere",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -2.564,
+        6.326,
+        -0.701
+      ],
+      "rotacao_deg": [
+        1.1669769191993922,
+        178.82545592567922,
+        0
+      ],
+      "dimensoes_m": [
+        0.1,
+        0.145,
+        0.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_fruit",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.75
+    },
+    {
+      "id": "abacate_07_haste",
+      "parent_id": "tronco_seg_03",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        2.075,
+        8.05,
+        2.964
+      ],
+      "rotacao_deg": [
+        180.0,
+        0.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.02,
+        0.08,
+        0.02
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_twig",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.75
+    },
+    {
+      "id": "abacate_07",
+      "parent_id": "abacate_07_haste",
+      "tipo_primitiva": "sphere",
+      "funcao": "acessorio",
+      "posicao_m": [
+        2.075,
+        7.935,
+        2.964
+      ],
+      "rotacao_deg": [
+        4.58474362811431,
+        193.02658291368482,
+        0
+      ],
+      "dimensoes_m": [
+        0.1,
+        0.145,
+        0.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_fruit",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.75
+    },
+    {
+      "id": "abacate_08_haste",
+      "parent_id": "tronco_seg_03",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        1.57,
+        7.508,
+        2.52
+      ],
+      "rotacao_deg": [
+        180.0,
+        0.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.02,
+        0.08,
+        0.02
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_twig",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.75
+    },
+    {
+      "id": "abacate_08",
+      "parent_id": "abacate_08_haste",
+      "tipo_primitiva": "sphere",
+      "funcao": "acessorio",
+      "posicao_m": [
+        1.57,
+        7.393,
+        2.52
+      ],
+      "rotacao_deg": [
+        -9.880344331243968,
+        303.5841320776949,
+        0
+      ],
+      "dimensoes_m": [
+        0.1,
+        0.145,
+        0.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_fruit",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.75
+    },
+    {
+      "id": "abacate_09_haste",
+      "parent_id": "tronco_seg_03",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -1.427,
+        7.248,
+        2.738
+      ],
+      "rotacao_deg": [
+        180.0,
+        0.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.02,
+        0.08,
+        0.02
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_twig",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.75
+    },
+    {
+      "id": "abacate_09",
+      "parent_id": "abacate_09_haste",
+      "tipo_primitiva": "sphere",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -1.427,
+        7.133,
+        2.738
+      ],
+      "rotacao_deg": [
+        -13.308816783181477,
+        11.598436689570706,
+        0
+      ],
+      "dimensoes_m": [
+        0.1,
+        0.145,
+        0.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_fruit",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.75
+    },
+    {
+      "id": "abacate_10_haste",
+      "parent_id": "tronco_seg_03",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        1.432,
+        6.524,
+        -3.045
+      ],
+      "rotacao_deg": [
+        180.0,
+        0.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.02,
+        0.08,
+        0.02
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_twig",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.75
+    },
+    {
+      "id": "abacate_10",
+      "parent_id": "abacate_10_haste",
+      "tipo_primitiva": "sphere",
+      "funcao": "acessorio",
+      "posicao_m": [
+        1.432,
+        6.409,
+        -3.045
+      ],
+      "rotacao_deg": [
+        1.574964934125454,
+        111.05386667256347,
+        0
+      ],
+      "dimensoes_m": [
+        0.1,
+        0.145,
+        0.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_fruit",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.75
+    },
+    {
+      "id": "abacate_11_haste",
+      "parent_id": "tronco_seg_03",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.708,
+        7.093,
+        -3.373
+      ],
+      "rotacao_deg": [
+        180.0,
+        0.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.02,
+        0.08,
+        0.02
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_twig",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.75
+    },
+    {
+      "id": "abacate_11",
+      "parent_id": "abacate_11_haste",
+      "tipo_primitiva": "sphere",
+      "funcao": "acessorio",
+      "posicao_m": [
+        0.708,
+        6.978,
+        -3.373
+      ],
+      "rotacao_deg": [
+        -13.315037489494467,
+        80.32293757802273,
+        0
+      ],
+      "dimensoes_m": [
+        0.1,
+        0.145,
+        0.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_fruit",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.75
+    },
+    {
+      "id": "abacate_12_haste",
+      "parent_id": "tronco_seg_03",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -2.157,
+        6.268,
+        -1.03
+      ],
+      "rotacao_deg": [
+        180.0,
+        0.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.02,
+        0.08,
+        0.02
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_twig",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.75
+    },
+    {
+      "id": "abacate_12",
+      "parent_id": "abacate_12_haste",
+      "tipo_primitiva": "sphere",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -2.157,
+        6.153,
+        -1.03
+      ],
+      "rotacao_deg": [
+        0.30929288687195644,
+        285.02918805092935,
+        0
+      ],
+      "dimensoes_m": [
+        0.1,
+        0.145,
+        0.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_fruit",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.75
+    },
+    {
+      "id": "abacate_13_haste",
+      "parent_id": "tronco_seg_03",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -0.861,
+        7.331,
+        2.702
+      ],
+      "rotacao_deg": [
+        180.0,
+        0.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.02,
+        0.08,
+        0.02
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_twig",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.75
+    },
+    {
+      "id": "abacate_13",
+      "parent_id": "abacate_13_haste",
+      "tipo_primitiva": "sphere",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -0.861,
+        7.216,
+        2.702
+      ],
+      "rotacao_deg": [
+        3.4610169786477663,
+        212.0257633649929,
+        0
+      ],
+      "dimensoes_m": [
+        0.1,
+        0.145,
+        0.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_fruit",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.75
+    },
+    {
+      "id": "abacate_14_haste",
+      "parent_id": "tronco_seg_03",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -0.777,
+        6.775,
+        1.936
+      ],
+      "rotacao_deg": [
+        180.0,
+        0.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.02,
+        0.08,
+        0.02
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_twig",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.75
+    },
+    {
+      "id": "abacate_14",
+      "parent_id": "abacate_14_haste",
+      "tipo_primitiva": "sphere",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -0.777,
+        6.66,
+        1.936
+      ],
+      "rotacao_deg": [
+        1.3852936963187812,
+        202.83716875942312,
+        0
+      ],
+      "dimensoes_m": [
+        0.1,
+        0.145,
+        0.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_fruit",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.75
+    },
+    {
+      "id": "abacate_15_haste",
+      "parent_id": "tronco_seg_03",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.511,
+        7.11,
+        -3.402
+      ],
+      "rotacao_deg": [
+        180.0,
+        0.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.02,
+        0.08,
+        0.02
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_twig",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.75
+    },
+    {
+      "id": "abacate_15",
+      "parent_id": "abacate_15_haste",
+      "tipo_primitiva": "sphere",
+      "funcao": "acessorio",
+      "posicao_m": [
+        0.511,
+        6.995,
+        -3.402
+      ],
+      "rotacao_deg": [
+        -9.152911402900036,
+        197.87971100342452,
+        0
+      ],
+      "dimensoes_m": [
+        0.1,
+        0.145,
+        0.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_fruit",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.75
+    },
+    {
+      "id": "abacate_16_haste",
+      "parent_id": "tronco_seg_03",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.927,
+        6.279,
+        -2.287
+      ],
+      "rotacao_deg": [
+        180.0,
+        0.0,
+        0
+      ],
+      "dimensoes_m": [
+        0.02,
+        0.08,
+        0.02
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_twig",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.75
+    },
+    {
+      "id": "abacate_16",
+      "parent_id": "abacate_16_haste",
+      "tipo_primitiva": "sphere",
+      "funcao": "acessorio",
+      "posicao_m": [
+        0.927,
+        6.164,
+        -2.287
+      ],
+      "rotacao_deg": [
+        -3.461030532151687,
+        343.5460994288694,
+        0
+      ],
+      "dimensoes_m": [
+        0.1,
+        0.145,
+        0.1
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "tex_avocado_fruit",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      },
+      "vento_r": 0.75
+    }
+  ],
+  "fluxo_e_level_design": {
+    "entradas_saidas": [
+      "base com raizes superficiais no solo (cantero/grama/planta baixa)"
+    ],
+    "alinhamento_vertical": "piso y=0 na base do flare; tronco em S ate a forquilha (y~4,0); galhos primarios 38-52 graus; copa densa y 5,4-10,6",
+    "colisao_sugerida": "cylinder no tronco/raizes; copa sem colisao rigida (folhagem passante)",
+    "vento_vertex_color": "canal R por peca em vento_r: raizes 0, tronco 0.25, galhos 0.55, frutos 0.75, pontas de cluster 1.0 (builder futuro consome; schema documenta)",
+    "lod": "LOD0 perto: tronco+raizes+galhos secundarios+30 clusters+16 frutos | LOD1 medio: tronco+primarios+16 clusters+8 frutos | LOD2 longe: cross-plane de silhueta alpha"
+  },
+  "instrucoes_agentes": {
+    "blender_python": "builder generico tools/goblin_scene_3d/build_glb.py (suporta pivo_local); planos de cluster com pivo na ponta do galho estendendo +Z local, par em V via rz +-26",
+    "godot_4": "importar GLB; nos nomeados por peca (tronco_seg_*, galho_*, cluster_*, abacate_*); folhagem alpha-scissor via textura tex_avocado_leaf_cluster quando gerada",
+    "ia_pura_prompt": "abacateiro tropical brasileiro maduro de tronco rugoso em S com raizes superficiais, forquilha baixa, copa ampla arredondada assimetrica de folhas lanceoladas verde-escuras cerosas, abacates piriformes verde-escuros pendendo nos galhos, estilo cartoon noir nanquim",
+    "pesquisa_real": "SearXNG 2026-12-25: NC State plants.ces.ncsu.edu (60 ft x 30 ft selvagem), UF/IFAS CIR1034 (30-65 ft), Gardenia.net (9-18 m, copa 6-9 m; enxertada menor) — ficha 9,5-11,5 m confirmada p/ enxertada madura nao podada"
+  }
+}

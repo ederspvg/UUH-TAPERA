@@ -9,7 +9,7 @@
 | Campo | Valor |
 | :--- | :--- |
 | **Nome do Personagem / Projeto** | KITSUBE-999 |
-| **Código do Projeto** | `proj_1797817569724` |
+| **Código do Projeto** | `proj_1798154142618` |
 | **Gênero do Modelo** | **Mulher** (`female`) · MPFB2 `Gender = 0.00` |
 | **Altura Total** | 1.68 m (168 cm) |
 | **Família Anatômica** | Noir Graphic (The Wolf Among Us / Alan Wake / Arcane) (`noir_graphic`) |
@@ -18,7 +18,7 @@
 | **Malha Base 3D** | MakeHuman / MPFB2 Base Oficial (CC0 · 19.158 vértices · 53 ossos) — https://github.com/makehumancommunity/makehuman |
 | **Cor da Pele** | `#D8A88A` |
 | **Roupa Base (Somente Preview)** | Sem Roupa Base (Pele Pura) (`none`) · Cor `#2C2C30` — _sem malha externa_ |
-| **Exportado em (UTC)** | `2026-12-21T01:54:07.942Z` |
+| **Exportado em (UTC)** | `2026-12-24T23:28:48.752Z` |
 
 ## 2. Olhos — Packs MPFB2 Reais & Heterocromia Calibrada por Disco
 
@@ -65,16 +65,16 @@
 | Slot | Nome | NID | Basemesh (info) | Status Target (Preview 3D) | Malha-Fonte (`.obj`) | Autor | Licença | Tris | Cor Alvo | Tint Multiplicativo RGB |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | ---: | :--- | :--- |
 | Sobrancelhas | Stylized Eyebrows A (espessa / reta toon — low-poly 3D) | `3459` | `hm08` | **Encaixe OK ✓** | regular | WojackOWL | CC-BY | `400` | `#FFFFFF` | `[1.992, 1.992, 1.992]` |
-| Calçado / Botas | Floppy Overknee Shoes | `2803` | `hm08` | **Encaixe OK ✓** | regular | Cortu | CC0 | `3128` | `#000000` | `[0, 0, 0]` |
+| Calçado / Botas | Floppy Overknee Shoes | `2803` | `hm08` | **Encaixe OK ✓** | regular | Cortu | CC0 | `3128` | `#121212` | `[0.525, 0.775, 0.854]` |
 | Luvas | MMA/Fighting gloves | `95` | `hm08` | **Encaixe OK ✓** | regular | learning | CC0 | `4392` | `#181B22` | `[0.154, 0.176, 0.148]` |
 | Cabelo / Penteado | Straight Bangs | `2810` | `hm08` | **Encaixe OK ✓** | regular | Cortu | CC0 | `1128` | `#000000` | `[0, 0, 0]` |
-| Acessório | Heroine cowl 1 | `2047` | `hm08` | **Encaixe OK ✓** | regular | culturalibre | CC-BY | `16212` | `#991B1B` | `[4, 2.647, 2.647]` |
-| Blusa / Camisa | Turtleneck Halter Top | `1642` | `hm08` | **Encaixe OK ✓** | regular | MargaretToigo | CC0 | `5504` | `#181B22` | `[0.174, 0.182, 0.205]` |
-| Calça / Saia | Jogging_Pants_2 | `3116` | `hm08` | **Encaixe OK ✓** | regular | joachip | CC0 | `3448` | `#181B22` | `[0.094, 0.106, 0.133]` |
-| Chapéu / Capuz | Heroine mask 3 | `3376` | `hm08` | **Encaixe OK ✓** | regular | culturalibre | CC-BY | `1564` | `#991B1B` | `[4, 2.647, 2.647]` |
+| Acessório | Heroine cowl 1 | `2047` | `hm08` | **Encaixe OK ✓** | regular | culturalibre | CC-BY | `16212` | `#B91C1C` | `[4, 2.745, 2.745]` |
+| Calça / Saia | Jogging_Pants_2 | `3116` | `hm08` | **Encaixe OK ✓** | regular | joachip | CC0 | `3448` | `#121418` | `[0.071, 0.078, 0.094]` |
+| Chapéu / Capuz | Heroine mask 3 | `3376` | `hm08` | **Encaixe OK ✓** | regular | culturalibre | CC-BY | `1564` | `#B91C1C` | `[4, 2.745, 2.745]` |
 | Casaco / Jaqueta | "Assassins Creed Jacket" | `245` | `hm08` | **Encaixe OK ✓** | regular | o4saken | CC0 | `8068` | `#000000` | `[0, 0, 0]` |
-| Acessório | Hero belt 1 | `2112` | `hm08` | **Encaixe OK ✓** | regular | culturalibre | CC0 | `1112` | `#1E222B` | `[0.167, 2.62, 3.313]` |
-| Barba / Bigode | Jade_Mask | `3148` | `hm08` | **Encaixe OK ✓** | ⚠ malha suspeita — testar no preview | JALdMIC | CC-BY | `1292` | `#991B1B` | `[2.016, 0.186, 0.816]` |
+| Acessório | Hero belt 1 | `2112` | `hm08` | **Encaixe OK ✓** | regular | culturalibre | CC0 | `1112` | `#121212` | `[0.1, 1.387, 1.387]` |
+| Barba / Bigode | Jade_Mask | `3148` | `hm08` | **Encaixe OK ✓** | ⚠ malha suspeita — testar no preview | JALdMIC | CC-BY | `1292` | `#B91C1C` | `[2.438, 0.193, 0.846]` |
+| Blusa / Camisa | tube top funky colors | `975` | `hm08` | **Encaixe OK ✓** | regular | skalldyrssuppe | CC0 | `2912` | `#121212` | `[0.179, 0.18, 0.153]` |
 
 ### Manifesto Completo de Target 3D, Estatísticas `.obj`, URLs, SHA-256 & Tint por Peça
 
@@ -108,9 +108,10 @@
 - **Estatísticas da Malha-Fonte (`.obj`):** `1586` vértices · `1564` faces · `3128` triângulos
   - **BBox (X/Y/Z em unidades `.obj`):** X:[-2.26, 2.26] (Δ4.52) · Y:[-8.33, -2.57] (Δ5.76) · Z:[-0.46, 2.07] (Δ2.52)
   - **Comprimento de Arestas (`.obj`):** mediana `0.1555` · máxima `0.4841` (`3.11×` mediana) · **`7.31%` de arestas acima de 2× a mediana**
-- **Cor Alvo Escolhida:** `#000000` (Tint Multiplicativo)
+- **Cor Alvo Escolhida:** `#121212` (Tint Multiplicativo)
+- **Material / Textura IA:** `leather` · Rugosidade `0.45` · Metálico `0.05` · PNG gerado: `textures/mh_assets/asset_2803_albedo.png`
 - **Média do Difuso Original:** `#221715` · RGB `[0.135, 0.091, 0.083]` (fonte: `png_pixels`)
-- **Multiplicador RGB (Tint):** `[0, 0, 0]` → Godot: `Color(0.000, 0.000, 0.000, 1.0)`
+- **Multiplicador RGB (Tint):** `[0.525, 0.775, 0.854]` → Godot: `Color(0.525, 0.775, 0.854, 1.0)`
 - **Página NID:** https://www.makehumancommunity.org/node/2803
 - **Arquivo `.mhclo`:** http://files.makehumancommunity.org/sites/default/files/clothes/4298/1852998971/floppy_overknee_shoe.mhclo
   - **SHA-256 (`.mhclo`):** `847421d4ba77173ccdda43474797d1c09a7123ae2b0cb482919e4b1c50287134`
@@ -152,9 +153,10 @@
 - **Estatísticas da Malha-Fonte (`.obj`):** `8107` vértices · `8106` faces · `16212` triângulos
   - **BBox (X/Y/Z em unidades `.obj`):** X:[-0.86, 0.88] (Δ1.74) · Y:[6.12, 8.57] (Δ2.46) · Z:[0.79, 1.65] (Δ0.85)
   - **Comprimento de Arestas (`.obj`):** mediana `0.0237` · máxima `0.0455` (`1.92×` mediana) · **`0%` de arestas acima de 2× a mediana**
-- **Cor Alvo Escolhida:** `#991B1B` (Tint Multiplicativo)
+- **Cor Alvo Escolhida:** `#B91C1C` (Tint Multiplicativo)
+- **Material / Textura IA:** `metal` · Rugosidade `0.18` · Metálico `0.95` · PNG gerado: `textures/mh_assets/asset_2047_albedo.png`
 - **Média do Difuso Original:** `#000000` · RGB `[0, 0, 0]` (fonte: `png_pixels`)
-- **Multiplicador RGB (Tint):** `[4, 2.647, 2.647]` → Godot: `Color(4.000, 2.647, 2.647, 1.0)`
+- **Multiplicador RGB (Tint):** `[4, 2.745, 2.745]` → Godot: `Color(4.000, 2.745, 2.745, 1.0)`
 - **Página NID:** https://www.makehumancommunity.org/node/2047
 - **Arquivo `.mhclo`:** http://files.makehumancommunity.org/sites/default/files/clothes/4881/1664824483/heroine_cowl_1.mhclo
   - **SHA-256 (`.mhclo`):** `d611534996badf199ae9b3750c7ccfbd19dc14cc4a6656c42027bd497c43914e`
@@ -165,28 +167,6 @@
 - **Textura Difusa:** http://files.makehumancommunity.org/sites/default/files/clothes/4881/69094448/black.png
   - **SHA-256 (difuso):** `c022bea17268b7d6111dd42a341fb7ce1e6fa9bf88242f332c2494c4ba0bb8dc`
 
-#### Blusa / Camisa — Turtleneck Halter Top (`NID: 1642`)
-- **Status do Target / Encaixe no Preview 3D:** **Encaixe OK ✓**
-  - **Métricas Pós-Fit (metros):** BBox `0.31×0.45×0.23 m` · aresta med `1.10 cm` · máx `2.19 cm` · `>2×med: 0%` · penetração corpo `0%` · tris degenerados `0%`
-- **Basemesh (selo informativo `.mhclo`):** `hm08`
-- **Autor:** MargaretToigo · **Licença:** CC0 · **z_depth:** `50`
-- **Qualidade da Malha-Fonte (`.obj`):** **regular**
-- **Estatísticas da Malha-Fonte (`.obj`):** `2875` vértices · `2752` faces · `5504` triângulos
-  - **BBox (X/Y/Z em unidades `.obj`):** X:[-1.54, 1.54] (Δ3.08) · Y:[1.63, 5.91] (Δ4.28) · Z:[-0.65, 1.66] (Δ2.31)
-  - **Comprimento de Arestas (`.obj`):** mediana `0.0889` · máxima `0.1786` (`2.01×` mediana) · **`0.09%` de arestas acima de 2× a mediana**
-- **Cor Alvo Escolhida:** `#181B22` (Tint Multiplicativo)
-- **Média do Difuso Original:** `#8A94A6` · RGB `[0.541, 0.58, 0.651]` (fonte: `fallback`)
-- **Multiplicador RGB (Tint):** `[0.174, 0.182, 0.205]` → Godot: `Color(0.174, 0.182, 0.205, 1.0)`
-- **Página NID:** https://www.makehumancommunity.org/node/1642
-- **Arquivo `.mhclo`:** http://files.makehumancommunity.org/sites/default/files/clothes/1968/2002867793/turtleneck_halter.mhclo
-  - **SHA-256 (`.mhclo`):** `f9768a84dabe755ef6b50ca2e1763f2cbedc7e09ce4133bd2520c2430832582e`
-- **Arquivo `.obj`:** http://files.makehumancommunity.org/sites/default/files/clothes/1968/1083503650/turtleneck_halter.obj
-  - **SHA-256 (`.obj`):** `de2bb66a761c74b90f4f289d244b5c49a566c7755f8fb7281a3c5e2c1d0ad64c`
-- **Arquivo `.mhmat`:** http://files.makehumancommunity.org/sites/default/files/clothes/1968/104657252/turtleneck_halter.mhmat
-  - **SHA-256 (`.mhmat`):** `não disponível`
-- **Textura Difusa:** http://files.makehumancommunity.org/sites/default/files/clothes/1968/644764274/ShadesTex-PINK.png
-  - **SHA-256 (difuso):** `não disponível`
-
 #### Calça / Saia — Jogging_Pants_2 (`NID: 3116`)
 - **Status do Target / Encaixe no Preview 3D:** **Encaixe OK ✓**
   - **Métricas Pós-Fit (metros):** BBox `0.44×0.92×0.23 m` · aresta med `2.29 cm` · máx `5.87 cm` · `>2×med: 4.06%` · penetração corpo `0%` · tris degenerados `0%`
@@ -196,9 +176,10 @@
 - **Estatísticas da Malha-Fonte (`.obj`):** `1764` vértices · `1724` faces · `3448` triângulos
   - **BBox (X/Y/Z em unidades `.obj`):** X:[-0.66, 0.66] (Δ1.32) · Y:[-0.33, 0.17] (Δ0.50) · Z:[-0.13, 0.35] (Δ0.48)
   - **Comprimento de Arestas (`.obj`):** mediana `0.0201` · máxima `0.0557` (`2.77×` mediana) · **`2.49%` de arestas acima de 2× a mediana**
-- **Cor Alvo Escolhida:** `#181B22` (Tint Multiplicativo)
+- **Cor Alvo Escolhida:** `#121418` (Tint Multiplicativo)
+- **Material / Textura IA:** `cloth` · Rugosidade `0.82` · Metálico `0.00` · PNG gerado: `textures/mh_assets/asset_3116_albedo.png`
 - **Média do Difuso Original:** `#FFFFFF` · RGB `[1, 1, 1]` (fonte: `mhmat_diffuse_color`)
-- **Multiplicador RGB (Tint):** `[0.094, 0.106, 0.133]` → Godot: `Color(0.094, 0.106, 0.133, 1.0)`
+- **Multiplicador RGB (Tint):** `[0.071, 0.078, 0.094]` → Godot: `Color(0.071, 0.078, 0.094, 1.0)`
 - **Página NID:** https://www.makehumancommunity.org/node/3116
 - **Arquivo `.mhclo`:** http://files.makehumancommunity.org/sites/default/files/clothes/7237/1152725483/Jogging_Pants_2.mhclo
   - **SHA-256 (`.mhclo`):** `74cf4a7f402f923d8481a0ebd322f3c3b709f6f741ad4b17b504bdbea57dd171`
@@ -218,9 +199,10 @@
 - **Estatísticas da Malha-Fonte (`.obj`):** `780` vértices · `782` faces · `1564` triângulos
   - **BBox (X/Y/Z em unidades `.obj`):** X:[-0.65, 0.65] (Δ1.29) · Y:[6.34, 7.25] (Δ0.91) · Z:[0.86, 1.46] (Δ0.60)
   - **Comprimento de Arestas (`.obj`):** mediana `0.0439` · máxima `0.1388` (`3.16×` mediana) · **`7.29%` de arestas acima de 2× a mediana**
-- **Cor Alvo Escolhida:** `#991B1B` (Tint Multiplicativo)
+- **Cor Alvo Escolhida:** `#B91C1C` (Tint Multiplicativo)
+- **Material / Textura IA:** `metal` · Rugosidade `0.18` · Metálico `0.95` · PNG gerado: `textures/mh_assets/asset_3376_albedo.png`
 - **Média do Difuso Original:** `#000000` · RGB `[0, 0, 0]` (fonte: `png_pixels`)
-- **Multiplicador RGB (Tint):** `[4, 2.647, 2.647]` → Godot: `Color(4.000, 2.647, 2.647, 1.0)`
+- **Multiplicador RGB (Tint):** `[4, 2.745, 2.745]` → Godot: `Color(4.000, 2.745, 2.745, 1.0)`
 - **Página NID:** https://www.makehumancommunity.org/node/3376
 - **Arquivo `.mhclo`:** http://files.makehumancommunity.org/sites/default/files/clothes/4881/880267213/heroine_mask_3.mhclo
   - **SHA-256 (`.mhclo`):** `8d1c6f8556dcb9a44b06836f8713a9325a644362de6d6af170d90a7749478e54`
@@ -262,9 +244,10 @@
 - **Estatísticas da Malha-Fonte (`.obj`):** `556` vértices · `556` faces · `1112` triângulos
   - **BBox (X/Y/Z em unidades `.obj`):** X:[-1.62, 1.62] (Δ3.24) · Y:[1.95, 2.99] (Δ1.05) · Z:[-0.68, 1.54] (Δ2.22)
   - **Comprimento de Arestas (`.obj`):** mediana `0.1663` · máxima `0.3068` (`1.84×` mediana) · **`0%` de arestas acima de 2× a mediana**
-- **Cor Alvo Escolhida:** `#1E222B` (Tint Multiplicativo)
+- **Cor Alvo Escolhida:** `#121212` (Tint Multiplicativo)
+- **Material / Textura IA:** `leather` · Rugosidade `0.45` · Metálico `0.05` · PNG gerado: `textures/mh_assets/asset_2112_albedo.png`
 - **Média do Difuso Original:** `#B40D0D` · RGB `[0.706, 0.051, 0.051]` (fonte: `png_pixels`)
-- **Multiplicador RGB (Tint):** `[0.167, 2.62, 3.313]` → Godot: `Color(0.167, 2.620, 3.313, 1.0)`
+- **Multiplicador RGB (Tint):** `[0.1, 1.387, 1.387]` → Godot: `Color(0.100, 1.387, 1.387, 1.0)`
 - **Página NID:** https://www.makehumancommunity.org/node/2112
 - **Arquivo `.mhclo`:** http://files.makehumancommunity.org/sites/default/files/clothes/4881/1335826916/hero_belt_1.mhclo
   - **SHA-256 (`.mhclo`):** `dd1ae79703d93084ca97d38615f3d01e4938c4fcc794619f35a7a7ac8834435a`
@@ -284,9 +267,10 @@
 - **Estatísticas da Malha-Fonte (`.obj`):** `680` vértices · `646` faces · `1292` triângulos
   - **BBox (X/Y/Z em unidades `.obj`):** X:[-0.67, 0.67] (Δ1.34) · Y:[14.36, 15.33] (Δ0.97) · Z:[0.71, 1.61] (Δ0.89)
   - **Comprimento de Arestas (`.obj`):** mediana `0.0443` · máxima `0.169` (`3.81×` mediana) · **`9.13%` de arestas acima de 2× a mediana**
-- **Cor Alvo Escolhida:** `#991B1B` (Tint Multiplicativo)
+- **Cor Alvo Escolhida:** `#B91C1C` (Tint Multiplicativo)
+- **Material / Textura IA:** `metal` · Rugosidade `0.18` · Metálico `0.95` · PNG gerado: `textures/mh_assets/asset_3148_albedo.png`
 - **Média do Difuso Original:** `#4C9121` · RGB `[0.298, 0.569, 0.13]` (fonte: `png_pixels`)
-- **Multiplicador RGB (Tint):** `[2.016, 0.186, 0.816]` → Godot: `Color(2.016, 0.186, 0.816, 1.0)`
+- **Multiplicador RGB (Tint):** `[2.438, 0.193, 0.846]` → Godot: `Color(2.438, 0.193, 0.846, 1.0)`
 - **Página NID:** https://www.makehumancommunity.org/node/3148
 - **Arquivo `.mhclo`:** http://files.makehumancommunity.org/sites/default/files/clothes/6992/1332108043/jade_mask.mhclo
   - **SHA-256 (`.mhclo`):** `36fa007dddcd90007c39042094872a635c59c68484d8dc2221e45f3f73be21c2`
@@ -297,24 +281,47 @@
 - **Textura Difusa:** http://files.makehumancommunity.org/sites/default/files/clothes/6992/2070417876/jade_mask.png
   - **SHA-256 (difuso):** `ed52f2ffe5c30a61bda202e2e4c75008494db3909efbe6b91f6ae1b8f67dcdc4`
 
+#### Blusa / Camisa — tube top funky colors (`NID: 975`)
+- **Status do Target / Encaixe no Preview 3D:** **Encaixe OK ✓**
+  - **Métricas Pós-Fit (metros):** BBox `0.30×0.27×0.22 m` · aresta med `1.76 cm` · máx `3.53 cm` · `>2×med: 0.05%` · penetração corpo `0%` · tris degenerados `0%`
+- **Basemesh (selo informativo `.mhclo`):** `hm08`
+- **Autor:** skalldyrssuppe · **Licença:** CC0 · **z_depth:** `50`
+- **Qualidade da Malha-Fonte (`.obj`):** **regular**
+- **Estatísticas da Malha-Fonte (`.obj`):** `1456` vértices · `1456` faces · `2912` triângulos
+  - **BBox (X/Y/Z em unidades `.obj`):** X:[-1.24, 1.24] (Δ2.47) · Y:[0.04, 2.05] (Δ2.01) · Z:[-0.69, 1.25] (Δ1.94)
+  - **Comprimento de Arestas (`.obj`):** mediana `0.131` · máxima `0.2503` (`1.91×` mediana) · **`0%` de arestas acima de 2× a mediana**
+- **Cor Alvo Escolhida:** `#121212` (Tint Multiplicativo)
+- **Material / Textura IA:** `cloth` · Rugosidade `0.85` · Metálico `0.05` · PNG gerado: `textures/mh_assets/asset_975_albedo.png`
+- **Média do Difuso Original:** `#656476` · RGB `[0.394, 0.392, 0.463]` (fonte: `png_pixels`)
+- **Multiplicador RGB (Tint):** `[0.179, 0.18, 0.153]` → Godot: `Color(0.179, 0.180, 0.153, 1.0)`
+- **Página NID:** https://www.makehumancommunity.org/node/975
+- **Arquivo `.mhclo`:** http://files.makehumancommunity.org/sites/default/files/clothes/2587/266469820/tube_top.mhclo
+  - **SHA-256 (`.mhclo`):** `99f193451b32a6640b8114439fa6051a7e36832068d933f87156b215ea030a93`
+- **Arquivo `.obj`:** http://files.makehumancommunity.org/sites/default/files/clothes/2587/1219621249/tube_top.obj
+  - **SHA-256 (`.obj`):** `d1e8a972011ce8f26a5897be48556f7affeb896fe5875b2658b0820db7701656`
+- **Arquivo `.mhmat`:** http://files.makehumancommunity.org/sites/default/files/clothes/2587/921795094/tube_top.mhmat
+  - **SHA-256 (`.mhmat`):** `ed5f6a50742abee855d457f7616f6b88f564180743860e8d1ddfffeb02112264`
+- **Textura Difusa:** http://files.makehumancommunity.org/sites/default/files/clothes/2587/1115445722/tube_top_diff.png
+  - **SHA-256 (difuso):** `aa964af2a43c0b9986978e601c23b4ec66f52601148ea75a6247e20e245e5dca`
+
 ## 5. Orçamento de Polígonos (Teto Godot 4.8: 10.000 tris)
 
-- **Total de Triângulos (Peças MakeHuman Equipadas):** **`46.248 tris`** (`24.274` vértices)
-- **Status do Orçamento:** **⚠ ACIMA DO TETO (+36.248 tris)** — aplicar modificador `Decimate (Collapse)` no Blender 5.3 antes de exportar o `.glb`.
+- **Total de Triângulos (Peças MakeHuman Equipadas):** **`43.656 tris`** (`22.855` vértices)
+- **Status do Orçamento:** **⚠ ACIMA DO TETO (+33.656 tris)** — aplicar modificador `Decimate (Collapse)` no Blender 5.3 antes de exportar o `.glb`.
 
 | Peça | NID | Vértices | Faces | Triângulos | % do Teto (10k) | Decimate Sugerido (Blender) |
 | :--- | :--- | ---: | ---: | ---: | ---: | :--- |
 | Stylized Eyebrows A (espessa / reta toon — low-poly 3D) | `3459` | 204 | 200 | **400** | 4.0% | Manter `1.00` (sem decimate) |
-| Floppy Overknee Shoes | `2803` | 1586 | 1564 | **3128** | 31.3% | `ratio = 0.2` (→ ~626 tris) |
-| MMA/Fighting gloves | `95` | 2740 | 2196 | **4392** | 43.9% | `ratio = 0.2` (→ ~878 tris) |
+| Floppy Overknee Shoes | `2803` | 1586 | 1564 | **3128** | 31.3% | `ratio = 0.21` (→ ~657 tris) |
+| MMA/Fighting gloves | `95` | 2740 | 2196 | **4392** | 43.9% | `ratio = 0.21` (→ ~922 tris) |
 | Straight Bangs | `2810` | 848 | 564 | **1128** | 11.3% | Manter `1.00` (sem decimate) |
-| Heroine cowl 1 | `2047` | 8107 | 8106 | **16212** | 162.1% | `ratio = 0.2` (→ ~3242 tris) |
-| Turtleneck Halter Top | `1642` | 2875 | 2752 | **5504** | 55.0% | `ratio = 0.2` (→ ~1101 tris) |
-| Jogging_Pants_2 | `3116` | 1764 | 1724 | **3448** | 34.5% | `ratio = 0.2` (→ ~690 tris) |
-| Heroine mask 3 | `3376` | 780 | 782 | **1564** | 15.6% | `ratio = 0.2` (→ ~313 tris) |
-| "Assassins Creed Jacket" | `245` | 4134 | 4034 | **8068** | 80.7% | `ratio = 0.2` (→ ~1614 tris) |
+| Heroine cowl 1 | `2047` | 8107 | 8106 | **16212** | 162.1% | `ratio = 0.21` (→ ~3405 tris) |
+| Jogging_Pants_2 | `3116` | 1764 | 1724 | **3448** | 34.5% | `ratio = 0.21` (→ ~724 tris) |
+| Heroine mask 3 | `3376` | 780 | 782 | **1564** | 15.6% | `ratio = 0.21` (→ ~328 tris) |
+| "Assassins Creed Jacket" | `245` | 4134 | 4034 | **8068** | 80.7% | `ratio = 0.21` (→ ~1694 tris) |
 | Hero belt 1 | `2112` | 556 | 556 | **1112** | 11.1% | Manter `1.00` (sem decimate) |
-| Jade_Mask | `3148` | 680 | 646 | **1292** | 12.9% | `ratio = 0.2` (→ ~258 tris) |
+| Jade_Mask | `3148` | 680 | 646 | **1292** | 12.9% | `ratio = 0.21` (→ ~271 tris) |
+| tube top funky colors | `975` | 1456 | 1456 | **2912** | 29.1% | `ratio = 0.21` (→ ~612 tris) |
 
 ## 6. Kits de Roupa & Acessórios do Projeto (Status de Malha)
 
@@ -401,7 +408,7 @@ _Nenhum acessório extra cadastrado neste projeto._
 {
   "schema_version": "2.1",
   "pipeline_target": "Blender 5.3 + MPFB2 + Godot 4.8 (gl_compatibility)",
-  "exported_at": "2026-12-21T01:54:07.942Z",
+  "exported_at": "2026-12-24T23:28:48.752Z",
   "fit_validation_summary": {
     "total_equipped": 11,
     "fit_ok_count": 11,
@@ -415,13 +422,13 @@ _Nenhum acessório extra cadastrado neste projeto._
   },
   "polygon_budget": {
     "ceiling_tris": 10000,
-    "total_asset_tris": 46248,
-    "total_asset_verts": 24274,
+    "total_asset_tris": 43656,
+    "total_asset_verts": 22855,
     "within_budget": false,
-    "suggested_decimate_ratio": 0.2
+    "suggested_decimate_ratio": 0.21
   },
   "character": {
-    "project_id": "proj_1797817569724",
+    "project_id": "proj_1798154142618",
     "name": "KITSUBE-999",
     "gender": "female",
     "gender_label_pt": "Mulher",
@@ -520,6 +527,8 @@ _Nenhum acessório extra cadastrado neste projeto._
         0,
         0
       ],
+      "material_spec": null,
+      "exported_texture_path": null,
       "file_hashes_sha256": {
         "mhclo": "64ad5941c9380d507a6cd7c8c8f42a348f36f116b1fc5ccebd4f72e5e279ccda",
         "obj": "947428e271fa06c74bf5cb635e7779a37ac7e38c00313235473429b34d744287",
@@ -622,6 +631,8 @@ _Nenhum acessório extra cadastrado neste projeto._
         1.992
       ],
       "use_original_texture": false,
+      "material_spec": null,
+      "exported_texture_path": null,
       "file_hashes_sha256": {
         "mhclo": "554a58c4b9b58a06afc2325f627894e3d084a25eeea9841b9c0bbf25bf32280f",
         "obj": "32a34952f11d8749fd288e8b9774b8eea554f186c58b9f85b30bb2ddc9d599f8",
@@ -708,7 +719,7 @@ _Nenhum acessório extra cadastrado neste projeto._
         "suspicious_badge": null,
         "suspicious_reasons": []
       },
-      "chosen_color_hex": "#000000",
+      "chosen_color_hex": "#121212",
       "diffuse_avg_hex": "#221715",
       "diffuse_avg_rgb": [
         0.135,
@@ -717,11 +728,45 @@ _Nenhum acessório extra cadastrado neste projeto._
       ],
       "diffuse_avg_source": "png_pixels",
       "multiplicative_tint_rgb": [
-        0,
-        0,
-        0
+        0.525,
+        0.775,
+        0.854
       ],
       "use_original_texture": false,
+      "material_spec": {
+        "materialClass": "leather",
+        "summaryPt": "Botas altas over-the-knee confeccionadas em couro preto legítimo com granulação sutil e acabamento semi-brilho PBR.",
+        "baseColorHex": "#121212",
+        "secondaryColorHex": "#080808",
+        "accentColorHex": "#2C2C2C",
+        "roughness": 0.45,
+        "metalness": 0.05,
+        "transmission": 0,
+        "ior": 1.5,
+        "opacity": 1,
+        "clearcoat": 0.25,
+        "sheen": 0,
+        "doubleSide": true,
+        "weavePattern": "leather_grain",
+        "patternScale": 16,
+        "wearAmount": 0.15,
+        "hasCustomEmblem": false,
+        "emblemArtStyle": "emblem_patch",
+        "emblemArtBrief": "couro preto",
+        "emblemTitle": "",
+        "emblemSubtitle": "",
+        "emblemPlacement": "none",
+        "emblemScale": 1,
+        "emblemRotationDeg": 0,
+        "emblemAutoAlignUv": true,
+        "emblemFlipX": false,
+        "emblemBlendMode": "screenprint",
+        "emblemDistress": 0,
+        "emblemSvgMarkup": "",
+        "mode": "ai_generated",
+        "prompt": "couro preto"
+      },
+      "exported_texture_path": "textures/mh_assets/asset_2803_albedo.png",
       "file_hashes_sha256": {
         "mhclo": "847421d4ba77173ccdda43474797d1c09a7123ae2b0cb482919e4b1c50287134",
         "obj": "be1359b7cad1750d509d79cb33d016ed1611ef3bdd16ca5a72e630f8a285a76c",
@@ -822,6 +867,8 @@ _Nenhum acessório extra cadastrado neste projeto._
         0.148
       ],
       "use_original_texture": false,
+      "material_spec": null,
+      "exported_texture_path": null,
       "file_hashes_sha256": {
         "mhclo": "d9941430c0a6ce1029df1526606d66a5ff1e801975939e19808c2fd1c7eca38a",
         "obj": "ecd6c00a8989bf20723edc0e4d83d0246983ca7d995435bdfae42100f3cd6f89",
@@ -922,6 +969,8 @@ _Nenhum acessório extra cadastrado neste projeto._
         0
       ],
       "use_original_texture": false,
+      "material_spec": null,
+      "exported_texture_path": null,
       "file_hashes_sha256": {
         "mhclo": "64ad5941c9380d507a6cd7c8c8f42a348f36f116b1fc5ccebd4f72e5e279ccda",
         "obj": "947428e271fa06c74bf5cb635e7779a37ac7e38c00313235473429b34d744287",
@@ -1008,7 +1057,7 @@ _Nenhum acessório extra cadastrado neste projeto._
         "suspicious_badge": null,
         "suspicious_reasons": []
       },
-      "chosen_color_hex": "#991B1B",
+      "chosen_color_hex": "#B91C1C",
       "diffuse_avg_hex": "#000000",
       "diffuse_avg_rgb": [
         0,
@@ -1018,10 +1067,44 @@ _Nenhum acessório extra cadastrado neste projeto._
       "diffuse_avg_source": "png_pixels",
       "multiplicative_tint_rgb": [
         4,
-        2.647,
-        2.647
+        2.745,
+        2.745
       ],
       "use_original_texture": false,
+      "material_spec": {
+        "materialClass": "metal",
+        "summaryPt": "Material de metal vermelho cromado altamente polido e reflexivo para a tiara da heroína cowl, com acabamento escovado refinado e alto brilho especular.",
+        "baseColorHex": "#B91C1C",
+        "secondaryColorHex": "#7F1D1D",
+        "accentColorHex": "#EF4444",
+        "roughness": 0.18,
+        "metalness": 0.95,
+        "transmission": 0,
+        "ior": 1.5,
+        "opacity": 1,
+        "clearcoat": 0.8,
+        "sheen": 0,
+        "doubleSide": true,
+        "weavePattern": "brushed_metal",
+        "patternScale": 16,
+        "wearAmount": 0.05,
+        "hasCustomEmblem": false,
+        "emblemArtStyle": "emblem_patch",
+        "emblemArtBrief": "metal vermelho cromado",
+        "emblemTitle": "",
+        "emblemSubtitle": "",
+        "emblemPlacement": "none",
+        "emblemScale": 1,
+        "emblemRotationDeg": 0,
+        "emblemAutoAlignUv": true,
+        "emblemFlipX": false,
+        "emblemBlendMode": "normal",
+        "emblemDistress": 0,
+        "emblemSvgMarkup": "",
+        "mode": "ai_generated",
+        "prompt": "metal vermelho cromado"
+      },
+      "exported_texture_path": "textures/mh_assets/asset_2047_albedo.png",
       "file_hashes_sha256": {
         "mhclo": "d611534996badf199ae9b3750c7ccfbd19dc14cc4a6656c42027bd497c43914e",
         "obj": "026fa0682eb1dd517b3b993627911c767e10d88844f2c7dd322543decaa9bd35",
@@ -1036,106 +1119,6 @@ _Nenhum acessório extra cadastrado neste projeto._
         "diffuseUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/4881/69094448/black.png",
         "thumbUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/4881/980063949/heroine_cowl_1.thumb",
         "renderUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/4881/514532346/heroine cowl 1.png"
-      }
-    },
-    {
-      "nid": 1642,
-      "name": "Turtleneck Halter Top",
-      "slot": "top",
-      "slot_label_pt": "Blusa / Camisa",
-      "raw_category": "Shirt/T-shirt/Sweater",
-      "basemesh": "hm08",
-      "raw_basemesh": "hm08",
-      "author": "MargaretToigo",
-      "license": "CC0",
-      "z_depth": 50,
-      "target_fit_preview": {
-        "status": "encaixe_ok",
-        "label_pt": "Encaixe OK ✓",
-        "severity": "ok",
-        "reasons": [],
-        "fitted_bbox_m": {
-          "min": [
-            -0.157,
-            1.031,
-            -0.063
-          ],
-          "max": [
-            0.157,
-            1.479,
-            0.172
-          ],
-          "size": [
-            0.313,
-            0.448,
-            0.234
-          ]
-        },
-        "fitted_median_edge_m": 0.011,
-        "fitted_max_edge_m": 0.0219,
-        "fitted_long_edge_pct": 0,
-        "penetration_pct": 0,
-        "degenerate_tri_pct": 0,
-        "out_of_bounds_m": 0
-      },
-      "source_mesh_stats": {
-        "vertices": 2875,
-        "faces": 2752,
-        "triangles": 5504,
-        "edges": 5628,
-        "bbox_obj_units": {
-          "min": [
-            -1.538,
-            1.628,
-            -0.647
-          ],
-          "max": [
-            1.538,
-            5.907,
-            1.661
-          ],
-          "size": [
-            3.077,
-            4.28,
-            2.308
-          ]
-        },
-        "median_edge_length": 0.0889,
-        "max_edge_length": 0.1786,
-        "long_edge_ratio_pct_over_2x_median": 0.09,
-        "max_to_median_ratio": 2.01,
-        "is_suspicious_source_mesh": false,
-        "suspicious_badge": null,
-        "suspicious_reasons": []
-      },
-      "chosen_color_hex": "#181B22",
-      "diffuse_avg_hex": "#8A94A6",
-      "diffuse_avg_rgb": [
-        0.541,
-        0.58,
-        0.651
-      ],
-      "diffuse_avg_source": "fallback",
-      "multiplicative_tint_rgb": [
-        0.174,
-        0.182,
-        0.205
-      ],
-      "use_original_texture": false,
-      "file_hashes_sha256": {
-        "mhclo": "f9768a84dabe755ef6b50ca2e1763f2cbedc7e09ce4133bd2520c2430832582e",
-        "obj": "de2bb66a761c74b90f4f289d244b5c49a566c7755f8fb7281a3c5e2c1d0ad64c",
-        "mhmat": null,
-        "diffuse": null
-      },
-      "urls": {
-        "pageUrl": "https://www.makehumancommunity.org/node/1642",
-        "mhcloUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/1968/2002867793/turtleneck_halter.mhclo",
-        "objUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/1968/1083503650/turtleneck_halter.obj",
-        "mhmatUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/1968/104657252/turtleneck_halter.mhmat",
-        "diffuseUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/1968/644764274/ShadesTex-PINK.png",
-        "thumbUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/1968/1924160301/turtleneck_halter.thumb",
-        "renderUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/1968/1090339235/HalterPIC.png"
       }
     },
     {
@@ -1208,7 +1191,7 @@ _Nenhum acessório extra cadastrado neste projeto._
         "suspicious_badge": null,
         "suspicious_reasons": []
       },
-      "chosen_color_hex": "#181B22",
+      "chosen_color_hex": "#121418",
       "diffuse_avg_hex": "#FFFFFF",
       "diffuse_avg_rgb": [
         1,
@@ -1217,11 +1200,45 @@ _Nenhum acessório extra cadastrado neste projeto._
       ],
       "diffuse_avg_source": "mhmat_diffuse_color",
       "multiplicative_tint_rgb": [
-        0.094,
-        0.106,
-        0.133
+        0.071,
+        0.078,
+        0.094
       ],
       "use_original_texture": false,
+      "material_spec": {
+        "materialClass": "cloth",
+        "summaryPt": "Calça esportiva em tecido ripstop preto resistente, apresentando padrão quadriculado de alta durabilidade e acabamento técnico fosco.",
+        "baseColorHex": "#121418",
+        "secondaryColorHex": "#1C2028",
+        "accentColorHex": "#3A4250",
+        "roughness": 0.82,
+        "metalness": 0,
+        "transmission": 0,
+        "ior": 1.5,
+        "opacity": 1,
+        "clearcoat": 0,
+        "sheen": 0.15,
+        "doubleSide": true,
+        "weavePattern": "carbon_fiber",
+        "patternScale": 18,
+        "wearAmount": 0.15,
+        "hasCustomEmblem": false,
+        "emblemArtStyle": "streetwear_cyberpunk",
+        "emblemArtBrief": "tecido ripstop preto",
+        "emblemTitle": "",
+        "emblemSubtitle": "",
+        "emblemPlacement": "none",
+        "emblemScale": 1,
+        "emblemRotationDeg": 0,
+        "emblemAutoAlignUv": true,
+        "emblemFlipX": false,
+        "emblemBlendMode": "screenprint",
+        "emblemDistress": 0,
+        "emblemSvgMarkup": "",
+        "mode": "ai_generated",
+        "prompt": "tecido ripstop preto"
+      },
+      "exported_texture_path": "textures/mh_assets/asset_3116_albedo.png",
       "file_hashes_sha256": {
         "mhclo": "74cf4a7f402f923d8481a0ebd322f3c3b709f6f741ad4b17b504bdbea57dd171",
         "obj": "1b5530d340ff205390d87c80d26e40af58ae355118d899ec8105b23e25e049dd",
@@ -1308,7 +1325,7 @@ _Nenhum acessório extra cadastrado neste projeto._
         "suspicious_badge": null,
         "suspicious_reasons": []
       },
-      "chosen_color_hex": "#991B1B",
+      "chosen_color_hex": "#B91C1C",
       "diffuse_avg_hex": "#000000",
       "diffuse_avg_rgb": [
         0,
@@ -1318,10 +1335,44 @@ _Nenhum acessório extra cadastrado neste projeto._
       "diffuse_avg_source": "png_pixels",
       "multiplicative_tint_rgb": [
         4,
-        2.647,
-        2.647
+        2.745,
+        2.745
       ],
       "use_original_texture": false,
+      "material_spec": {
+        "materialClass": "metal",
+        "summaryPt": "Máscara heroína em metal vermelho cromado com acabamento espelhado de alta reflexão e textura escovada sutil.",
+        "baseColorHex": "#B91C1C",
+        "secondaryColorHex": "#7F1D1D",
+        "accentColorHex": "#FCA5A5",
+        "roughness": 0.18,
+        "metalness": 0.95,
+        "transmission": 0,
+        "ior": 1.5,
+        "opacity": 1,
+        "clearcoat": 0.8,
+        "sheen": 0,
+        "doubleSide": true,
+        "weavePattern": "brushed_metal",
+        "patternScale": 16,
+        "wearAmount": 0.05,
+        "hasCustomEmblem": false,
+        "emblemArtStyle": "streetwear_cyberpunk",
+        "emblemArtBrief": "metal vermelho cromado",
+        "emblemTitle": "",
+        "emblemSubtitle": "",
+        "emblemPlacement": "none",
+        "emblemScale": 1,
+        "emblemRotationDeg": 0,
+        "emblemAutoAlignUv": true,
+        "emblemFlipX": false,
+        "emblemBlendMode": "normal",
+        "emblemDistress": 0,
+        "emblemSvgMarkup": "",
+        "mode": "ai_generated",
+        "prompt": "metal vermelho cromado"
+      },
+      "exported_texture_path": "textures/mh_assets/asset_3376_albedo.png",
       "file_hashes_sha256": {
         "mhclo": "8d1c6f8556dcb9a44b06836f8713a9325a644362de6d6af170d90a7749478e54",
         "obj": "348c39f353497a78a6cfbbabd34f93e302a6dfb73a8d7ea4137e5e7fb6b58c49",
@@ -1422,6 +1473,8 @@ _Nenhum acessório extra cadastrado neste projeto._
         0
       ],
       "use_original_texture": false,
+      "material_spec": null,
+      "exported_texture_path": null,
       "file_hashes_sha256": {
         "mhclo": "e4315246bf5e33d11caac82d4dd1a5bf92c7612d302123383631ab29080a061f",
         "obj": "d770e92a7399eb0558bd2a12f55d9e0de138c09bc0df30f70f4a001fe8115a85",
@@ -1508,7 +1561,7 @@ _Nenhum acessório extra cadastrado neste projeto._
         "suspicious_badge": null,
         "suspicious_reasons": []
       },
-      "chosen_color_hex": "#1E222B",
+      "chosen_color_hex": "#121212",
       "diffuse_avg_hex": "#B40D0D",
       "diffuse_avg_rgb": [
         0.706,
@@ -1517,11 +1570,45 @@ _Nenhum acessório extra cadastrado neste projeto._
       ],
       "diffuse_avg_source": "png_pixels",
       "multiplicative_tint_rgb": [
-        0.167,
-        2.62,
-        3.313
+        0.1,
+        1.387,
+        1.387
       ],
       "use_original_texture": false,
+      "material_spec": {
+        "materialClass": "leather",
+        "summaryPt": "Cinto de utilidades estilo herói em couro preto texturizado com acabamento PBR semibrilhante e grão refinado.",
+        "baseColorHex": "#121212",
+        "secondaryColorHex": "#0A0A0A",
+        "accentColorHex": "#262626",
+        "roughness": 0.45,
+        "metalness": 0.05,
+        "transmission": 0,
+        "ior": 1.5,
+        "opacity": 1,
+        "clearcoat": 0.25,
+        "sheen": 0,
+        "doubleSide": true,
+        "weavePattern": "leather_grain",
+        "patternScale": 16,
+        "wearAmount": 0.15,
+        "hasCustomEmblem": false,
+        "emblemArtStyle": "emblem_patch",
+        "emblemArtBrief": "couro preto",
+        "emblemTitle": "",
+        "emblemSubtitle": "",
+        "emblemPlacement": "none",
+        "emblemScale": 1,
+        "emblemRotationDeg": 0,
+        "emblemAutoAlignUv": true,
+        "emblemFlipX": false,
+        "emblemBlendMode": "screenprint",
+        "emblemDistress": 0,
+        "emblemSvgMarkup": "",
+        "mode": "ai_generated",
+        "prompt": "couro preto"
+      },
+      "exported_texture_path": "textures/mh_assets/asset_2112_albedo.png",
       "file_hashes_sha256": {
         "mhclo": "dd1ae79703d93084ca97d38615f3d01e4938c4fcc794619f35a7a7ac8834435a",
         "obj": "55c59b1dbe18d8a881bf8f4809313cf3efa0d660cefa90d20fbe262c7ffc1b3f",
@@ -1610,7 +1697,7 @@ _Nenhum acessório extra cadastrado neste projeto._
           "BBox fora do espaço do corpo (X:[-0.7,0.7] Y:[14.4,15.3] Z:[0.7,1.6])"
         ]
       },
-      "chosen_color_hex": "#991B1B",
+      "chosen_color_hex": "#B91C1C",
       "diffuse_avg_hex": "#4C9121",
       "diffuse_avg_rgb": [
         0.298,
@@ -1619,11 +1706,45 @@ _Nenhum acessório extra cadastrado neste projeto._
       ],
       "diffuse_avg_source": "png_pixels",
       "multiplicative_tint_rgb": [
-        2.016,
-        0.186,
-        0.816
+        2.438,
+        0.193,
+        0.846
       ],
       "use_original_texture": false,
+      "material_spec": {
+        "materialClass": "metal",
+        "summaryPt": "Máscara facial estilo Jade com acabamento em metal vermelho cromado polido e reflexivo.",
+        "baseColorHex": "#B91C1C",
+        "secondaryColorHex": "#5A0E0E",
+        "accentColorHex": "#FF4D4D",
+        "roughness": 0.18,
+        "metalness": 0.95,
+        "transmission": 0,
+        "ior": 1.5,
+        "opacity": 1,
+        "clearcoat": 0.8,
+        "sheen": 0,
+        "doubleSide": true,
+        "weavePattern": "brushed_metal",
+        "patternScale": 12,
+        "wearAmount": 0.05,
+        "hasCustomEmblem": false,
+        "emblemArtStyle": "streetwear_cyberpunk",
+        "emblemArtBrief": "No emblem art required for this pure metallic material asset.",
+        "emblemTitle": "",
+        "emblemSubtitle": "",
+        "emblemPlacement": "none",
+        "emblemScale": 1,
+        "emblemRotationDeg": 0,
+        "emblemAutoAlignUv": true,
+        "emblemFlipX": false,
+        "emblemBlendMode": "normal",
+        "emblemDistress": 0,
+        "emblemSvgMarkup": "",
+        "mode": "ai_generated",
+        "prompt": "metal vermelho cromado"
+      },
+      "exported_texture_path": "textures/mh_assets/asset_3148_albedo.png",
       "file_hashes_sha256": {
         "mhclo": "36fa007dddcd90007c39042094872a635c59c68484d8dc2221e45f3f73be21c2",
         "obj": "8ffa1cd951a340b0c935342ab82d2f76ebbed0a7654e7cd700b8713cdcda2200",
@@ -1638,6 +1759,140 @@ _Nenhum acessório extra cadastrado neste projeto._
         "diffuseUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/6992/2070417876/jade_mask.png",
         "thumbUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/6992/238824278/jade_mask.thumb",
         "renderUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/6992/944704246/jade_maskpreview.png"
+      }
+    },
+    {
+      "nid": 975,
+      "name": "tube top funky colors",
+      "slot": "top",
+      "slot_label_pt": "Blusa / Camisa",
+      "raw_category": "Shirt/T-shirt/Sweater",
+      "basemesh": "hm08",
+      "raw_basemesh": "hm08",
+      "author": "skalldyrssuppe",
+      "license": "CC0",
+      "z_depth": 50,
+      "target_fit_preview": {
+        "status": "encaixe_ok",
+        "label_pt": "Encaixe OK ✓",
+        "severity": "ok",
+        "reasons": [],
+        "fitted_bbox_m": {
+          "min": [
+            -0.148,
+            1.043,
+            -0.058
+          ],
+          "max": [
+            0.148,
+            1.315,
+            0.165
+          ],
+          "size": [
+            0.296,
+            0.271,
+            0.223
+          ]
+        },
+        "fitted_median_edge_m": 0.0176,
+        "fitted_max_edge_m": 0.0353,
+        "fitted_long_edge_pct": 0.05,
+        "penetration_pct": 0,
+        "degenerate_tri_pct": 0,
+        "out_of_bounds_m": 0
+      },
+      "source_mesh_stats": {
+        "vertices": 1456,
+        "faces": 1456,
+        "triangles": 2912,
+        "edges": 2912,
+        "bbox_obj_units": {
+          "min": [
+            -1.237,
+            0.043,
+            -0.691
+          ],
+          "max": [
+            1.237,
+            2.054,
+            1.245
+          ],
+          "size": [
+            2.474,
+            2.011,
+            1.936
+          ]
+        },
+        "median_edge_length": 0.131,
+        "max_edge_length": 0.2503,
+        "long_edge_ratio_pct_over_2x_median": 0,
+        "max_to_median_ratio": 1.91,
+        "is_suspicious_source_mesh": false,
+        "suspicious_badge": null,
+        "suspicious_reasons": []
+      },
+      "chosen_color_hex": "#121212",
+      "diffuse_avg_hex": "#656476",
+      "diffuse_avg_rgb": [
+        0.394,
+        0.392,
+        0.463
+      ],
+      "diffuse_avg_source": "png_pixels",
+      "multiplicative_tint_rgb": [
+        0.179,
+        0.18,
+        0.153
+      ],
+      "use_original_texture": false,
+      "material_spec": {
+        "materialClass": "cloth",
+        "summaryPt": "Tecido ripstop preto técnico e resistente com trama quadriculada característica, ideal para vestuário utilitário.",
+        "baseColorHex": "#121212",
+        "secondaryColorHex": "#1F1F1F",
+        "accentColorHex": "#333333",
+        "roughness": 0.85,
+        "metalness": 0.05,
+        "transmission": 0,
+        "ior": 1.5,
+        "opacity": 1,
+        "clearcoat": 0,
+        "sheen": 0.1,
+        "doubleSide": true,
+        "weavePattern": "carbon_fiber",
+        "patternScale": 24,
+        "wearAmount": 0.1,
+        "hasCustomEmblem": false,
+        "emblemArtStyle": "streetwear_cyberpunk",
+        "emblemArtBrief": "tecido ripstop preto",
+        "emblemTitle": "",
+        "emblemSubtitle": "",
+        "emblemPlacement": "none",
+        "emblemScale": 1,
+        "emblemRotationDeg": 0,
+        "emblemAutoAlignUv": true,
+        "emblemFlipX": false,
+        "emblemBlendMode": "screenprint",
+        "emblemDistress": 0,
+        "emblemSvgMarkup": "",
+        "mode": "ai_generated",
+        "prompt": "tecido ripstop preto"
+      },
+      "exported_texture_path": "textures/mh_assets/asset_975_albedo.png",
+      "file_hashes_sha256": {
+        "mhclo": "99f193451b32a6640b8114439fa6051a7e36832068d933f87156b215ea030a93",
+        "obj": "d1e8a972011ce8f26a5897be48556f7affeb896fe5875b2658b0820db7701656",
+        "mhmat": "ed5f6a50742abee855d457f7616f6b88f564180743860e8d1ddfffeb02112264",
+        "diffuse": "aa964af2a43c0b9986978e601c23b4ec66f52601148ea75a6247e20e245e5dca"
+      },
+      "urls": {
+        "pageUrl": "https://www.makehumancommunity.org/node/975",
+        "mhcloUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/2587/266469820/tube_top.mhclo",
+        "objUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/2587/1219621249/tube_top.obj",
+        "mhmatUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/2587/921795094/tube_top.mhmat",
+        "diffuseUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/2587/1115445722/tube_top_diff.png",
+        "thumbUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/2587/1000518669/tube_top.thumb",
+        "renderUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/2587/605935561/tube.png"
       }
     }
   ],
@@ -1695,6 +1950,8 @@ _Nenhum acessório extra cadastrado neste projeto._
     "skin_hex": "#D8A88A",
     "hair_hex": "#1E1A1A",
     "hair_accent_hex": "#7A2E38",
+    "hair_highlight_pattern": "mechas",
+    "hair_highlight_intensity": 0.75,
     "hair_style": "bald",
     "hair_volume": 1,
     "eye_left_hex": "#000000",

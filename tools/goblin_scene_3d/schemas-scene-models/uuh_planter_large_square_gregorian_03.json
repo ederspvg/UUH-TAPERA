@@ -1,0 +1,670 @@
+{
+  "$nota": "Versao CORRIGIDA pelo CG999 do JSON do Mestre (original: categoria='mobiliario_urbano_modular', residuo pos-JSON removido). Correcoes genericas: categoria; funcoes validas; materiais com cor_base_hex/padrao_procedural/tile_m do pack urbano; articulacao fixa onde faltava; totais pelo envelope medido. Original: Schema GOBLIN-SCENE-3D. Coordenadas: METROS, origem no centro do piso (y=0), Y para cima, frente em +Z. posicao_m = CENTRO da peca. dimensoes_m = [largura_x, altura_y, profundidade_z] (cilindro/cone: ",
+  "modelo_id": "uuh_planter_large_square_gregorian_03",
+  "titulo": "Kit Vasos & Plantas - 03 Vaso Grande Quadrado Estilo Gregoriano (Sem Planta)",
+  "categoria": "prop",
+  "estilo_referencia": "jardineira quadrada monumental estilo gregoriano/georgiano com paineis rebaixados, cimalhas e base moldurada, 2D Cartoon Noir (The Wolf Among Us)",
+  "dimensoes_totais_m": {
+    "largura_x": 1.48,
+    "altura_y": 1.28,
+    "profundidade_z": 1.48
+  },
+  "escala_referencia": "1 unidade = 1 metro; base/plinto em Y=0.00..0.22m, corpo quadrado com paineis em Y=0.22..1.04m, cimalha/borda em Y=1.04..1.28m; soquete padrao SOCKET_PLANT_STD (Ø 0.72m na ancora, cavidade ampliada 1.18m no topo, solo em Y=0.98m)",
+  "encaixe_botanico": {
+    "socket_id": "SOCKET_PLANT_STD",
+    "posicao_ancora_m": [
+      0.0,
+      0.98,
+      0.0
+    ],
+    "diametro_interno_m": 1.18,
+    "profundidade_cavidade_m": 0.3,
+    "escala_compatibilidade": "1.25x recomendada para plantas grandes/arbustos de praca; mantém compatibilidade de pivot com SOCKET_PLANT_STD dos vasos 01 e 02"
+  },
+  "materiais": [
+    {
+      "id": "mat_calcario_gregoriano",
+      "arquivo_textura": "pedra_calcario_base_predio_ref01.png",
+      "nome": "Alvenaria de Pedra Calcária Neoclássica (Base de Prédios)",
+      "descricao_textura": "Pedra calcária cinza-bege dessaturada com juntas horizontais, sulcos em nanquim e desgaste de praca para o corpo quadrado e paineis.",
+      "roughness": 0.88,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#b8b0a0",
+      "padrao_procedural": "stone_medieval",
+      "tile_m": 0.9
+    },
+    {
+      "id": "mat_reboco_cimalha",
+      "arquivo_textura": "pintura_reboco_predio_urbano_ref01.png",
+      "nome": "Pintura / Reboco Descascado (Creme / Calcário Envelhecido)",
+      "descricao_textura": "Reboco creme descascado com manchas suaves para as cimalhas escalonadas, molduras dos paineis e base.",
+      "roughness": 0.9,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#d8cdb4",
+      "padrao_procedural": "plaster",
+      "tile_m": 1.5
+    },
+    {
+      "id": "mat_friso_sombra_gregoriano",
+      "arquivo_textura": "metal_preto_painel_industrial_urbano_ref01.png",
+      "nome": "Metal Preto Rebitado (Painel Industrial com Grade)",
+      "descricao_textura": "Recorte escuro/grafite para os sulcos de sombra dos paineis rebaixados e reforco estrutural interno.",
+      "roughness": 0.58,
+      "metalness": 0.45,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "tile_m": 1.0,
+      "cor_base_hex": "#333336",
+      "padrao_procedural": "metal_painted"
+    },
+    {
+      "id": "mat_substrato_terra",
+      "nome": "Asfalto Urbano (Sem Faixas, Repetição Livre)",
+      "descricao_textura": "Fundo fosco do soquete para evitar vazamento de luz quando o arranjo for trocado.",
+      "roughness": 1.0,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#4a3826",
+      "padrao_procedural": "concrete"
+    }
+  ],
+  "decals": [],
+  "pecas": [
+    {
+      "id": "plinto_base_inferior",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        0.09,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.48,
+        0.18,
+        1.48
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_reboco_cimalha",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "moldura_toro_base",
+      "parent_id": "plinto_base_inferior",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.0,
+        0.22,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.4,
+        0.1,
+        1.4
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_calcario_gregoriano",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "corpo_quadrado_nucleo",
+      "parent_id": "moldura_toro_base",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        0.65,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.3,
+        0.78,
+        1.3
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_calcario_gregoriano",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "painel_rebaixado_frente_borda",
+      "parent_id": "corpo_quadrado_nucleo",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.0,
+        0.65,
+        0.665
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.02,
+        0.56,
+        0.04
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_friso_sombra_gregoriano",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "painel_rebaixado_frente_miolo",
+      "parent_id": "painel_rebaixado_frente_borda",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.0,
+        0.65,
+        0.685
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.9,
+        0.44,
+        0.03
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_reboco_cimalha",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "painel_rebaixado_tras_borda",
+      "parent_id": "corpo_quadrado_nucleo",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.0,
+        0.65,
+        -0.665
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.02,
+        0.56,
+        0.04
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_friso_sombra_gregoriano",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "painel_rebaixado_tras_miolo",
+      "parent_id": "painel_rebaixado_tras_borda",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.0,
+        0.65,
+        -0.685
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.9,
+        0.44,
+        0.03
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_reboco_cimalha",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "painel_rebaixado_dir_borda",
+      "parent_id": "corpo_quadrado_nucleo",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.665,
+        0.65,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        90,
+        0
+      ],
+      "dimensoes_m": [
+        1.02,
+        0.56,
+        0.04
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_friso_sombra_gregoriano",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "painel_rebaixado_dir_miolo",
+      "parent_id": "painel_rebaixado_dir_borda",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.685,
+        0.65,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        90,
+        0
+      ],
+      "dimensoes_m": [
+        0.9,
+        0.44,
+        0.03
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_reboco_cimalha",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "painel_rebaixado_esq_borda",
+      "parent_id": "corpo_quadrado_nucleo",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -0.665,
+        0.65,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        90,
+        0
+      ],
+      "dimensoes_m": [
+        1.02,
+        0.56,
+        0.04
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_friso_sombra_gregoriano",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "painel_rebaixado_esq_miolo",
+      "parent_id": "painel_rebaixado_esq_borda",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -0.685,
+        0.65,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        90,
+        0
+      ],
+      "dimensoes_m": [
+        0.9,
+        0.44,
+        0.03
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_reboco_cimalha",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "cimalha_intermediaria",
+      "parent_id": "corpo_quadrado_nucleo",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.0,
+        1.07,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.4,
+        0.09,
+        1.4
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_reboco_cimalha",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "fundo_soquete_terra",
+      "parent_id": "corpo_quadrado_nucleo",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        0.0,
+        1.1,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.18,
+        0.06,
+        1.18
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_substrato_terra",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "ancora SOCKET_PLANT_STD"
+      }
+    },
+    {
+      "id": "borda_sup_frente",
+      "parent_id": "corpo_quadrado_nucleo",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0,
+        1.21,
+        0.65
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.48,
+        0.14,
+        0.18
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_calcario_gregoriano",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "borda_sup_tras",
+      "parent_id": "corpo_quadrado_nucleo",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0,
+        1.21,
+        -0.65
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.48,
+        0.14,
+        0.18
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_calcario_gregoriano",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "borda_sup_esq",
+      "parent_id": "corpo_quadrado_nucleo",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -0.65,
+        1.21,
+        0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.18,
+        0.14,
+        1.12
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_calcario_gregoriano",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "borda_sup_dir",
+      "parent_id": "corpo_quadrado_nucleo",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.65,
+        1.21,
+        0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.18,
+        0.14,
+        1.12
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_calcario_gregoriano",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    }
+  ],
+  "fluxo_e_level_design": {
+    "entradas_saidas": [
+      "encaixa qualquer arranjo botanico do kit via SOCKET_PLANT_STD (ancora em Y=0.98m); recomenda-se escala 1.25x para arbustos/arvoretas de praca",
+      "porte monumental (1.48x1.28x1.48m) ideal para acessos de pracas, rotatorias e fachadas historicas"
+    ],
+    "alinhamento_vertical": "base em Y=0.00m, cavidade de encaixe em Y=0.98m, borda em Y=1.28m",
+    "colisao_sugerida": "box"
+  },
+  "instrucoes_agentes": {
+    "blender_python": "builder generico tools/goblin_scene_3d/build_glb.py le este JSON direto; criar Empty/Marker socket_plant_std em [0, 0.98, 0]",
+    "godot_4": "importar o GLB e anexar cenas de plantas/flores como filhas de Marker3D 'SOCKET_PLANT_STD' em (0, 0.98, 0)",
+    "ia_pura_prompt": "vaso grande quadrado estilo gregoriano (1.48x1.28x1.48 m) em pedra calcario e reboco creme, sem plantas, com paineis rebaixados nas 4 faces, cimalha escalonada e soquete padrao de encaixe botanico"
+  }
+}

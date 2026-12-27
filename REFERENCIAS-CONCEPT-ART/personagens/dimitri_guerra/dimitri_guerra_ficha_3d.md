@@ -2,27 +2,23 @@
 
 > Documento técnico portável e verificável gerado pelo **Goblin Model Studio** para replicação determinística no pipeline **Blender 5.3 + MPFB2 + Godot 4.8 (`gl_compatibility`)**.
 
-> [!WARNING]
-> **⚠ DISTORÇÃO VISÍVEL NO PREVIEW 3D (3 de 6 peças):** As peças abaixo apresentaram distorção geométrica ao aplicar o fit baricêntrico `.mhclo` no viewport 3D (mantidas por escolha manual do usuário):
-> - **Hairstyle Curly 2 (alpha 7 adaptation)** (`NID: 477` · basemesh informativo: `hm08`): Malha esticada no encaixe (aresta máx 22.4 cm · 5.9× mediana) · 15.5% das arestas > 2× mediana após fit (malha irregular)
-> - **Elvs Male trouser with Chain1** (`NID: 1805` · basemesh informativo: `hm08`): Malha esticada no encaixe (aresta máx 7.2 cm · 29.9× mediana) · 35.8% das arestas > 2× mediana após fit (malha irregular)
-> - **Elvs Male Trench Coat1** (`NID: 1815` · basemesh informativo: `hm08`): 17.0% das arestas > 2× mediana após fit (malha irregular)
+> **Validação de Target/Encaixe 3D:** 9/9 peça(s) com **Encaixe OK** no preview baricêntrico `.mhclo` · Estatística de basemesh (informativa): `0× hm09`, `9× hm08` · Malhas-fonte suspeitas: `3`.
 
 ## 1. Identidade, Gênero & Base 3D
 
 | Campo | Valor |
 | :--- | :--- |
 | **Nome do Personagem / Projeto** | DIMITRI-GUERRA |
-| **Código do Projeto** | `proj_1797791869769` |
+| **Código do Projeto** | `proj_1797990263819` |
 | **Gênero do Modelo** | **Homem** (`male`) · MPFB2 `Gender = 1.00` |
-| **Altura Total** | 1.83 m (183 cm) |
+| **Altura Total** | 1.90 m (190 cm) |
 | **Família Anatômica** | Noir Graphic (The Wolf Among Us / Alan Wake / Arcane) (`noir_graphic`) |
 | **Estilo de Arte** | `noir_comic` |
 | **Pipeline Alvo** | Blender 5.3 + MPFB2 (`hm09`) + godot_4_8 (`gl_compatibility`) |
 | **Malha Base 3D** | MakeHuman / MPFB2 Base Oficial (CC0 · 19.158 vértices · 53 ossos) — https://github.com/makehumancommunity/makehuman |
-| **Cor da Pele** | `#D8A988` |
-| **Roupa Base (Somente Preview)** | Sem Roupa Base (Pele Pura) (`none`) · Cor `#22252B` — _sem malha externa_ |
-| **Exportado em (UTC)** | `2026-12-20T19:07:41.017Z` |
+| **Cor da Pele** | `#DEB396` |
+| **Roupa Base (Somente Preview)** | Sem Roupa Base (Pele Pura) (`none`) · Cor `#1C1C1E` — _sem malha externa_ |
+| **Exportado em (UTC)** | `2026-12-23T02:08:22.465Z` |
 
 ## 2. Olhos — Packs MPFB2 Reais & Heterocromia Calibrada por Disco
 
@@ -32,30 +28,35 @@
 
 | Olho | Malha | Pack MPFB2 | Textura / `.mhmat` | Cor Alvo (Hex) | Disco Íris (%) | Diâmetro em 1024² |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Olho Esquerdo** | `eye_l` | `system_eye_materials01` | `brown_dark_eye.png` / `brown_dark_eye.mhmat` | `#12024B` | `52%` | `245 px` |
-| **Olho Direito** | `eye_r` | `system_eye_materials02` | `gold_predator_eye.png` / `gold_predator_eye.mhmat` | `#EAB308` | `52%` | `245 px` |
+| **Olho Esquerdo** | `eye_l` | `system_eye_materials01` | `grey_steel_eye.png` / `grey_steel_eye.mhmat` | `#00023D` | `52%` | `245 px` |
+| **Olho Direito** | `eye_r` | `system_eye_materials02` | `amber_wolf_eye.png` / `amber_wolf_eye.mhmat` | `#D99B26` | `52%` | `245 px` |
+
+### 2.1 Formato dos Olhos (Targets Oficiais MakeHuman CC0 — `eyes/*.target`)
+
+- **Preset de Formato dos Olhos:** **Padrão MakeHuman** (`default`)
+- _Usando formato padrão neutro do MakeHuman (todos os deltas `eyes/*.target` em `0.000`)._
 
 ## 3. Cabelo / Penteado
 
 - **Origem:** Asset 3D MakeHuman Community (`.mhclo` + `.obj`)
-- **Nome:** Hairstyle Curly 2 (alpha 7 adaptation)
-- **Código (MakeHuman NID):** `477`
+- **Nome:** Scalp Viking
+- **Código (MakeHuman NID):** `2616`
 - **Basemesh (selo informativo `.mhclo`):** `hm08`
-- **Status do Target / Encaixe no Preview 3D:** **⚠ Distorção visível no preview** — Malha esticada no encaixe (aresta máx 22.4 cm · 5.9× mediana) · 15.5% das arestas > 2× mediana após fit (malha irregular)
-- **Qualidade da Malha-Fonte (`.obj`):** **⚠ malha suspeita — testar no preview** — Arestas gigantes no .obj (máx 1.682 · 5.6× mediana)
-- **Autor:** punkduck
-- **Licença:** CC-BY
-- **Estatísticas da Malha-Fonte (`.obj`):** `3266` vértices · `3013` faces · `6026` tris
-  - **BBox (X/Y/Z em unidades `.obj`):** X:[-1.70, 1.78] (Δ3.48) · Y:[3.52, 8.30] (Δ4.78) · Z:[-1.46, 1.97] (Δ3.44)
-  - **Arestas (`.obj`):** mediana `0.3003` · máxima `1.682` (`5.6×` mediana) · **`10.64%` acima de 2× mediana**
-- **Cor Alvo Escolhida:** `#2A3F93` (Tint Multiplicativo)
-- **Média do Difuso Original:** `#252422` · RGB `[0.143, 0.14, 0.134]` (fonte: `png_pixels`)
-- **Multiplicador RGB (Tint p/ Blender/Godot):** `[1.149, 1.76, 4]` → `Color(1.149, 1.760, 4.000, 1.0)`
-- **Página Oficial (NID):** https://www.makehumancommunity.org/node/477
-- **URL `.mhclo`:** http://files.makehumancommunity.org/sites/default/files/clothes/1665/1674271247/curly2.mhclo · SHA-256: `da1d4bd71b937b131c5d8efc15de260b538ec09f8686bbcde818518da8fe5619`
-- **URL `.obj`:** http://files.makehumancommunity.org/sites/default/files/clothes/1665/1020309784/curly2.obj · SHA-256: `3c6e35022e4071defdc1b9a5513d91a737673f0901af0dac9d5e2f4dbc00c65e`
-- **URL `.mhmat`:** http://files.makehumancommunity.org/sites/default/files/clothes/1665/980749537/curly2.mhmat · SHA-256: `0ac1e578fc4c20c7909e52135a5a917ad3b347a7cbc7bdcd67131d8458b1a492`
-- **URL Difuso:** http://files.makehumancommunity.org/sites/default/files/clothes/1665/1066611944/curly2.png · SHA-256: `f881458e3f0b173b344fc873e3dde75099645ec35cf334dd7b3d87ebdeb5e757`
+- **Status do Target / Encaixe no Preview 3D:** **Encaixe OK ✓**
+- **Qualidade da Malha-Fonte (`.obj`):** **regular**
+- **Autor:** RehmanPolanski
+- **Licença:** CC0
+- **Estatísticas da Malha-Fonte (`.obj`):** `2708` vértices · `1945` faces · `3890` tris
+  - **BBox (X/Y/Z em unidades `.obj`):** X:[-0.48, 0.49] (Δ0.97) · Y:[5.02, 9.38] (Δ4.36) · Z:[-0.98, 1.40] (Δ2.38)
+  - **Arestas (`.obj`):** mediana `0.0846` · máxima `0.3837` (`4.53×` mediana) · **`9.31%` acima de 2× mediana**
+- **Cor Alvo Escolhida:** `#1E296B` (Tint Multiplicativo)
+- **Média do Difuso Original:** `#FFFFFF` · RGB `[1, 1, 1]` (fonte: `mhmat_diffuse_color`)
+- **Multiplicador RGB (Tint p/ Blender/Godot):** `[0.118, 0.161, 0.42]` → `Color(0.118, 0.161, 0.420, 1.0)`
+- **Página Oficial (NID):** https://www.makehumancommunity.org/node/2616
+- **URL `.mhclo`:** http://files.makehumancommunity.org/sites/default/files/clothes/536/405770286/scalpviking.mhclo · SHA-256: `e85f339186a65ff2dd7744ed0e9f997ab708d5465c91576fe9a907832af02c6a`
+- **URL `.obj`:** http://files.makehumancommunity.org/sites/default/files/clothes/536/1704274538/scalpviking.obj · SHA-256: `be41ade427cc766e3ddfe3232cae262271a635e553cd057583f4b2b007a31fd4`
+- **URL `.mhmat`:** http://files.makehumancommunity.org/sites/default/files/clothes/536/1127669040/scalpviking.mhmat · SHA-256: `c6609109184607a7d057ca63be731c618ade690b91123f09cb6f3bfafde191ac`
+- **URL Difuso:** http://files.makehumancommunity.org/sites/default/files/clothes/536/1284650444/scalpVKG.png · SHA-256: `bc7d6fc79343b9692571c57842dfbc51459d8bb14b58df65a11e72a0033412e4`
 
 ## 4. Roupas, Calçados & Acessórios MakeHuman (Target 3D, Estatísticas `.obj`, SHA-256 & Tint RGB)
 
@@ -63,49 +64,31 @@
 
 | Slot | Nome | NID | Basemesh (info) | Status Target (Preview 3D) | Malha-Fonte (`.obj`) | Autor | Licença | Tris | Cor Alvo | Tint Multiplicativo RGB |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | ---: | :--- | :--- |
-| Cabelo / Penteado | Hairstyle Curly 2 (alpha 7 adaptation) | `477` | `hm08` | **⚠ Distorção visível no preview** | ⚠ malha suspeita — testar no preview | punkduck | CC-BY | `6026` | `#2A3F93` | `[1.149, 1.76, 4]` |
-| Calça / Saia | Elvs Male trouser with Chain1 | `1805` | `hm08` | **⚠ Distorção visível no preview** | ⚠ malha suspeita — testar no preview | Elvaerwyn | CC-BY | `14484` | `#2E3440` | `[0.82, 0.885, 0.972]` |
-| Calçado / Botas | Ankle Boots Male | `1743` | `hm08` | **Encaixe OK ✓** | ⚠ malha suspeita — testar no preview | MargaretToigo | CC0 | `4120` | `#4A3428` | `[0.901, 0.691, 0.58]` |
-| Blusa / Camisa | Male Crude T-Shirt | `1416` | `hm08` | **Encaixe OK ✓** | regular | Elvaerwyn | CC0 | `2068` | `#E5E7EB` | `[1.386, 1.398, 1.423]` |
-| Barba / Bigode | Faun beard | `2356` | `hm08` | **Encaixe OK ✓** | regular | culturalibre | CC0 | `10432` | `#2A3F93` | `[0.88, 4, 4]` |
-| Casaco / Jaqueta | Elvs Male Trench Coat1 | `1815` | `hm08` | **⚠ Distorção visível no preview** | ⚠ malha suspeita — testar no preview | Elvaerwyn | CC-BY | `19924` | `#000B38` | `[0, 0.102, 0.757]` |
+| Calçado / Botas | Ankle Boots Male | `1743` | `hm08` | **Encaixe OK ✓** | ⚠ malha suspeita — testar no preview | MargaretToigo | CC0 | `4120` | `#2D221C` | `[0.548, 0.452, 0.406]` |
+| Barba / Bigode | Faun beard | `2356` | `hm08` | **Encaixe OK ✓** | regular | culturalibre | CC0 | `10432` | `#1E3A8A` | `[0.629, 4, 4]` |
+| Cabelo / Penteado | Scalp Viking | `2616` | `hm08` | **Encaixe OK ✓** | regular | RehmanPolanski | CC0 | `3890` | `#1E296B` | `[0.118, 0.161, 0.42]` |
+| Calça / Saia | M Trousers 01 | `746` | `hm08` | **Encaixe OK ✓** | regular | Mindfront | CC-BY | `3236` | `#181B22` | `[0.094, 0.106, 0.133]` |
+| Acessório | male classic jeans (belt) | `1656` | `hm08` | **Encaixe OK ✓** | ⚠ malha suspeita — testar no preview | punkduck | CC-BY | `1020` | `#121212` | `[0.62, 0.809, 0.862]` |
+| Casaco / Jaqueta | Harvey_VestV1 | `272` | `hm08` | **Encaixe OK ✓** | regular | callharvey3d | CC-BY | `1416` | `#5C3A21` | `[0.564, 0.356, 0.202]` |
+| Blusa / Camisa | Elvs Male muscle shirt1 | `1803` | `hm08` | **Encaixe OK ✓** | regular | Elvaerwyn | CC-BY | `6256` | `#1C1C1E` | `[0.315, 0.315, 0.338]` |
+| Sobrancelhas | Stylized Eyebrows B (expressiva / angular toon — low-poly 3D) | `3460` | `hm08` | **Encaixe OK ✓** | ⚠ malha suspeita — testar no preview | WojackOWL | CC-BY | `944` | `#010179` | `[0.006, 0.006, 0.676]` |
+| Acessório | Powerman bracers | `3685` | `hm08` | **Encaixe OK ✓** | regular | culturalibre | CC-BY | `1120` | `#1A1A1A` | `[0.169, 0.167, 0.168]` |
 
 ### Manifesto Completo de Target 3D, Estatísticas `.obj`, URLs, SHA-256 & Tint por Peça
 
-#### Calça / Saia — Elvs Male trouser with Chain1 (`NID: 1805`)
-- **Status do Target / Encaixe no Preview 3D:** **⚠ Distorção visível no preview** — Malha esticada no encaixe (aresta máx 7.2 cm · 29.9× mediana) · 35.8% das arestas > 2× mediana após fit (malha irregular)
-  - **Métricas Pós-Fit (metros):** BBox `0.56×1.09×0.28 m` · aresta med `0.24 cm` · máx `7.21 cm` · `>2×med: 35.84%` · penetração corpo `0.72%` · tris degenerados `0%`
-- **Basemesh (selo informativo `.mhclo`):** `hm08`
-- **Autor:** Elvaerwyn · **Licença:** CC-BY · **z_depth:** `47`
-- **Qualidade da Malha-Fonte (`.obj`):** **⚠ malha suspeita — testar no preview** — Arestas gigantes no .obj (máx 0.641 · 31.6× mediana) · 35.1% das arestas > 2× a mediana (malha irregular)
-- **Estatísticas da Malha-Fonte (`.obj`):** `7505` vértices · `7242` faces · `14484` triângulos
-  - **BBox (X/Y/Z em unidades `.obj`):** X:[-2.61, 2.73] (Δ5.35) · Y:[-8.04, 2.37] (Δ10.40) · Z:[-1.07, 1.68] (Δ2.75)
-  - **Comprimento de Arestas (`.obj`):** mediana `0.0203` · máxima `0.6408` (`31.64×` mediana) · **`35.08%` de arestas acima de 2× a mediana**
-- **Cor Alvo Escolhida:** `#2E3440` (Tint Multiplicativo)
-- **Média do Difuso Original:** `#383B42` · RGB `[0.22, 0.23, 0.258]` (fonte: `png_pixels`)
-- **Multiplicador RGB (Tint):** `[0.82, 0.885, 0.972]` → Godot: `Color(0.820, 0.885, 0.972, 1.0)`
-- **Página NID:** https://www.makehumancommunity.org/node/1805
-- **Arquivo `.mhclo`:** http://files.makehumancommunity.org/sites/default/files/clothes/2512/2028500718/mens_trouser_f_elv_chr.mhclo
-  - **SHA-256 (`.mhclo`):** `013e4d633a0a1656a376c418f109e0fa0cde360692142019359d023dc4289fe8`
-- **Arquivo `.obj`:** http://files.makehumancommunity.org/sites/default/files/clothes/2512/453919178/mens_trouser_f_elv_chr.obj
-  - **SHA-256 (`.obj`):** `b3ab3bea10f967564e3fa5e4975abfd5d9f8782dc920d59f7530cf4405b3a499`
-- **Arquivo `.mhmat`:** http://files.makehumancommunity.org/sites/default/files/clothes/2512/1533486617/mens_trouser_f_elv_chr.mhmat
-  - **SHA-256 (`.mhmat`):** `ded7fcf4644dddc10d3c5019a8b56890889b422f22d1a4b1edef5a411e2fd955`
-- **Textura Difusa:** http://files.makehumancommunity.org/sites/default/files/clothes/2512/1261520033/trousertex3.png
-  - **SHA-256 (difuso):** `27d38060e8ff3f0e35c4d1b462c77065f36257cb05d21f0eb6bbdabf83bd1b92`
-
 #### Calçado / Botas — Ankle Boots Male (`NID: 1743`)
 - **Status do Target / Encaixe no Preview 3D:** **Encaixe OK ✓**
-  - **Métricas Pós-Fit (metros):** BBox `0.55×0.21×0.32 m` · aresta med `1.46 cm` · máx `6.48 cm` · `>2×med: 11.62%` · penetração corpo `0%` · tris degenerados `0%`
+  - **Métricas Pós-Fit (metros):** BBox `0.57×0.22×0.34 m` · aresta med `1.54 cm` · máx `6.85 cm` · `>2×med: 11.89%` · penetração corpo `0%` · tris degenerados `0%`
 - **Basemesh (selo informativo `.mhclo`):** `hm08`
 - **Autor:** MargaretToigo · **Licença:** CC0 · **z_depth:** `50`
 - **Qualidade da Malha-Fonte (`.obj`):** **⚠ malha suspeita — testar no preview** — 16.9% das arestas > 2× a mediana (malha irregular)
 - **Estatísticas da Malha-Fonte (`.obj`):** `2084` vértices · `2060` faces · `4120` triângulos
   - **BBox (X/Y/Z em unidades `.obj`):** X:[-2.60, 2.60] (Δ5.20) · Y:[-8.33, -6.41] (Δ1.92) · Z:[-0.53, 2.47] (Δ3.00)
   - **Comprimento de Arestas (`.obj`):** mediana `0.1112` · máxima `0.514` (`4.62×` mediana) · **`16.95%` de arestas acima de 2× a mediana**
-- **Cor Alvo Escolhida:** `#4A3428` (Tint Multiplicativo)
+- **Cor Alvo Escolhida:** `#2D221C` (Tint Multiplicativo)
+- **Material / Textura IA:** `leather` · Rugosidade `0.42` · Metálico `0.05` · PNG gerado: `textures/mh_assets/asset_1743_albedo.png`
 - **Média do Difuso Original:** `#524B45` · RGB `[0.322, 0.295, 0.271]` (fonte: `png_pixels`)
-- **Multiplicador RGB (Tint):** `[0.901, 0.691, 0.58]` → Godot: `Color(0.901, 0.691, 0.580, 1.0)`
+- **Multiplicador RGB (Tint):** `[0.548, 0.452, 0.406]` → Godot: `Color(0.548, 0.452, 0.406, 1.0)`
 - **Página NID:** https://www.makehumancommunity.org/node/1743
 - **Arquivo `.mhclo`:** http://files.makehumancommunity.org/sites/default/files/clothes/1968/720949648/boots_ankle_male.mhclo
   - **SHA-256 (`.mhclo`):** `0143dbcfdac444a42af339bcc65352af8ad6d8d2519457aa1aff89a639dd554a`
@@ -116,40 +99,19 @@
 - **Textura Difusa:** http://files.makehumancommunity.org/sites/default/files/clothes/1968/1408591338/BootsAnkleM.png
   - **SHA-256 (difuso):** `0e476df27c5ddebca2c55ce889abd46387ba405f34833de81db466d1a4b1ca5b`
 
-#### Blusa / Camisa — Male Crude T-Shirt (`NID: 1416`)
-- **Status do Target / Encaixe no Preview 3D:** **Encaixe OK ✓**
-  - **Métricas Pós-Fit (metros):** BBox `0.68×0.56×0.29 m` · aresta med `2.79 cm` · máx `6.94 cm` · `>2×med: 1.81%` · penetração corpo `0%` · tris degenerados `0%`
-- **Basemesh (selo informativo `.mhclo`):** `hm08`
-- **Autor:** Elvaerwyn · **Licença:** CC0 · **z_depth:** `50`
-- **Qualidade da Malha-Fonte (`.obj`):** **regular**
-- **Estatísticas da Malha-Fonte (`.obj`):** `1095` vértices · `1034` faces · `2068` triângulos
-  - **BBox (X/Y/Z em unidades `.obj`):** X:[-2.82, 2.82] (Δ5.64) · Y:[1.43, 6.70] (Δ5.27) · Z:[-0.95, 1.55] (Δ2.50)
-  - **Comprimento de Arestas (`.obj`):** mediana `0.2224` · máxima `0.5742` (`2.58×` mediana) · **`1.55%` de arestas acima de 2× a mediana**
-- **Cor Alvo Escolhida:** `#E5E7EB` (Tint Multiplicativo)
-- **Média do Difuso Original:** `#A5A5A5` · RGB `[0.648, 0.648, 0.648]` (fonte: `png_pixels`)
-- **Multiplicador RGB (Tint):** `[1.386, 1.398, 1.423]` → Godot: `Color(1.386, 1.398, 1.423, 1.0)`
-- **Página NID:** https://www.makehumancommunity.org/node/1416
-- **Arquivo `.mhclo`:** http://files.makehumancommunity.org/sites/default/files/clothes/2512/2033440468/crude_male_shirt.mhclo
-  - **SHA-256 (`.mhclo`):** `64dd3e6e2fbba39cc792854e0ae3e2c4829a37fa4e4b690f463c2956476294da`
-- **Arquivo `.obj`:** http://files.makehumancommunity.org/sites/default/files/clothes/2512/625014045/crude_male_shirt.obj
-  - **SHA-256 (`.obj`):** `3389b981a826396213cce2e69f40b3d9eca6cdfadcfcbee2774acb1dfb322fa7`
-- **Arquivo `.mhmat`:** http://files.makehumancommunity.org/sites/default/files/clothes/2512/127542452/crude_male_shirt.mhmat
-  - **SHA-256 (`.mhmat`):** `4e456f7b85ff3023b2ec3b4ed58b0ccceac621f3a02f4887d04eaa2a781b229a`
-- **Textura Difusa:** http://files.makehumancommunity.org/sites/default/files/clothes/2512/1503043568/crude_male_tex.png
-  - **SHA-256 (difuso):** `0704c69ec9ebaf4a9ab0ba04a103a9350939971ca8222f130f4e3defecdc2231`
-
 #### Barba / Bigode — Faun beard (`NID: 2356`)
 - **Status do Target / Encaixe no Preview 3D:** **Encaixe OK ✓**
-  - **Métricas Pós-Fit (metros):** BBox `0.14×0.09×0.11 m` · aresta med `0.23 cm` · máx `1.07 cm` · `>2×med: 3.01%` · penetração corpo `0%` · tris degenerados `0%`
+  - **Métricas Pós-Fit (metros):** BBox `0.14×0.09×0.11 m` · aresta med `0.23 cm` · máx `1.10 cm` · `>2×med: 3.03%` · penetração corpo `0%` · tris degenerados `0%`
 - **Basemesh (selo informativo `.mhclo`):** `hm08`
 - **Autor:** culturalibre · **Licença:** CC0 · **z_depth:** `50`
 - **Qualidade da Malha-Fonte (`.obj`):** **regular**
 - **Estatísticas da Malha-Fonte (`.obj`):** `5218` vértices · `5216` faces · `10432` triângulos
   - **BBox (X/Y/Z em unidades `.obj`):** X:[-0.67, 0.67] (Δ1.34) · Y:[6.90, 7.77] (Δ0.87) · Z:[0.55, 1.59] (Δ1.04)
   - **Comprimento de Arestas (`.obj`):** mediana `0.0199` · máxima `0.1021` (`5.12×` mediana) · **`2.78%` de arestas acima de 2× a mediana**
-- **Cor Alvo Escolhida:** `#2A3F93` (Tint Multiplicativo)
+- **Cor Alvo Escolhida:** `#1E3A8A` (Tint Multiplicativo)
+- **Material / Textura IA:** `hair` · Rugosidade `0.45` · Metálico `0.00` · PNG gerado: `textures/mh_assets/asset_2356_albedo.png`
 - **Média do Difuso Original:** `#300900` · RGB `[0.187, 0.034, 0]` (fonte: `png_pixels`)
-- **Multiplicador RGB (Tint):** `[0.88, 4, 4]` → Godot: `Color(0.880, 4.000, 4.000, 1.0)`
+- **Multiplicador RGB (Tint):** `[0.629, 4, 4]` → Godot: `Color(0.629, 4.000, 4.000, 1.0)`
 - **Página NID:** https://www.makehumancommunity.org/node/2356
 - **Arquivo `.mhclo`:** http://files.makehumancommunity.org/sites/default/files/clothes/4881/1599606850/faun_beard.mhclo
   - **SHA-256 (`.mhclo`):** `a13f5810f1dbf6c18146a1107758bb6b4fd10b9cac1c8106afea43bd384bca0a`
@@ -160,41 +122,158 @@
 - **Textura Difusa:** http://files.makehumancommunity.org/sites/default/files/clothes/4881/22363408/brown.png
   - **SHA-256 (difuso):** `74e9328fc5dc5149c3cb3b0deac362a6cc15738bd81fd9a053f14debcaa28543`
 
-#### Casaco / Jaqueta — Elvs Male Trench Coat1 (`NID: 1815`)
-- **Status do Target / Encaixe no Preview 3D:** **⚠ Distorção visível no preview** — 17.0% das arestas > 2× mediana após fit (malha irregular)
-  - **Métricas Pós-Fit (metros):** BBox `1.19×1.43×0.50 m` · aresta med `2.26 cm` · máx `8.65 cm` · `>2×med: 16.97%` · penetração corpo `0%` · tris degenerados `0%`
+#### Calça / Saia — M Trousers 01 (`NID: 746`)
+- **Status do Target / Encaixe no Preview 3D:** **Encaixe OK ✓**
+  - **Métricas Pós-Fit (metros):** BBox `0.59×1.08×0.27 m` · aresta med `3.23 cm` · máx `6.05 cm` · `>2×med: 0%` · penetração corpo `0%` · tris degenerados `0%`
 - **Basemesh (selo informativo `.mhclo`):** `hm08`
-- **Autor:** Elvaerwyn · **Licença:** CC-BY · **z_depth:** `61`
-- **Qualidade da Malha-Fonte (`.obj`):** **⚠ malha suspeita — testar no preview** — 19.0% das arestas > 2× a mediana (malha irregular)
-- **Estatísticas da Malha-Fonte (`.obj`):** `10127` vértices · `9962` faces · `19924` triângulos
-  - **BBox (X/Y/Z em unidades `.obj`):** X:[-7.39, 7.40] (Δ14.78) · Y:[-6.52, 6.94] (Δ13.46) · Z:[-2.56, 1.72] (Δ4.28)
-  - **Comprimento de Arestas (`.obj`):** mediana `0.1739` · máxima `0.6236` (`3.59×` mediana) · **`19.01%` de arestas acima de 2× a mediana**
-- **Cor Alvo Escolhida:** `#000B38` (Tint Multiplicativo)
-- **Média do Difuso Original:** `#A36C4A` · RGB `[0.639, 0.424, 0.29]` (fonte: `mhmat_diffuse_color`)
-- **Multiplicador RGB (Tint):** `[0, 0.102, 0.757]` → Godot: `Color(0.000, 0.102, 0.757, 1.0)`
-- **Página NID:** https://www.makehumancommunity.org/node/1815
-- **Arquivo `.mhclo`:** http://files.makehumancommunity.org/sites/default/files/clothes/2512/1210216429/mens_trench_coat_elv1.mhclo
-  - **SHA-256 (`.mhclo`):** `b5786c05b0e62730199bc59d79c7d45b9be408f760bb274d6637ccaf3f03e029`
-- **Arquivo `.obj`:** http://files.makehumancommunity.org/sites/default/files/clothes/2512/2708597/mens_trench_coat_elv1.obj
-  - **SHA-256 (`.obj`):** `de7472d3bd1eed8098d28432daf432477a742991531f6aa83877c5e83f256f99`
-- **Arquivo `.mhmat`:** http://files.makehumancommunity.org/sites/default/files/clothes/2512/1771718739/mens_trench_coat_elv1.mhmat
-  - **SHA-256 (`.mhmat`):** `ffb8728dc6859d33a9497e0e54ff384213710f263521ca7819cddba7afeffde5`
-- **Textura Difusa:** http://files.makehumancommunity.org/sites/default/files/clothes/2512/333012365/trench1.jpg
-  - **SHA-256 (difuso):** `e6f24008b08632d8922fcddbcd24a507ade7511e990e3fb4c92abd9f3c31fae3`
+- **Autor:** Mindfront · **Licença:** CC-BY · **z_depth:** `47`
+- **Qualidade da Malha-Fonte (`.obj`):** **regular**
+- **Estatísticas da Malha-Fonte (`.obj`):** `1719` vértices · `1618` faces · `3236` triângulos
+  - **BBox (X/Y/Z em unidades `.obj`):** X:[-2.61, 2.62] (Δ5.23) · Y:[-7.66, 2.35] (Δ10.01) · Z:[-1.06, 1.41] (Δ2.48)
+  - **Comprimento de Arestas (`.obj`):** mediana `0.258` · máxima `0.4541` (`1.76×` mediana) · **`0%` de arestas acima de 2× a mediana**
+- **Cor Alvo Escolhida:** `#181B22` (Tint Multiplicativo)
+- **Material / Textura IA:** `denim` · Rugosidade `0.85` · Metálico `0.00` · PNG gerado: `textures/mh_assets/asset_746_albedo.png`
+- **Média do Difuso Original:** `#FFFFFF` · RGB `[1, 1, 1]` (fonte: `mhmat_diffuse_color`)
+- **Multiplicador RGB (Tint):** `[0.094, 0.106, 0.133]` → Godot: `Color(0.094, 0.106, 0.133, 1.0)`
+- **Página NID:** https://www.makehumancommunity.org/node/746
+- **Arquivo `.mhclo`:** http://files.makehumancommunity.org/sites/default/files/clothes/1422/2087198175/m_trousers_01.mhclo
+  - **SHA-256 (`.mhclo`):** `8b0e1764cfe03d03eeec9d3a89326df99d446c0842f52c3def5c0f23dfe3d30f`
+- **Arquivo `.obj`:** http://files.makehumancommunity.org/sites/default/files/clothes/1422/1010496328/m_trousers_01.obj
+  - **SHA-256 (`.obj`):** `8866ae70637c11d6944738e50819609096749a4acb7d3ccef6533cc029607121`
+- **Arquivo `.mhmat`:** http://files.makehumancommunity.org/sites/default/files/clothes/1422/851739405/m_trousers_01.mhmat
+  - **SHA-256 (`.mhmat`):** `cc339e7c4094594264b4761f4ff7154e8c5e94c2d33529e355be6f68e2ab9d10`
+- **Textura Difusa:** http://files.makehumancommunity.org/sites/default/files/clothes/1422/1050913196/M_Trousers_01.png
+  - **SHA-256 (difuso):** `não disponível`
+
+#### Acessório — male classic jeans (belt) (`NID: 1656`)
+- **Status do Target / Encaixe no Preview 3D:** **Encaixe OK ✓**
+  - **Métricas Pós-Fit (metros):** BBox `0.36×0.08×0.26 m` · aresta med `2.02 cm` · máx `4.72 cm` · `>2×med: 2.48%` · penetração corpo `0%` · tris degenerados `0%`
+- **Basemesh (selo informativo `.mhclo`):** `hm08`
+- **Autor:** punkduck · **Licença:** CC-BY · **z_depth:** `54`
+- **Qualidade da Malha-Fonte (`.obj`):** **⚠ malha suspeita — testar no preview** — 36.4% das arestas > 2× a mediana (malha irregular)
+- **Estatísticas da Malha-Fonte (`.obj`):** `518` vértices · `510` faces · `1020` triângulos
+  - **BBox (X/Y/Z em unidades `.obj`):** X:[-1.65, 1.65] (Δ3.30) · Y:[1.65, 2.47] (Δ0.82) · Z:[-0.80, 1.59] (Δ2.39)
+  - **Comprimento de Arestas (`.obj`):** mediana `0.1032` · máxima `0.4297` (`4.17×` mediana) · **`36.36%` de arestas acima de 2× a mediana**
+- **Cor Alvo Escolhida:** `#121212` (Tint Multiplicativo)
+- **Material / Textura IA:** `leather` · Rugosidade `0.45` · Metálico `0.05` · PNG gerado: `textures/mh_assets/asset_1656_albedo.png`
+- **Média do Difuso Original:** `#1D1615` · RGB `[0.114, 0.087, 0.082]` (fonte: `png_pixels`)
+- **Multiplicador RGB (Tint):** `[0.62, 0.809, 0.862]` → Godot: `Color(0.620, 0.809, 0.862, 1.0)`
+- **Página NID:** https://www.makehumancommunity.org/node/1656
+- **Arquivo `.mhclo`:** http://files.makehumancommunity.org/sites/default/files/clothes/1665/128518754/belt4-male-cjeans.mhclo
+  - **SHA-256 (`.mhclo`):** `ec60d037c75e2a357f0718c0e33d2039566f3d2db5d0e66f57523a2672799044`
+- **Arquivo `.obj`:** http://files.makehumancommunity.org/sites/default/files/clothes/1665/1213608841/belt4-male-cjeans.obj
+  - **SHA-256 (`.obj`):** `cab11861dfe4255516b2832ba8b07427dde64a9c59ad10f17e6ac50a9d6ee748`
+- **Arquivo `.mhmat`:** http://files.makehumancommunity.org/sites/default/files/clothes/1665/1079791359/belt4-male-cjeans.mhmat
+  - **SHA-256 (`.mhmat`):** `d47caecdd4902aad262889410910e2df9f539c68c47f666ae0ad5b67a314ba57`
+- **Textura Difusa:** http://files.makehumancommunity.org/sites/default/files/clothes/1665/1085658777/belt4-male-cjeans.png
+  - **SHA-256 (difuso):** `603ed5f950ce2a5bfb618008063bbec05ea3d783a74141cb6d21d1e135d99898`
+
+#### Casaco / Jaqueta — Harvey_VestV1 (`NID: 272`)
+- **Status do Target / Encaixe no Preview 3D:** **Encaixe OK ✓**
+  - **Métricas Pós-Fit (metros):** BBox `0.50×0.63×0.32 m` · aresta med `3.06 cm` · máx `7.42 cm` · `>2×med: 0.54%` · penetração corpo `0%` · tris degenerados `0%`
+- **Basemesh (selo informativo `.mhclo`):** `hm08`
+- **Autor:** callharvey3d · **Licença:** CC-BY · **z_depth:** `50`
+- **Qualidade da Malha-Fonte (`.obj`):** **regular**
+- **Estatísticas da Malha-Fonte (`.obj`):** `783` vértices · `708` faces · `1416` triângulos
+  - **BBox (X/Y/Z em unidades `.obj`):** X:[-1.98, 1.98] (Δ3.96) · Y:[0.43, 5.92] (Δ5.49) · Z:[-0.75, 1.70] (Δ2.45)
+  - **Comprimento de Arestas (`.obj`):** mediana `0.2073` · máxima `0.4777` (`2.3×` mediana) · **`0.54%` de arestas acima de 2× a mediana**
+- **Cor Alvo Escolhida:** `#5C3A21` (Tint Multiplicativo)
+- **Material / Textura IA:** `leather` · Rugosidade `0.48` · Metálico `0.04` · PNG gerado: `textures/mh_assets/asset_272_albedo.png`
+- **Média do Difuso Original:** `#A3A3A3` · RGB `[0.639, 0.639, 0.639]` (fonte: `mhmat_diffuse_color`)
+- **Multiplicador RGB (Tint):** `[0.564, 0.356, 0.202]` → Godot: `Color(0.564, 0.356, 0.202, 1.0)`
+- **Página NID:** https://www.makehumancommunity.org/node/272
+- **Arquivo `.mhclo`:** http://files.makehumancommunity.org/sites/default/files/clothes/1256/336261267/harvey_vestv1.mhclo
+  - **SHA-256 (`.mhclo`):** `669a7ef40746a45cc6cdfce266d6dfcfcf71f8cdb94481b3d1445030451517dd`
+- **Arquivo `.obj`:** http://files.makehumancommunity.org/sites/default/files/clothes/1256/2143802751/harvey_vestv1.obj
+  - **SHA-256 (`.obj`):** `dfce9bd2674f7eeadba8bf62483ad500aa0db852c52a825c72a7c95ec0e42e71`
+- **Arquivo `.mhmat`:** http://files.makehumancommunity.org/sites/default/files/clothes/1256/1283563574/harvey_vestv1.mhmat
+  - **SHA-256 (`.mhmat`):** `65be44d45006dc395e960beb8df4f495df20ceb39c65c264342486fefb13ceee`
+- **Textura Difusa:** http://files.makehumancommunity.org/sites/default/files/clothes/1256/1253442657/vest.png
+  - **SHA-256 (difuso):** `e9d04110ace3ce132a6184c5e3af080d46cbe2f4b52d5275a29f369078b17b88`
+
+#### Blusa / Camisa — Elvs Male muscle shirt1 (`NID: 1803`)
+- **Status do Target / Encaixe no Preview 3D:** **Encaixe OK ✓**
+  - **Métricas Pós-Fit (metros):** BBox `0.57×0.52×0.30 m` · aresta med `1.60 cm` · máx `4.80 cm` · `>2×med: 0.34%` · penetração corpo `0%` · tris degenerados `0%`
+- **Basemesh (selo informativo `.mhclo`):** `hm08`
+- **Autor:** Elvaerwyn · **Licença:** CC-BY · **z_depth:** `47`
+- **Qualidade da Malha-Fonte (`.obj`):** **regular**
+- **Estatísticas da Malha-Fonte (`.obj`):** `3236` vértices · `3128` faces · `6256` triângulos
+  - **BBox (X/Y/Z em unidades `.obj`):** X:[-2.24, 2.24] (Δ4.48) · Y:[2.18, 6.88] (Δ4.71) · Z:[-0.90, 1.54] (Δ2.44)
+  - **Comprimento de Arestas (`.obj`):** mediana `0.1166` · máxima `0.3147` (`2.7×` mediana) · **`0.57%` de arestas acima de 2× a mediana**
+- **Cor Alvo Escolhida:** `#1C1C1E` (Tint Multiplicativo)
+- **Material / Textura IA:** `cloth` · Rugosidade `0.85` · Metálico `0.00` · PNG gerado: `textures/mh_assets/asset_1803_albedo.png`
+- **Média do Difuso Original:** `#595959` · RGB `[0.348, 0.348, 0.348]` (fonte: `png_pixels`)
+- **Multiplicador RGB (Tint):** `[0.315, 0.315, 0.338]` → Godot: `Color(0.315, 0.315, 0.338, 1.0)`
+- **Página NID:** https://www.makehumancommunity.org/node/1803
+- **Arquivo `.mhclo`:** http://files.makehumancommunity.org/sites/default/files/clothes/2512/1913970404/mens_tanks_elvmuscle1f.mhclo
+  - **SHA-256 (`.mhclo`):** `c3d9a9d34b1a6f53aca668654d660ecefd2f0669691a2671d0a3689573c562b3`
+- **Arquivo `.obj`:** http://files.makehumancommunity.org/sites/default/files/clothes/2512/661652708/mens_tanks_elvmuscle1f.obj
+  - **SHA-256 (`.obj`):** `a305c255dccc1cd28ceb797b6262b3e1a5f61774324b0a6b2f240bf75502f913`
+- **Arquivo `.mhmat`:** http://files.makehumancommunity.org/sites/default/files/clothes/2512/1409131938/mens_tanks_elvmuscle1f.mhmat
+  - **SHA-256 (`.mhmat`):** `aa3b24f2f022c1e949d4916ffead0d80203647b2c70d5afb2841891efe34e0b9`
+- **Textura Difusa:** http://files.makehumancommunity.org/sites/default/files/clothes/2512/389336348/toptex1.png
+  - **SHA-256 (difuso):** `b1a28ecd914d9ee0b9aeba4fdf8e90f0feb686ba12760cacada0baa773c5f6ad`
+
+#### Sobrancelhas — Stylized Eyebrows B (expressiva / angular toon — low-poly 3D) (`NID: 3460`)
+- **Status do Target / Encaixe no Preview 3D:** **Encaixe OK ✓**
+  - **Métricas Pós-Fit (metros):** BBox `0.12×0.01×0.03 m` · aresta med `0.26 cm` · máx `0.60 cm` · `>2×med: 3.46%` · penetração corpo `0%` · tris degenerados `0%`
+- **Basemesh (selo informativo `.mhclo`):** `hm08`
+- **Autor:** WojackOWL · **Licença:** CC-BY · **z_depth:** `50`
+- **Qualidade da Malha-Fonte (`.obj`):** **⚠ malha suspeita — testar no preview** — 23.8% das arestas > 2× a mediana (malha irregular)
+- **Estatísticas da Malha-Fonte (`.obj`):** `476` vértices · `472` faces · `944` triângulos
+  - **BBox (X/Y/Z em unidades `.obj`):** X:[-0.05, 0.05] (Δ0.11) · Y:[1.56, 1.57] (Δ0.02) · Z:[0.12, 0.15] (Δ0.03)
+  - **Comprimento de Arestas (`.obj`):** mediana `0.0017` · máxima `0.0051` (`2.97×` mediana) · **`23.83%` de arestas acima de 2× a mediana**
+- **Cor Alvo Escolhida:** `#010179` (Tint Multiplicativo)
+- **Média do Difuso Original:** `#B3B3B3` · RGB `[0.702, 0.702, 0.702]` (fonte: `mhmat_diffuse_color`)
+- **Multiplicador RGB (Tint):** `[0.006, 0.006, 0.676]` → Godot: `Color(0.006, 0.006, 0.676, 1.0)`
+- **Página NID:** https://www.makehumancommunity.org/node/3460
+- **Arquivo `.mhclo`:** http://files.makehumancommunity.org/sites/default/files/clothes/8124/574756910/Stylized_Eyebrows_B.mhclo
+  - **SHA-256 (`.mhclo`):** `c7e0490e56e98db03005d2593e16fbd2d1936b9b80a42a4548540df346b64141`
+- **Arquivo `.obj`:** http://files.makehumancommunity.org/sites/default/files/clothes/8124/123205648/Stylized_Eyebrows_B.obj
+  - **SHA-256 (`.obj`):** `2d5449e498d5c6b0c1c629fb4f253338dfbc772c5c4621af241bfc02817b388b`
+- **Arquivo `.mhmat`:** http://files.makehumancommunity.org/sites/default/files/clothes/8124/1995427886/Stylized_Eyebrows_B.mhmat
+  - **SHA-256 (`.mhmat`):** `d59b5a512fe657984d46012bda7f01ddf6ec3668c837fd327150a0d4d847c9ef`
+- **Textura Difusa:** — (material sem textura difusa externa)
+
+#### Acessório — Powerman bracers (`NID: 3685`)
+- **Status do Target / Encaixe no Preview 3D:** **Encaixe OK ✓**
+  - **Métricas Pós-Fit (metros):** BBox `1.23×0.12×0.13 m` · aresta med `1.43 cm` · máx `3.55 cm` · `>2×med: 6.9%` · penetração corpo `0%` · tris degenerados `0%`
+- **Basemesh (selo informativo `.mhclo`):** `hm08`
+- **Autor:** culturalibre · **Licença:** CC-BY · **z_depth:** `70`
+- **Qualidade da Malha-Fonte (`.obj`):** **regular**
+- **Estatísticas da Malha-Fonte (`.obj`):** `560` vértices · `560` faces · `1120` triângulos
+  - **BBox (X/Y/Z em unidades `.obj`):** X:[-5.24, 5.24] (Δ10.48) · Y:[2.32, 3.33] (Δ1.01) · Z:[1.27, 2.42] (Δ1.14)
+  - **Comprimento de Arestas (`.obj`):** mediana `0.1` · máxima `0.2786` (`2.79×` mediana) · **`10.36%` de arestas acima de 2× a mediana**
+- **Cor Alvo Escolhida:** `#1A1A1A` (Tint Multiplicativo)
+- **Material / Textura IA:** `cloth` · Rugosidade `0.82` · Metálico `0.00` · PNG gerado: `textures/mh_assets/asset_3685_albedo.png`
+- **Média do Difuso Original:** `#9A9C9B` · RGB `[0.604, 0.612, 0.608]` (fonte: `png_pixels`)
+- **Multiplicador RGB (Tint):** `[0.169, 0.167, 0.168]` → Godot: `Color(0.169, 0.167, 0.168, 1.0)`
+- **Página NID:** https://www.makehumancommunity.org/node/3685
+- **Arquivo `.mhclo`:** http://files.makehumancommunity.org/sites/default/files/clothes/4881/888928748/powerman_bracers.mhclo
+  - **SHA-256 (`.mhclo`):** `f9d62778680fc7263ff013ce0151f7964c00928bff1428d0853bf63bcd7254c2`
+- **Arquivo `.obj`:** http://files.makehumancommunity.org/sites/default/files/clothes/4881/1322992541/powerman_bracers.obj
+  - **SHA-256 (`.obj`):** `1ea0e894701ce17ce43d2098113ed6c8a541c2fa67f719c21d7e641ae5542001`
+- **Arquivo `.mhmat`:** http://files.makehumancommunity.org/sites/default/files/clothes/4881/2132076899/powerman_bracers.mhmat
+  - **SHA-256 (`.mhmat`):** `800f113435de4d7a9d219170849563fee6e31a15d5d8ac3beae853454e758234`
+- **Textura Difusa:** http://files.makehumancommunity.org/sites/default/files/clothes/4881/432837341/powerman_bracers.png
+  - **SHA-256 (difuso):** `e53be942981fa1163f10acd1bea853e8764aa68e2b2eaf771b71abc094578c71`
 
 ## 5. Orçamento de Polígonos (Teto Godot 4.8: 10.000 tris)
 
-- **Total de Triângulos (Peças MakeHuman Equipadas):** **`57.054 tris`** (`29.295` vértices)
-- **Status do Orçamento:** **⚠ ACIMA DO TETO (+47.054 tris)** — aplicar modificador `Decimate (Collapse)` no Blender 5.3 antes de exportar o `.glb`.
+- **Total de Triângulos (Peças MakeHuman Equipadas):** **`32.434 tris`** (`17.302` vértices)
+- **Status do Orçamento:** **⚠ ACIMA DO TETO (+22.434 tris)** — aplicar modificador `Decimate (Collapse)` no Blender 5.3 antes de exportar o `.glb`.
 
 | Peça | NID | Vértices | Faces | Triângulos | % do Teto (10k) | Decimate Sugerido (Blender) |
 | :--- | :--- | ---: | ---: | ---: | ---: | :--- |
-| Hairstyle Curly 2 (alpha 7 adaptation) | `477` | 3266 | 3013 | **6026** | 60.3% | `ratio = 0.16` (→ ~964 tris) |
-| Elvs Male trouser with Chain1 | `1805` | 7505 | 7242 | **14484** | 144.8% | `ratio = 0.16` (→ ~2317 tris) |
-| Ankle Boots Male | `1743` | 2084 | 2060 | **4120** | 41.2% | `ratio = 0.16` (→ ~659 tris) |
-| Male Crude T-Shirt | `1416` | 1095 | 1034 | **2068** | 20.7% | `ratio = 0.16` (→ ~331 tris) |
-| Faun beard | `2356` | 5218 | 5216 | **10432** | 104.3% | `ratio = 0.16` (→ ~1669 tris) |
-| Elvs Male Trench Coat1 | `1815` | 10127 | 9962 | **19924** | 199.2% | `ratio = 0.16` (→ ~3188 tris) |
+| Ankle Boots Male | `1743` | 2084 | 2060 | **4120** | 41.2% | `ratio = 0.28` (→ ~1154 tris) |
+| Faun beard | `2356` | 5218 | 5216 | **10432** | 104.3% | `ratio = 0.28` (→ ~2921 tris) |
+| Scalp Viking | `2616` | 2708 | 1945 | **3890** | 38.9% | `ratio = 0.28` (→ ~1089 tris) |
+| M Trousers 01 | `746` | 1719 | 1618 | **3236** | 32.4% | `ratio = 0.28` (→ ~906 tris) |
+| male classic jeans (belt) | `1656` | 518 | 510 | **1020** | 10.2% | Manter `1.00` (sem decimate) |
+| Harvey_VestV1 | `272` | 783 | 708 | **1416** | 14.2% | `ratio = 0.28` (→ ~396 tris) |
+| Elvs Male muscle shirt1 | `1803` | 3236 | 3128 | **6256** | 62.6% | `ratio = 0.28` (→ ~1752 tris) |
+| Stylized Eyebrows B (expressiva / angular toon — low-poly 3D) | `3460` | 476 | 472 | **944** | 9.4% | Manter `1.00` (sem decimate) |
+| Powerman bracers | `3685` | 560 | 560 | **1120** | 11.2% | Manter `1.00` (sem decimate) |
 
 ## 6. Kits de Roupa & Acessórios do Projeto (Status de Malha)
 
@@ -204,12 +283,12 @@
 
 | Estado | Nome | Código | Categoria | Osso | Cor Principal | Cor Detalhe | URL / Fonte de Malha |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| Oculto | Heavy Tactical Flashlight | `acc_proj_1797791869769_0` | `weapon` | `RightHand` | `#2B2B2B` | `#1A1A1A` | **sem malha — apenas nome/cor** (placeholder procedural no preview) |
-| Oculto | Climbing Carabiners & Harness | `acc_proj_1797791869769_1` | `bag` | `Hips` | `#63665A` | `#3E4235` | **sem malha — apenas nome/cor** (placeholder procedural no preview) |
-| Oculto | EMF/EVP Detector Box | `acc_proj_1797791869769_2` | `bag` | `UpperChest` | `#2C2D2C` | `#141514` | **sem malha — apenas nome/cor** (placeholder procedural no preview) |
-| Oculto | Combat Wraps & Gloves | `acc_proj_1797791869769_3` | `bag` | `LeftHand` | `#D3C8B5` | `#3D3D3D` | **sem malha — apenas nome/cor** (placeholder procedural no preview) |
-| Oculto | Drop-Leg Holster & Pouches | `acc_proj_1797791869769_4` | `holster` | `Hips` | `#4A453C` | `#2C2822` | **sem malha — apenas nome/cor** (placeholder procedural no preview) |
-| Oculto | Rugged Hunting Knife & Sheath | `acc_proj_1797791869769_5` | `weapon` | `Hips` | `#8C5830` | `#2E251A` | **sem malha — apenas nome/cor** (placeholder procedural no preview) |
+| Oculto | Heavy Tactical Flashlight | `acc_proj_1797990263819_0` | `weapon` | `RightHand` | `#2B2B2B` | `#1A1A1A` | **sem malha — apenas nome/cor** (placeholder procedural no preview) |
+| Oculto | Climbing Carabiners & Harness | `acc_proj_1797990263819_1` | `bag` | `Hips` | `#63665A` | `#3E4235` | **sem malha — apenas nome/cor** (placeholder procedural no preview) |
+| Oculto | EMF/EVP Detector Box | `acc_proj_1797990263819_2` | `bag` | `UpperChest` | `#2C2D2C` | `#141514` | **sem malha — apenas nome/cor** (placeholder procedural no preview) |
+| Oculto | Combat Wraps & Gloves | `acc_proj_1797990263819_3` | `bag` | `LeftHand` | `#D3C8B5` | `#3D3D3D` | **sem malha — apenas nome/cor** (placeholder procedural no preview) |
+| Oculto | Drop-Leg Holster & Pouches | `acc_proj_1797990263819_4` | `holster` | `Hips` | `#4A453C` | `#2C2822` | **sem malha — apenas nome/cor** (placeholder procedural no preview) |
+| Oculto | Rugged Hunting Knife & Sheath | `acc_proj_1797990263819_5` | `weapon` | `Hips` | `#8C5830` | `#2E251A` | **sem malha — apenas nome/cor** (placeholder procedural no preview) |
 
 ## 7. Morfologia Mapeada para o MPFB2 (Correspondência Real vs Decorativo)
 
@@ -218,59 +297,70 @@
 | Parâmetro | Chave no Estúdio | Valor Estúdio | Tipo MPFB2 | Parâmetro / Target Real no MPFB2 | Valor MPFB2 Sugerido | Observação |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | Gênero Anatômico | `gender` | `male` | Macro Slider | `macrodetails/Gender (0=female, 1=male)` | `1.00` | Slider macro principal do MPFB2 (hm09) |
-| Altura Total (m) | `height_m` | `1.83` | Macro Slider | `macrodetails-height/Height` | `0.667 (183 cm)` | Mapeamento linear 1.45m..2.02m -> 0.0..1.0 no MPFB2 |
-| Musculatura / Definição | `muscle_definition` | `0.84` | Macro Slider | `macrodetails-universal/Muscle` | `0.840` | Correspondência direta 1:1 com slider Muscle do MPFB2 |
-| Peso / Gordura Corporal | `body_fat` | `0.1` | Macro Slider | `macrodetails-universal/Weight` | `0.275` | 0.50 = peso neutro MPFB2; ajustado com base em body_fat |
+| Altura Total (m) | `height_m` | `1.9` | Macro Slider | `macrodetails-height/Height` | `0.789 (190 cm)` | Mapeamento linear 1.45m..2.02m -> 0.0..1.0 no MPFB2 |
+| Musculatura / Definição | `muscle_definition` | `0.92` | Macro Slider | `macrodetails-universal/Muscle` | `0.920` | Correspondência direta 1:1 com slider Muscle do MPFB2 |
+| Peso / Gordura Corporal | `body_fat` | `0.16` | Macro Slider | `macrodetails-universal/Weight` | `0.320` | 0.50 = peso neutro MPFB2; ajustado com base em body_fat |
 | Peito / Busto | `bust_volume` | `0.02` | Macro Slider | `breast/BreastSize (somente feminino)` | `0.000` | Aplicado quando gender=female; mantido em 0.0 para male |
 | Comprimento das Pernas | `leg_length` | `1.02` | Macro Slider | `macrodetails-proportions/BodyProportions + legs/legs-scale-vert` | `0.522 (delta 0.07)` | Controla proporção torso/pernas no MPFB2 |
-| Largura dos Ombros | `shoulder_width` | `1.32` | Target (.target) | `shoulders/shoulders-dist-decr|incr` | `0.762` | Negativo aplica decr, positivo aplica incr |
-| Volume do Tórax | `chest_volume` | `1.34` | Target (.target) | `torso/torso-scale-horiz + torso/torso-scale-depth` | `0.756` | Expande/contrai caixa torácica |
-| Largura da Cintura | `waist_width` | `0.88` | Target (.target) | `stomach/stomach-waist-decr|incr` | `-0.343` | Afina ou alarga a linha da cintura |
-| Largura do Quadril | `hip_width` | `0.92` | Target (.target) | `hip/hip-scale-horiz-decr|incr` | `-0.286` | Ajuste horizontal da bacia |
-| Volume dos Glúteos | `glute_volume` | `1.13` | Target (.target) | `buttocks/buttocks-volume-decr|incr` | `0.289` | Projeção posterior dos glúteos |
-| Comprimento dos Braços | `arm_length` | `1.04` | Target (.target) | `armslegs/upperarm-length + lowerarm-length` | `0.160` | Dividir igualmente entre upperarm e lowerarm |
-| Espessura dos Braços | `arm_thickness` | `1.2` | Target (.target) | `armslegs/upperarm-scale-depth + lowerarm-scale-depth` | `0.444` | Volume muscular/gordura dos braços |
-| Espessura das Pernas | `leg_thickness` | `1.08` | Target (.target) | `armslegs/upperleg-scale-depth + lowerleg-scale-depth` | `0.178` | Volume de coxas e panturrilhas |
-| Tamanho das Mãos | `hand_scale` | `1.04` | Target (.target) | `armslegs/l-hand-scale + r-hand-scale` | `0.073` | Aplicar simetricamente em esquerda e direita |
-| Tamanho dos Pés | `foot_scale` | `1.02` | Target (.target) | `armslegs/l-foot-scale + r-foot-scale` | `0.040` | Aplicar simetricamente em esquerda e direita |
-| Comprimento do Pescoço | `neck_length` | `1.02` | Target (.target) | `neck/neck-scale-vert-decr|incr` | `0.057` | Altura cervical |
-| Espessura do Pescoço | `neck_thickness` | `1.12` | Target (.target) | `neck/neck-scale-horiz + neck-scale-depth` | `0.300` | Diâmetro do pescoço |
-| Escala da Cabeça | `head_scale` | `0.99` | Target (.target) | `head/head-scale-decr|incr` | `-0.045` | Escala global do crânio |
-| Largura do Rosto | `face_width` | `1.02` | Target (.target) | `head/head-scale-horiz-decr|incr` | `0.057` | Largura facial total |
-| Largura do Maxilar | `jaw_width` | `1.04` | Target (.target) | `chin/chin-jaw-width-decr|incr` | `0.089` | Largura da mandíbula inferior |
-| Angulosidade do Maxilar | `jaw_sharpness` | `0.84` | Target (.target) | `head/head-angular-in|out` | `0.680` | 0.5 = neutro; >0.5 rosto mais angular/quadrado |
-| Comprimento do Queixo | `chin_length` | `1` | Target (.target) | `chin/chin-height-decr|incr` | `0.000` | Altura vertical do queixo |
-| Maçã do Rosto | `cheekbone_prominence` | `0.85` | Target (.target) | `cheek/l-cheek-bones-decr|incr + r-cheek-bones` | `0.720` | Proeminência zigomática |
-| Bochecha Funda (Noir) | `cheek_hollow` | `0.65` | Target (.target) | `cheek/l-cheek-inner-decr + r-cheek-inner-decr` | `-0.650` | Escava a região sub-zigomática |
-| Arcada Superciliar | `brow_ridge` | `0.88` | Target (.target) | `forehead/forehead-trans-forward` | `0.720` | Projeção da testa/arcada |
-| Tamanho dos Olhos | `eye_size` | `0.94` | Target (.target) | `eyes/l-eye-scale + r-eye-scale` | `-0.171` | Escala da órbita e globo ocular |
+| Largura dos Ombros | `shoulder_width` | `1.3` | Target (.target) | `shoulders/shoulders-dist-decr|incr` | `0.714` | Negativo aplica decr, positivo aplica incr |
+| Volume do Tórax | `chest_volume` | `1.22` | Target (.target) | `torso/torso-scale-horiz + torso/torso-scale-depth` | `0.489` | Expande/contrai caixa torácica |
+| Largura da Cintura | `waist_width` | `0.98` | Target (.target) | `stomach/stomach-waist-decr|incr` | `-0.057` | Afina ou alarga a linha da cintura |
+| Largura do Quadril | `hip_width` | `1.02` | Target (.target) | `hip/hip-scale-horiz-decr|incr` | `0.048` | Ajuste horizontal da bacia |
+| Volume dos Glúteos | `glute_volume` | `0.95` | Target (.target) | `buttocks/buttocks-volume-decr|incr` | `-0.143` | Projeção posterior dos glúteos |
+| Comprimento dos Braços | `arm_length` | `1.05` | Target (.target) | `armslegs/upperarm-length + lowerarm-length` | `0.200` | Dividir igualmente entre upperarm e lowerarm |
+| Espessura dos Braços | `arm_thickness` | `1.15` | Target (.target) | `armslegs/upperarm-scale-depth + lowerarm-scale-depth` | `0.333` | Volume muscular/gordura dos braços |
+| Espessura das Pernas | `leg_thickness` | `1.12` | Target (.target) | `armslegs/upperleg-scale-depth + lowerleg-scale-depth` | `0.267` | Volume de coxas e panturrilhas |
+| Tamanho das Mãos | `hand_scale` | `1.08` | Target (.target) | `armslegs/l-hand-scale + r-hand-scale` | `0.145` | Aplicar simetricamente em esquerda e direita |
+| Tamanho dos Pés | `foot_scale` | `1.05` | Target (.target) | `armslegs/l-foot-scale + r-foot-scale` | `0.100` | Aplicar simetricamente em esquerda e direita |
+| Comprimento do Pescoço | `neck_length` | `1` | Target (.target) | `neck/neck-scale-vert-decr|incr` | `0.000` | Altura cervical |
+| Espessura do Pescoço | `neck_thickness` | `1.18` | Target (.target) | `neck/neck-scale-horiz + neck-scale-depth` | `0.450` | Diâmetro do pescoço |
+| Escala da Cabeça | `head_scale` | `0.97` | Target (.target) | `head/head-scale-decr|incr` | `-0.136` | Escala global do crânio |
+| Largura do Rosto | `face_width` | `1.05` | Target (.target) | `head/head-scale-horiz-decr|incr` | `0.143` | Largura facial total |
+| Largura do Maxilar | `jaw_width` | `0.97` | Target (.target) | `chin/chin-jaw-width-decr|incr` | `-0.086` | Largura da mandíbula inferior |
+| Angulosidade do Maxilar | `jaw_sharpness` | `0.88` | Target (.target) | `head/head-angular-in|out` | `0.760` | 0.5 = neutro; >0.5 rosto mais angular/quadrado |
+| Comprimento do Queixo | `chin_length` | `1.02` | Target (.target) | `chin/chin-height-decr|incr` | `0.044` | Altura vertical do queixo |
+| Maçã do Rosto | `cheekbone_prominence` | `0.78` | Target (.target) | `cheek/l-cheek-bones-decr|incr + r-cheek-bones` | `0.594` | Proeminência zigomática |
+| Bochecha Funda (Noir) | `cheek_hollow` | `0.74` | Target (.target) | `cheek/l-cheek-inner-decr + r-cheek-inner-decr` | `-0.740` | Escava a região sub-zigomática |
+| Arcada Superciliar | `brow_ridge` | `1` | Target (.target) | `forehead/forehead-trans-forward` | `0.900` | Projeção da testa/arcada |
+| Tamanho dos Olhos | `eye_size` | `0.95` | Target (.target) | `eyes/l-eye-scale + r-eye-scale` | `-0.143` | Escala da órbita e globo ocular |
 | Espaçamento dos Olhos | `eye_spacing` | `1` | Target (.target) | `eyes/l-eye-trans-in|out + r-eye-trans-in|out` | `0.000` | Distância interpupilar |
-| Inclinação dos Olhos | `eye_tilt` | `0.05` | Target (.target) | `eyes/l-eye-corner1-up|down + r-eye-corner1-up|down` | `0.050` | Inclinação do canto externo |
-| Comprimento do Nariz | `nose_length` | `1.21` | Target (.target) | `nose/nose-scale-vert-decr|incr` | `0.437` | Altura vertical do nariz |
-| Largura do Nariz | `nose_width` | `1.05` | Target (.target) | `nose/nose-scale-horiz-decr|incr` | `0.104` | Largura das narinas |
-| Ponte Nasal | `nose_bridge` | `1` | Target (.target) | `nose/nose-hump-decr|incr` | `1.000` | Curvatura/projeção do dorso nasal |
-| Largura da Boca | `mouth_width` | `1.14` | Target (.target) | `mouth/mouth-scale-horiz-decr|incr` | `0.400` | Comprimento horizontal dos lábios |
-| Volume dos Lábios | `lip_fullness` | `0.9` | Target (.target) | `mouth/mouth-upperlip-volume + mouth-lowerlip-volume` | `-0.133` | Espessura dos lábios superior e inferior |
-| Tamanho das Orelhas | `ear_size` | `1.09` | Target (.target) | `ears/l-ear-scale + r-ear-scale` | `0.164` | Escala simétrica das orelhas |
-| Orelha Pontuda | `ear_pointiness` | `0.4` | Target (.target) | `ears/l-ear-shape-pointed + r-ear-shape-pointed` | `0.400` | Deformação élfica/pontuda no topo da hélice |
+| Inclinação dos Olhos | `eye_tilt` | `-0.6` | Target (.target) | `eyes/l-eye-corner1-up|down + r-eye-corner1-up|down` | `-0.600` | Inclinação geral dos olhos |
+| Abertura dos Olhos (MakeHuman) | `eye_opening` | `0` | Target (.target) | `eyes/l-eye-height1-decr|incr + r-eye-height1-decr|incr` | `0.000` | Negativo = olhos cerrados/estreitos; positivo = olhos abertos/arredondados |
+| Arco Pálpebra Superior | `eye_upper_lid` | `0` | Target (.target) | `eyes/l-eye-height2-decr|incr + r-eye-height2-decr|incr` | `0.000` | Curvatura superior da pálpebra |
+| Curva Pálpebra Inferior | `eye_lower_lid` | `0` | Target (.target) | `eyes/l-eye-height3-decr|incr + r-eye-height3-decr|incr` | `0.000` | Linha da pálpebra inferior |
+| Canto Externo dos Olhos | `eye_outer_corner` | `0` | Target (.target) | `eyes/l-eye-corner1-down|up + r-eye-corner1-down|up` | `0.000` | Negativo = canto caído; positivo = olho puxado/felino |
+| Canto Interno dos Olhos | `eye_inner_corner` | `0` | Target (.target) | `eyes/l-eye-corner2-down|up + r-eye-corner2-down|up` | `0.000` | Inclinação do canto nasal/lacrimal |
+| Prega Epicântica (Oriental) | `eye_epicanthus` | `0` | Target (.target) | `eyes/l-eye-epicanthus-out|in + r-eye-epicanthus-out|in` | `0.000` | Positivo aplica prega epicântica autêntica MakeHuman |
+| Altura da Prega Palpebral | `eye_fold_height` | `0` | Target (.target) | `eyes/l-eye-eyefold-down|up + r-eye-eyefold-down|up` | `0.000` | Negativo = pálpebra encapuzada (hooded noir); positivo = prega alta |
+| Volume da Prega Palpebral | `eye_fold_shape` | `0` | Target (.target) | `eyes/l-eye-eyefold-concave|convex + r-eye-eyefold-concave|convex` | `0.000` | Negativo = côncava; positivo = convexa/pesada |
+| Profundidade / Encovamento | `eye_depth` | `0` | Target (.target) | `eyes/l-eye-push1-in|out + r-eye-push1-in|out` | `0.000` | Negativo = olhos fundos/encovados; positivo = saltados |
+| Bolsas / Olheiras | `eye_bags` | `0` | Target (.target) | `eyes/l-eye-bag-incr + eye-bag-out (L/R)` | `0.000` | Marcação sub-ocular e olheiras noir |
+| Altura Vertical dos Olhos | `eye_vertical_pos` | `0` | Target (.target) | `eyes/l-eye-trans-down|up + r-eye-trans-down|up` | `0.000` | Deslocamento vertical da órbita ocular |
+| Comprimento do Nariz | `nose_length` | `1.35` | Target (.target) | `nose/nose-scale-vert-decr|incr` | `0.729` | Altura vertical do nariz |
+| Largura do Nariz | `nose_width` | `0.95` | Target (.target) | `nose/nose-scale-horiz-decr|incr` | `-0.143` | Largura das narinas |
+| Ponte Nasal | `nose_bridge` | `0.78` | Target (.target) | `nose/nose-hump-decr|incr` | `0.560` | Curvatura/projeção do dorso nasal |
+| Largura da Boca | `mouth_width` | `1.05` | Target (.target) | `mouth/mouth-scale-horiz-decr|incr` | `0.143` | Comprimento horizontal dos lábios |
+| Volume dos Lábios | `lip_fullness` | `1.21` | Target (.target) | `mouth/mouth-upperlip-volume + mouth-lowerlip-volume` | `0.467` | Espessura dos lábios superior e inferior |
+| Tamanho das Orelhas | `ear_size` | `1.05` | Target (.target) | `ears/l-ear-scale + r-ear-scale` | `0.091` | Escala simétrica das orelhas |
+| Orelha Pontuda | `ear_pointiness` | `0.28` | Target (.target) | `ears/l-ear-shape-pointed + r-ear-shape-pointed` | `0.280` | Deformação élfica/pontuda no topo da hélice |
 
 ### 7.2 Chaves Apenas Decorativas no Preview (Sem Correspondente Direto no MPFB2)
 
 | Parâmetro | Chave no Estúdio | Valor | Status no Pipeline | Como Tratar no Blender/Godot |
 | :--- | :--- | :--- | :--- | :--- |
-| Postura / Curvatura | `posture_slouch` | `0.15` | **Decorativo (sem target MPFB2)** | Decorativo no preview; no Blender/Godot replicar via pose de Spine/Chest no Rig |
-| Nanquim / Cavidades Noir | `noir_ink_crevice` | `0.82` | **Decorativo (sem target MPFB2)** | Somente preview/shader (bake de AO ou textura de pele no Blender) |
-| Sombreamento de Barba (2D) | `facial_hair` | `0.35` | **Decorativo (sem target MPFB2)** | Somente preview; não gera malha no MPFB2 |
+| Postura / Curvatura | `posture_slouch` | `0.2` | **Decorativo (sem target MPFB2)** | Decorativo no preview; no Blender/Godot replicar via pose de Spine/Chest no Rig |
+| Nanquim / Cavidades Noir | `noir_ink_crevice` | `0.85` | **Decorativo (sem target MPFB2)** | Somente preview/shader (bake de AO ou textura de pele no Blender) |
+| Sombreamento de Barba (2D) | `facial_hair` | `0.9` | **Decorativo (sem target MPFB2)** | Somente preview; não gera malha no MPFB2 |
 | Delineado Noir dos Olhos | `eyeliner_intensity` | `0.2` | **Decorativo (sem target MPFB2)** | Somente preview; replicar na textura difusa facial ou pack de maquiagem |
-| Cicatriz Facial (Garras) | `facial_scar` | `0.85` | **Decorativo (sem target MPFB2)** | Somente preview; pintar no albedo/normal da cabeça no Blender |
+| Cicatriz Facial (Garras) | `facial_scar` | `0.75` | **Decorativo (sem target MPFB2)** | Somente preview; pintar no albedo/normal da cabeça no Blender |
 | Roupa Íntima Base (Preview) | `underwear_style` | `none` | **Decorativo (sem target MPFB2)** | No MPFB2 usar peças reais .mhclo hm09 |
 | Cabelo Procedural do Estúdio | `hair_style` | `bald` | **Decorativo (sem target MPFB2)** | Para replicar no MPFB2, equipar asset .mhclo hm09 de cabelo na aba Roupas |
 
 ## 8. Expressões Faciais, Iluminação & Animações
 
-- **Expressões Faciais:** Piscar `0.00` · Boca Aberta `0.10` · Sorriso `0.00` · Raiva/Tensão `0.95` · Susto `0.00` · Sorriso Irônico `0.04`
+- **Expressões Faciais:** Piscar `0.15` · Tensão Sobrancelhas `0.35` · Raiva/Testa Franzida `0.95` · Boca Aberta `0.10` · Sorriso Irônico `0.00` · Sorriso `0.00` · Surpresa `0.00`
 - **Iluminação da Cena (Preview):** Azimute `-52°` · Elevação `58°` · Intensidade `1.35` · Cor `#FFB86B` · Ambiente `0.24`
-- **Animação Ativa no Viewport:** `Walk_Cycle`
+- **Animação Ativa no Viewport:** `Idle_Breathing`
 - **Clipes Selecionados para Exportação (21):** `Idle_Breathing`, `Walk_Cycle`, `Run_Cycle`, `Sprint_Panic_Flee`, `Crouch_Idle`, `Crouch_Walk`, `Jump_Action`, `Combat_Roll`, `Climb_Ladder`, `Climb_Wall_Ledge`, `Swim_Surface_Freestyle`, `Dive_Underwater_Swim`, `Combat_Ready`, `Melee_Punch_Combo`, `Pistol_Aim_Shoot`, `Rifle_Aim_Shoot`, `Blade_Slash_Combo`, `Drive_Car_Steer`, `Photo_Camera_Shoot`, `Smartphone_Inspect`, `Flashlight_Search`
 
 ## 9. Dados Estruturados (JSON Schema 2.1 para Importação Automática)
@@ -279,57 +369,27 @@
 {
   "schema_version": "2.1",
   "pipeline_target": "Blender 5.3 + MPFB2 + Godot 4.8 (gl_compatibility)",
-  "exported_at": "2026-12-20T19:07:41.017Z",
+  "exported_at": "2026-12-23T02:08:22.465Z",
   "fit_validation_summary": {
-    "total_equipped": 6,
-    "fit_ok_count": 3,
-    "distorted_count": 3,
-    "suspicious_source_mesh_count": 4,
+    "total_equipped": 9,
+    "fit_ok_count": 9,
+    "distorted_count": 0,
+    "suspicious_source_mesh_count": 3,
     "basemesh_stats_informational": {
       "hm09": 0,
-      "hm08": 6
+      "hm08": 9
     },
-    "distorted_assets": [
-      {
-        "nid": 477,
-        "title": "Hairstyle Curly 2 (alpha 7 adaptation)",
-        "status": "distorcao_visivel",
-        "severity": "warning",
-        "reasons": [
-          "Malha esticada no encaixe (aresta máx 22.4 cm · 5.9× mediana)",
-          "15.5% das arestas > 2× mediana após fit (malha irregular)"
-        ]
-      },
-      {
-        "nid": 1805,
-        "title": "Elvs Male trouser with Chain1",
-        "status": "distorcao_visivel",
-        "severity": "severe",
-        "reasons": [
-          "Malha esticada no encaixe (aresta máx 7.2 cm · 29.9× mediana)",
-          "35.8% das arestas > 2× mediana após fit (malha irregular)"
-        ]
-      },
-      {
-        "nid": 1815,
-        "title": "Elvs Male Trench Coat1",
-        "status": "distorcao_visivel",
-        "severity": "warning",
-        "reasons": [
-          "17.0% das arestas > 2× mediana após fit (malha irregular)"
-        ]
-      }
-    ]
+    "distorted_assets": []
   },
   "polygon_budget": {
     "ceiling_tris": 10000,
-    "total_asset_tris": 57054,
-    "total_asset_verts": 29295,
+    "total_asset_tris": 32434,
+    "total_asset_verts": 17302,
     "within_budget": false,
-    "suggested_decimate_ratio": 0.16
+    "suggested_decimate_ratio": 0.28
   },
   "character": {
-    "project_id": "proj_1797791869769",
+    "project_id": "proj_1797990263819",
     "name": "DIMITRI-GUERRA",
     "gender": "male",
     "gender_label_pt": "Homem",
@@ -345,9 +405,9 @@
     }
   },
   "appearance": {
-    "skin_hex": "#D8A988",
+    "skin_hex": "#DEB396",
     "underwear_style": "none",
-    "underwear_hex": "#22252B",
+    "underwear_hex": "#1C1C1E",
     "eyes": {
       "heterochromia": true,
       "iris_disc_pct": 52,
@@ -356,297 +416,130 @@
       "left": {
         "mesh": "eye_l",
         "pack": "system_eye_materials01",
-        "texture": "brown_dark_eye.png",
-        "mhmat": "brown_dark_eye.mhmat",
-        "hex": "#12024B"
+        "texture": "grey_steel_eye.png",
+        "mhmat": "grey_steel_eye.mhmat",
+        "hex": "#00023D"
       },
       "right": {
         "mesh": "eye_r",
         "pack": "system_eye_materials02",
-        "texture": "gold_predator_eye.png",
-        "mhmat": "gold_predator_eye.mhmat",
-        "hex": "#EAB308"
+        "texture": "amber_wolf_eye.png",
+        "mhmat": "amber_wolf_eye.mhmat",
+        "hex": "#D99B26"
+      },
+      "shape": {
+        "preset": "default",
+        "eye_opening": 0,
+        "eye_upper_lid": 0,
+        "eye_lower_lid": 0,
+        "eye_outer_corner": 0,
+        "eye_inner_corner": 0,
+        "eye_epicanthus": 0,
+        "eye_fold_height": 0,
+        "eye_fold_shape": 0,
+        "eye_depth": 0,
+        "eye_bags": 0,
+        "eye_vertical_pos": 0,
+        "mpfb2_targets": []
       }
     },
     "hair": {
       "source": "makehuman_community",
-      "nid": 477,
-      "name": "Hairstyle Curly 2 (alpha 7 adaptation)",
+      "nid": 2616,
+      "name": "Scalp Viking",
       "basemesh": "hm08",
       "raw_basemesh": "hm08",
-      "target_fit_status": "distorcao_visivel",
-      "target_fit_reasons": [
-        "Malha esticada no encaixe (aresta máx 22.4 cm · 5.9× mediana)",
-        "15.5% das arestas > 2× mediana após fit (malha irregular)"
-      ],
+      "target_fit_status": "encaixe_ok",
+      "target_fit_reasons": [],
       "source_mesh_stats": {
-        "vertexCount": 3266,
-        "faceCount": 3013,
-        "triCount": 6026,
-        "edgeCount": 6278,
+        "vertexCount": 2708,
+        "faceCount": 1945,
+        "triCount": 3890,
+        "edgeCount": 4598,
         "bbox": {
           "min": [
-            -1.698,
-            3.519,
-            -1.462
+            -0.481,
+            5.022,
+            -0.983
           ],
           "max": [
-            1.777,
-            8.3,
-            1.974
+            0.487,
+            9.377,
+            1.398
           ],
           "size": [
-            3.475,
-            4.781,
-            3.436
+            0.968,
+            4.355,
+            2.381
           ]
         },
-        "medianEdgeLength": 0.3003,
-        "maxEdgeLength": 1.682,
-        "longEdgeRatioPct": 10.64,
-        "maxToMedianRatio": 5.6,
-        "isSuspiciousSourceMesh": true,
-        "suspiciousReasons": [
-          "Arestas gigantes no .obj (máx 1.682 · 5.6× mediana)"
-        ]
+        "medianEdgeLength": 0.0846,
+        "maxEdgeLength": 0.3837,
+        "longEdgeRatioPct": 9.31,
+        "maxToMedianRatio": 4.53,
+        "isSuspiciousSourceMesh": false,
+        "suspiciousReasons": []
       },
-      "author": "punkduck",
-      "license": "CC-BY",
-      "chosen_color_hex": "#2A3F93",
+      "author": "RehmanPolanski",
+      "license": "CC0",
+      "chosen_color_hex": "#1E296B",
       "multiplicative_tint_rgb": [
-        1.149,
-        1.76,
-        4
+        0.118,
+        0.161,
+        0.42
       ],
+      "material_spec": {
+        "materialClass": "hair",
+        "summaryPt": "Cabelo Viking trançado com coloração azul vibrante e reflexos roxos intensos, mantendo o acabamento PBR de fios capilares e detalhes de amarrações em couro.",
+        "baseColorHex": "#1E296B",
+        "secondaryColorHex": "#10163B",
+        "accentColorHex": "#6D28D9",
+        "roughness": 0.55,
+        "metalness": 0,
+        "transmission": 0,
+        "ior": 1.5,
+        "opacity": 1,
+        "clearcoat": 0.1,
+        "sheen": 0.7,
+        "doubleSide": true,
+        "weavePattern": "hair_strands",
+        "patternScale": 16,
+        "wearAmount": 0.1,
+        "hasCustomEmblem": false,
+        "emblemArtStyle": "rock_metal",
+        "emblemArtBrief": "cabelo azul com reflexos roxos",
+        "emblemTitle": "",
+        "emblemSubtitle": "",
+        "emblemPlacement": "none",
+        "emblemScale": 1,
+        "emblemRotationDeg": 0,
+        "emblemAutoAlignUv": true,
+        "emblemFlipX": false,
+        "emblemBlendMode": "screenprint",
+        "emblemDistress": 0,
+        "emblemSvgMarkup": "",
+        "mode": "ai_generated",
+        "prompt": "cabelo azul com reflexos roxos"
+      },
+      "exported_texture_path": "textures/mh_assets/asset_2616_albedo.png",
       "file_hashes_sha256": {
-        "mhclo": "da1d4bd71b937b131c5d8efc15de260b538ec09f8686bbcde818518da8fe5619",
-        "obj": "3c6e35022e4071defdc1b9a5513d91a737673f0901af0dac9d5e2f4dbc00c65e",
-        "mhmat": "0ac1e578fc4c20c7909e52135a5a917ad3b347a7cbc7bdcd67131d8458b1a492",
-        "diffuse": "f881458e3f0b173b344fc873e3dde75099645ec35cf334dd7b3d87ebdeb5e757"
+        "mhclo": "e85f339186a65ff2dd7744ed0e9f997ab708d5465c91576fe9a907832af02c6a",
+        "obj": "be41ade427cc766e3ddfe3232cae262271a635e553cd057583f4b2b007a31fd4",
+        "mhmat": "c6609109184607a7d057ca63be731c618ade690b91123f09cb6f3bfafde191ac",
+        "diffuse": "bc7d6fc79343b9692571c57842dfbc51459d8bb14b58df65a11e72a0033412e4"
       },
       "urls": {
-        "pageUrl": "https://www.makehumancommunity.org/node/477",
-        "mhcloUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/1665/1674271247/curly2.mhclo",
-        "objUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/1665/1020309784/curly2.obj",
-        "mhmatUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/1665/980749537/curly2.mhmat",
-        "diffuseUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/1665/1066611944/curly2.png",
-        "thumbUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/1665/1935937385/curly2.thumb",
-        "renderUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/1665/1683638081/curly2_example.jpg"
+        "pageUrl": "https://www.makehumancommunity.org/node/2616",
+        "mhcloUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/536/405770286/scalpviking.mhclo",
+        "objUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/536/1704274538/scalpviking.obj",
+        "mhmatUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/536/1127669040/scalpviking.mhmat",
+        "diffuseUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/536/1284650444/scalpVKG.png",
+        "thumbUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/536/177889609/scalpviking.thumb",
+        "renderUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/536/1017244926/scalpVKG.jpg"
       }
     }
   },
   "makehuman_assets": [
-    {
-      "nid": 477,
-      "name": "Hairstyle Curly 2 (alpha 7 adaptation)",
-      "slot": "hair",
-      "slot_label_pt": "Cabelo / Penteado",
-      "raw_category": "Hair",
-      "basemesh": "hm08",
-      "raw_basemesh": "hm08",
-      "author": "punkduck",
-      "license": "CC-BY",
-      "z_depth": 50,
-      "target_fit_preview": {
-        "status": "distorcao_visivel",
-        "label_pt": "⚠ Distorção visível no preview",
-        "severity": "warning",
-        "reasons": [
-          "Malha esticada no encaixe (aresta máx 22.4 cm · 5.9× mediana)",
-          "15.5% das arestas > 2× mediana após fit (malha irregular)"
-        ],
-        "fitted_bbox_m": {
-          "min": [
-            -0.23,
-            1.345,
-            -0.205
-          ],
-          "max": [
-            0.24,
-            1.88,
-            0.239
-          ],
-          "size": [
-            0.471,
-            0.535,
-            0.445
-          ]
-        },
-        "fitted_median_edge_m": 0.0378,
-        "fitted_max_edge_m": 0.2239,
-        "fitted_long_edge_pct": 15.48,
-        "penetration_pct": 0,
-        "degenerate_tri_pct": 0,
-        "out_of_bounds_m": 0
-      },
-      "source_mesh_stats": {
-        "vertices": 3266,
-        "faces": 3013,
-        "triangles": 6026,
-        "edges": 6278,
-        "bbox_obj_units": {
-          "min": [
-            -1.698,
-            3.519,
-            -1.462
-          ],
-          "max": [
-            1.777,
-            8.3,
-            1.974
-          ],
-          "size": [
-            3.475,
-            4.781,
-            3.436
-          ]
-        },
-        "median_edge_length": 0.3003,
-        "max_edge_length": 1.682,
-        "long_edge_ratio_pct_over_2x_median": 10.64,
-        "max_to_median_ratio": 5.6,
-        "is_suspicious_source_mesh": true,
-        "suspicious_badge": "malha suspeita — testar no preview",
-        "suspicious_reasons": [
-          "Arestas gigantes no .obj (máx 1.682 · 5.6× mediana)"
-        ]
-      },
-      "chosen_color_hex": "#2A3F93",
-      "diffuse_avg_hex": "#252422",
-      "diffuse_avg_rgb": [
-        0.143,
-        0.14,
-        0.134
-      ],
-      "diffuse_avg_source": "png_pixels",
-      "multiplicative_tint_rgb": [
-        1.149,
-        1.76,
-        4
-      ],
-      "use_original_texture": false,
-      "file_hashes_sha256": {
-        "mhclo": "da1d4bd71b937b131c5d8efc15de260b538ec09f8686bbcde818518da8fe5619",
-        "obj": "3c6e35022e4071defdc1b9a5513d91a737673f0901af0dac9d5e2f4dbc00c65e",
-        "mhmat": "0ac1e578fc4c20c7909e52135a5a917ad3b347a7cbc7bdcd67131d8458b1a492",
-        "diffuse": "f881458e3f0b173b344fc873e3dde75099645ec35cf334dd7b3d87ebdeb5e757"
-      },
-      "urls": {
-        "pageUrl": "https://www.makehumancommunity.org/node/477",
-        "mhcloUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/1665/1674271247/curly2.mhclo",
-        "objUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/1665/1020309784/curly2.obj",
-        "mhmatUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/1665/980749537/curly2.mhmat",
-        "diffuseUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/1665/1066611944/curly2.png",
-        "thumbUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/1665/1935937385/curly2.thumb",
-        "renderUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/1665/1683638081/curly2_example.jpg"
-      }
-    },
-    {
-      "nid": 1805,
-      "name": "Elvs Male trouser with Chain1",
-      "slot": "bottom",
-      "slot_label_pt": "Calça / Saia",
-      "raw_category": "Pants",
-      "basemesh": "hm08",
-      "raw_basemesh": "hm08",
-      "author": "Elvaerwyn",
-      "license": "CC-BY",
-      "z_depth": 47,
-      "target_fit_preview": {
-        "status": "distorcao_visivel",
-        "label_pt": "⚠ Distorção visível no preview",
-        "severity": "severe",
-        "reasons": [
-          "Malha esticada no encaixe (aresta máx 7.2 cm · 29.9× mediana)",
-          "35.8% das arestas > 2× mediana após fit (malha irregular)"
-        ],
-        "fitted_bbox_m": {
-          "min": [
-            -0.275,
-            0.015,
-            -0.111
-          ],
-          "max": [
-            0.287,
-            1.103,
-            0.166
-          ],
-          "size": [
-            0.562,
-            1.088,
-            0.277
-          ]
-        },
-        "fitted_median_edge_m": 0.0024,
-        "fitted_max_edge_m": 0.0721,
-        "fitted_long_edge_pct": 35.84,
-        "penetration_pct": 0.72,
-        "degenerate_tri_pct": 0,
-        "out_of_bounds_m": 0
-      },
-      "source_mesh_stats": {
-        "vertices": 7505,
-        "faces": 7242,
-        "triangles": 14484,
-        "edges": 14842,
-        "bbox_obj_units": {
-          "min": [
-            -2.614,
-            -8.037,
-            -1.074
-          ],
-          "max": [
-            2.733,
-            2.367,
-            1.681
-          ],
-          "size": [
-            5.347,
-            10.404,
-            2.755
-          ]
-        },
-        "median_edge_length": 0.0203,
-        "max_edge_length": 0.6408,
-        "long_edge_ratio_pct_over_2x_median": 35.08,
-        "max_to_median_ratio": 31.64,
-        "is_suspicious_source_mesh": true,
-        "suspicious_badge": "malha suspeita — testar no preview",
-        "suspicious_reasons": [
-          "Arestas gigantes no .obj (máx 0.641 · 31.6× mediana)",
-          "35.1% das arestas > 2× a mediana (malha irregular)"
-        ]
-      },
-      "chosen_color_hex": "#2E3440",
-      "diffuse_avg_hex": "#383B42",
-      "diffuse_avg_rgb": [
-        0.22,
-        0.23,
-        0.258
-      ],
-      "diffuse_avg_source": "png_pixels",
-      "multiplicative_tint_rgb": [
-        0.82,
-        0.885,
-        0.972
-      ],
-      "use_original_texture": false,
-      "file_hashes_sha256": {
-        "mhclo": "013e4d633a0a1656a376c418f109e0fa0cde360692142019359d023dc4289fe8",
-        "obj": "b3ab3bea10f967564e3fa5e4975abfd5d9f8782dc920d59f7530cf4405b3a499",
-        "mhmat": "ded7fcf4644dddc10d3c5019a8b56890889b422f22d1a4b1edef5a411e2fd955",
-        "diffuse": "27d38060e8ff3f0e35c4d1b462c77065f36257cb05d21f0eb6bbdabf83bd1b92"
-      },
-      "urls": {
-        "pageUrl": "https://www.makehumancommunity.org/node/1805",
-        "mhcloUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/2512/2028500718/mens_trouser_f_elv_chr.mhclo",
-        "objUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/2512/453919178/mens_trouser_f_elv_chr.obj",
-        "mhmatUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/2512/1533486617/mens_trouser_f_elv_chr.mhmat",
-        "diffuseUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/2512/1261520033/trousertex3.png",
-        "thumbUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/2512/259526897/mens_trouser_f_elv_chr.thumb",
-        "renderUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/2512/1857707711/trouseropill.png"
-      }
-    },
     {
       "nid": 1743,
       "name": "Ankle Boots Male",
@@ -665,24 +558,24 @@
         "reasons": [],
         "fitted_bbox_m": {
           "min": [
-            -0.275,
-            -0.018,
-            -0.057
+            -0.287,
+            -0.019,
+            -0.06
           ],
           "max": [
-            0.275,
-            0.189,
-            0.261
+            0.287,
+            0.198,
+            0.276
           ],
           "size": [
-            0.55,
-            0.207,
-            0.319
+            0.574,
+            0.217,
+            0.336
           ]
         },
-        "fitted_median_edge_m": 0.0146,
-        "fitted_max_edge_m": 0.0648,
-        "fitted_long_edge_pct": 11.62,
+        "fitted_median_edge_m": 0.0154,
+        "fitted_max_edge_m": 0.0685,
+        "fitted_long_edge_pct": 11.89,
         "penetration_pct": 0,
         "degenerate_tri_pct": 0,
         "out_of_bounds_m": 0
@@ -719,7 +612,7 @@
           "16.9% das arestas > 2× a mediana (malha irregular)"
         ]
       },
-      "chosen_color_hex": "#4A3428",
+      "chosen_color_hex": "#2D221C",
       "diffuse_avg_hex": "#524B45",
       "diffuse_avg_rgb": [
         0.322,
@@ -728,11 +621,45 @@
       ],
       "diffuse_avg_source": "png_pixels",
       "multiplicative_tint_rgb": [
-        0.901,
-        0.691,
-        0.58
+        0.548,
+        0.452,
+        0.406
       ],
       "use_original_texture": false,
+      "material_spec": {
+        "materialClass": "leather",
+        "summaryPt": "Couro escuro de bota com granulação natural, acabamento acetinado com leve camada de verniz PBR e desgaste sutil.",
+        "baseColorHex": "#2D221C",
+        "secondaryColorHex": "#1A1310",
+        "accentColorHex": "#4A3428",
+        "roughness": 0.42,
+        "metalness": 0.05,
+        "transmission": 0,
+        "ior": 1.5,
+        "opacity": 1,
+        "clearcoat": 0.25,
+        "sheen": 0,
+        "doubleSide": true,
+        "weavePattern": "leather_grain",
+        "patternScale": 16,
+        "wearAmount": 0.15,
+        "hasCustomEmblem": false,
+        "emblemArtStyle": "emblem_patch",
+        "emblemArtBrief": "Nenhum emblema aplicado para este calçado de couro escuro.",
+        "emblemTitle": "",
+        "emblemSubtitle": "",
+        "emblemPlacement": "none",
+        "emblemScale": 1,
+        "emblemRotationDeg": 0,
+        "emblemAutoAlignUv": true,
+        "emblemFlipX": false,
+        "emblemBlendMode": "screenprint",
+        "emblemDistress": 0,
+        "emblemSvgMarkup": "",
+        "mode": "ai_generated",
+        "prompt": "couro de bota escuro"
+      },
+      "exported_texture_path": "textures/mh_assets/asset_1743_albedo.png",
       "file_hashes_sha256": {
         "mhclo": "0143dbcfdac444a42af339bcc65352af8ad6d8d2519457aa1aff89a639dd554a",
         "obj": "b23f306d072e5ec89b5958242111e647a76db374a8ff219b006010ff2e504294",
@@ -747,106 +674,6 @@
         "diffuseUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/1968/1408591338/BootsAnkleM.png",
         "thumbUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/1968/484875862/boots_ankle_male.thumb",
         "renderUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/1968/1453876008/BootsAnkleM-PIC.png"
-      }
-    },
-    {
-      "nid": 1416,
-      "name": "Male Crude T-Shirt",
-      "slot": "top",
-      "slot_label_pt": "Blusa / Camisa",
-      "raw_category": "Shirt/T-shirt/Sweater",
-      "basemesh": "hm08",
-      "raw_basemesh": "hm08",
-      "author": "Elvaerwyn",
-      "license": "CC0",
-      "z_depth": 50,
-      "target_fit_preview": {
-        "status": "encaixe_ok",
-        "label_pt": "Encaixe OK ✓",
-        "severity": "ok",
-        "reasons": [],
-        "fitted_bbox_m": {
-          "min": [
-            -0.341,
-            1.008,
-            -0.119
-          ],
-          "max": [
-            0.341,
-            1.563,
-            0.176
-          ],
-          "size": [
-            0.682,
-            0.555,
-            0.295
-          ]
-        },
-        "fitted_median_edge_m": 0.0279,
-        "fitted_max_edge_m": 0.0694,
-        "fitted_long_edge_pct": 1.81,
-        "penetration_pct": 0,
-        "degenerate_tri_pct": 0,
-        "out_of_bounds_m": 0
-      },
-      "source_mesh_stats": {
-        "vertices": 1095,
-        "faces": 1034,
-        "triangles": 2068,
-        "edges": 2131,
-        "bbox_obj_units": {
-          "min": [
-            -2.82,
-            1.431,
-            -0.947
-          ],
-          "max": [
-            2.819,
-            6.699,
-            1.549
-          ],
-          "size": [
-            5.639,
-            5.268,
-            2.496
-          ]
-        },
-        "median_edge_length": 0.2224,
-        "max_edge_length": 0.5742,
-        "long_edge_ratio_pct_over_2x_median": 1.55,
-        "max_to_median_ratio": 2.58,
-        "is_suspicious_source_mesh": false,
-        "suspicious_badge": null,
-        "suspicious_reasons": []
-      },
-      "chosen_color_hex": "#E5E7EB",
-      "diffuse_avg_hex": "#A5A5A5",
-      "diffuse_avg_rgb": [
-        0.648,
-        0.648,
-        0.648
-      ],
-      "diffuse_avg_source": "png_pixels",
-      "multiplicative_tint_rgb": [
-        1.386,
-        1.398,
-        1.423
-      ],
-      "use_original_texture": false,
-      "file_hashes_sha256": {
-        "mhclo": "64dd3e6e2fbba39cc792854e0ae3e2c4829a37fa4e4b690f463c2956476294da",
-        "obj": "3389b981a826396213cce2e69f40b3d9eca6cdfadcfcbee2774acb1dfb322fa7",
-        "mhmat": "4e456f7b85ff3023b2ec3b4ed58b0ccceac621f3a02f4887d04eaa2a781b229a",
-        "diffuse": "0704c69ec9ebaf4a9ab0ba04a103a9350939971ca8222f130f4e3defecdc2231"
-      },
-      "urls": {
-        "pageUrl": "https://www.makehumancommunity.org/node/1416",
-        "mhcloUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/2512/2033440468/crude_male_shirt.mhclo",
-        "objUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/2512/625014045/crude_male_shirt.obj",
-        "mhmatUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/2512/127542452/crude_male_shirt.mhmat",
-        "diffuseUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/2512/1503043568/crude_male_tex.png",
-        "thumbUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/2512/1178135610/crude_male_shirt.thumb",
-        "renderUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/2512/1149444689/crude_male_tshirt_opill.png"
       }
     },
     {
@@ -867,24 +694,24 @@
         "reasons": [],
         "fitted_bbox_m": {
           "min": [
-            -0.07,
-            1.58,
-            0.057
+            -0.072,
+            1.642,
+            0.059
           ],
           "max": [
-            0.07,
-            1.669,
-            0.166
+            0.072,
+            1.736,
+            0.172
           ],
           "size": [
-            0.139,
-            0.089,
-            0.109
+            0.144,
+            0.094,
+            0.113
           ]
         },
         "fitted_median_edge_m": 0.0023,
-        "fitted_max_edge_m": 0.0107,
-        "fitted_long_edge_pct": 3.01,
+        "fitted_max_edge_m": 0.011,
+        "fitted_long_edge_pct": 3.03,
         "penetration_pct": 0,
         "degenerate_tri_pct": 0,
         "out_of_bounds_m": 0
@@ -919,7 +746,7 @@
         "suspicious_badge": null,
         "suspicious_reasons": []
       },
-      "chosen_color_hex": "#2A3F93",
+      "chosen_color_hex": "#1E3A8A",
       "diffuse_avg_hex": "#300900",
       "diffuse_avg_rgb": [
         0.187,
@@ -928,11 +755,45 @@
       ],
       "diffuse_avg_source": "png_pixels",
       "multiplicative_tint_rgb": [
-        0.88,
+        0.629,
         4,
         4
       ],
       "use_original_texture": false,
+      "material_spec": {
+        "materialClass": "hair",
+        "summaryPt": "Barba estilizada de fauno com coloração em cabelo azul vibrante e reflexos roxos profundos, configurada com propriedades PBR otimizadas para fios.",
+        "baseColorHex": "#1E3A8A",
+        "secondaryColorHex": "#0A0B2E",
+        "accentColorHex": "#7E22CE",
+        "roughness": 0.45,
+        "metalness": 0,
+        "transmission": 0,
+        "ior": 1.5,
+        "opacity": 1,
+        "clearcoat": 0.1,
+        "sheen": 0.5,
+        "doubleSide": true,
+        "weavePattern": "hair_strands",
+        "patternScale": 16,
+        "wearAmount": 0,
+        "hasCustomEmblem": false,
+        "emblemArtStyle": "rock_metal",
+        "emblemArtBrief": "cabelo azul com reflexos roxos",
+        "emblemTitle": "",
+        "emblemSubtitle": "",
+        "emblemPlacement": "none",
+        "emblemScale": 1,
+        "emblemRotationDeg": 0,
+        "emblemAutoAlignUv": true,
+        "emblemFlipX": false,
+        "emblemBlendMode": "screenprint",
+        "emblemDistress": 0,
+        "emblemSvgMarkup": "",
+        "mode": "ai_generated",
+        "prompt": "cabelo azul com reflexos roxos"
+      },
+      "exported_texture_path": "textures/mh_assets/asset_2356_albedo.png",
       "file_hashes_sha256": {
         "mhclo": "a13f5810f1dbf6c18146a1107758bb6b4fd10b9cac1c8106afea43bd384bca0a",
         "obj": "a4724d225b813d31aa98846541cff8002e7c4d311ecd6abcc83ef4fcc3141084",
@@ -950,113 +811,919 @@
       }
     },
     {
-      "nid": 1815,
-      "name": "Elvs Male Trench Coat1",
-      "slot": "outerwear",
-      "slot_label_pt": "Casaco / Jaqueta",
-      "raw_category": "Uniform/Armor",
+      "nid": 2616,
+      "name": "Scalp Viking",
+      "slot": "hair",
+      "slot_label_pt": "Cabelo / Penteado",
+      "raw_category": "Hair",
       "basemesh": "hm08",
       "raw_basemesh": "hm08",
-      "author": "Elvaerwyn",
-      "license": "CC-BY",
-      "z_depth": 61,
+      "author": "RehmanPolanski",
+      "license": "CC0",
+      "z_depth": 50,
       "target_fit_preview": {
-        "status": "distorcao_visivel",
-        "label_pt": "⚠ Distorção visível no preview",
-        "severity": "warning",
-        "reasons": [
-          "17.0% das arestas > 2× mediana após fit (malha irregular)"
-        ],
+        "status": "encaixe_ok",
+        "label_pt": "Encaixe OK ✓",
+        "severity": "ok",
+        "reasons": [],
         "fitted_bbox_m": {
           "min": [
-            -0.593,
-            0.18,
-            -0.204
+            -0.052,
+            1.43,
+            -0.12
           ],
           "max": [
-            0.594,
-            1.606,
-            0.293
+            0.053,
+            1.909,
+            0.165
           ],
           "size": [
-            1.187,
-            1.425,
-            0.498
+            0.105,
+            0.479,
+            0.285
           ]
         },
-        "fitted_median_edge_m": 0.0226,
-        "fitted_max_edge_m": 0.0865,
-        "fitted_long_edge_pct": 16.97,
+        "fitted_median_edge_m": 0.0106,
+        "fitted_max_edge_m": 0.0441,
+        "fitted_long_edge_pct": 12.17,
         "penetration_pct": 0,
         "degenerate_tri_pct": 0,
         "out_of_bounds_m": 0
       },
       "source_mesh_stats": {
-        "vertices": 10127,
-        "faces": 9962,
-        "triangles": 19924,
-        "edges": 20139,
+        "vertices": 2708,
+        "faces": 1945,
+        "triangles": 3890,
+        "edges": 4598,
         "bbox_obj_units": {
           "min": [
-            -7.387,
-            -6.516,
-            -2.564
+            -0.481,
+            5.022,
+            -0.983
           ],
           "max": [
-            7.396,
-            6.94,
-            1.715
+            0.487,
+            9.377,
+            1.398
           ],
           "size": [
-            14.782,
-            13.456,
-            4.28
+            0.968,
+            4.355,
+            2.381
           ]
         },
-        "median_edge_length": 0.1739,
-        "max_edge_length": 0.6236,
-        "long_edge_ratio_pct_over_2x_median": 19.01,
-        "max_to_median_ratio": 3.59,
-        "is_suspicious_source_mesh": true,
-        "suspicious_badge": "malha suspeita — testar no preview",
-        "suspicious_reasons": [
-          "19.0% das arestas > 2× a mediana (malha irregular)"
-        ]
+        "median_edge_length": 0.0846,
+        "max_edge_length": 0.3837,
+        "long_edge_ratio_pct_over_2x_median": 9.31,
+        "max_to_median_ratio": 4.53,
+        "is_suspicious_source_mesh": false,
+        "suspicious_badge": null,
+        "suspicious_reasons": []
       },
-      "chosen_color_hex": "#000B38",
-      "diffuse_avg_hex": "#A36C4A",
+      "chosen_color_hex": "#1E296B",
+      "diffuse_avg_hex": "#FFFFFF",
       "diffuse_avg_rgb": [
-        0.639,
-        0.424,
-        0.29
+        1,
+        1,
+        1
       ],
       "diffuse_avg_source": "mhmat_diffuse_color",
       "multiplicative_tint_rgb": [
-        0,
-        0.102,
-        0.757
+        0.118,
+        0.161,
+        0.42
       ],
       "use_original_texture": false,
+      "material_spec": {
+        "materialClass": "hair",
+        "summaryPt": "Cabelo Viking trançado com coloração azul vibrante e reflexos roxos intensos, mantendo o acabamento PBR de fios capilares e detalhes de amarrações em couro.",
+        "baseColorHex": "#1E296B",
+        "secondaryColorHex": "#10163B",
+        "accentColorHex": "#6D28D9",
+        "roughness": 0.55,
+        "metalness": 0,
+        "transmission": 0,
+        "ior": 1.5,
+        "opacity": 1,
+        "clearcoat": 0.1,
+        "sheen": 0.7,
+        "doubleSide": true,
+        "weavePattern": "hair_strands",
+        "patternScale": 16,
+        "wearAmount": 0.1,
+        "hasCustomEmblem": false,
+        "emblemArtStyle": "rock_metal",
+        "emblemArtBrief": "cabelo azul com reflexos roxos",
+        "emblemTitle": "",
+        "emblemSubtitle": "",
+        "emblemPlacement": "none",
+        "emblemScale": 1,
+        "emblemRotationDeg": 0,
+        "emblemAutoAlignUv": true,
+        "emblemFlipX": false,
+        "emblemBlendMode": "screenprint",
+        "emblemDistress": 0,
+        "emblemSvgMarkup": "",
+        "mode": "ai_generated",
+        "prompt": "cabelo azul com reflexos roxos"
+      },
+      "exported_texture_path": "textures/mh_assets/asset_2616_albedo.png",
       "file_hashes_sha256": {
-        "mhclo": "b5786c05b0e62730199bc59d79c7d45b9be408f760bb274d6637ccaf3f03e029",
-        "obj": "de7472d3bd1eed8098d28432daf432477a742991531f6aa83877c5e83f256f99",
-        "mhmat": "ffb8728dc6859d33a9497e0e54ff384213710f263521ca7819cddba7afeffde5",
-        "diffuse": "e6f24008b08632d8922fcddbcd24a507ade7511e990e3fb4c92abd9f3c31fae3"
+        "mhclo": "e85f339186a65ff2dd7744ed0e9f997ab708d5465c91576fe9a907832af02c6a",
+        "obj": "be41ade427cc766e3ddfe3232cae262271a635e553cd057583f4b2b007a31fd4",
+        "mhmat": "c6609109184607a7d057ca63be731c618ade690b91123f09cb6f3bfafde191ac",
+        "diffuse": "bc7d6fc79343b9692571c57842dfbc51459d8bb14b58df65a11e72a0033412e4"
       },
       "urls": {
-        "pageUrl": "https://www.makehumancommunity.org/node/1815",
-        "mhcloUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/2512/1210216429/mens_trench_coat_elv1.mhclo",
-        "objUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/2512/2708597/mens_trench_coat_elv1.obj",
-        "mhmatUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/2512/1771718739/mens_trench_coat_elv1.mhmat",
-        "diffuseUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/2512/333012365/trench1.jpg",
-        "thumbUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/2512/1521959737/mens_trench_coat_elv1.thumb",
-        "renderUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/2512/54362174/opill.png"
+        "pageUrl": "https://www.makehumancommunity.org/node/2616",
+        "mhcloUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/536/405770286/scalpviking.mhclo",
+        "objUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/536/1704274538/scalpviking.obj",
+        "mhmatUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/536/1127669040/scalpviking.mhmat",
+        "diffuseUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/536/1284650444/scalpVKG.png",
+        "thumbUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/536/177889609/scalpviking.thumb",
+        "renderUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/536/1017244926/scalpVKG.jpg"
+      }
+    },
+    {
+      "nid": 746,
+      "name": "M Trousers 01",
+      "slot": "bottom",
+      "slot_label_pt": "Calça / Saia",
+      "raw_category": "Pants",
+      "basemesh": "hm08",
+      "raw_basemesh": "hm08",
+      "author": "Mindfront",
+      "license": "CC-BY",
+      "z_depth": 47,
+      "target_fit_preview": {
+        "status": "encaixe_ok",
+        "label_pt": "Encaixe OK ✓",
+        "severity": "ok",
+        "reasons": [],
+        "fitted_bbox_m": {
+          "min": [
+            -0.293,
+            0.059,
+            -0.111
+          ],
+          "max": [
+            0.293,
+            1.144,
+            0.159
+          ],
+          "size": [
+            0.586,
+            1.085,
+            0.27
+          ]
+        },
+        "fitted_median_edge_m": 0.0323,
+        "fitted_max_edge_m": 0.0605,
+        "fitted_long_edge_pct": 0,
+        "penetration_pct": 0,
+        "degenerate_tri_pct": 0,
+        "out_of_bounds_m": 0
+      },
+      "source_mesh_stats": {
+        "vertices": 1719,
+        "faces": 1618,
+        "triangles": 3236,
+        "edges": 3333,
+        "bbox_obj_units": {
+          "min": [
+            -2.606,
+            -7.657,
+            -1.064
+          ],
+          "max": [
+            2.621,
+            2.351,
+            1.413
+          ],
+          "size": [
+            5.226,
+            10.008,
+            2.477
+          ]
+        },
+        "median_edge_length": 0.258,
+        "max_edge_length": 0.4541,
+        "long_edge_ratio_pct_over_2x_median": 0,
+        "max_to_median_ratio": 1.76,
+        "is_suspicious_source_mesh": false,
+        "suspicious_badge": null,
+        "suspicious_reasons": []
+      },
+      "chosen_color_hex": "#181B22",
+      "diffuse_avg_hex": "#FFFFFF",
+      "diffuse_avg_rgb": [
+        1,
+        1,
+        1
+      ],
+      "diffuse_avg_source": "mhmat_diffuse_color",
+      "multiplicative_tint_rgb": [
+        0.094,
+        0.106,
+        0.133
+      ],
+      "use_original_texture": false,
+      "material_spec": {
+        "materialClass": "denim",
+        "summaryPt": "Calça jeans escura desgastada com efeito estonado, costuras reforçadas e aspecto autêntico de uso prolongado.",
+        "baseColorHex": "#181B22",
+        "secondaryColorHex": "#2D3440",
+        "accentColorHex": "#4A5568",
+        "roughness": 0.85,
+        "metalness": 0,
+        "transmission": 0,
+        "ior": 1.5,
+        "opacity": 1,
+        "clearcoat": 0,
+        "sheen": 0.1,
+        "doubleSide": true,
+        "weavePattern": "denim_twill",
+        "patternScale": 16,
+        "wearAmount": 0.65,
+        "hasCustomEmblem": false,
+        "emblemArtStyle": "streetwear_cyberpunk",
+        "emblemArtBrief": "Nenhuma estampa aplicada, focando no acabamento em denim escuro desgastado.",
+        "emblemTitle": "",
+        "emblemSubtitle": "",
+        "emblemPlacement": "none",
+        "emblemScale": 1,
+        "emblemRotationDeg": 0,
+        "emblemAutoAlignUv": true,
+        "emblemFlipX": false,
+        "emblemBlendMode": "screenprint",
+        "emblemDistress": 0,
+        "emblemSvgMarkup": "",
+        "mode": "ai_generated",
+        "prompt": "jeans escuro desgastado"
+      },
+      "exported_texture_path": "textures/mh_assets/asset_746_albedo.png",
+      "file_hashes_sha256": {
+        "mhclo": "8b0e1764cfe03d03eeec9d3a89326df99d446c0842f52c3def5c0f23dfe3d30f",
+        "obj": "8866ae70637c11d6944738e50819609096749a4acb7d3ccef6533cc029607121",
+        "mhmat": "cc339e7c4094594264b4761f4ff7154e8c5e94c2d33529e355be6f68e2ab9d10",
+        "diffuse": null
+      },
+      "urls": {
+        "pageUrl": "https://www.makehumancommunity.org/node/746",
+        "mhcloUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/1422/2087198175/m_trousers_01.mhclo",
+        "objUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/1422/1010496328/m_trousers_01.obj",
+        "mhmatUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/1422/851739405/m_trousers_01.mhmat",
+        "diffuseUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/1422/1050913196/M_Trousers_01.png",
+        "thumbUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/1422/582678707/m_trousers_01.thumb",
+        "renderUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/1422/1538124875/M_Trousers_01_PIC.png"
+      }
+    },
+    {
+      "nid": 1656,
+      "name": "male classic jeans (belt)",
+      "slot": "accessory",
+      "slot_label_pt": "Acessório",
+      "raw_category": "Accessory",
+      "basemesh": "hm08",
+      "raw_basemesh": "hm08",
+      "author": "punkduck",
+      "license": "CC-BY",
+      "z_depth": 54,
+      "target_fit_preview": {
+        "status": "encaixe_ok",
+        "label_pt": "Encaixe OK ✓",
+        "severity": "ok",
+        "reasons": [],
+        "fitted_bbox_m": {
+          "min": [
+            -0.183,
+            1.078,
+            -0.087
+          ],
+          "max": [
+            0.183,
+            1.157,
+            0.169
+          ],
+          "size": [
+            0.365,
+            0.079,
+            0.256
+          ]
+        },
+        "fitted_median_edge_m": 0.0202,
+        "fitted_max_edge_m": 0.0472,
+        "fitted_long_edge_pct": 2.48,
+        "penetration_pct": 0,
+        "degenerate_tri_pct": 0,
+        "out_of_bounds_m": 0
+      },
+      "source_mesh_stats": {
+        "vertices": 518,
+        "faces": 510,
+        "triangles": 1020,
+        "edges": 1023,
+        "bbox_obj_units": {
+          "min": [
+            -1.648,
+            1.653,
+            -0.795
+          ],
+          "max": [
+            1.648,
+            2.471,
+            1.593
+          ],
+          "size": [
+            3.296,
+            0.818,
+            2.388
+          ]
+        },
+        "median_edge_length": 0.1032,
+        "max_edge_length": 0.4297,
+        "long_edge_ratio_pct_over_2x_median": 36.36,
+        "max_to_median_ratio": 4.17,
+        "is_suspicious_source_mesh": true,
+        "suspicious_badge": "malha suspeita — testar no preview",
+        "suspicious_reasons": [
+          "36.4% das arestas > 2× a mediana (malha irregular)"
+        ]
+      },
+      "chosen_color_hex": "#121212",
+      "diffuse_avg_hex": "#1D1615",
+      "diffuse_avg_rgb": [
+        0.114,
+        0.087,
+        0.082
+      ],
+      "diffuse_avg_source": "png_pixels",
+      "multiplicative_tint_rgb": [
+        0.62,
+        0.809,
+        0.862
+      ],
+      "use_original_texture": false,
+      "material_spec": {
+        "materialClass": "leather",
+        "summaryPt": "Couro preto clássico para cinto com textura de grão de couro natural e leve brilho acetinado.",
+        "baseColorHex": "#121212",
+        "secondaryColorHex": "#0A0A0A",
+        "accentColorHex": "#333333",
+        "roughness": 0.45,
+        "metalness": 0.05,
+        "transmission": 0,
+        "ior": 1.5,
+        "opacity": 1,
+        "clearcoat": 0.25,
+        "sheen": 0,
+        "doubleSide": true,
+        "weavePattern": "leather_grain",
+        "patternScale": 16,
+        "wearAmount": 0.15,
+        "hasCustomEmblem": false,
+        "emblemArtStyle": "typography_slogan",
+        "emblemArtBrief": "couro de cinto preto",
+        "emblemTitle": "",
+        "emblemSubtitle": "",
+        "emblemPlacement": "none",
+        "emblemScale": 1,
+        "emblemRotationDeg": 0,
+        "emblemAutoAlignUv": true,
+        "emblemFlipX": false,
+        "emblemBlendMode": "screenprint",
+        "emblemDistress": 0,
+        "emblemSvgMarkup": "",
+        "mode": "ai_generated",
+        "prompt": "couro de cinto preto"
+      },
+      "exported_texture_path": "textures/mh_assets/asset_1656_albedo.png",
+      "file_hashes_sha256": {
+        "mhclo": "ec60d037c75e2a357f0718c0e33d2039566f3d2db5d0e66f57523a2672799044",
+        "obj": "cab11861dfe4255516b2832ba8b07427dde64a9c59ad10f17e6ac50a9d6ee748",
+        "mhmat": "d47caecdd4902aad262889410910e2df9f539c68c47f666ae0ad5b67a314ba57",
+        "diffuse": "603ed5f950ce2a5bfb618008063bbec05ea3d783a74141cb6d21d1e135d99898"
+      },
+      "urls": {
+        "pageUrl": "https://www.makehumancommunity.org/node/1656",
+        "mhcloUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/1665/128518754/belt4-male-cjeans.mhclo",
+        "objUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/1665/1213608841/belt4-male-cjeans.obj",
+        "mhmatUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/1665/1079791359/belt4-male-cjeans.mhmat",
+        "diffuseUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/1665/1085658777/belt4-male-cjeans.png",
+        "thumbUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/1665/1430462064/belt4-male-cjeans.thumb",
+        "renderUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/1665/1808453952/belt4-male-cjeans-example.jpg"
+      }
+    },
+    {
+      "nid": 272,
+      "name": "Harvey_VestV1",
+      "slot": "outerwear",
+      "slot_label_pt": "Casaco / Jaqueta",
+      "raw_category": "Shirt/T-shirt/Sweater",
+      "basemesh": "hm08",
+      "raw_basemesh": "hm08",
+      "author": "callharvey3d",
+      "license": "CC-BY",
+      "z_depth": 50,
+      "target_fit_preview": {
+        "status": "encaixe_ok",
+        "label_pt": "Encaixe OK ✓",
+        "severity": "ok",
+        "reasons": [],
+        "fitted_bbox_m": {
+          "min": [
+            -0.25,
+            1.016,
+            -0.131
+          ],
+          "max": [
+            0.249,
+            1.649,
+            0.19
+          ],
+          "size": [
+            0.499,
+            0.633,
+            0.32
+          ]
+        },
+        "fitted_median_edge_m": 0.0306,
+        "fitted_max_edge_m": 0.0742,
+        "fitted_long_edge_pct": 0.54,
+        "penetration_pct": 0,
+        "degenerate_tri_pct": 0,
+        "out_of_bounds_m": 0
+      },
+      "source_mesh_stats": {
+        "vertices": 783,
+        "faces": 708,
+        "triangles": 1416,
+        "edges": 1492,
+        "bbox_obj_units": {
+          "min": [
+            -1.982,
+            0.43,
+            -0.746
+          ],
+          "max": [
+            1.982,
+            5.916,
+            1.701
+          ],
+          "size": [
+            3.964,
+            5.486,
+            2.447
+          ]
+        },
+        "median_edge_length": 0.2073,
+        "max_edge_length": 0.4777,
+        "long_edge_ratio_pct_over_2x_median": 0.54,
+        "max_to_median_ratio": 2.3,
+        "is_suspicious_source_mesh": false,
+        "suspicious_badge": null,
+        "suspicious_reasons": []
+      },
+      "chosen_color_hex": "#5C3A21",
+      "diffuse_avg_hex": "#A3A3A3",
+      "diffuse_avg_rgb": [
+        0.639,
+        0.639,
+        0.639
+      ],
+      "diffuse_avg_source": "mhmat_diffuse_color",
+      "multiplicative_tint_rgb": [
+        0.564,
+        0.356,
+        0.202
+      ],
+      "use_original_texture": false,
+      "material_spec": {
+        "materialClass": "leather",
+        "summaryPt": "Couro marrom desgastado com textura de grão natural, acabamento envelhecido e reflexos sutis de verniz para jaqueta rústica de personagem.",
+        "baseColorHex": "#5C3A21",
+        "secondaryColorHex": "#3A2213",
+        "accentColorHex": "#8C5830",
+        "roughness": 0.48,
+        "metalness": 0.04,
+        "transmission": 0,
+        "ior": 1.5,
+        "opacity": 1,
+        "clearcoat": 0.25,
+        "sheen": 0,
+        "doubleSide": true,
+        "weavePattern": "leather_grain",
+        "patternScale": 16,
+        "wearAmount": 0.45,
+        "hasCustomEmblem": false,
+        "emblemArtStyle": "emblem_patch",
+        "emblemArtBrief": "couro marrom  desgastadi para jaqueta",
+        "emblemTitle": "",
+        "emblemSubtitle": "",
+        "emblemPlacement": "none",
+        "emblemScale": 1,
+        "emblemRotationDeg": 0,
+        "emblemAutoAlignUv": true,
+        "emblemFlipX": false,
+        "emblemBlendMode": "screenprint",
+        "emblemDistress": 0,
+        "emblemSvgMarkup": "",
+        "mode": "ai_generated",
+        "prompt": "couro marrom  desgastadi para jaqueta"
+      },
+      "exported_texture_path": "textures/mh_assets/asset_272_albedo.png",
+      "file_hashes_sha256": {
+        "mhclo": "669a7ef40746a45cc6cdfce266d6dfcfcf71f8cdb94481b3d1445030451517dd",
+        "obj": "dfce9bd2674f7eeadba8bf62483ad500aa0db852c52a825c72a7c95ec0e42e71",
+        "mhmat": "65be44d45006dc395e960beb8df4f495df20ceb39c65c264342486fefb13ceee",
+        "diffuse": "e9d04110ace3ce132a6184c5e3af080d46cbe2f4b52d5275a29f369078b17b88"
+      },
+      "urls": {
+        "pageUrl": "https://www.makehumancommunity.org/node/272",
+        "mhcloUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/1256/336261267/harvey_vestv1.mhclo",
+        "objUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/1256/2143802751/harvey_vestv1.obj",
+        "mhmatUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/1256/1283563574/harvey_vestv1.mhmat",
+        "diffuseUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/1256/1253442657/vest.png",
+        "thumbUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/1256/1728945038/Harvey_VestV1.thumb",
+        "renderUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/1256/540207158/HarveyVestV1.png"
+      }
+    },
+    {
+      "nid": 1803,
+      "name": "Elvs Male muscle shirt1",
+      "slot": "top",
+      "slot_label_pt": "Blusa / Camisa",
+      "raw_category": "Shirt/T-shirt/Sweater",
+      "basemesh": "hm08",
+      "raw_basemesh": "hm08",
+      "author": "Elvaerwyn",
+      "license": "CC-BY",
+      "z_depth": 47,
+      "target_fit_preview": {
+        "status": "encaixe_ok",
+        "label_pt": "Encaixe OK ✓",
+        "severity": "ok",
+        "reasons": [],
+        "fitted_bbox_m": {
+          "min": [
+            -0.285,
+            1.126,
+            -0.117
+          ],
+          "max": [
+            0.286,
+            1.641,
+            0.179
+          ],
+          "size": [
+            0.571,
+            0.515,
+            0.296
+          ]
+        },
+        "fitted_median_edge_m": 0.016,
+        "fitted_max_edge_m": 0.048,
+        "fitted_long_edge_pct": 0.34,
+        "penetration_pct": 0,
+        "degenerate_tri_pct": 0,
+        "out_of_bounds_m": 0
+      },
+      "source_mesh_stats": {
+        "vertices": 3236,
+        "faces": 3128,
+        "triangles": 6256,
+        "edges": 6366,
+        "bbox_obj_units": {
+          "min": [
+            -2.238,
+            2.176,
+            -0.903
+          ],
+          "max": [
+            2.239,
+            6.885,
+            1.538
+          ],
+          "size": [
+            4.477,
+            4.709,
+            2.441
+          ]
+        },
+        "median_edge_length": 0.1166,
+        "max_edge_length": 0.3147,
+        "long_edge_ratio_pct_over_2x_median": 0.57,
+        "max_to_median_ratio": 2.7,
+        "is_suspicious_source_mesh": false,
+        "suspicious_badge": null,
+        "suspicious_reasons": []
+      },
+      "chosen_color_hex": "#1C1C1E",
+      "diffuse_avg_hex": "#595959",
+      "diffuse_avg_rgb": [
+        0.348,
+        0.348,
+        0.348
+      ],
+      "diffuse_avg_source": "png_pixels",
+      "multiplicative_tint_rgb": [
+        0.315,
+        0.315,
+        0.338
+      ],
+      "use_original_texture": false,
+      "material_spec": {
+        "materialClass": "cloth",
+        "summaryPt": "Camiseta justa de malha com padrão de camuflagem de manchas de jaguar preto para caça, apresentando alta resistência e estilo tático.",
+        "baseColorHex": "#1C1C1E",
+        "secondaryColorHex": "#2C2C2E",
+        "accentColorHex": "#0A0A0A",
+        "roughness": 0.85,
+        "metalness": 0,
+        "transmission": 0,
+        "ior": 1.5,
+        "opacity": 1,
+        "clearcoat": 0,
+        "sheen": 0.3,
+        "doubleSide": true,
+        "weavePattern": "camo",
+        "patternScale": 18,
+        "wearAmount": 0.15,
+        "hasCustomEmblem": false,
+        "emblemArtStyle": "streetwear_cyberpunk",
+        "emblemArtBrief": "camiseta de caça com padrão de manchas de jaguar preto",
+        "emblemTitle": "",
+        "emblemSubtitle": "",
+        "emblemPlacement": "none",
+        "emblemScale": 1,
+        "emblemRotationDeg": 0,
+        "emblemAutoAlignUv": true,
+        "emblemFlipX": false,
+        "emblemBlendMode": "screenprint",
+        "emblemDistress": 0,
+        "emblemSvgMarkup": "",
+        "mode": "ai_generated",
+        "prompt": "camiseta de caça com padrão de manchas de jaguar preto"
+      },
+      "exported_texture_path": "textures/mh_assets/asset_1803_albedo.png",
+      "file_hashes_sha256": {
+        "mhclo": "c3d9a9d34b1a6f53aca668654d660ecefd2f0669691a2671d0a3689573c562b3",
+        "obj": "a305c255dccc1cd28ceb797b6262b3e1a5f61774324b0a6b2f240bf75502f913",
+        "mhmat": "aa3b24f2f022c1e949d4916ffead0d80203647b2c70d5afb2841891efe34e0b9",
+        "diffuse": "b1a28ecd914d9ee0b9aeba4fdf8e90f0feb686ba12760cacada0baa773c5f6ad"
+      },
+      "urls": {
+        "pageUrl": "https://www.makehumancommunity.org/node/1803",
+        "mhcloUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/2512/1913970404/mens_tanks_elvmuscle1f.mhclo",
+        "objUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/2512/661652708/mens_tanks_elvmuscle1f.obj",
+        "mhmatUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/2512/1409131938/mens_tanks_elvmuscle1f.mhmat",
+        "diffuseUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/2512/389336348/toptex1.png",
+        "thumbUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/2512/1871732268/mens_tanks_elvmuscle1f.thumb",
+        "renderUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/2512/408511394/tankopill.png"
+      }
+    },
+    {
+      "nid": 3460,
+      "name": "Stylized Eyebrows B (expressiva / angular toon — low-poly 3D)",
+      "slot": "eyebrows",
+      "slot_label_pt": "Sobrancelhas",
+      "raw_category": "Eyebrows",
+      "basemesh": "hm08",
+      "raw_basemesh": "hm08",
+      "author": "WojackOWL",
+      "license": "CC-BY",
+      "z_depth": 50,
+      "target_fit_preview": {
+        "status": "encaixe_ok",
+        "label_pt": "Encaixe OK ✓",
+        "severity": "ok",
+        "reasons": [],
+        "fitted_bbox_m": {
+          "min": [
+            -0.06,
+            1.785,
+            0.142
+          ],
+          "max": [
+            0.06,
+            1.799,
+            0.171
+          ],
+          "size": [
+            0.12,
+            0.014,
+            0.029
+          ]
+        },
+        "fitted_median_edge_m": 0.0026,
+        "fitted_max_edge_m": 0.006,
+        "fitted_long_edge_pct": 3.46,
+        "penetration_pct": 0,
+        "degenerate_tri_pct": 0,
+        "out_of_bounds_m": 0
+      },
+      "source_mesh_stats": {
+        "vertices": 476,
+        "faces": 472,
+        "triangles": 944,
+        "edges": 944,
+        "bbox_obj_units": {
+          "min": [
+            -0.054,
+            1.556,
+            0.12
+          ],
+          "max": [
+            0.053,
+            1.574,
+            0.146
+          ],
+          "size": [
+            0.107,
+            0.018,
+            0.026
+          ]
+        },
+        "median_edge_length": 0.0017,
+        "max_edge_length": 0.0051,
+        "long_edge_ratio_pct_over_2x_median": 23.83,
+        "max_to_median_ratio": 2.97,
+        "is_suspicious_source_mesh": true,
+        "suspicious_badge": "malha suspeita — testar no preview",
+        "suspicious_reasons": [
+          "23.8% das arestas > 2× a mediana (malha irregular)"
+        ]
+      },
+      "chosen_color_hex": "#010179",
+      "diffuse_avg_hex": "#B3B3B3",
+      "diffuse_avg_rgb": [
+        0.702,
+        0.702,
+        0.702
+      ],
+      "diffuse_avg_source": "mhmat_diffuse_color",
+      "multiplicative_tint_rgb": [
+        0.006,
+        0.006,
+        0.676
+      ],
+      "use_original_texture": false,
+      "material_spec": null,
+      "exported_texture_path": null,
+      "file_hashes_sha256": {
+        "mhclo": "c7e0490e56e98db03005d2593e16fbd2d1936b9b80a42a4548540df346b64141",
+        "obj": "2d5449e498d5c6b0c1c629fb4f253338dfbc772c5c4621af241bfc02817b388b",
+        "mhmat": "d59b5a512fe657984d46012bda7f01ddf6ec3668c837fd327150a0d4d847c9ef",
+        "diffuse": null
+      },
+      "urls": {
+        "pageUrl": "https://www.makehumancommunity.org/node/3460",
+        "mhcloUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/8124/574756910/Stylized_Eyebrows_B.mhclo",
+        "objUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/8124/123205648/Stylized_Eyebrows_B.obj",
+        "mhmatUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/8124/1995427886/Stylized_Eyebrows_B.mhmat",
+        "diffuseUrl": "",
+        "thumbUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/8124/1790457797/Stylized_Eyebrows_B.thumb",
+        "renderUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/8124/372050239/Screenshot_20231115_103520.png"
+      }
+    },
+    {
+      "nid": 3685,
+      "name": "Powerman bracers",
+      "slot": "accessory",
+      "slot_label_pt": "Acessório",
+      "raw_category": "Accessory",
+      "basemesh": "hm08",
+      "raw_basemesh": "hm08",
+      "author": "culturalibre",
+      "license": "CC-BY",
+      "z_depth": 70,
+      "target_fit_preview": {
+        "status": "encaixe_ok",
+        "label_pt": "Encaixe OK ✓",
+        "severity": "ok",
+        "reasons": [],
+        "fitted_bbox_m": {
+          "min": [
+            -0.613,
+            1.134,
+            0.138
+          ],
+          "max": [
+            0.613,
+            1.251,
+            0.27
+          ],
+          "size": [
+            1.227,
+            0.117,
+            0.132
+          ]
+        },
+        "fitted_median_edge_m": 0.0143,
+        "fitted_max_edge_m": 0.0355,
+        "fitted_long_edge_pct": 6.9,
+        "penetration_pct": 0,
+        "degenerate_tri_pct": 0,
+        "out_of_bounds_m": 0
+      },
+      "source_mesh_stats": {
+        "vertices": 560,
+        "faces": 560,
+        "triangles": 1120,
+        "edges": 1120,
+        "bbox_obj_units": {
+          "min": [
+            -5.241,
+            2.317,
+            1.272
+          ],
+          "max": [
+            5.241,
+            3.325,
+            2.416
+          ],
+          "size": [
+            10.481,
+            1.008,
+            1.144
+          ]
+        },
+        "median_edge_length": 0.1,
+        "max_edge_length": 0.2786,
+        "long_edge_ratio_pct_over_2x_median": 10.36,
+        "max_to_median_ratio": 2.79,
+        "is_suspicious_source_mesh": false,
+        "suspicious_badge": null,
+        "suspicious_reasons": []
+      },
+      "chosen_color_hex": "#1A1A1A",
+      "diffuse_avg_hex": "#9A9C9B",
+      "diffuse_avg_rgb": [
+        0.604,
+        0.612,
+        0.608
+      ],
+      "diffuse_avg_source": "png_pixels",
+      "multiplicative_tint_rgb": [
+        0.169,
+        0.167,
+        0.168
+      ],
+      "use_original_texture": false,
+      "material_spec": {
+        "materialClass": "cloth",
+        "summaryPt": "Braceletes de tecido preto com listras brancas estilo esportivo/streetwear, simulando tecido de malha com trama de algodão e alta opacidade.",
+        "baseColorHex": "#1A1A1A",
+        "secondaryColorHex": "#FFFFFF",
+        "accentColorHex": "#FFFFFF",
+        "roughness": 0.82,
+        "metalness": 0,
+        "transmission": 0,
+        "ior": 1.5,
+        "opacity": 1,
+        "clearcoat": 0,
+        "sheen": 0.35,
+        "doubleSide": true,
+        "weavePattern": "knit_rib",
+        "patternScale": 12,
+        "wearAmount": 0.1,
+        "hasCustomEmblem": false,
+        "emblemArtStyle": "typography_slogan",
+        "emblemArtBrief": "faixas de pano preto com listras brancas",
+        "emblemTitle": "",
+        "emblemSubtitle": "",
+        "emblemPlacement": "none",
+        "emblemScale": 1,
+        "emblemRotationDeg": 45,
+        "emblemAutoAlignUv": true,
+        "emblemFlipX": false,
+        "emblemBlendMode": "screenprint",
+        "emblemDistress": 0,
+        "emblemSvgMarkup": "",
+        "mode": "ai_generated",
+        "prompt": "faixas de pano preto com listras brancas"
+      },
+      "exported_texture_path": "textures/mh_assets/asset_3685_albedo.png",
+      "file_hashes_sha256": {
+        "mhclo": "f9d62778680fc7263ff013ce0151f7964c00928bff1428d0853bf63bcd7254c2",
+        "obj": "1ea0e894701ce17ce43d2098113ed6c8a541c2fa67f719c21d7e641ae5542001",
+        "mhmat": "800f113435de4d7a9d219170849563fee6e31a15d5d8ac3beae853454e758234",
+        "diffuse": "e53be942981fa1163f10acd1bea853e8764aa68e2b2eaf771b71abc094578c71"
+      },
+      "urls": {
+        "pageUrl": "https://www.makehumancommunity.org/node/3685",
+        "mhcloUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/4881/888928748/powerman_bracers.mhclo",
+        "objUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/4881/1322992541/powerman_bracers.obj",
+        "mhmatUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/4881/2132076899/powerman_bracers.mhmat",
+        "diffuseUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/4881/432837341/powerman_bracers.png",
+        "thumbUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/4881/1251769918/powerman_bracers.thumb",
+        "renderUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/4881/149346138/powerman_bracers image.png"
       }
     }
   ],
   "project_accessories": [
     {
-      "id": "acc_proj_1797791869769_0",
+      "id": "acc_proj_1797990263819_0",
       "name": "Heavy Tactical Flashlight",
       "category": "weapon",
       "attach_bone": "RightHand",
@@ -1067,7 +1734,7 @@
       "mesh_status": "sem malha — apenas nome/cor"
     },
     {
-      "id": "acc_proj_1797791869769_1",
+      "id": "acc_proj_1797990263819_1",
       "name": "Climbing Carabiners & Harness",
       "category": "bag",
       "attach_bone": "Hips",
@@ -1078,7 +1745,7 @@
       "mesh_status": "sem malha — apenas nome/cor"
     },
     {
-      "id": "acc_proj_1797791869769_2",
+      "id": "acc_proj_1797990263819_2",
       "name": "EMF/EVP Detector Box",
       "category": "bag",
       "attach_bone": "UpperChest",
@@ -1089,7 +1756,7 @@
       "mesh_status": "sem malha — apenas nome/cor"
     },
     {
-      "id": "acc_proj_1797791869769_3",
+      "id": "acc_proj_1797990263819_3",
       "name": "Combat Wraps & Gloves",
       "category": "bag",
       "attach_bone": "LeftHand",
@@ -1100,7 +1767,7 @@
       "mesh_status": "sem malha — apenas nome/cor"
     },
     {
-      "id": "acc_proj_1797791869769_4",
+      "id": "acc_proj_1797990263819_4",
       "name": "Drop-Leg Holster & Pouches",
       "category": "holster",
       "attach_bone": "Hips",
@@ -1111,7 +1778,7 @@
       "mesh_status": "sem malha — apenas nome/cor"
     },
     {
-      "id": "acc_proj_1797791869769_5",
+      "id": "acc_proj_1797990263819_5",
       "name": "Rugged Hunting Knife & Sheath",
       "category": "weapon",
       "attach_bone": "Hips",
@@ -1124,60 +1791,74 @@
   ],
   "morphology_studio": {
     "gender": "male",
-    "height_m": 1.83,
-    "head_scale": 0.99,
-    "neck_length": 1.02,
-    "neck_thickness": 1.12,
-    "shoulder_width": 1.32,
-    "chest_volume": 1.34,
+    "height_m": 1.9,
+    "head_scale": 0.97,
+    "neck_length": 1,
+    "neck_thickness": 1.18,
+    "shoulder_width": 1.3,
+    "chest_volume": 1.22,
     "bust_volume": 0.02,
-    "waist_width": 0.88,
-    "hip_width": 0.92,
-    "glute_volume": 1.13,
-    "arm_length": 1.04,
-    "arm_thickness": 1.2,
+    "waist_width": 0.98,
+    "hip_width": 1.02,
+    "glute_volume": 0.95,
+    "arm_length": 1.05,
+    "arm_thickness": 1.15,
     "leg_length": 1.02,
-    "leg_thickness": 1.08,
-    "hand_scale": 1.04,
-    "foot_scale": 1.02,
-    "muscle_definition": 0.84,
-    "body_fat": 0.1,
-    "posture_slouch": 0.15,
-    "face_width": 1.02,
-    "jaw_width": 1.04,
-    "jaw_sharpness": 0.84,
-    "chin_length": 1,
-    "cheekbone_prominence": 0.85,
-    "cheek_hollow": 0.65,
-    "brow_ridge": 0.88,
-    "eye_size": 0.94,
+    "leg_thickness": 1.12,
+    "hand_scale": 1.08,
+    "foot_scale": 1.05,
+    "muscle_definition": 0.92,
+    "body_fat": 0.16,
+    "posture_slouch": 0.2,
+    "face_width": 1.05,
+    "jaw_width": 0.97,
+    "jaw_sharpness": 0.88,
+    "chin_length": 1.02,
+    "cheekbone_prominence": 0.78,
+    "cheek_hollow": 0.74,
+    "brow_ridge": 1,
+    "eye_size": 0.95,
     "eye_spacing": 1,
-    "eye_tilt": 0.05,
-    "nose_length": 1.21,
-    "nose_width": 1.05,
-    "nose_bridge": 1,
-    "mouth_width": 1.14,
-    "lip_fullness": 0.9,
-    "ear_size": 1.09,
-    "ear_pointiness": 0.4,
-    "skin_hex": "#D8A988",
-    "hair_hex": "#281F1A",
-    "hair_accent_hex": "#40352E",
+    "eye_tilt": -0.6,
+    "eye_shape_preset": "default",
+    "eye_opening": 0,
+    "eye_upper_lid": 0,
+    "eye_lower_lid": 0,
+    "eye_outer_corner": 0,
+    "eye_inner_corner": 0,
+    "eye_epicanthus": 0,
+    "eye_fold_height": 0,
+    "eye_fold_shape": 0,
+    "eye_depth": 0,
+    "eye_bags": 0,
+    "eye_vertical_pos": 0,
+    "nose_length": 1.35,
+    "nose_width": 0.95,
+    "nose_bridge": 0.78,
+    "mouth_width": 1.05,
+    "lip_fullness": 1.21,
+    "ear_size": 1.05,
+    "ear_pointiness": 0.28,
+    "skin_hex": "#DEB396",
+    "hair_hex": "#201B18",
+    "hair_accent_hex": "#3A332F",
+    "hair_highlight_pattern": "mechas",
+    "hair_highlight_intensity": 0.75,
     "hair_style": "bald",
     "hair_volume": 1.05,
-    "eye_left_hex": "#12024b",
-    "eye_right_hex": "#EAB308",
+    "eye_left_hex": "#00023D",
+    "eye_right_hex": "#D99B26",
     "eye_left_pack": "system_eye_materials01",
-    "eye_left_texture": "brown_dark_eye.png",
+    "eye_left_texture": "grey_steel_eye.png",
     "eye_right_pack": "system_eye_materials02",
-    "eye_right_texture": "gold_predator_eye.png",
+    "eye_right_texture": "amber_wolf_eye.png",
     "eye_iris_disc_pct": 52,
-    "underwear_hex": "#22252B",
+    "underwear_hex": "#1C1C1E",
     "underwear_style": "none",
-    "facial_scar": 0.85,
-    "facial_hair": 0.35,
+    "facial_scar": 0.75,
+    "facial_hair": 0.9,
     "eyeliner_intensity": 0.2,
-    "noir_ink_crevice": 0.82
+    "noir_ink_crevice": 0.85
   },
   "morphology_mpfb2_map": [
     {
@@ -1189,24 +1870,24 @@
     },
     {
       "studio_key": "height_m",
-      "studio_value": 1.83,
+      "studio_value": 1.9,
       "status": "mpfb_macro",
       "mpfb_parameter": "macrodetails-height/Height",
-      "mpfb_value": "0.667 (183 cm)"
+      "mpfb_value": "0.789 (190 cm)"
     },
     {
       "studio_key": "muscle_definition",
-      "studio_value": 0.84,
+      "studio_value": 0.92,
       "status": "mpfb_macro",
       "mpfb_parameter": "macrodetails-universal/Muscle",
-      "mpfb_value": "0.840"
+      "mpfb_value": "0.920"
     },
     {
       "studio_key": "body_fat",
-      "studio_value": 0.1,
+      "studio_value": 0.16,
       "status": "mpfb_macro",
       "mpfb_parameter": "macrodetails-universal/Weight",
-      "mpfb_value": "0.275"
+      "mpfb_value": "0.320"
     },
     {
       "studio_key": "bust_volume",
@@ -1224,150 +1905,150 @@
     },
     {
       "studio_key": "shoulder_width",
-      "studio_value": 1.32,
+      "studio_value": 1.3,
       "status": "mpfb_target",
       "mpfb_parameter": "shoulders/shoulders-dist-decr|incr",
-      "mpfb_value": "0.762"
+      "mpfb_value": "0.714"
     },
     {
       "studio_key": "chest_volume",
-      "studio_value": 1.34,
+      "studio_value": 1.22,
       "status": "mpfb_target",
       "mpfb_parameter": "torso/torso-scale-horiz + torso/torso-scale-depth",
-      "mpfb_value": "0.756"
+      "mpfb_value": "0.489"
     },
     {
       "studio_key": "waist_width",
-      "studio_value": 0.88,
+      "studio_value": 0.98,
       "status": "mpfb_target",
       "mpfb_parameter": "stomach/stomach-waist-decr|incr",
-      "mpfb_value": "-0.343"
+      "mpfb_value": "-0.057"
     },
     {
       "studio_key": "hip_width",
-      "studio_value": 0.92,
+      "studio_value": 1.02,
       "status": "mpfb_target",
       "mpfb_parameter": "hip/hip-scale-horiz-decr|incr",
-      "mpfb_value": "-0.286"
+      "mpfb_value": "0.048"
     },
     {
       "studio_key": "glute_volume",
-      "studio_value": 1.13,
+      "studio_value": 0.95,
       "status": "mpfb_target",
       "mpfb_parameter": "buttocks/buttocks-volume-decr|incr",
-      "mpfb_value": "0.289"
+      "mpfb_value": "-0.143"
     },
     {
       "studio_key": "arm_length",
-      "studio_value": 1.04,
+      "studio_value": 1.05,
       "status": "mpfb_target",
       "mpfb_parameter": "armslegs/upperarm-length + lowerarm-length",
-      "mpfb_value": "0.160"
+      "mpfb_value": "0.200"
     },
     {
       "studio_key": "arm_thickness",
-      "studio_value": 1.2,
+      "studio_value": 1.15,
       "status": "mpfb_target",
       "mpfb_parameter": "armslegs/upperarm-scale-depth + lowerarm-scale-depth",
-      "mpfb_value": "0.444"
+      "mpfb_value": "0.333"
     },
     {
       "studio_key": "leg_thickness",
-      "studio_value": 1.08,
+      "studio_value": 1.12,
       "status": "mpfb_target",
       "mpfb_parameter": "armslegs/upperleg-scale-depth + lowerleg-scale-depth",
-      "mpfb_value": "0.178"
+      "mpfb_value": "0.267"
     },
     {
       "studio_key": "hand_scale",
-      "studio_value": 1.04,
+      "studio_value": 1.08,
       "status": "mpfb_target",
       "mpfb_parameter": "armslegs/l-hand-scale + r-hand-scale",
-      "mpfb_value": "0.073"
+      "mpfb_value": "0.145"
     },
     {
       "studio_key": "foot_scale",
-      "studio_value": 1.02,
+      "studio_value": 1.05,
       "status": "mpfb_target",
       "mpfb_parameter": "armslegs/l-foot-scale + r-foot-scale",
-      "mpfb_value": "0.040"
+      "mpfb_value": "0.100"
     },
     {
       "studio_key": "neck_length",
-      "studio_value": 1.02,
-      "status": "mpfb_target",
-      "mpfb_parameter": "neck/neck-scale-vert-decr|incr",
-      "mpfb_value": "0.057"
-    },
-    {
-      "studio_key": "neck_thickness",
-      "studio_value": 1.12,
-      "status": "mpfb_target",
-      "mpfb_parameter": "neck/neck-scale-horiz + neck-scale-depth",
-      "mpfb_value": "0.300"
-    },
-    {
-      "studio_key": "head_scale",
-      "studio_value": 0.99,
-      "status": "mpfb_target",
-      "mpfb_parameter": "head/head-scale-decr|incr",
-      "mpfb_value": "-0.045"
-    },
-    {
-      "studio_key": "face_width",
-      "studio_value": 1.02,
-      "status": "mpfb_target",
-      "mpfb_parameter": "head/head-scale-horiz-decr|incr",
-      "mpfb_value": "0.057"
-    },
-    {
-      "studio_key": "jaw_width",
-      "studio_value": 1.04,
-      "status": "mpfb_target",
-      "mpfb_parameter": "chin/chin-jaw-width-decr|incr",
-      "mpfb_value": "0.089"
-    },
-    {
-      "studio_key": "jaw_sharpness",
-      "studio_value": 0.84,
-      "status": "mpfb_target",
-      "mpfb_parameter": "head/head-angular-in|out",
-      "mpfb_value": "0.680"
-    },
-    {
-      "studio_key": "chin_length",
       "studio_value": 1,
       "status": "mpfb_target",
-      "mpfb_parameter": "chin/chin-height-decr|incr",
+      "mpfb_parameter": "neck/neck-scale-vert-decr|incr",
       "mpfb_value": "0.000"
     },
     {
+      "studio_key": "neck_thickness",
+      "studio_value": 1.18,
+      "status": "mpfb_target",
+      "mpfb_parameter": "neck/neck-scale-horiz + neck-scale-depth",
+      "mpfb_value": "0.450"
+    },
+    {
+      "studio_key": "head_scale",
+      "studio_value": 0.97,
+      "status": "mpfb_target",
+      "mpfb_parameter": "head/head-scale-decr|incr",
+      "mpfb_value": "-0.136"
+    },
+    {
+      "studio_key": "face_width",
+      "studio_value": 1.05,
+      "status": "mpfb_target",
+      "mpfb_parameter": "head/head-scale-horiz-decr|incr",
+      "mpfb_value": "0.143"
+    },
+    {
+      "studio_key": "jaw_width",
+      "studio_value": 0.97,
+      "status": "mpfb_target",
+      "mpfb_parameter": "chin/chin-jaw-width-decr|incr",
+      "mpfb_value": "-0.086"
+    },
+    {
+      "studio_key": "jaw_sharpness",
+      "studio_value": 0.88,
+      "status": "mpfb_target",
+      "mpfb_parameter": "head/head-angular-in|out",
+      "mpfb_value": "0.760"
+    },
+    {
+      "studio_key": "chin_length",
+      "studio_value": 1.02,
+      "status": "mpfb_target",
+      "mpfb_parameter": "chin/chin-height-decr|incr",
+      "mpfb_value": "0.044"
+    },
+    {
       "studio_key": "cheekbone_prominence",
-      "studio_value": 0.85,
+      "studio_value": 0.78,
       "status": "mpfb_target",
       "mpfb_parameter": "cheek/l-cheek-bones-decr|incr + r-cheek-bones",
-      "mpfb_value": "0.720"
+      "mpfb_value": "0.594"
     },
     {
       "studio_key": "cheek_hollow",
-      "studio_value": 0.65,
+      "studio_value": 0.74,
       "status": "mpfb_target",
       "mpfb_parameter": "cheek/l-cheek-inner-decr + r-cheek-inner-decr",
-      "mpfb_value": "-0.650"
+      "mpfb_value": "-0.740"
     },
     {
       "studio_key": "brow_ridge",
-      "studio_value": 0.88,
+      "studio_value": 1,
       "status": "mpfb_target",
       "mpfb_parameter": "forehead/forehead-trans-forward",
-      "mpfb_value": "0.720"
+      "mpfb_value": "0.900"
     },
     {
       "studio_key": "eye_size",
-      "studio_value": 0.94,
+      "studio_value": 0.95,
       "status": "mpfb_target",
       "mpfb_parameter": "eyes/l-eye-scale + r-eye-scale",
-      "mpfb_value": "-0.171"
+      "mpfb_value": "-0.143"
     },
     {
       "studio_key": "eye_spacing",
@@ -1378,77 +2059,154 @@
     },
     {
       "studio_key": "eye_tilt",
-      "studio_value": 0.05,
+      "studio_value": -0.6,
       "status": "mpfb_target",
       "mpfb_parameter": "eyes/l-eye-corner1-up|down + r-eye-corner1-up|down",
-      "mpfb_value": "0.050"
+      "mpfb_value": "-0.600"
+    },
+    {
+      "studio_key": "eye_opening",
+      "studio_value": 0,
+      "status": "mpfb_target",
+      "mpfb_parameter": "eyes/l-eye-height1-decr|incr + r-eye-height1-decr|incr",
+      "mpfb_value": "0.000"
+    },
+    {
+      "studio_key": "eye_upper_lid",
+      "studio_value": 0,
+      "status": "mpfb_target",
+      "mpfb_parameter": "eyes/l-eye-height2-decr|incr + r-eye-height2-decr|incr",
+      "mpfb_value": "0.000"
+    },
+    {
+      "studio_key": "eye_lower_lid",
+      "studio_value": 0,
+      "status": "mpfb_target",
+      "mpfb_parameter": "eyes/l-eye-height3-decr|incr + r-eye-height3-decr|incr",
+      "mpfb_value": "0.000"
+    },
+    {
+      "studio_key": "eye_outer_corner",
+      "studio_value": 0,
+      "status": "mpfb_target",
+      "mpfb_parameter": "eyes/l-eye-corner1-down|up + r-eye-corner1-down|up",
+      "mpfb_value": "0.000"
+    },
+    {
+      "studio_key": "eye_inner_corner",
+      "studio_value": 0,
+      "status": "mpfb_target",
+      "mpfb_parameter": "eyes/l-eye-corner2-down|up + r-eye-corner2-down|up",
+      "mpfb_value": "0.000"
+    },
+    {
+      "studio_key": "eye_epicanthus",
+      "studio_value": 0,
+      "status": "mpfb_target",
+      "mpfb_parameter": "eyes/l-eye-epicanthus-out|in + r-eye-epicanthus-out|in",
+      "mpfb_value": "0.000"
+    },
+    {
+      "studio_key": "eye_fold_height",
+      "studio_value": 0,
+      "status": "mpfb_target",
+      "mpfb_parameter": "eyes/l-eye-eyefold-down|up + r-eye-eyefold-down|up",
+      "mpfb_value": "0.000"
+    },
+    {
+      "studio_key": "eye_fold_shape",
+      "studio_value": 0,
+      "status": "mpfb_target",
+      "mpfb_parameter": "eyes/l-eye-eyefold-concave|convex + r-eye-eyefold-concave|convex",
+      "mpfb_value": "0.000"
+    },
+    {
+      "studio_key": "eye_depth",
+      "studio_value": 0,
+      "status": "mpfb_target",
+      "mpfb_parameter": "eyes/l-eye-push1-in|out + r-eye-push1-in|out",
+      "mpfb_value": "0.000"
+    },
+    {
+      "studio_key": "eye_bags",
+      "studio_value": 0,
+      "status": "mpfb_target",
+      "mpfb_parameter": "eyes/l-eye-bag-incr + eye-bag-out (L/R)",
+      "mpfb_value": "0.000"
+    },
+    {
+      "studio_key": "eye_vertical_pos",
+      "studio_value": 0,
+      "status": "mpfb_target",
+      "mpfb_parameter": "eyes/l-eye-trans-down|up + r-eye-trans-down|up",
+      "mpfb_value": "0.000"
     },
     {
       "studio_key": "nose_length",
-      "studio_value": 1.21,
+      "studio_value": 1.35,
       "status": "mpfb_target",
       "mpfb_parameter": "nose/nose-scale-vert-decr|incr",
-      "mpfb_value": "0.437"
+      "mpfb_value": "0.729"
     },
     {
       "studio_key": "nose_width",
-      "studio_value": 1.05,
+      "studio_value": 0.95,
       "status": "mpfb_target",
       "mpfb_parameter": "nose/nose-scale-horiz-decr|incr",
-      "mpfb_value": "0.104"
+      "mpfb_value": "-0.143"
     },
     {
       "studio_key": "nose_bridge",
-      "studio_value": 1,
+      "studio_value": 0.78,
       "status": "mpfb_target",
       "mpfb_parameter": "nose/nose-hump-decr|incr",
-      "mpfb_value": "1.000"
+      "mpfb_value": "0.560"
     },
     {
       "studio_key": "mouth_width",
-      "studio_value": 1.14,
+      "studio_value": 1.05,
       "status": "mpfb_target",
       "mpfb_parameter": "mouth/mouth-scale-horiz-decr|incr",
-      "mpfb_value": "0.400"
+      "mpfb_value": "0.143"
     },
     {
       "studio_key": "lip_fullness",
-      "studio_value": 0.9,
+      "studio_value": 1.21,
       "status": "mpfb_target",
       "mpfb_parameter": "mouth/mouth-upperlip-volume + mouth-lowerlip-volume",
-      "mpfb_value": "-0.133"
+      "mpfb_value": "0.467"
     },
     {
       "studio_key": "ear_size",
-      "studio_value": 1.09,
+      "studio_value": 1.05,
       "status": "mpfb_target",
       "mpfb_parameter": "ears/l-ear-scale + r-ear-scale",
-      "mpfb_value": "0.164"
+      "mpfb_value": "0.091"
     },
     {
       "studio_key": "ear_pointiness",
-      "studio_value": 0.4,
+      "studio_value": 0.28,
       "status": "mpfb_target",
       "mpfb_parameter": "ears/l-ear-shape-pointed + r-ear-shape-pointed",
-      "mpfb_value": "0.400"
+      "mpfb_value": "0.280"
     },
     {
       "studio_key": "posture_slouch",
-      "studio_value": 0.15,
+      "studio_value": 0.2,
       "status": "studio_only",
       "mpfb_parameter": "— (sem target MPFB2)",
       "mpfb_value": "N/A"
     },
     {
       "studio_key": "noir_ink_crevice",
-      "studio_value": 0.82,
+      "studio_value": 0.85,
       "status": "studio_only",
       "mpfb_parameter": "— (sem target MPFB2)",
       "mpfb_value": "N/A"
     },
     {
       "studio_key": "facial_hair",
-      "studio_value": 0.35,
+      "studio_value": 0.9,
       "status": "studio_only",
       "mpfb_parameter": "— (usar asset .mhclo hm09 ou textura de pele)",
       "mpfb_value": "N/A"
@@ -1462,7 +2220,7 @@
     },
     {
       "studio_key": "facial_scar",
-      "studio_value": 0.85,
+      "studio_value": 0.75,
       "status": "studio_only",
       "mpfb_parameter": "— (decal/textura de pele customizada)",
       "mpfb_value": "N/A"
@@ -1483,12 +2241,13 @@
     }
   ],
   "facial_expressions": {
-    "blink": 0,
+    "blink": 0.15,
     "jaw_open": 0.1,
     "smile": 0,
     "frown_anger": 0.95,
+    "brow_tension": 0.35,
     "surprise": 0,
-    "sneer": 0.04
+    "sneer": 0
   },
   "godot_noir_shader": {
     "preset_id": "noir_wolf_among_us",
@@ -1532,7 +2291,7 @@
     "selected_kit_index": 0,
     "kit_garment_colors": {},
     "lighting_mood": "noir_night",
-    "viewport_brightness": 1.12,
+    "viewport_brightness": 1.7,
     "sculpt_deltas": {}
   },
   "scene_light": {
@@ -1544,7 +2303,7 @@
     "showLampGizmo": true
   },
   "animations": {
-    "active_clip": "Walk_Cycle",
+    "active_clip": "Idle_Breathing",
     "active_makehuman_bvh": null,
     "export_clips": [
       "Idle_Breathing",

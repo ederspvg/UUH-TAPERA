@@ -1,0 +1,443 @@
+{
+  "modelo_id": "kit_porta_onibus_v1",
+  "titulo": "Porta dupla de onibus (2 folhas de vidro + degrau)",
+  "categoria": "veiculo",
+  "dimensoes_totais_m": {
+    "largura_x": 0.38,
+    "altura_y": 2.12,
+    "profundidade_z": 1.15
+  },
+  "materiais": [
+    {
+      "id": "metal_escuro",
+      "nome": "Metal escuro/fuligem",
+      "descricao_textura": "Metal escuro/fuligem (procedural v1: cor+roughness; textura dedicada entra por material_id no catalogador)",
+      "cor_base_hex": "#3a3d40",
+      "roughness": 0.6,
+      "metalness": 0.7,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "padrao_procedural": "metal_rusted",
+      "weathering": 0.55
+    },
+    {
+      "id": "pintura_creme",
+      "nome": "Pintura creme envelhecida (empresa)",
+      "descricao_textura": "Pintura creme envelhecida (empresa) (procedural v1: cor+roughness; textura dedicada entra por material_id no catalogador)",
+      "cor_base_hex": "#d9d2bd",
+      "roughness": 0.45,
+      "metalness": 0.15,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "padrao_procedural": "metal_painted",
+      "weathering": 0.45
+    },
+    {
+      "id": "plastico_preto",
+      "nome": "Plástico preto (para-choques)",
+      "descricao_textura": "Plástico preto (para-choques) (procedural v1: cor+roughness; textura dedicada entra por material_id no catalogador)",
+      "cor_base_hex": "#1d1f22",
+      "roughness": 0.8,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "padrao_procedural": "metal_rusted",
+      "weathering": 0.5
+    },
+    {
+      "id": "vidro",
+      "nome": "Vidro fumê",
+      "descricao_textura": "Vidro fumê (procedural v1: cor+roughness; textura dedicada entra por material_id no catalogador)",
+      "cor_base_hex": "#16242e",
+      "roughness": 0.12,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "padrao_procedural": "glass",
+      "weathering": 0.15
+    }
+  ],
+  "decals": [
+    {
+      "id": "embarque_porta",
+      "alvo_peca_id": "folha2_vidro",
+      "tipo": "placa",
+      "texto_ou_descricao": "aviso EMBARQUE (porta central)",
+      "posicao_local": [
+        0.035,
+        1.68,
+        0.28
+      ],
+      "rotacao_deg": [
+        0,
+        90,
+        0
+      ],
+      "escala": [
+        0.34,
+        0.16,
+        1
+      ]
+    },
+    {
+      "id": "numero_frota",
+      "alvo_peca_id": "folha1_vidro",
+      "tipo": "numeracao",
+      "texto_ou_descricao": "214 na folha dianteira",
+      "posicao_local": [
+        0.035,
+        1.45,
+        -0.28
+      ],
+      "rotacao_deg": [
+        0,
+        90,
+        0
+      ],
+      "escala": [
+        0.3,
+        0.3,
+        1
+      ]
+    },
+    {
+      "id": "advertencia_degrau",
+      "alvo_peca_id": "degrau",
+      "tipo": "pintura",
+      "texto_ou_descricao": "faixas amarelo/preto no degrau",
+      "posicao_local": [
+        0.18,
+        0.005,
+        0
+      ],
+      "rotacao_deg": [
+        -90,
+        0,
+        0
+      ],
+      "escala": [
+        0.28,
+        0.55,
+        1
+      ]
+    }
+  ],
+  "pecas": [
+    {
+      "id": "folha1_vidro",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        0.0,
+        1.22,
+        -0.28
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.03,
+        1.5,
+        0.5
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "vidro",
+      "articulacao": {
+        "tipo": "rotacao_dobradica",
+        "eixo": "y",
+        "min": -85,
+        "max": 85,
+        "label": "abre p/ fora"
+      }
+    },
+    {
+      "id": "folha1_painel",
+      "parent_id": "folha1_vidro",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        0.3,
+        -0.28
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.05,
+        0.55,
+        0.54
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "pintura_creme",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "folha1_topo",
+      "parent_id": "folha1_vidro",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        2.0,
+        -0.28
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.05,
+        0.08,
+        0.54
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "metal_escuro",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "folha1_borracha",
+      "parent_id": "folha1_vidro",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        0.0,
+        1.0,
+        -0.55
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.055,
+        2.0,
+        0.03
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "plastico_preto",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "folha2_vidro",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        0.0,
+        1.22,
+        0.28
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.03,
+        1.5,
+        0.5
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "vidro",
+      "articulacao": {
+        "tipo": "rotacao_dobradica",
+        "eixo": "y",
+        "min": -85,
+        "max": 85,
+        "label": "abre p/ fora"
+      }
+    },
+    {
+      "id": "folha2_painel",
+      "parent_id": "folha2_vidro",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        0.3,
+        0.28
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.05,
+        0.55,
+        0.54
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "pintura_creme",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "folha2_topo",
+      "parent_id": "folha2_vidro",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        2.0,
+        0.28
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.05,
+        0.08,
+        0.54
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "metal_escuro",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "folha2_borracha",
+      "parent_id": "folha2_vidro",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        0.0,
+        1.0,
+        0.55
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.055,
+        2.0,
+        0.03
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "plastico_preto",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "degrau",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        0.18,
+        -0.04,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.34,
+        0.07,
+        1.15
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "metal_escuro",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    }
+  ],
+  "fluxo_e_level_design": {
+    "entradas_saidas": [],
+    "alinhamento_vertical": "origem propria do kit (ver README do kit)",
+    "colisao_sugerida": "box"
+  },
+  "instrucoes_agentes": {
+    "blender_python": "montar via tools/goblin_scene_3d/assemble.py + montagem.json",
+    "godot_4": "",
+    "ia_pura_prompt": "Porta dupla de onibus (2 folhas de vidro + degrau)"
+  }
+}

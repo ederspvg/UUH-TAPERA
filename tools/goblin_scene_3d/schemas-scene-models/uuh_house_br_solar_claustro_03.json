@@ -1,0 +1,1683 @@
+{
+  "$nota": "Versao CORRIGIDA pelo CG999 do JSON do Mestre (original: categoria='arquitetura_cenario_jogavel', residuo pos-JSON removido). Correcoes genericas: categoria; funcoes validas; materiais com cor_base_hex/padrao_procedural/tile_m do pack urbano; articulacao fixa onde faltava; totais pelo envelope medido. Original: Schema GOBLIN-SCENE-3D. Coordenadas: METROS, origem no centro do piso externo/patio (y=0), Y para cima, frente em +Z (portico colunar de entrada), traseira em -Z (corpo elevado de 2 pavimentos com sac",
+  "modelo_id": "uuh_house_br_solar_claustro_03",
+  "titulo": "Solar Brasileiro em Claustro (Interior + Exterior) - Pátio Central e Sobrado Fundo",
+  "categoria": "arquitetura",
+  "estilo_referencia": "solar historico brasileiro de patio interno (claustro), 2D Cartoon Noir (The Wolf Among Us)",
+  "dimensoes_totais_m": {
+    "largura_x": 24.6,
+    "altura_y": 8.81,
+    "profundidade_z": 24.75
+  },
+  "escala_referencia": "1 unidade = 1 metro; portico frontal em Z=+11.6m, alas terreas perimetrais (salas, deposito, oficinas/quartos de servico, cozinha) em Y=0.00..3.60m, patio interno aberto de ~13.0x11.5m em Y=0.05m, sobrado principal ao fundo (-Z) com terreo (Y=0..3.60m) e pavimento superior com sacada (Y=3.60..7.10m), telhados ate Y=8.80m",
+  "animacoes": {
+    "portao_portico_abrir": {
+      "alvo_id": "porta_dupla_portico",
+      "tipo": "rotacao_dobradica",
+      "eixo": "y",
+      "de_deg": 0.0,
+      "para_deg": 95.0,
+      "duracao_s": 0.75,
+      "curva": "ease_out"
+    },
+    "porta_sacada_fundo_abrir": {
+      "alvo_id": "porta_sacada_sobrado",
+      "tipo": "rotacao_dobradica",
+      "eixo": "y",
+      "de_deg": 0.0,
+      "para_deg": -95.0,
+      "duracao_s": 0.6,
+      "curva": "ease_out"
+    },
+    "porta_ala_dir_abrir": {
+      "alvo_id": "porta_galpao_ala_dir",
+      "tipo": "rotacao_dobradica",
+      "eixo": "y",
+      "de_deg": 0.0,
+      "para_deg": 90.0,
+      "duracao_s": 0.7,
+      "curva": "ease_out"
+    }
+  },
+  "materiais": [
+    {
+      "id": "mat_reboco_solar_noir",
+      "arquivo_textura": "pintura_reboco_predio_urbano_ref01.png",
+      "nome": "Pintura / Reboco Descascado (Creme / Calcário Envelhecido)",
+      "descricao_textura": "Reboco externo em creme/calcario envelhecido com desgaste, manchas de umidade e tracos de nanquim.",
+      "roughness": 0.88,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#d8cdb4",
+      "padrao_procedural": "plaster",
+      "tile_m": 4.0
+    },
+    {
+      "id": "mat_embasamento_pedra_solar",
+      "arquivo_textura": "pedra_calcario_base_predio_ref01.png",
+      "nome": "Alvenaria de Pedra Calcária Neoclássica (Base de Prédios)",
+      "descricao_textura": "Embasamento rustico de pedra, colunas do portico e da sacada, balaustrada e cimalhas.",
+      "roughness": 0.9,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#b8b0a0",
+      "padrao_procedural": "stone_medieval",
+      "tile_m": 1.6
+    },
+    {
+      "id": "mat_telhado_barro_claustro",
+      "nome": "Tijolo Histórico Envelhecido (Terracota / Ocre)",
+      "descricao_textura": "Coberturas inclinadas de telha colonial em barro terracota/ocre com sulcos escuros.",
+      "roughness": 0.95,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#9a5a40",
+      "padrao_procedural": "stone_medieval"
+    },
+    {
+      "id": "mat_madeira_portas_esquadrias",
+      "arquivo_textura": "madeira_fachada_comercio_urbano_ref01.png",
+      "nome": "Madeira Escura de Comércio / Fachada Histórica",
+      "descricao_textura": "Portas almofadadas do portico, portoes internos do patio, batentes, montantes, travessas e pisos internos.",
+      "roughness": 0.8,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#6b4e33",
+      "padrao_procedural": "wood",
+      "tile_m": 2.0
+    },
+    {
+      "id": "mat_vidro_translucido_real",
+      "tipo_shader": "vidro_translucido_procedural",
+      "nome": "Vidro Translúcido Real (Sem Textura de Janela)",
+      "descricao_textura": "Material procedural de vidro translucido sem textura de janela: alpha/transmissao suave, IOR ~1.52, rugosidade baixa e reflexo contido.",
+      "roughness": 0.1,
+      "metalness": 0.2,
+      "opacity": 0.28,
+      "ior": 1.52,
+      "tint_hex": "#dce8ec",
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#31454f",
+      "padrao_procedural": "glass",
+      "alpha": 0.35
+    },
+    {
+      "id": "mat_parede_interna_concreto",
+      "arquivo_textura": "cimento_concreto_predio_urbano_ref01.png",
+      "nome": "Concreto Arquitetônico / Brutalista (Fachadas e Viadutos)",
+      "descricao_textura": "Paredes internas rebocadas/caiadas em tom neutro dessaturado para leitura clara de camera.",
+      "roughness": 0.88,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#a8abad",
+      "padrao_procedural": "concrete",
+      "tile_m": 3.0
+    },
+    {
+      "id": "mat_piso_patio_cimento",
+      "arquivo_textura": "cimento_calcada_placas_urbano_ref01.png",
+      "nome": "Calçada Urbana em Placas de Cimento",
+      "descricao_textura": "Patio interno aberto, patamar do portico e circulacoes perimetrais.",
+      "roughness": 0.86,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#9aa0a3",
+      "padrao_procedural": "concrete",
+      "tile_m": 2.0
+    },
+    {
+      "id": "mat_ferragens_claustro",
+      "arquivo_textura": "metal_preto_painel_industrial_urbano_ref01.png",
+      "nome": "Metal Preto Rebitado (Painel Industrial com Grade)",
+      "descricao_textura": "Ancoragens, grades de protecao internas e detalhes estruturais.",
+      "roughness": 0.56,
+      "metalness": 0.72,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "tile_m": 1.5,
+      "cor_base_hex": "#333336",
+      "padrao_procedural": "metal_painted"
+    }
+  ],
+  "decals": [
+    {
+      "id": "decal_desgaste_base_patio",
+      "alvo_peca_id": "ala_frontal_parede_ext",
+      "tipo": "pintura",
+      "texto_ou_descricao": "Manchas de umidade e descascado junto ao embasamento de pedra",
+      "posicao_local": [
+        0.0,
+        0.75,
+        0.24
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "escala": [
+        14.0,
+        1.1,
+        0.12
+      ]
+    }
+  ],
+  "pecas": [
+    {
+      "id": "patio_central_piso",
+      "parent_id": "",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        0.04,
+        0.4
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        23.6,
+        0.08,
+        23.2
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_piso_patio_cimento",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "ala_frontal_parede_ext",
+      "parent_id": "patio_central_piso",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        1.88,
+        9.6
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        19.8,
+        3.6,
+        0.42
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_reboco_solar_noir",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "Ala Frontal"
+      }
+    },
+    {
+      "id": "ala_frontal_embasamento",
+      "parent_id": "ala_frontal_parede_ext",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.0,
+        0.48,
+        9.6
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        19.9,
+        0.96,
+        0.5
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_embasamento_pedra_solar",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "Embasamento"
+      }
+    },
+    {
+      "id": "ala_frontal_telhado",
+      "parent_id": "ala_frontal_parede_ext",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        4.18,
+        9.6
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        20.6,
+        0.3,
+        5.4
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_telhado_barro_claustro",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "Telhado Frontal"
+      }
+    },
+    {
+      "id": "portico_patamar",
+      "parent_id": "patio_central_piso",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -5.2,
+        0.24,
+        10.95
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        3.2,
+        0.32,
+        2.8
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_embasamento_pedra_solar",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "Patamar Portico"
+      }
+    },
+    {
+      "id": "portico_coluna_esq",
+      "parent_id": "portico_patamar",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -6.5,
+        2.15,
+        12.1
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.36,
+        3.6,
+        0.36
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_embasamento_pedra_solar",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "Coluna Portico"
+      }
+    },
+    {
+      "id": "portico_coluna_dir",
+      "parent_id": "portico_patamar",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -3.9,
+        2.15,
+        12.1
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.36,
+        3.6,
+        0.36
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_embasamento_pedra_solar",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "Coluna Portico"
+      }
+    },
+    {
+      "id": "portico_frontao_telhado",
+      "parent_id": "portico_patamar",
+      "tipo_primitiva": "cone",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -5.2,
+        4.45,
+        10.95
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        3.8,
+        1.5,
+        3.4
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_telhado_barro_claustro",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "Frontao Portico"
+      }
+    },
+    {
+      "id": "porta_dupla_portico",
+      "parent_id": "portico_patamar",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -5.2,
+        1.52,
+        9.75
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        2.2,
+        2.8,
+        0.16
+      ],
+      "pivo_local": [
+        -1.1,
+        0,
+        0
+      ],
+      "material_id": "mat_madeira_portas_esquadrias",
+      "articulacao": {
+        "tipo": "rotacao_dobradica",
+        "eixo": "y",
+        "min": 0,
+        "max": 95,
+        "label": "Porta Principal"
+      }
+    },
+    {
+      "id": "ala_esq_parede_ext",
+      "parent_id": "patio_central_piso",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -9.7,
+        1.88,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        90,
+        0
+      ],
+      "dimensoes_m": [
+        19.4,
+        3.6,
+        0.42
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_reboco_solar_noir",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "Ala Esquerda"
+      }
+    },
+    {
+      "id": "ala_esq_telhado",
+      "parent_id": "ala_esq_parede_ext",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -9.7,
+        4.18,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        90,
+        0
+      ],
+      "dimensoes_m": [
+        20.0,
+        0.3,
+        5.2
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_telhado_barro_claustro",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "Telhado Esq"
+      }
+    },
+    {
+      "id": "ala_dir_parede_ext",
+      "parent_id": "patio_central_piso",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        9.7,
+        1.88,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        90,
+        0
+      ],
+      "dimensoes_m": [
+        19.4,
+        3.6,
+        0.42
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_reboco_solar_noir",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "Ala Direita"
+      }
+    },
+    {
+      "id": "ala_dir_telhado",
+      "parent_id": "ala_dir_parede_ext",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        9.7,
+        4.18,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        90,
+        0
+      ],
+      "dimensoes_m": [
+        20.0,
+        0.3,
+        5.2
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_telhado_barro_claustro",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "Telhado Dir"
+      }
+    },
+    {
+      "id": "porta_galpao_ala_dir",
+      "parent_id": "ala_dir_parede_ext",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        7.55,
+        1.32,
+        0.6
+      ],
+      "rotacao_deg": [
+        0,
+        90,
+        0
+      ],
+      "dimensoes_m": [
+        2.4,
+        2.4,
+        0.14
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -1.2
+      ],
+      "material_id": "mat_madeira_portas_esquadrias",
+      "articulacao": {
+        "tipo": "rotacao_dobradica",
+        "eixo": "y",
+        "min": 0,
+        "max": 90,
+        "label": "Portao Ala Dir"
+      }
+    },
+    {
+      "id": "sobrado_fundo_terreo_caixa",
+      "parent_id": "patio_central_piso",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        1.88,
+        -8.8
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        19.8,
+        3.6,
+        5.4
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_reboco_solar_noir",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "Sobrado Fundo Terreo"
+      }
+    },
+    {
+      "id": "sobrado_fundo_superior_caixa",
+      "parent_id": "sobrado_fundo_terreo_caixa",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        5.48,
+        -8.8
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        14.8,
+        3.4,
+        5.4
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_reboco_solar_noir",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "Sobrado Fundo Superior"
+      }
+    },
+    {
+      "id": "sobrado_fundo_telhado",
+      "parent_id": "sobrado_fundo_superior_caixa",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        7.85,
+        -8.8
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        15.8,
+        0.34,
+        6.6
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_telhado_barro_claustro",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "Telhado Sobrado"
+      }
+    },
+    {
+      "id": "sacada_sobrado_laje",
+      "parent_id": "sobrado_fundo_superior_caixa",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.0,
+        3.82,
+        -5.35
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        10.8,
+        0.24,
+        1.9
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_embasamento_pedra_solar",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "Laje Sacada"
+      }
+    },
+    {
+      "id": "sacada_sobrado_balaustrada",
+      "parent_id": "sacada_sobrado_laje",
+      "tipo_primitiva": "box",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.0,
+        4.44,
+        -4.48
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        10.6,
+        1.0,
+        0.22
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_embasamento_pedra_solar",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "Balaustrada Sacada"
+      }
+    },
+    {
+      "id": "sacada_coluna_esq",
+      "parent_id": "sacada_sobrado_laje",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -4.8,
+        1.95,
+        -4.65
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.34,
+        3.6,
+        0.34
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_embasamento_pedra_solar",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "Coluna Sacada"
+      }
+    },
+    {
+      "id": "sacada_coluna_dir",
+      "parent_id": "sacada_sobrado_laje",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        4.8,
+        1.95,
+        -4.65
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.34,
+        3.6,
+        0.34
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_embasamento_pedra_solar",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "Coluna Sacada"
+      }
+    },
+    {
+      "id": "porta_sacada_sobrado",
+      "parent_id": "sobrado_fundo_superior_caixa",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        0.0,
+        4.92,
+        -6.15
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.3,
+        2.3,
+        0.12
+      ],
+      "pivo_local": [
+        -0.65,
+        0,
+        0
+      ],
+      "material_id": "mat_madeira_portas_esquadrias",
+      "articulacao": {
+        "tipo": "rotacao_dobradica",
+        "eixo": "y",
+        "min": -95,
+        "max": 0,
+        "label": "Porta Sacada"
+      }
+    },
+    {
+      "id": "jan_frontal_peitoril",
+      "parent_id": "ala_frontal_parede_ext",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        2.2,
+        1.42,
+        9.84
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.36,
+        0.08,
+        0.32
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_embasamento_pedra_solar",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "peitoril"
+      }
+    },
+    {
+      "id": "jan_frontal_batente_esq",
+      "parent_id": "jan_frontal_peitoril",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        1.62,
+        2.08,
+        9.6
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.08,
+        1.28,
+        0.28
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_madeira_portas_esquadrias",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "batente esq"
+      }
+    },
+    {
+      "id": "jan_frontal_batente_dir",
+      "parent_id": "jan_frontal_peitoril",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        2.78,
+        2.08,
+        9.6
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.08,
+        1.28,
+        0.28
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_madeira_portas_esquadrias",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "batente dir"
+      }
+    },
+    {
+      "id": "jan_frontal_montante",
+      "parent_id": "jan_frontal_peitoril",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        2.2,
+        2.08,
+        9.6
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.06,
+        1.28,
+        0.08
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_madeira_portas_esquadrias",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "montante"
+      }
+    },
+    {
+      "id": "jan_frontal_travessa",
+      "parent_id": "jan_frontal_peitoril",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        2.2,
+        2.38,
+        9.6
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.14,
+        0.06,
+        0.08
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_madeira_portas_esquadrias",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "travessa"
+      }
+    },
+    {
+      "id": "jan_frontal_vidro",
+      "parent_id": "jan_frontal_batente_esq",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        2.2,
+        2.08,
+        9.6
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.12,
+        1.24,
+        0.02
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_translucido_real",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "vidro translucido"
+      }
+    },
+    {
+      "id": "jan_sobrado_esq_peitoril",
+      "parent_id": "sobrado_fundo_superior_caixa",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        -3.4,
+        4.98,
+        -6.02
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.3,
+        0.08,
+        0.3
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_embasamento_pedra_solar",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "peitoril"
+      }
+    },
+    {
+      "id": "jan_sobrado_esq_batente_esq",
+      "parent_id": "jan_sobrado_esq_peitoril",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        -3.94,
+        5.64,
+        -6.15
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.08,
+        1.26,
+        0.28
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_madeira_portas_esquadrias",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "batente esq"
+      }
+    },
+    {
+      "id": "jan_sobrado_esq_batente_dir",
+      "parent_id": "jan_sobrado_esq_peitoril",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        -2.86,
+        5.64,
+        -6.15
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.08,
+        1.26,
+        0.28
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_madeira_portas_esquadrias",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "batente dir"
+      }
+    },
+    {
+      "id": "jan_sobrado_esq_montante",
+      "parent_id": "jan_sobrado_esq_peitoril",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        -3.4,
+        5.64,
+        -6.15
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.06,
+        1.26,
+        0.08
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_madeira_portas_esquadrias",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "montante"
+      }
+    },
+    {
+      "id": "jan_sobrado_esq_vidro",
+      "parent_id": "jan_sobrado_esq_batente_esq",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        -3.4,
+        5.64,
+        -6.15
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.04,
+        1.22,
+        0.02
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_translucido_real",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "vidro translucido"
+      }
+    },
+    {
+      "id": "jan_sobrado_dir_peitoril",
+      "parent_id": "sobrado_fundo_superior_caixa",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        3.4,
+        4.98,
+        -6.02
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.3,
+        0.08,
+        0.3
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_embasamento_pedra_solar",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "peitoril"
+      }
+    },
+    {
+      "id": "jan_sobrado_dir_batente_esq",
+      "parent_id": "jan_sobrado_dir_peitoril",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        2.86,
+        5.64,
+        -6.15
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.08,
+        1.26,
+        0.28
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_madeira_portas_esquadrias",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "batente esq"
+      }
+    },
+    {
+      "id": "jan_sobrado_dir_batente_dir",
+      "parent_id": "jan_sobrado_dir_peitoril",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        3.94,
+        5.64,
+        -6.15
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.08,
+        1.26,
+        0.28
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_madeira_portas_esquadrias",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "batente dir"
+      }
+    },
+    {
+      "id": "jan_sobrado_dir_montante",
+      "parent_id": "jan_sobrado_dir_peitoril",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        3.4,
+        5.64,
+        -6.15
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.06,
+        1.26,
+        0.08
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_madeira_portas_esquadrias",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "montante"
+      }
+    },
+    {
+      "id": "jan_sobrado_dir_vidro",
+      "parent_id": "jan_sobrado_dir_batente_esq",
+      "tipo_primitiva": "box",
+      "funcao": "vidro",
+      "posicao_m": [
+        3.4,
+        5.64,
+        -6.15
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.04,
+        1.22,
+        0.02
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_vidro_translucido_real",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "vidro translucido"
+      }
+    },
+    {
+      "id": "divisoria_int_ala_esq",
+      "parent_id": "ala_esq_parede_ext",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -9.7,
+        1.88,
+        3.2
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        4.8,
+        3.4,
+        0.22
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_parede_interna_concreto",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "Divisao Deposito/Sala"
+      }
+    },
+    {
+      "id": "divisoria_int_ala_dir",
+      "parent_id": "ala_dir_parede_ext",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        9.7,
+        1.88,
+        -2.6
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        4.8,
+        3.4,
+        0.22
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_parede_interna_concreto",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "Divisao Oficina/Cozinha"
+      }
+    },
+    {
+      "id": "escada_interna_sobrado",
+      "parent_id": "sobrado_fundo_terreo_caixa",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        -5.4,
+        1.88,
+        -7.6
+      ],
+      "rotacao_deg": [
+        26,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        1.4,
+        3.9,
+        4.2
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_madeira_portas_esquadrias",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "Escada Sobrado"
+      }
+    },
+    {
+      "id": "mesa_salao_sobrado",
+      "parent_id": "sobrado_fundo_superior_caixa",
+      "tipo_primitiva": "box",
+      "funcao": "interior",
+      "posicao_m": [
+        0.0,
+        4.24,
+        -9.4
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        3.2,
+        0.8,
+        1.35
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_madeira_portas_esquadrias",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "Mesa Principal"
+      }
+    },
+    {
+      "id": "bancada_cozinha_claustro",
+      "parent_id": "ala_dir_parede_ext",
+      "tipo_primitiva": "box",
+      "funcao": "interior",
+      "posicao_m": [
+        8.4,
+        0.56,
+        -5.8
+      ],
+      "rotacao_deg": [
+        0,
+        90,
+        0
+      ],
+      "dimensoes_m": [
+        3.6,
+        0.92,
+        0.68
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_embasamento_pedra_solar",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "Bancada Cozinha"
+      }
+    },
+    {
+      "id": "estante_deposito_esq",
+      "parent_id": "ala_esq_parede_ext",
+      "tipo_primitiva": "box",
+      "funcao": "interior",
+      "posicao_m": [
+        -8.4,
+        1.12,
+        5.4
+      ],
+      "rotacao_deg": [
+        0,
+        90,
+        0
+      ],
+      "dimensoes_m": [
+        3.0,
+        2.1,
+        0.55
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_madeira_portas_esquadrias",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "Estante Deposito"
+      }
+    }
+  ],
+  "fluxo_e_level_design": {
+    "entradas_saidas": [
+      "acesso principal pelo portico colunar em +Z ate o patio central aberto (claustro)",
+      "circulacao interna: Patio -> Alas Terreas (deposito/salas a esquerda, cozinha/oficina a direita) -> Sobrado Principal ao fundo com escada interna e sacada"
+    ],
+    "alinhamento_vertical": "patio em Y=0.04m, terreo ate Y=3.60m, sacada em Y=3.82m, pavimento superior ate Y=7.10m, telhados ate Y=8.80m",
+    "colisao_sugerida": "trimesh_estatico"
+  },
+  "instrucoes_agentes": {
+    "blender_python": "builder generico tools/goblin_scene_3d/build_glb.py le este JSON direto; construir vaos reais de janela com batentes e atribuir shader de vidro translucido (sem textura de janela) em mat_vidro_translucido_real",
+    "godot_4": "importar o GLB como StaticBody3D; usar BaseMaterial3D/ShaderMaterial transparente (TRANSPARENCY_ALPHA, roughness 0.08, ior 1.52) em mat_vidro_translucido_real",
+    "ia_pura_prompt": "solar brasileiro em claustro (24x8.8x24 m) com patio central aberto, portico colunar, alas terreas, sobrado de 2 andares com sacada e balaustrada, telhado de barro, janelas reais com batentes e vidro translucido sem textura, e interior completo"
+  }
+}

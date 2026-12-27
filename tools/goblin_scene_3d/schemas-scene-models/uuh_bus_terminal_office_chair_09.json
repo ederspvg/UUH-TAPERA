@@ -1,0 +1,667 @@
+{
+  "$nota": "Versao CORRIGIDA pelo CG999 do JSON do Mestre (original: categoria='mobiliario_interno', residuo pos-JSON removido). Correcoes genericas: categoria; funcoes validas; materiais com cor_base_hex/padrao_procedural/tile_m do pack urbano; articulacao fixa onde faltava; totais pelo envelope medido. Original: Schema GOBLIN-SCENE-3D. Coordenadas: METROS, origem no centro do piso (y=0), Y para cima, frente em +Z (assento/encosto), traseira em -Z. posicao_m = CENTRO da peca. dimensoes_m = [largura_x, altura_y",
+  "modelo_id": "uuh_bus_terminal_office_chair_09",
+  "titulo": "Rodoviaria Vintage Brasileira - 09 Cadeira Giratoria de Funcionario",
+  "categoria": "prop",
+  "estilo_referencia": "cadeira executiva/operacional vintage em courino marrom canelado e base preta, 2D Cartoon Noir (The Wolf Among Us)",
+  "dimensoes_totais_m": {
+    "largura_x": 0.93,
+    "altura_y": 0.99,
+    "profundidade_z": 0.88
+  },
+  "escala_referencia": "1 unidade = 1 metro; base em Y=0.00m (rodizios), assento em Y=0.47m, bracos em Y=0.67m, topo do encosto em Y=0.98m; giro livre em Y e inclinacao suave do encosto",
+  "animacoes": {
+    "girar_y_360": {
+      "alvo_id": "conjunto_assento_giratorio",
+      "tipo": "rotacao_dobradica",
+      "eixo": "y",
+      "de_deg": -180.0,
+      "para_deg": 180.0,
+      "duracao_s": 1.2,
+      "curva": "linear"
+    },
+    "inclinar_encosto": {
+      "alvo_id": "encosto_estofado",
+      "tipo": "rotacao_dobradica",
+      "eixo": "x",
+      "de_deg": 0.0,
+      "para_deg": -14.0,
+      "duracao_s": 0.45,
+      "curva": "ease_out"
+    }
+  },
+  "materiais": [
+    {
+      "id": "mat_courino_marrom",
+      "arquivo_textura": "madeira_fachada_comercio_urbano_ref01.png",
+      "nome": "Madeira Escura de Comércio / Fachada Histórica",
+      "descricao_textura": "Courino marrom-escuro dessaturado com gomos horizontais e traco de nanquim para assento e encosto.",
+      "roughness": 0.62,
+      "metalness": 0.0,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#6e4a2f",
+      "padrao_procedural": "fabric",
+      "tile_m": 2.0
+    },
+    {
+      "id": "mat_plastico_base_bracos",
+      "arquivo_textura": "metal_preto_painel_industrial_urbano_ref01.png",
+      "nome": "Metal Preto Rebitado (Painel Industrial com Grade)",
+      "descricao_textura": "Polimero/aco grafite-preto fosco com desgaste sutil para estrela de 5 pontas, pistao, bracos em alca e carenagem inferior.",
+      "roughness": 0.5,
+      "metalness": 0.65,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#4a5058",
+      "padrao_procedural": "metal_painted",
+      "tile_m": 3.0
+    },
+    {
+      "id": "mat_rodizio_borracha",
+      "arquivo_textura": "asfalto_rua_urbano_tapera_ref01.png",
+      "nome": "Asfalto Urbano (Sem Faixas, Repetição Livre)",
+      "descricao_textura": "Borracha preta fosca de rodizios com micro-desgaste de piso.",
+      "roughness": 0.76,
+      "metalness": 0.08,
+      "emissive_hex": "#000000",
+      "emissive_strength": 0.0,
+      "cor_base_hex": "#1e1e20",
+      "padrao_procedural": "rubber",
+      "tile_m": 2.0
+    }
+  ],
+  "decals": [],
+  "pecas": [
+    {
+      "id": "pistao_central",
+      "parent_id": "",
+      "tipo_primitiva": "cylinder",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        0.25,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.065,
+        0.34,
+        0.065
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_plastico_base_bracos",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "estrela_perna_01",
+      "parent_id": "pistao_central",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        0.09,
+        0.24
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.065,
+        0.055,
+        0.48
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.24
+      ],
+      "material_id": "mat_plastico_base_bracos",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "estrela_perna_02",
+      "parent_id": "pistao_central",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.228,
+        0.09,
+        0.074
+      ],
+      "rotacao_deg": [
+        0,
+        -72,
+        0
+      ],
+      "dimensoes_m": [
+        0.065,
+        0.055,
+        0.48
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.24
+      ],
+      "material_id": "mat_plastico_base_bracos",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "estrela_perna_03",
+      "parent_id": "pistao_central",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.141,
+        0.09,
+        -0.194
+      ],
+      "rotacao_deg": [
+        0,
+        -144,
+        0
+      ],
+      "dimensoes_m": [
+        0.065,
+        0.055,
+        0.48
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.24
+      ],
+      "material_id": "mat_plastico_base_bracos",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "estrela_perna_04",
+      "parent_id": "pistao_central",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -0.141,
+        0.09,
+        -0.194
+      ],
+      "rotacao_deg": [
+        0,
+        144,
+        0
+      ],
+      "dimensoes_m": [
+        0.065,
+        0.055,
+        0.48
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.24
+      ],
+      "material_id": "mat_plastico_base_bracos",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "estrela_perna_05",
+      "parent_id": "pistao_central",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        -0.228,
+        0.09,
+        0.074
+      ],
+      "rotacao_deg": [
+        0,
+        72,
+        0
+      ],
+      "dimensoes_m": [
+        0.065,
+        0.055,
+        0.48
+      ],
+      "pivo_local": [
+        0,
+        0,
+        -0.24
+      ],
+      "material_id": "mat_plastico_base_bracos",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "rodizio_01",
+      "parent_id": "estrela_perna_01",
+      "tipo_primitiva": "cylinder",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.0,
+        0.03,
+        0.28
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        90
+      ],
+      "dimensoes_m": [
+        0.055,
+        0.05,
+        0.055
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_rodizio_borracha",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "rodizio_02",
+      "parent_id": "estrela_perna_02",
+      "tipo_primitiva": "cylinder",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.266,
+        0.03,
+        0.087
+      ],
+      "rotacao_deg": [
+        0,
+        18,
+        90
+      ],
+      "dimensoes_m": [
+        0.055,
+        0.05,
+        0.055
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_rodizio_borracha",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "rodizio_03",
+      "parent_id": "estrela_perna_03",
+      "tipo_primitiva": "cylinder",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.165,
+        0.03,
+        -0.227
+      ],
+      "rotacao_deg": [
+        0,
+        36,
+        90
+      ],
+      "dimensoes_m": [
+        0.055,
+        0.05,
+        0.055
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_rodizio_borracha",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "rodizio_04",
+      "parent_id": "estrela_perna_04",
+      "tipo_primitiva": "cylinder",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -0.165,
+        0.03,
+        -0.227
+      ],
+      "rotacao_deg": [
+        0,
+        -36,
+        90
+      ],
+      "dimensoes_m": [
+        0.055,
+        0.05,
+        0.055
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_rodizio_borracha",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "rodizio_05",
+      "parent_id": "estrela_perna_05",
+      "tipo_primitiva": "cylinder",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -0.266,
+        0.03,
+        0.087
+      ],
+      "rotacao_deg": [
+        0,
+        -18,
+        90
+      ],
+      "dimensoes_m": [
+        0.055,
+        0.05,
+        0.055
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_rodizio_borracha",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "conjunto_assento_giratorio",
+      "parent_id": "pistao_central",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        0.42,
+        0.0
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.46,
+        0.06,
+        0.44
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_plastico_base_bracos",
+      "articulacao": {
+        "tipo": "rotacao_dobradica",
+        "eixo": "y",
+        "min": -180,
+        "max": 180,
+        "label": "Giro Cadeira"
+      }
+    },
+    {
+      "id": "assento_estofado",
+      "parent_id": "conjunto_assento_giratorio",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        0.0,
+        0.47,
+        0.02
+      ],
+      "rotacao_deg": [
+        0,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.5,
+        0.09,
+        0.49
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_courino_marrom",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "braco_alca_esq",
+      "parent_id": "conjunto_assento_giratorio",
+      "tipo_primitiva": "torus",
+      "funcao": "ornamento",
+      "posicao_m": [
+        -0.29,
+        0.61,
+        0.02
+      ],
+      "rotacao_deg": [
+        0,
+        90,
+        0
+      ],
+      "dimensoes_m": [
+        0.28,
+        0.045,
+        0.34
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_plastico_base_bracos",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "braco_alca_dir",
+      "parent_id": "conjunto_assento_giratorio",
+      "tipo_primitiva": "torus",
+      "funcao": "ornamento",
+      "posicao_m": [
+        0.29,
+        0.61,
+        0.02
+      ],
+      "rotacao_deg": [
+        0,
+        90,
+        0
+      ],
+      "dimensoes_m": [
+        0.28,
+        0.045,
+        0.34
+      ],
+      "pivo_local": [
+        0,
+        0,
+        0
+      ],
+      "material_id": "mat_plastico_base_bracos",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "y",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "haste_encosto",
+      "parent_id": "conjunto_assento_giratorio",
+      "tipo_primitiva": "box",
+      "funcao": "estrutural",
+      "posicao_m": [
+        0.0,
+        0.56,
+        -0.24
+      ],
+      "rotacao_deg": [
+        -10,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.16,
+        0.24,
+        0.05
+      ],
+      "pivo_local": [
+        0,
+        -0.12,
+        0
+      ],
+      "material_id": "mat_plastico_base_bracos",
+      "articulacao": {
+        "tipo": "fixa",
+        "eixo": "x",
+        "min": 0,
+        "max": 0,
+        "label": "fixa"
+      }
+    },
+    {
+      "id": "encosto_estofado",
+      "parent_id": "haste_encosto",
+      "tipo_primitiva": "box",
+      "funcao": "acessorio",
+      "posicao_m": [
+        0.0,
+        0.78,
+        -0.23
+      ],
+      "rotacao_deg": [
+        -6,
+        0,
+        0
+      ],
+      "dimensoes_m": [
+        0.48,
+        0.42,
+        0.09
+      ],
+      "pivo_local": [
+        0,
+        -0.21,
+        0
+      ],
+      "material_id": "mat_courino_marrom",
+      "articulacao": {
+        "tipo": "rotacao_dobradica",
+        "eixo": "x",
+        "min": -14,
+        "max": 0,
+        "label": "Reclinacao Encosto"
+      }
+    }
+  ],
+  "fluxo_e_level_design": {
+    "entradas_saidas": [
+      "dimensoes compactas (0.64x0.98x0.62 m) permitem posicionamento atras do balcao de 2.10m dentro das cabines de 3x6m sem bloquear a porta de 0.95m"
+    ],
+    "alinhamento_vertical": "base em Y=0.00m, assento em Y=0.47m, topo do encosto em Y=0.98m",
+    "colisao_sugerida": "box"
+  },
+  "instrucoes_agentes": {
+    "blender_python": "builder generico tools/goblin_scene_3d/build_glb.py le este JSON direto; suavizar gomos do courino no pos-processo se necessario",
+    "godot_4": "importar o GLB com AnimationPlayer para giro em Y e reclinacao do encosto",
+    "ia_pura_prompt": "cadeira giratoria de funcionario (0.64x0.98x0.62 m) em courino marrom-escuro canelado, base estrela preta com 5 rodizios, pistao central e bracos em alca fechada"
+  }
+}

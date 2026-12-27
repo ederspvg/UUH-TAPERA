@@ -146,7 +146,12 @@ def dp_simplify(pts, tol):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--no-ollama", action="store_true")
+    ap.add_argument("--dir", default=V6_DIR, help="pasta do artefato (cells/index) a nomear")
+    ap.add_argument("--json-key", default="malha_urbana_v6", help="chave no JSON canonico do jogo")
+    ap.add_argument("--html-out", default=HTML_OUT, help="arquivo HTML a gerar")
     args = ap.parse_args()
+    globals()["V6_DIR"] = args.dir
+    globals()["HTML_OUT"] = args.html_out
     rng = random.Random(20261223)
     lots_raw, pois, seg_dict = [], {}, {}
     for f in sorted(glob.glob(os.path.join(V6_DIR, "cells", "*.json"))):
@@ -323,7 +328,7 @@ def main():
         json.dump(dados, fp, ensure_ascii=False, separators=(",", ":"))
 
     # ---- atualiza o dicionario canonico do jogo
-    mapa["malha_urbana_v6"] = {
+    mapa[args.json_key] = {
         "descricao": "Malha hibrida v6 (espinha v4 + mosaico): lotes numerados e vias nomeadas gerados em 2026-12-23; lotes com definido=false sao vazios a completar (uso final por projeto urbano); poi_anchor referencia o POI do lote.",
         "fonte": "data/roadmesh_v6/cells + mapa_v6_dados.json (mesma geracao)",
         "seed": idx.get("seed"), "modelo_nomes_ollama": model_used,
@@ -334,7 +339,7 @@ def main():
     }
     with open(MAP_JSON, "w", encoding="utf-8") as fp:
         json.dump(mapa, fp, ensure_ascii=False, indent=1)
-    print(f"mapa JSON atualizado: {MAP_JSON} (chave malha_urbana_v6)")
+    print(f"mapa JSON atualizado: {MAP_JSON} (chave {args.json_key})")
 
     # ---- HTML interativo v2 (autonomo, canvas com camadas)
     dados_html = {

@@ -9,7 +9,7 @@
 | Campo | Valor |
 | :--- | :--- |
 | **Nome do Personagem / Projeto** | CLARA-LOPEZ |
-| **Código do Projeto** | `proj_1797809897392` |
+| **Código do Projeto** | `proj_1798153159168` |
 | **Gênero do Modelo** | **Mulher** (`female`) · MPFB2 `Gender = 0.00` |
 | **Altura Total** | 1.70 m (170 cm) |
 | **Família Anatômica** | Noir Graphic (The Wolf Among Us / Alan Wake / Arcane) (`noir_graphic`) |
@@ -18,7 +18,7 @@
 | **Malha Base 3D** | MakeHuman / MPFB2 Base Oficial (CC0 · 19.158 vértices · 53 ossos) — https://github.com/makehumancommunity/makehuman |
 | **Cor da Pele** | `#E2BC9F` |
 | **Roupa Base (Somente Preview)** | Sem Roupa Base (Pele Pura) (`none`) · Cor `#3A3E45` — _sem malha externa_ |
-| **Exportado em (UTC)** | `2026-12-20T23:43:46.060Z` |
+| **Exportado em (UTC)** | `2026-12-24T23:13:10.100Z` |
 
 ## 2. Olhos — Packs MPFB2 Reais & Heterocromia Calibrada por Disco
 
@@ -50,13 +50,13 @@
   - **BBox (X/Y/Z em unidades `.obj`):** X:[-1.17, 1.51] (Δ2.68) · Y:[4.98, 8.03] (Δ3.05) · Z:[-0.81, 1.40] (Δ2.21)
   - **Arestas (`.obj`):** mediana `0.3567` · máxima `0.7405` (`2.08×` mediana) · **`0.93%` acima de 2× mediana**
 - **Cor Alvo Escolhida:** `#36003D` (Tint Multiplicativo)
-- **Média do Difuso Original:** `#8A94A6` · RGB `[0.541, 0.58, 0.651]` (fonte: `fallback`)
-- **Multiplicador RGB (Tint p/ Blender/Godot):** `[0.391, 0, 0.367]` → `Color(0.391, 0.000, 0.367, 1.0)`
+- **Média do Difuso Original:** `#B17E71` · RGB `[0.696, 0.494, 0.442]` (fonte: `png_pixels`)
+- **Multiplicador RGB (Tint p/ Blender/Godot):** `[0.304, 0, 0.542]` → `Color(0.304, 0.000, 0.542, 1.0)`
 - **Página Oficial (NID):** https://www.makehumancommunity.org/node/2808
 - **URL `.mhclo`:** http://files.makehumancommunity.org/sites/default/files/clothes/4298/430573009/strawberry_cloud.mhclo · SHA-256: `1e621daaa55ef9ee0f7e71561d1ac50ca88b7a2b3d61b62004af9a97813d4d55`
 - **URL `.obj`:** http://files.makehumancommunity.org/sites/default/files/clothes/4298/133376541/strawberry_cloud.obj · SHA-256: `f7ba38267df948580f200d0b3018bd22b37005682a1a3b69cf6cb1b238cadf33`
-- **URL `.mhmat`:** http://files.makehumancommunity.org/sites/default/files/clothes/4298/1854134646/strawberry_cloud.mhmat
-- **URL Difuso:** http://files.makehumancommunity.org/sites/default/files/clothes/4298/859626758/strawberry_cloud_diff.png
+- **URL `.mhmat`:** http://files.makehumancommunity.org/sites/default/files/clothes/4298/1854134646/strawberry_cloud.mhmat · SHA-256: `fc2ea104095ac973228f9cc7b050722b3486cfda8aa2f098810160afa42f90b5`
+- **URL Difuso:** http://files.makehumancommunity.org/sites/default/files/clothes/4298/859626758/strawberry_cloud_diff.png · SHA-256: `f2e518683de468eba5b9506bc3395c10db95f7f068b144a6f6199f926166c887`
 
 ## 4. Roupas, Calçados & Acessórios MakeHuman (Target 3D, Estatísticas `.obj`, SHA-256 & Tint RGB)
 
@@ -64,15 +64,15 @@
 
 | Slot | Nome | NID | Basemesh (info) | Status Target (Preview 3D) | Malha-Fonte (`.obj`) | Autor | Licença | Tris | Cor Alvo | Tint Multiplicativo RGB |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | ---: | :--- | :--- |
-| Cabelo / Penteado | Strawberry Cloud Hair | `2808` | `hm08` | **Encaixe OK ✓** | regular | Cortu | CC0 | `576` | `#36003D` | `[0.391, 0, 0.367]` |
-| Blusa / Camisa | Turtleneck Halter Top | `1642` | `hm08` | **Encaixe OK ✓** | regular | MargaretToigo | CC0 | `5504` | `#7F1D1D` | `[0.92, 0.196, 0.175]` |
+| Cabelo / Penteado | Strawberry Cloud Hair | `2808` | `hm08` | **Encaixe OK ✓** | regular | Cortu | CC0 | `576` | `#36003D` | `[0.304, 0, 0.542]` |
+| Blusa / Camisa | Turtleneck Halter Top | `1642` | `hm08` | **Encaixe OK ✓** | regular | MargaretToigo | CC0 | `5504` | `#8B0000` | `[0.754, 0, 0]` |
 | Acessório | Septum Ring | `1230` | `hm08` | **Encaixe OK ✓** | regular | EWS | CC0 | `192` | `#CCCCCC` | `[1, 1, 1]` |
 | Acessório | Hoop Earrings | `1242` | `hm08` | **Encaixe OK ✓** | ⚠ malha suspeita — testar no preview | EWS | CC0 | `544` | `#CCB590` | `[1, 1, 1]` |
 | Acessório | spike collar | `971` | `hm08` | **Encaixe OK ✓** | regular | punkduck | CC-BY | `4232` | `#FFFFFF` | `[3.655, 3.662, 3.668]` |
-| Calçado / Botas | T-Bar | `2801` | `hm08` | **Encaixe OK ✓** | regular | Cortu | CC0 | `704` | `#181B22` | `[0.094, 0.106, 0.133]` |
+| Calçado / Botas | T-Bar | `2801` | `hm08` | **Encaixe OK ✓** | regular | Cortu | CC0 | `704` | `#181B22` | `[1.711, 2.647, 3.333]` |
 | Roupa Íntima | [LINGERIE] Stockings Black Fishnet Large | `296` | `hm08` | **Encaixe OK ✓** | regular | V0rT3X | CC0 | `2088` | `#181B22` | `[0.997, 1.122, 1.412]` |
 | Casaco / Jaqueta | Elvs Long Cardigan1 | `1958` | `hm08` | **Encaixe OK ✓** | regular | Elvaerwyn | CC-BY | `10227` | `#181B22` | `[0.221, 1.016, 1.348]` |
-| Calça / Saia | Jean Shorts | `2800` | `hm08` | **Encaixe OK ✓** | regular | Cortu | CC0 | `500` | `#181B22` | `[0.591, 0.563, 0.548]` |
+| Calça / Saia | Jean Shorts | `2800` | `hm08` | **Encaixe OK ✓** | regular | Cortu | CC0 | `500` | `#121417` | `[0.443, 0.417, 0.37]` |
 
 ### Manifesto Completo de Target 3D, Estatísticas `.obj`, URLs, SHA-256 & Tint por Peça
 
@@ -85,18 +85,19 @@
 - **Estatísticas da Malha-Fonte (`.obj`):** `2875` vértices · `2752` faces · `5504` triângulos
   - **BBox (X/Y/Z em unidades `.obj`):** X:[-1.54, 1.54] (Δ3.08) · Y:[1.63, 5.91] (Δ4.28) · Z:[-0.65, 1.66] (Δ2.31)
   - **Comprimento de Arestas (`.obj`):** mediana `0.0889` · máxima `0.1786` (`2.01×` mediana) · **`0.09%` de arestas acima de 2× a mediana**
-- **Cor Alvo Escolhida:** `#7F1D1D` (Tint Multiplicativo)
-- **Média do Difuso Original:** `#8A94A6` · RGB `[0.541, 0.58, 0.651]` (fonte: `fallback`)
-- **Multiplicador RGB (Tint):** `[0.92, 0.196, 0.175]` → Godot: `Color(0.920, 0.196, 0.175, 1.0)`
+- **Cor Alvo Escolhida:** `#8B0000` (Tint Multiplicativo)
+- **Material / Textura IA:** `denim` · Rugosidade `0.84` · Metálico `0.05` · PNG gerado: `textures/mh_assets/asset_1642_albedo.png`
+- **Média do Difuso Original:** `#B87BB2` · RGB `[0.723, 0.484, 0.699]` (fonte: `png_pixels`)
+- **Multiplicador RGB (Tint):** `[0.754, 0, 0]` → Godot: `Color(0.754, 0.000, 0.000, 1.0)`
 - **Página NID:** https://www.makehumancommunity.org/node/1642
 - **Arquivo `.mhclo`:** http://files.makehumancommunity.org/sites/default/files/clothes/1968/2002867793/turtleneck_halter.mhclo
   - **SHA-256 (`.mhclo`):** `f9768a84dabe755ef6b50ca2e1763f2cbedc7e09ce4133bd2520c2430832582e`
 - **Arquivo `.obj`:** http://files.makehumancommunity.org/sites/default/files/clothes/1968/1083503650/turtleneck_halter.obj
   - **SHA-256 (`.obj`):** `de2bb66a761c74b90f4f289d244b5c49a566c7755f8fb7281a3c5e2c1d0ad64c`
 - **Arquivo `.mhmat`:** http://files.makehumancommunity.org/sites/default/files/clothes/1968/104657252/turtleneck_halter.mhmat
-  - **SHA-256 (`.mhmat`):** `não disponível`
+  - **SHA-256 (`.mhmat`):** `faaf69214ad10fd23fe2ebbb07a886999f86a8fc6775ae00629ba5605307987c`
 - **Textura Difusa:** http://files.makehumancommunity.org/sites/default/files/clothes/1968/644764274/ShadesTex-PINK.png
-  - **SHA-256 (difuso):** `não disponível`
+  - **SHA-256 (difuso):** `cd981ab28ff1916e168f64c7933a82a022fae670b6b301f0c307a1807f4a7b3a`
 
 #### Acessório — Septum Ring (`NID: 1230`)
 - **Status do Target / Encaixe no Preview 3D:** **Encaixe OK ✓**
@@ -160,7 +161,7 @@
 - **Arquivo `.obj`:** http://files.makehumancommunity.org/sites/default/files/clothes/1665/446253731/spike_collar.obj
   - **SHA-256 (`.obj`):** `d4b4f6515c485dd4568e2a50ff385b9a4663f5d6a092fbb4d1c882214b66802d`
 - **Arquivo `.mhmat`:** http://files.makehumancommunity.org/sites/default/files/clothes/1665/359377086/spike_collar.mhmat
-  - **SHA-256 (`.mhmat`):** `não disponível`
+  - **SHA-256 (`.mhmat`):** `65b3bff1ce34321be0aa902bee147a315bbfb7f7f6154562cc661db5d18d4546`
 - **Textura Difusa:** http://files.makehumancommunity.org/sites/default/files/clothes/1665/60929444/spike_collar.png
   - **SHA-256 (difuso):** `9b10ca31a9d9b272ef62ea5fbb550838517dd47107dceb5f8b476d007946dca5`
 
@@ -174,8 +175,8 @@
   - **BBox (X/Y/Z em unidades `.obj`):** X:[-2.20, 2.20] (Δ4.40) · Y:[-8.30, -7.30] (Δ1.00) · Z:[-0.13, 2.05] (Δ2.18)
   - **Comprimento de Arestas (`.obj`):** mediana `0.1401` · máxima `0.3672` (`2.62×` mediana) · **`11.8%` de arestas acima de 2× a mediana**
 - **Cor Alvo Escolhida:** `#181B22` (Tint Multiplicativo)
-- **Média do Difuso Original:** `#FFFFFF` · RGB `[1, 1, 1]` (fonte: `mhmat_diffuse_color`)
-- **Multiplicador RGB (Tint):** `[0.094, 0.106, 0.133]` → Godot: `Color(0.094, 0.106, 0.133, 1.0)`
+- **Média do Difuso Original:** `#0E0907` · RGB `[0.055, 0.036, 0.028]` (fonte: `png_pixels`)
+- **Multiplicador RGB (Tint):** `[1.711, 2.647, 3.333]` → Godot: `Color(1.711, 2.647, 3.333, 1.0)`
 - **Página NID:** https://www.makehumancommunity.org/node/2801
 - **Arquivo `.mhclo`:** http://files.makehumancommunity.org/sites/default/files/clothes/4298/299448491/tbar.mhclo
   - **SHA-256 (`.mhclo`):** `6379ee1c2f6f203de916ad26cd3006b6e51ae6e53bf715d54e4dfb12e1a1e04e`
@@ -184,7 +185,7 @@
 - **Arquivo `.mhmat`:** http://files.makehumancommunity.org/sites/default/files/clothes/4298/1198076880/tbar.mhmat
   - **SHA-256 (`.mhmat`):** `f803bc09b6a0ccd906fd2fe4ab0bebf493fd1cb0c78f5620e5caa017b2e1574c`
 - **Textura Difusa:** http://files.makehumancommunity.org/sites/default/files/clothes/4298/923149464/tbar_diff.png
-  - **SHA-256 (difuso):** `não disponível`
+  - **SHA-256 (difuso):** `292b0c0908566378ea93cf5c45f30f732bb6ca64709235356191666472176bf5`
 
 #### Roupa Íntima — [LINGERIE] Stockings Black Fishnet Large (`NID: 296`)
 - **Status do Target / Encaixe no Preview 3D:** **Encaixe OK ✓**
@@ -204,7 +205,7 @@
 - **Arquivo `.obj`:** http://files.makehumancommunity.org/sites/default/files/clothes/1340/454456704/stockings_fishnet_large.obj
   - **SHA-256 (`.obj`):** `f0058b4f1a406ff7495be5e6310acd8a751ad8edc97cc6ad9c7e572f0f76a72b`
 - **Arquivo `.mhmat`:** http://files.makehumancommunity.org/sites/default/files/clothes/1340/65574977/stockings_fishnet_large.mhmat
-  - **SHA-256 (`.mhmat`):** `não disponível`
+  - **SHA-256 (`.mhmat`):** `068d8b338b17a89083801b9e321e5c8f20db56bd9d1d47d77175d60d70de7c5d`
 - **Textura Difusa:** http://files.makehumancommunity.org/sites/default/files/clothes/1340/960589539/stockings_fishnet_large.png
   - **SHA-256 (difuso):** `28fa5419585caa110e651d9125b92d296abbd510cb0cce62d51a162652f8c20a`
 
@@ -218,6 +219,7 @@
   - **BBox (X/Y/Z em unidades `.obj`):** X:[-4.68, 4.69] (Δ9.38) · Y:[-5.27, 5.39] (Δ10.65) · Z:[-1.19, 2.21] (Δ3.40)
   - **Comprimento de Arestas (`.obj`):** mediana `0.1543` · máxima `0.5579` (`3.62×` mediana) · **`0.36%` de arestas acima de 2× a mediana**
 - **Cor Alvo Escolhida:** `#181B22` (Tint Multiplicativo)
+- **Material / Textura IA:** `cloth` · Rugosidade `0.88` · Metálico `0.00` · PNG gerado: `textures/mh_assets/asset_1958_albedo.png`
 - **Média do Difuso Original:** `#6D1B19` · RGB `[0.426, 0.104, 0.099]` (fonte: `png_pixels`)
 - **Multiplicador RGB (Tint):** `[0.221, 1.016, 1.348]` → Godot: `Color(0.221, 1.016, 1.348, 1.0)`
 - **Página NID:** https://www.makehumancommunity.org/node/1958
@@ -239,9 +241,10 @@
 - **Estatísticas da Malha-Fonte (`.obj`):** `285` vértices · `250` faces · `500` triângulos
   - **BBox (X/Y/Z em unidades `.obj`):** X:[-1.88, 1.88] (Δ3.76) · Y:[-1.04, 1.13] (Δ2.17) · Z:[-0.94, 1.42] (Δ2.36)
   - **Comprimento de Arestas (`.obj`):** mediana `0.281` · máxima `0.4842` (`1.72×` mediana) · **`0%` de arestas acima de 2× a mediana**
-- **Cor Alvo Escolhida:** `#181B22` (Tint Multiplicativo)
+- **Cor Alvo Escolhida:** `#121417` (Tint Multiplicativo)
+- **Material / Textura IA:** `denim` · Rugosidade `0.85` · Metálico `0.00` · PNG gerado: `textures/mh_assets/asset_2800_albedo.png`
 - **Média do Difuso Original:** `#29303E` · RGB `[0.159, 0.188, 0.243]` (fonte: `png_pixels`)
-- **Multiplicador RGB (Tint):** `[0.591, 0.563, 0.548]` → Godot: `Color(0.591, 0.563, 0.548, 1.0)`
+- **Multiplicador RGB (Tint):** `[0.443, 0.417, 0.37]` → Godot: `Color(0.443, 0.417, 0.370, 1.0)`
 - **Página NID:** https://www.makehumancommunity.org/node/2800
 - **Arquivo `.mhclo`:** http://files.makehumancommunity.org/sites/default/files/clothes/4298/1882157200/jean_shorts.mhclo
   - **SHA-256 (`.mhclo`):** `f26d763703d6730789df5b9818e4871665928d502b4f68762c8aa96fd3779fab`
@@ -277,12 +280,12 @@
 
 | Estado | Nome | Código | Categoria | Osso | Cor Principal | Cor Detalhe | URL / Fonte de Malha |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| Oculto | DSLR Camera with Tactical Flash | `acc_proj_1797809897392_0` | `weapon` | `RightHand` | `#2A2D2F` | `#121415` | **sem malha — apenas nome/cor** (placeholder procedural no preview) |
-| Oculto | Directional Shotgun Microphone | `acc_proj_1797809897392_1` | `weapon` | `UpperChest` | `#303335` | `#1C1E1F` | **sem malha — apenas nome/cor** (placeholder procedural no preview) |
-| Oculto | Crossbody Messenger Bag | `acc_proj_1797809897392_2` | `bag` | `UpperChest` | `#4A4C41` | `#2D2E27` | **sem malha — apenas nome/cor** (placeholder procedural no preview) |
-| Oculto | Utility Belt with Recorder | `acc_proj_1797809897392_3` | `holster` | `Hips` | `#2B2D2A` | `#1A1B19` | **sem malha — apenas nome/cor** (placeholder procedural no preview) |
-| Oculto | Fingerless Tactical Gloves | `acc_proj_1797809897392_4` | `bag` | `RightHand` | `#333638` | `#1C1E1F` | **sem malha — apenas nome/cor** (placeholder procedural no preview) |
-| Oculto | Pendant Necklace | `acc_proj_1797809897392_5` | `jewelry` | `Neck` | `#5E5246` | `#383129` | **sem malha — apenas nome/cor** (placeholder procedural no preview) |
+| Oculto | DSLR Camera with Tactical Flash | `acc_proj_1798153159168_0` | `weapon` | `RightHand` | `#2A2D2F` | `#121415` | **sem malha — apenas nome/cor** (placeholder procedural no preview) |
+| Oculto | Directional Shotgun Microphone | `acc_proj_1798153159168_1` | `weapon` | `UpperChest` | `#303335` | `#1C1E1F` | **sem malha — apenas nome/cor** (placeholder procedural no preview) |
+| Oculto | Crossbody Messenger Bag | `acc_proj_1798153159168_2` | `bag` | `UpperChest` | `#4A4C41` | `#2D2E27` | **sem malha — apenas nome/cor** (placeholder procedural no preview) |
+| Oculto | Utility Belt with Recorder | `acc_proj_1798153159168_3` | `holster` | `Hips` | `#2B2D2A` | `#1A1B19` | **sem malha — apenas nome/cor** (placeholder procedural no preview) |
+| Oculto | Fingerless Tactical Gloves | `acc_proj_1798153159168_4` | `bag` | `RightHand` | `#333638` | `#1C1E1F` | **sem malha — apenas nome/cor** (placeholder procedural no preview) |
+| Oculto | Pendant Necklace | `acc_proj_1798153159168_5` | `jewelry` | `Neck` | `#5E5246` | `#383129` | **sem malha — apenas nome/cor** (placeholder procedural no preview) |
 
 ## 7. Morfologia Mapeada para o MPFB2 (Correspondência Real vs Decorativo)
 
@@ -363,7 +366,7 @@
 {
   "schema_version": "2.1",
   "pipeline_target": "Blender 5.3 + MPFB2 + Godot 4.8 (gl_compatibility)",
-  "exported_at": "2026-12-20T23:43:46.060Z",
+  "exported_at": "2026-12-24T23:13:10.100Z",
   "fit_validation_summary": {
     "total_equipped": 9,
     "fit_ok_count": 9,
@@ -383,7 +386,7 @@
     "suggested_decimate_ratio": 0.37
   },
   "character": {
-    "project_id": "proj_1797809897392",
+    "project_id": "proj_1798153159168",
     "name": "CLARA-LOPEZ",
     "gender": "female",
     "gender_label_pt": "Mulher",
@@ -478,15 +481,49 @@
       "license": "CC0",
       "chosen_color_hex": "#36003D",
       "multiplicative_tint_rgb": [
-        0.391,
+        0.304,
         0,
-        0.367
+        0.542
       ],
+      "material_spec": {
+        "materialClass": "hair",
+        "summaryPt": "Cabelo volumoso com textura cacheada e coloração violeta escuro acompanhada de intensos reflexos avermelhados, configurado para renderização realista PBR.",
+        "baseColorHex": "#36003D",
+        "secondaryColorHex": "#5A1827",
+        "accentColorHex": "#991B32",
+        "roughness": 0.65,
+        "metalness": 0,
+        "transmission": 0,
+        "ior": 1.5,
+        "opacity": 1,
+        "clearcoat": 0.1,
+        "sheen": 0.5,
+        "doubleSide": true,
+        "weavePattern": "hair_strands",
+        "patternScale": 12,
+        "wearAmount": 0,
+        "hasCustomEmblem": false,
+        "emblemArtStyle": "rock_metal",
+        "emblemArtBrief": "Nenhuma estampa aplicada para este asset de cabelo.",
+        "emblemTitle": "",
+        "emblemSubtitle": "",
+        "emblemPlacement": "none",
+        "emblemScale": 1,
+        "emblemRotationDeg": 0,
+        "emblemAutoAlignUv": true,
+        "emblemFlipX": false,
+        "emblemBlendMode": "screenprint",
+        "emblemDistress": 0,
+        "emblemSvgMarkup": "",
+        "mode": "ai_generated",
+        "prompt": "Cabelo violeta escuro com reflexos vermelhos."
+      },
+      "exported_texture_path": "textures/mh_assets/asset_2808_albedo.png",
       "file_hashes_sha256": {
         "mhclo": "1e621daaa55ef9ee0f7e71561d1ac50ca88b7a2b3d61b62004af9a97813d4d55",
         "obj": "f7ba38267df948580f200d0b3018bd22b37005682a1a3b69cf6cb1b238cadf33",
-        "mhmat": null,
-        "diffuse": null
+        "mhmat": "fc2ea104095ac973228f9cc7b050722b3486cfda8aa2f098810160afa42f90b5",
+        "diffuse": "f2e518683de468eba5b9506bc3395c10db95f7f068b144a6f6199f926166c887"
       },
       "urls": {
         "pageUrl": "https://www.makehumancommunity.org/node/2808",
@@ -571,24 +608,58 @@
         "suspicious_reasons": []
       },
       "chosen_color_hex": "#36003D",
-      "diffuse_avg_hex": "#8A94A6",
+      "diffuse_avg_hex": "#B17E71",
       "diffuse_avg_rgb": [
-        0.541,
-        0.58,
-        0.651
+        0.696,
+        0.494,
+        0.442
       ],
-      "diffuse_avg_source": "fallback",
+      "diffuse_avg_source": "png_pixels",
       "multiplicative_tint_rgb": [
-        0.391,
+        0.304,
         0,
-        0.367
+        0.542
       ],
       "use_original_texture": false,
+      "material_spec": {
+        "materialClass": "hair",
+        "summaryPt": "Cabelo volumoso com textura cacheada e coloração violeta escuro acompanhada de intensos reflexos avermelhados, configurado para renderização realista PBR.",
+        "baseColorHex": "#36003D",
+        "secondaryColorHex": "#5A1827",
+        "accentColorHex": "#991B32",
+        "roughness": 0.65,
+        "metalness": 0,
+        "transmission": 0,
+        "ior": 1.5,
+        "opacity": 1,
+        "clearcoat": 0.1,
+        "sheen": 0.5,
+        "doubleSide": true,
+        "weavePattern": "hair_strands",
+        "patternScale": 12,
+        "wearAmount": 0,
+        "hasCustomEmblem": false,
+        "emblemArtStyle": "rock_metal",
+        "emblemArtBrief": "Nenhuma estampa aplicada para este asset de cabelo.",
+        "emblemTitle": "",
+        "emblemSubtitle": "",
+        "emblemPlacement": "none",
+        "emblemScale": 1,
+        "emblemRotationDeg": 0,
+        "emblemAutoAlignUv": true,
+        "emblemFlipX": false,
+        "emblemBlendMode": "screenprint",
+        "emblemDistress": 0,
+        "emblemSvgMarkup": "",
+        "mode": "ai_generated",
+        "prompt": "Cabelo violeta escuro com reflexos vermelhos."
+      },
+      "exported_texture_path": "textures/mh_assets/asset_2808_albedo.png",
       "file_hashes_sha256": {
         "mhclo": "1e621daaa55ef9ee0f7e71561d1ac50ca88b7a2b3d61b62004af9a97813d4d55",
         "obj": "f7ba38267df948580f200d0b3018bd22b37005682a1a3b69cf6cb1b238cadf33",
-        "mhmat": null,
-        "diffuse": null
+        "mhmat": "fc2ea104095ac973228f9cc7b050722b3486cfda8aa2f098810160afa42f90b5",
+        "diffuse": "f2e518683de468eba5b9506bc3395c10db95f7f068b144a6f6199f926166c887"
       },
       "urls": {
         "pageUrl": "https://www.makehumancommunity.org/node/2808",
@@ -670,25 +741,59 @@
         "suspicious_badge": null,
         "suspicious_reasons": []
       },
-      "chosen_color_hex": "#7F1D1D",
-      "diffuse_avg_hex": "#8A94A6",
+      "chosen_color_hex": "#8B0000",
+      "diffuse_avg_hex": "#B87BB2",
       "diffuse_avg_rgb": [
-        0.541,
-        0.58,
-        0.651
+        0.723,
+        0.484,
+        0.699
       ],
-      "diffuse_avg_source": "fallback",
+      "diffuse_avg_source": "png_pixels",
       "multiplicative_tint_rgb": [
-        0.92,
-        0.196,
-        0.175
+        0.754,
+        0,
+        0
       ],
       "use_original_texture": false,
+      "material_spec": {
+        "materialClass": "denim",
+        "summaryPt": "Tecido jeans vermelho escuro com trama de sarja bem definida (denim twill) e lavagem desgastada.",
+        "baseColorHex": "#8B0000",
+        "secondaryColorHex": "#5A0000",
+        "accentColorHex": "#B22222",
+        "roughness": 0.84,
+        "metalness": 0.05,
+        "transmission": 0,
+        "ior": 1.5,
+        "opacity": 1,
+        "clearcoat": 0.05,
+        "sheen": 0.1,
+        "doubleSide": true,
+        "weavePattern": "denim_twill",
+        "patternScale": 16,
+        "wearAmount": 0.45,
+        "hasCustomEmblem": false,
+        "emblemArtStyle": "typography_slogan",
+        "emblemArtBrief": "tecido jeans vermelho escuro com trama de sarja e lavagem desgastada",
+        "emblemTitle": "",
+        "emblemSubtitle": "",
+        "emblemPlacement": "none",
+        "emblemScale": 1,
+        "emblemRotationDeg": 0,
+        "emblemAutoAlignUv": true,
+        "emblemFlipX": false,
+        "emblemBlendMode": "screenprint",
+        "emblemDistress": 0,
+        "emblemSvgMarkup": "",
+        "mode": "ai_generated",
+        "prompt": "tecido jeans vermelho escuro com trama de sarja e lavagem desgastada"
+      },
+      "exported_texture_path": "textures/mh_assets/asset_1642_albedo.png",
       "file_hashes_sha256": {
         "mhclo": "f9768a84dabe755ef6b50ca2e1763f2cbedc7e09ce4133bd2520c2430832582e",
         "obj": "de2bb66a761c74b90f4f289d244b5c49a566c7755f8fb7281a3c5e2c1d0ad64c",
-        "mhmat": null,
-        "diffuse": null
+        "mhmat": "faaf69214ad10fd23fe2ebbb07a886999f86a8fc6775ae00629ba5605307987c",
+        "diffuse": "cd981ab28ff1916e168f64c7933a82a022fae670b6b301f0c307a1807f4a7b3a"
       },
       "urls": {
         "pageUrl": "https://www.makehumancommunity.org/node/1642",
@@ -784,6 +889,8 @@
         1
       ],
       "use_original_texture": false,
+      "material_spec": null,
+      "exported_texture_path": null,
       "file_hashes_sha256": {
         "mhclo": "6e7d50dcd5741e7a9b818a17a4900a68d7db9a7758578c1f192e7599dfd632cc",
         "obj": "98b058658974400475a5064752d421d91eb69ea6c7cfd8331a1c440e25f55354",
@@ -886,6 +993,8 @@
         1
       ],
       "use_original_texture": false,
+      "material_spec": null,
+      "exported_texture_path": null,
       "file_hashes_sha256": {
         "mhclo": "ac5396a40504460b01e940e6b1624b6e92db1e92b71eb0b8e4b09f57c77013be",
         "obj": "632929a607a79c06fc5a19d50837f0d5cdd85b3af6ea941541a9a6005470129e",
@@ -986,10 +1095,12 @@
         3.668
       ],
       "use_original_texture": false,
+      "material_spec": null,
+      "exported_texture_path": null,
       "file_hashes_sha256": {
         "mhclo": "9b770ba804134b588304c838c65214830f21ec5ab0c68e8f77c2e032bc3e1563",
         "obj": "d4b4f6515c485dd4568e2a50ff385b9a4663f5d6a092fbb4d1c882214b66802d",
-        "mhmat": null,
+        "mhmat": "65b3bff1ce34321be0aa902bee147a315bbfb7f7f6154562cc661db5d18d4546",
         "diffuse": "9b10ca31a9d9b272ef62ea5fbb550838517dd47107dceb5f8b476d007946dca5"
       },
       "urls": {
@@ -1073,24 +1184,26 @@
         "suspicious_reasons": []
       },
       "chosen_color_hex": "#181B22",
-      "diffuse_avg_hex": "#FFFFFF",
+      "diffuse_avg_hex": "#0E0907",
       "diffuse_avg_rgb": [
-        1,
-        1,
-        1
+        0.055,
+        0.036,
+        0.028
       ],
-      "diffuse_avg_source": "mhmat_diffuse_color",
+      "diffuse_avg_source": "png_pixels",
       "multiplicative_tint_rgb": [
-        0.094,
-        0.106,
-        0.133
+        1.711,
+        2.647,
+        3.333
       ],
       "use_original_texture": false,
+      "material_spec": null,
+      "exported_texture_path": null,
       "file_hashes_sha256": {
         "mhclo": "6379ee1c2f6f203de916ad26cd3006b6e51ae6e53bf715d54e4dfb12e1a1e04e",
         "obj": "0ce547cf67b4c024a531dce7c621296ab9e2ad93f8444c576f512426e34cb248",
         "mhmat": "f803bc09b6a0ccd906fd2fe4ab0bebf493fd1cb0c78f5620e5caa017b2e1574c",
-        "diffuse": null
+        "diffuse": "292b0c0908566378ea93cf5c45f30f732bb6ca64709235356191666472176bf5"
       },
       "urls": {
         "pageUrl": "https://www.makehumancommunity.org/node/2801",
@@ -1186,10 +1299,12 @@
         1.412
       ],
       "use_original_texture": false,
+      "material_spec": null,
+      "exported_texture_path": null,
       "file_hashes_sha256": {
         "mhclo": "f8e1e95ae18fb0087d2e54e72aaa521051c325a33cab0f2df1892457b059d4d9",
         "obj": "f0058b4f1a406ff7495be5e6310acd8a751ad8edc97cc6ad9c7e572f0f76a72b",
-        "mhmat": null,
+        "mhmat": "068d8b338b17a89083801b9e321e5c8f20db56bd9d1d47d77175d60d70de7c5d",
         "diffuse": "28fa5419585caa110e651d9125b92d296abbd510cb0cce62d51a162652f8c20a"
       },
       "urls": {
@@ -1286,6 +1401,40 @@
         1.348
       ],
       "use_original_texture": false,
+      "material_spec": {
+        "materialClass": "cloth",
+        "summaryPt": "Cardigan longo de renda preta com acabamento peludo e macio, simulando pelos pretos.",
+        "baseColorHex": "#181B22",
+        "secondaryColorHex": "#0A0C10",
+        "accentColorHex": "#2D323E",
+        "roughness": 0.88,
+        "metalness": 0,
+        "transmission": 0,
+        "ior": 1.5,
+        "opacity": 1,
+        "clearcoat": 0,
+        "sheen": 0.85,
+        "doubleSide": true,
+        "weavePattern": "hair_strands",
+        "patternScale": 16,
+        "wearAmount": 0.1,
+        "hasCustomEmblem": false,
+        "emblemArtStyle": "typography_slogan",
+        "emblemArtBrief": "Nenhum emblema customizado foi solicitado para esta peça de renda com pelos.",
+        "emblemTitle": "",
+        "emblemSubtitle": "",
+        "emblemPlacement": "none",
+        "emblemScale": 1,
+        "emblemRotationDeg": 0,
+        "emblemAutoAlignUv": true,
+        "emblemFlipX": false,
+        "emblemBlendMode": "screenprint",
+        "emblemDistress": 0,
+        "emblemSvgMarkup": "",
+        "mode": "ai_generated",
+        "prompt": "blusa de renda com pelos pretos"
+      },
+      "exported_texture_path": "textures/mh_assets/asset_1958_albedo.png",
       "file_hashes_sha256": {
         "mhclo": "2a00cdd91b3d7df0c34826e643912244aa5945b0ddb8acd7300671e2b420a03e",
         "obj": "812806e31b4b777b39c7f709e8535fadd40d0f8ba311a55b3234cb23957794d7",
@@ -1372,7 +1521,7 @@
         "suspicious_badge": null,
         "suspicious_reasons": []
       },
-      "chosen_color_hex": "#181B22",
+      "chosen_color_hex": "#121417",
       "diffuse_avg_hex": "#29303E",
       "diffuse_avg_rgb": [
         0.159,
@@ -1381,11 +1530,45 @@
       ],
       "diffuse_avg_source": "png_pixels",
       "multiplicative_tint_rgb": [
-        0.591,
-        0.563,
-        0.548
+        0.443,
+        0.417,
+        0.37
       ],
       "use_original_texture": false,
+      "material_spec": {
+        "materialClass": "denim",
+        "summaryPt": "Shorts jeans em tom preto com trama de sarja bem definida, lavagem desgastada e acabamento PBR fosco realista.",
+        "baseColorHex": "#121417",
+        "secondaryColorHex": "#21252C",
+        "accentColorHex": "#3A404A",
+        "roughness": 0.85,
+        "metalness": 0,
+        "transmission": 0,
+        "ior": 1.5,
+        "opacity": 1,
+        "clearcoat": 0,
+        "sheen": 0.1,
+        "doubleSide": true,
+        "weavePattern": "denim_twill",
+        "patternScale": 24,
+        "wearAmount": 0.45,
+        "hasCustomEmblem": false,
+        "emblemArtStyle": "streetwear_cyberpunk",
+        "emblemArtBrief": "tecido jeans preto com trama de sarja e lavagem desgastada",
+        "emblemTitle": "",
+        "emblemSubtitle": "",
+        "emblemPlacement": "none",
+        "emblemScale": 1,
+        "emblemRotationDeg": 0,
+        "emblemAutoAlignUv": true,
+        "emblemFlipX": false,
+        "emblemBlendMode": "screenprint",
+        "emblemDistress": 0,
+        "emblemSvgMarkup": "",
+        "mode": "ai_generated",
+        "prompt": "tecido jeans preto com trama de sarja e lavagem desgastada"
+      },
+      "exported_texture_path": "textures/mh_assets/asset_2800_albedo.png",
       "file_hashes_sha256": {
         "mhclo": "f26d763703d6730789df5b9818e4871665928d502b4f68762c8aa96fd3779fab",
         "obj": "b541561dbe3eef586b643a1e38e15c5bbabce0f46ed7d1f75326b9cfcfd467a1",
@@ -1405,7 +1588,7 @@
   ],
   "project_accessories": [
     {
-      "id": "acc_proj_1797809897392_0",
+      "id": "acc_proj_1798153159168_0",
       "name": "DSLR Camera with Tactical Flash",
       "category": "weapon",
       "attach_bone": "RightHand",
@@ -1416,7 +1599,7 @@
       "mesh_status": "sem malha — apenas nome/cor"
     },
     {
-      "id": "acc_proj_1797809897392_1",
+      "id": "acc_proj_1798153159168_1",
       "name": "Directional Shotgun Microphone",
       "category": "weapon",
       "attach_bone": "UpperChest",
@@ -1427,7 +1610,7 @@
       "mesh_status": "sem malha — apenas nome/cor"
     },
     {
-      "id": "acc_proj_1797809897392_2",
+      "id": "acc_proj_1798153159168_2",
       "name": "Crossbody Messenger Bag",
       "category": "bag",
       "attach_bone": "UpperChest",
@@ -1438,7 +1621,7 @@
       "mesh_status": "sem malha — apenas nome/cor"
     },
     {
-      "id": "acc_proj_1797809897392_3",
+      "id": "acc_proj_1798153159168_3",
       "name": "Utility Belt with Recorder",
       "category": "holster",
       "attach_bone": "Hips",
@@ -1449,7 +1632,7 @@
       "mesh_status": "sem malha — apenas nome/cor"
     },
     {
-      "id": "acc_proj_1797809897392_4",
+      "id": "acc_proj_1798153159168_4",
       "name": "Fingerless Tactical Gloves",
       "category": "bag",
       "attach_bone": "RightHand",
@@ -1460,7 +1643,7 @@
       "mesh_status": "sem malha — apenas nome/cor"
     },
     {
-      "id": "acc_proj_1797809897392_5",
+      "id": "acc_proj_1798153159168_5",
       "name": "Pendant Necklace",
       "category": "jewelry",
       "attach_bone": "Neck",
@@ -1524,6 +1707,8 @@
     "skin_hex": "#E2BC9F",
     "hair_hex": "#421820",
     "hair_accent_hex": "#9E3838",
+    "hair_highlight_pattern": "mechas",
+    "hair_highlight_intensity": 0.75,
     "hair_style": "bald",
     "hair_volume": 1,
     "eye_left_hex": "#FF0000",

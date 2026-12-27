@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cbexy2s52gy2c"
-path="res://.godot/imported/sign_pylon_rusted_iron_roughness.png-1b74f57ff0de56d95180f406cb7df48d.ctex"
+path.s3tc="res://.godot/imported/sign_pylon_rusted_iron_roughness.png-1b74f57ff0de56d95180f406cb7df48d.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "306f3e7dad22bf3b5532d5382b3a4d08"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/kits/rodoviaria_tapera/sign_pylon_rusted_iron_roughness.png"
-dest_files=["res://.godot/imported/sign_pylon_rusted_iron_roughness.png-1b74f57ff0de56d95180f406cb7df48d.ctex"]
+dest_files=["res://.godot/imported/sign_pylon_rusted_iron_roughness.png-1b74f57ff0de56d95180f406cb7df48d.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
@@ -43,4 +44,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

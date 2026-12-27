@@ -2,14 +2,16 @@
 
 > Documento técnico portável e verificável gerado pelo **Goblin Model Studio** para replicação determinística no pipeline **Blender 5.3 + MPFB2 + Godot 4.8 (`gl_compatibility`)**.
 
-> **Validação de Target/Encaixe 3D:** 6/6 peça(s) com **Encaixe OK** no preview baricêntrico `.mhclo` · Estatística de basemesh (informativa): `0× hm09`, `6× hm08` · Malhas-fonte suspeitas: `1`.
+> [!WARNING]
+> **⚠ DISTORÇÃO VISÍVEL NO PREVIEW 3D (1 de 7 peças):** As peças abaixo apresentaram distorção geométrica ao aplicar o fit baricêntrico `.mhclo` no viewport 3D (mantidas por escolha manual do usuário):
+> - **Sagerfrog's Glasses 01** (`NID: 3331` · basemesh informativo: `hm08`): 28.2% das arestas > 2× mediana após fit (malha irregular)
 
 ## 1. Identidade, Gênero & Base 3D
 
 | Campo | Valor |
 | :--- | :--- |
 | **Nome do Personagem / Projeto** | LUCRECIA-VASQUEZ |
-| **Código do Projeto** | `proj_1797818229351` |
+| **Código do Projeto** | `proj_1797988563053` |
 | **Gênero do Modelo** | **Mulher** (`female`) · MPFB2 `Gender = 0.00` |
 | **Altura Total** | 1.73 m (173 cm) |
 | **Família Anatômica** | Realista (Anatomia Natural) (`realistic`) |
@@ -18,7 +20,7 @@
 | **Malha Base 3D** | MakeHuman / MPFB2 Base Oficial (CC0 · 19.158 vértices · 53 ossos) — https://github.com/makehumancommunity/makehuman |
 | **Cor da Pele** | `#E9C3AE` |
 | **Roupa Base (Somente Preview)** | Sem Roupa Base (Pele Pura) (`none`) · Cor `#222222` — _sem malha externa_ |
-| **Exportado em (UTC)** | `2026-12-21T02:57:04.389Z` |
+| **Exportado em (UTC)** | `2026-12-23T01:42:08.013Z` |
 
 ## 2. Olhos — Packs MPFB2 Reais & Heterocromia Calibrada por Disco
 
@@ -66,10 +68,11 @@
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | ---: | :--- | :--- |
 | Sobrancelhas | Stylized Eyebrows A (espessa / reta toon — low-poly 3D) | `3459` | `hm08` | **Encaixe OK ✓** | regular | WojackOWL | CC-BY | `400` | `#280042` | `[0.313, 0, 0.516]` |
 | Cabelo / Penteado | Elvs Short Daisy Hair1 | `1860` | `hm08` | **Encaixe OK ✓** | regular | Elvaerwyn | CC-BY | `3571` | `#280042` | `[0.266, 0, 0.739]` |
-| Blusa / Camisa | Sleeveless Shirt | `440` | `hm08` | **Encaixe OK ✓** | regular | punkduck | CC-BY | `3136` | `#0E001F` | `[0.06, 0, 0.132]` |
+| Blusa / Camisa | Sleeveless Shirt | `440` | `hm08` | **Encaixe OK ✓** | regular | punkduck | CC-BY | `3136` | `#F3B3C3` | `[1.048, 0.774, 0.831]` |
 | Calça / Saia | Elvs Male Boho bottom1 | `1809` | `hm08` | **Encaixe OK ✓** | regular | Elvaerwyn | CC-BY | `2332` | `#0E001F` | `[0.428, 0, 1.005]` |
-| Luvas | MMA/Fighting gloves | `95` | `hm08` | **Encaixe OK ✓** | regular | learning | CC0 | `4392` | `#280042` | `[0.256, 0, 0.287]` |
-| Calçado / Botas | Shoes Monk Strap male | `622` | `hm08` | **Encaixe OK ✓** | ⚠ malha suspeita — testar no preview | Mindfront | CC-BY | `13332` | `#280042` | `[0.252, 0, 1.55]` |
+| Luvas | MMA/Fighting gloves | `95` | `hm08` | **Encaixe OK ✓** | regular | learning | CC0 | `4392` | `#1A2536` | `[0.167, 0.242, 0.234]` |
+| Calçado / Botas | Shoes Monk Strap male | `622` | `hm08` | **Encaixe OK ✓** | ⚠ malha suspeita — testar no preview | Mindfront | CC-BY | `13332` | `#121212` | `[0.113, 0.195, 0.423]` |
+| Acessório | Sagerfrog's Glasses 01 | `3331` | `hm08` | **⚠ Distorção visível no preview** | ⚠ malha suspeita — testar no preview | spamrakuen | CC0 | `1284` | `#FFC0CB` | `[2.103, 1.681, 1.837]` |
 
 ### Manifesto Completo de Target 3D, Estatísticas `.obj`, URLs, SHA-256 & Tint por Peça
 
@@ -103,9 +106,10 @@
 - **Estatísticas da Malha-Fonte (`.obj`):** `1657` vértices · `1568` faces · `3136` triângulos
   - **BBox (X/Y/Z em unidades `.obj`):** X:[-1.50, 1.50] (Δ3.01) · Y:[0.35, 5.71] (Δ5.36) · Z:[-0.65, 1.67] (Δ2.32)
   - **Comprimento de Arestas (`.obj`):** mediana `0.1522` · máxima `0.5931` (`3.9×` mediana) · **`1.96%` de arestas acima de 2× a mediana**
-- **Cor Alvo Escolhida:** `#0E001F` (Tint Multiplicativo)
+- **Cor Alvo Escolhida:** `#F3B3C3` (Tint Multiplicativo)
+- **Material / Textura IA:** `denim` · Rugosidade `0.82` · Metálico `0.00` · Emblema `FOCUS MONSTER` (back_center) · PNG gerado: `textures/mh_assets/asset_440_albedo.png`
 - **Média do Difuso Original:** `#E8E7EB` · RGB `[0.909, 0.907, 0.92]` (fonte: `png_pixels`)
-- **Multiplicador RGB (Tint):** `[0.06, 0, 0.132]` → Godot: `Color(0.060, 0.000, 0.132, 1.0)`
+- **Multiplicador RGB (Tint):** `[1.048, 0.774, 0.831]` → Godot: `Color(1.048, 0.774, 0.831, 1.0)`
 - **Página NID:** https://www.makehumancommunity.org/node/440
 - **Arquivo `.mhclo`:** http://files.makehumancommunity.org/sites/default/files/clothes/1665/1858632351/sleeveless.mhclo
   - **SHA-256 (`.mhclo`):** `3c0760583eaa28a7eaa53987b9ebd489594195abaf5d22a8462915da170b9e66`
@@ -126,6 +130,7 @@
   - **BBox (X/Y/Z em unidades `.obj`):** X:[-2.84, 2.84] (Δ5.69) · Y:[-7.97, 2.20] (Δ10.17) · Z:[-1.07, 1.48] (Δ2.55)
   - **Comprimento de Arestas (`.obj`):** mediana `0.3009` · máxima `0.5609` (`1.86×` mediana) · **`0%` de arestas acima de 2× a mediana**
 - **Cor Alvo Escolhida:** `#0E001F` (Tint Multiplicativo)
+- **Material / Textura IA:** `cloth` · Rugosidade `0.85` · Metálico `0.00` · PNG gerado: `textures/mh_assets/asset_1809_albedo.png`
 - **Média do Difuso Original:** `#21201F` · RGB `[0.128, 0.126, 0.121]` (fonte: `png_pixels`)
 - **Multiplicador RGB (Tint):** `[0.428, 0, 1.005]` → Godot: `Color(0.428, 0.000, 1.005, 1.0)`
 - **Página NID:** https://www.makehumancommunity.org/node/1809
@@ -147,9 +152,10 @@
 - **Estatísticas da Malha-Fonte (`.obj`):** `2740` vértices · `2196` faces · `4392` triângulos
   - **BBox (X/Y/Z em unidades `.obj`):** X:[-4.95, 4.95] (Δ9.89) · Y:[9.92, 11.23] (Δ1.31) · Z:[1.25, 2.96] (Δ1.71)
   - **Comprimento de Arestas (`.obj`):** mediana `0.0532` · máxima `0.2473` (`4.64×` mediana) · **`7.99%` de arestas acima de 2× a mediana**
-- **Cor Alvo Escolhida:** `#280042` (Tint Multiplicativo)
+- **Cor Alvo Escolhida:** `#1A2536` (Tint Multiplicativo)
+- **Material / Textura IA:** `denim` · Rugosidade `0.82` · Metálico `0.00` · PNG gerado: `textures/mh_assets/asset_95_albedo.png`
 - **Média do Difuso Original:** `#9C99E6` · RGB `[0.612, 0.6, 0.903]` (fonte: `png_pixels`)
-- **Multiplicador RGB (Tint):** `[0.256, 0, 0.287]` → Godot: `Color(0.256, 0.000, 0.287, 1.0)`
+- **Multiplicador RGB (Tint):** `[0.167, 0.242, 0.234]` → Godot: `Color(0.167, 0.242, 0.234, 1.0)`
 - **Página NID:** https://www.makehumancommunity.org/node/95
 - **Arquivo `.mhclo`:** http://files.makehumancommunity.org/sites/default/files/clothes/39/749721997/mma_gloves.mhclo
   - **SHA-256 (`.mhclo`):** `d9941430c0a6ce1029df1526606d66a5ff1e801975939e19808c2fd1c7eca38a`
@@ -169,9 +175,10 @@
 - **Estatísticas da Malha-Fonte (`.obj`):** `6904` vértices · `6666` faces · `13332` triângulos
   - **BBox (X/Y/Z em unidades `.obj`):** X:[-2.52, 2.52] (Δ5.04) · Y:[-8.31, -5.95] (Δ2.36) · Z:[-0.47, 2.40] (Δ2.87)
   - **Comprimento de Arestas (`.obj`):** mediana `0.0553` · máxima `0.5215` (`9.43×` mediana) · **`16.42%` de arestas acima de 2× a mediana**
-- **Cor Alvo Escolhida:** `#280042` (Tint Multiplicativo)
+- **Cor Alvo Escolhida:** `#121212` (Tint Multiplicativo)
+- **Material / Textura IA:** `leather` · Rugosidade `0.42` · Metálico `0.05` · PNG gerado: `textures/mh_assets/asset_622_albedo.png`
 - **Média do Difuso Original:** `#9F5C2B` · RGB `[0.623, 0.361, 0.167]` (fonte: `png_pixels`)
-- **Multiplicador RGB (Tint):** `[0.252, 0, 1.55]` → Godot: `Color(0.252, 0.000, 1.550, 1.0)`
+- **Multiplicador RGB (Tint):** `[0.113, 0.195, 0.423]` → Godot: `Color(0.113, 0.195, 0.423, 1.0)`
 - **Página NID:** https://www.makehumancommunity.org/node/622
 - **Arquivo `.mhclo`:** http://files.makehumancommunity.org/sites/default/files/clothes/1422/639298423/shoes_monk_strap_male.mhclo
   - **SHA-256 (`.mhclo`):** `cd0d962441eaed2a77cebe37672ce25eef24101fbf38452847405f7668378971`
@@ -182,19 +189,43 @@
 - **Textura Difusa:** http://files.makehumancommunity.org/sites/default/files/clothes/1422/599809156/Shoes_Monk_Strap.png
   - **SHA-256 (difuso):** `f762a6399aff1596092e4654cfaca9894584ea626a1809f05f6c54f311de9ab0`
 
+#### Acessório — Sagerfrog's Glasses 01 (`NID: 3331`)
+- **Status do Target / Encaixe no Preview 3D:** **⚠ Distorção visível no preview** — 28.2% das arestas > 2× mediana após fit (malha irregular)
+  - **Métricas Pós-Fit (metros):** BBox `0.15×0.04×0.16 m` · aresta med `0.67 cm` · máx `4.80 cm` · `>2×med: 28.22%` · penetração corpo `0%` · tris degenerados `3.58%`
+- **Basemesh (selo informativo `.mhclo`):** `hm08`
+- **Autor:** spamrakuen · **Licença:** CC0 · **z_depth:** `50`
+- **Qualidade da Malha-Fonte (`.obj`):** **⚠ malha suspeita — testar no preview** — Arestas gigantes no .obj (máx 0.420 · 16.4× mediana) · 42.5% das arestas > 2× a mediana (malha irregular)
+- **Estatísticas da Malha-Fonte (`.obj`):** `660` vértices · `642` faces · `1284` triângulos
+  - **BBox (X/Y/Z em unidades `.obj`):** X:[-0.73, 0.73] (Δ1.47) · Y:[7.07, 7.46] (Δ0.39) · Z:[0.07, 1.49] (Δ1.42)
+  - **Comprimento de Arestas (`.obj`):** mediana `0.0257` · máxima `0.4204` (`16.35×` mediana) · **`42.5%` de arestas acima de 2× a mediana**
+- **Cor Alvo Escolhida:** `#FFC0CB` (Tint Multiplicativo)
+- **Material / Textura IA:** `glass` · Rugosidade `0.08` · Metálico `0.05` · Transmissão `0.85` · IOR `1.52`
+- **Média do Difuso Original:** `#79726E` · RGB `[0.475, 0.448, 0.433]` (fonte: `png_pixels`)
+- **Multiplicador RGB (Tint):** `[2.103, 1.681, 1.837]` → Godot: `Color(2.103, 1.681, 1.837, 1.0)`
+- **Página NID:** https://www.makehumancommunity.org/node/3331
+- **Arquivo `.mhclo`:** http://files.makehumancommunity.org/sites/default/files/clothes/6454/1148000986/Sagerfrog's_Glasses_01.mhclo
+  - **SHA-256 (`.mhclo`):** `8a99da6ffbfb1db87c1c077f3d490980cf408a3ed0267939386aa09ef64f0c48`
+- **Arquivo `.obj`:** http://files.makehumancommunity.org/sites/default/files/clothes/6454/1826624191/Sagerfrog's_Glasses_01.obj
+  - **SHA-256 (`.obj`):** `fa28001ce1eccbc099d6bfc6898dcd05a1a0160e7816b4325bd3f4c1c1d3108c`
+- **Arquivo `.mhmat`:** http://files.makehumancommunity.org/sites/default/files/clothes/6454/1837743221/Sagerfrog's_Glasses_01.mhmat
+  - **SHA-256 (`.mhmat`):** `1fc4e6a5d400ccbed43615169a23e0b471cbd57e8a60e2dcba84cda6e7b014c4`
+- **Textura Difusa:** http://files.makehumancommunity.org/sites/default/files/clothes/6454/1881907640/Sagerfrog's_Glasses_01.png
+  - **SHA-256 (difuso):** `abdffba05114cdcaa040809dbe800d54b9de17af192ea4a9efefd5537fdc102f`
+
 ## 5. Orçamento de Polígonos (Teto Godot 4.8: 10.000 tris)
 
-- **Total de Triângulos (Peças MakeHuman Equipadas):** **`27.163 tris`** (`15.398` vértices)
-- **Status do Orçamento:** **⚠ ACIMA DO TETO (+17.163 tris)** — aplicar modificador `Decimate (Collapse)` no Blender 5.3 antes de exportar o `.glb`.
+- **Total de Triângulos (Peças MakeHuman Equipadas):** **`28.447 tris`** (`16.058` vértices)
+- **Status do Orçamento:** **⚠ ACIMA DO TETO (+18.447 tris)** — aplicar modificador `Decimate (Collapse)` no Blender 5.3 antes de exportar o `.glb`.
 
 | Peça | NID | Vértices | Faces | Triângulos | % do Teto (10k) | Decimate Sugerido (Blender) |
 | :--- | :--- | ---: | ---: | ---: | ---: | :--- |
 | Stylized Eyebrows A (espessa / reta toon — low-poly 3D) | `3459` | 204 | 200 | **400** | 4.0% | Manter `1.00` (sem decimate) |
-| Elvs Short Daisy Hair1 | `1860` | 2692 | 3571 | **3571** | 35.7% | `ratio = 0.34` (→ ~1214 tris) |
-| Sleeveless Shirt | `440` | 1657 | 1568 | **3136** | 31.4% | `ratio = 0.34` (→ ~1066 tris) |
-| Elvs Male Boho bottom1 | `1809` | 1201 | 1166 | **2332** | 23.3% | `ratio = 0.34` (→ ~793 tris) |
-| MMA/Fighting gloves | `95` | 2740 | 2196 | **4392** | 43.9% | `ratio = 0.34` (→ ~1493 tris) |
-| Shoes Monk Strap male | `622` | 6904 | 6666 | **13332** | 133.3% | `ratio = 0.34` (→ ~4533 tris) |
+| Elvs Short Daisy Hair1 | `1860` | 2692 | 3571 | **3571** | 35.7% | `ratio = 0.32` (→ ~1143 tris) |
+| Sleeveless Shirt | `440` | 1657 | 1568 | **3136** | 31.4% | `ratio = 0.32` (→ ~1004 tris) |
+| Elvs Male Boho bottom1 | `1809` | 1201 | 1166 | **2332** | 23.3% | `ratio = 0.32` (→ ~746 tris) |
+| MMA/Fighting gloves | `95` | 2740 | 2196 | **4392** | 43.9% | `ratio = 0.32` (→ ~1405 tris) |
+| Shoes Monk Strap male | `622` | 6904 | 6666 | **13332** | 133.3% | `ratio = 0.32` (→ ~4266 tris) |
+| Sagerfrog's Glasses 01 | `3331` | 660 | 642 | **1284** | 12.8% | `ratio = 0.32` (→ ~411 tris) |
 
 ## 6. Kits de Roupa & Acessórios do Projeto (Status de Malha)
 
@@ -281,27 +312,37 @@ _Nenhum acessório extra cadastrado neste projeto._
 {
   "schema_version": "2.1",
   "pipeline_target": "Blender 5.3 + MPFB2 + Godot 4.8 (gl_compatibility)",
-  "exported_at": "2026-12-21T02:57:04.389Z",
+  "exported_at": "2026-12-23T01:42:08.013Z",
   "fit_validation_summary": {
-    "total_equipped": 6,
+    "total_equipped": 7,
     "fit_ok_count": 6,
-    "distorted_count": 0,
-    "suspicious_source_mesh_count": 1,
+    "distorted_count": 1,
+    "suspicious_source_mesh_count": 2,
     "basemesh_stats_informational": {
       "hm09": 0,
-      "hm08": 6
+      "hm08": 7
     },
-    "distorted_assets": []
+    "distorted_assets": [
+      {
+        "nid": 3331,
+        "title": "Sagerfrog's Glasses 01",
+        "status": "distorcao_visivel",
+        "severity": "warning",
+        "reasons": [
+          "28.2% das arestas > 2× mediana após fit (malha irregular)"
+        ]
+      }
+    ]
   },
   "polygon_budget": {
     "ceiling_tris": 10000,
-    "total_asset_tris": 27163,
-    "total_asset_verts": 15398,
+    "total_asset_tris": 28447,
+    "total_asset_verts": 16058,
     "within_budget": false,
-    "suggested_decimate_ratio": 0.34
+    "suggested_decimate_ratio": 0.32
   },
   "character": {
-    "project_id": "proj_1797818229351",
+    "project_id": "proj_1797988563053",
     "name": "LUCRECIA-VASQUEZ",
     "gender": "female",
     "gender_label_pt": "Mulher",
@@ -400,6 +441,40 @@ _Nenhum acessório extra cadastrado neste projeto._
         0,
         0.739
       ],
+      "material_spec": {
+        "materialClass": "hair",
+        "summaryPt": "Cabelo curto lustroso em tom roxo escuro (#280042) com mechas e luzes em azul claro (#60A5FA), apresentando brilho acetinado e fios definidos.",
+        "baseColorHex": "#280042",
+        "secondaryColorHex": "#120021",
+        "accentColorHex": "#60A5FA",
+        "roughness": 0.35,
+        "metalness": 0.05,
+        "transmission": 0,
+        "ior": 1.5,
+        "opacity": 1,
+        "clearcoat": 0.4,
+        "sheen": 0.8,
+        "doubleSide": true,
+        "weavePattern": "hair_strands",
+        "patternScale": 16,
+        "wearAmount": 0,
+        "hasCustomEmblem": false,
+        "emblemArtStyle": "anime_manga",
+        "emblemArtBrief": "Cabelo lustroso roxo escuro com luzes azul claras",
+        "emblemTitle": "",
+        "emblemSubtitle": "",
+        "emblemPlacement": "none",
+        "emblemScale": 1,
+        "emblemRotationDeg": 0,
+        "emblemAutoAlignUv": true,
+        "emblemFlipX": false,
+        "emblemBlendMode": "screenprint",
+        "emblemDistress": 0,
+        "emblemSvgMarkup": "",
+        "mode": "ai_generated",
+        "prompt": "Cabelo lustroso roxo escuro com luzes azul claras"
+      },
+      "exported_texture_path": "textures/mh_assets/asset_1860_albedo.png",
       "file_hashes_sha256": {
         "mhclo": "dd6bb3ddc018ce9a99618f5ea547e56d4ea3cfbe335c017aaeeeac71977f4754",
         "obj": "1efa3a6654ca2fa3cabad70540b7f438a8e543569b2c05ca0bb328715dbe3bc7",
@@ -502,6 +577,8 @@ _Nenhum acessório extra cadastrado neste projeto._
         0.516
       ],
       "use_original_texture": false,
+      "material_spec": null,
+      "exported_texture_path": null,
       "file_hashes_sha256": {
         "mhclo": "554a58c4b9b58a06afc2325f627894e3d084a25eeea9841b9c0bbf25bf32280f",
         "obj": "32a34952f11d8749fd288e8b9774b8eea554f186c58b9f85b30bb2ddc9d599f8",
@@ -602,6 +679,40 @@ _Nenhum acessório extra cadastrado neste projeto._
         0.739
       ],
       "use_original_texture": false,
+      "material_spec": {
+        "materialClass": "hair",
+        "summaryPt": "Cabelo curto lustroso em tom roxo escuro (#280042) com mechas e luzes em azul claro (#60A5FA), apresentando brilho acetinado e fios definidos.",
+        "baseColorHex": "#280042",
+        "secondaryColorHex": "#120021",
+        "accentColorHex": "#60A5FA",
+        "roughness": 0.35,
+        "metalness": 0.05,
+        "transmission": 0,
+        "ior": 1.5,
+        "opacity": 1,
+        "clearcoat": 0.4,
+        "sheen": 0.8,
+        "doubleSide": true,
+        "weavePattern": "hair_strands",
+        "patternScale": 16,
+        "wearAmount": 0,
+        "hasCustomEmblem": false,
+        "emblemArtStyle": "anime_manga",
+        "emblemArtBrief": "Cabelo lustroso roxo escuro com luzes azul claras",
+        "emblemTitle": "",
+        "emblemSubtitle": "",
+        "emblemPlacement": "none",
+        "emblemScale": 1,
+        "emblemRotationDeg": 0,
+        "emblemAutoAlignUv": true,
+        "emblemFlipX": false,
+        "emblemBlendMode": "screenprint",
+        "emblemDistress": 0,
+        "emblemSvgMarkup": "",
+        "mode": "ai_generated",
+        "prompt": "Cabelo lustroso roxo escuro com luzes azul claras"
+      },
+      "exported_texture_path": "textures/mh_assets/asset_1860_albedo.png",
       "file_hashes_sha256": {
         "mhclo": "dd6bb3ddc018ce9a99618f5ea547e56d4ea3cfbe335c017aaeeeac71977f4754",
         "obj": "1efa3a6654ca2fa3cabad70540b7f438a8e543569b2c05ca0bb328715dbe3bc7",
@@ -688,7 +799,7 @@ _Nenhum acessório extra cadastrado neste projeto._
         "suspicious_badge": null,
         "suspicious_reasons": []
       },
-      "chosen_color_hex": "#0E001F",
+      "chosen_color_hex": "#F3B3C3",
       "diffuse_avg_hex": "#E8E7EB",
       "diffuse_avg_rgb": [
         0.909,
@@ -697,11 +808,45 @@ _Nenhum acessório extra cadastrado neste projeto._
       ],
       "diffuse_avg_source": "png_pixels",
       "multiplicative_tint_rgb": [
-        0.06,
-        0,
-        0.132
+        1.048,
+        0.774,
+        0.831
       ],
       "use_original_texture": false,
+      "material_spec": {
+        "materialClass": "denim",
+        "summaryPt": "Camisa regata sem mangas feita em denim rosa claro desgastado, com trama twill visível, leve desbotamento e uma estampa urbana estilizada nas costas de uma câmera fotográfica com traços de monstrinho.",
+        "baseColorHex": "#F3B3C3",
+        "secondaryColorHex": "#D68A9E",
+        "accentColorHex": "#332228",
+        "roughness": 0.82,
+        "metalness": 0,
+        "transmission": 0,
+        "ior": 1.5,
+        "opacity": 1,
+        "clearcoat": 0,
+        "sheen": 0.25,
+        "doubleSide": true,
+        "weavePattern": "denim_twill",
+        "patternScale": 18,
+        "wearAmount": 0.35,
+        "hasCustomEmblem": true,
+        "emblemArtStyle": "streetwear_cyberpunk",
+        "emblemArtBrief": "A detailed streetwear graphic featuring a vintage camera transformed into a cute yet mischievous little monster character with sharp teeth on the lens bezel, bold outlines, halftone shading, and distressed screen print textures.",
+        "emblemTitle": "FOCUS MONSTER",
+        "emblemSubtitle": "CAPTURE THE CHAOS",
+        "emblemPlacement": "back_center",
+        "emblemScale": 1,
+        "emblemRotationDeg": 0,
+        "emblemAutoAlignUv": true,
+        "emblemFlipX": false,
+        "emblemBlendMode": "screenprint",
+        "emblemDistress": 0.3,
+        "emblemSvgMarkup": "<defs>\n    <!-- Gradients -->\n    <linearGradient id=\"metalGrad\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"100%\">\n      <stop offset=\"0%\" stop-color=\"#222831\"/>\n      <stop offset=\"50%\" stop-color=\"#111318\"/>\n      <stop offset=\"100%\" stop-color=\"#090b10\"/>\n    </linearGradient>\n    <linearGradient id=\"lensGrad\" x1=\"0%\" y1=\"0%\" x2=\"0%\" y2=\"100%\">\n      <stop offset=\"0%\" stop-color=\"#ff0055\"/>\n      <stop offset=\"50%\" stop-color=\"#880022\"/>\n      <stop offset=\"100%\" stop-color=\"#090b10\"/>\n    </linearGradient>\n    <linearGradient id=\"cyanGlow\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"0%\">\n      <stop offset=\"0%\" stop-color=\"#00f0ff\" stop-opacity=\"0.9\"/>\n      <stop offset=\"100%\" stop-color=\"#00f0ff\" stop-opacity=\"0\"/>\n    </linearGradient>\n    <linearGradient id=\"magentaGlow\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"0%\">\n      <stop offset=\"0%\" stop-color=\"#ff0055\" stop-opacity=\"0.9\"/>\n      <stop offset=\"100%\" stop-color=\"#ff0055\" stop-opacity=\"0\"/>\n    </linearGradient>\n\n    <!-- Halftone Pattern -->\n    <pattern id=\"halftone\" x=\"0\" y=\"0\" width=\"8\" height=\"8\" patternUnits=\"userSpaceOnUse\">\n      <circle cx=\"2\" cy=\"2\" r=\"1.5\" fill=\"#090b10\" opacity=\"0.3\"/>\n      <circle cx=\"6\" cy=\"6\" r=\"1.5\" fill=\"#090b10\" opacity=\"0.3\"/>\n    </pattern>\n\n    <!-- Hazard Stripes Pattern -->\n    <pattern id=\"hazard\" x=\"0\" y=\"0\" width=\"20\" height=\"20\" patternUnits=\"userSpaceOnUse\" patternTransform=\"rotate(45)\">\n      <rect x=\"0\" y=\"0\" width=\"10\" height=\"20\" fill=\"#ffcc00\"/>\n      <rect x=\"10\" y=\"0\" width=\"10\" height=\"20\" fill=\"#090b10\"/>\n    </pattern>\n\n    <!-- Grunge / Distress Filter (Simulated via SVG primitive paths if needed, or clean vector shards) -->\n  </defs>\n\n  <!-- BACKGROUND &amp; FRAMING ELEMENTS (Techwear / Cyberpunk Grid) -->\n  <g id=\"cyber-grid\" opacity=\"0.15\">\n    <line x1=\"32\" y1=\"0\" x2=\"32\" y2=\"512\" stroke=\"#090b10\" stroke-width=\"1\" stroke-dasharray=\"4 4\"/>\n    <line x1=\"480\" y1=\"0\" x2=\"480\" y2=\"512\" stroke=\"#090b10\" stroke-width=\"1\" stroke-dasharray=\"4 4\"/>\n    <line x1=\"0\" y1=\"96\" x2=\"512\" y2=\"96\" stroke=\"#090b10\" stroke-width=\"1\"/>\n    <line x1=\"0\" y1=\"420\" x2=\"512\" y2=\"420\" stroke=\"#090b10\" stroke-width=\"1\"/>\n  </g>\n\n  <!-- Hazard Stripe Accents -->\n  <polygon points=\"40,420 80,420 60,440 20,440\" fill=\"url(#hazard)\"/>\n  <polygon points=\"472,420 432,420 452,440 492,440\" fill=\"url(#hazard)\"/>\n\n  <!-- Glitch / Offset Shadows (Cyan &amp; Magenta shifts) -->\n  <g id=\"glitch-offset\" transform=\"translate(4, -3)\" opacity=\"0.8\">\n    <!-- Camera Body Offset Silhouette -->\n    <rect x=\"120\" y=\"150\" width=\"272\" height=\"180\" rx=\"24\" fill=\"none\" stroke=\"#00f0ff\" stroke-width=\"6\"/>\n  </g>\n  <g id=\"glitch-offset-2\" transform=\"translate(-4, 3)\" opacity=\"0.8\">\n    <rect x=\"120\" y=\"150\" width=\"272\" height=\"180\" rx=\"24\" fill=\"none\" stroke=\"#ff0055\" stroke-width=\"6\"/>\n  </g>\n\n  <!-- MAIN ILLUSTRATION: MONSTER CAMERA -->\n  <g id=\"monster-camera\">\n    <!-- Camera Strap Rings -->\n    <circle cx=\"106\" cy=\"200\" r=\"10\" fill=\"#111318\" stroke=\"#090b10\" stroke-width=\"4\"/>\n    <circle cx=\"406\" cy=\"200\" r=\"10\" fill=\"#111318\" stroke=\"#090b10\" stroke-width=\"4\"/>\n    <path d=\"M106 190 L80 140 L120 140 Z\" fill=\"#090b10\"/>\n    <path d=\"M406 190 L432 140 L392 140 Z\" fill=\"#090b10\"/>\n\n    <!-- Main Body Base -->\n    <rect x=\"110\" y=\"140\" width=\"292\" height=\"200\" rx=\"28\" fill=\"url(#metalGrad)\" stroke=\"#090b10\" stroke-width=\"8\"/>\n\n    <!-- Halftone Texture Overlay on Body -->\n    <rect x=\"114\" y=\"144\" width=\"284\" height=\"192\" rx=\"24\" fill=\"url(#halftone)\" pointer-events=\"none\"/>\n\n    <!-- Top Plate Details / Dials -->\n    <path d=\"M150 140 L150 120 L220 120 L220 140 Z\" fill=\"#1f2430\" stroke=\"#090b10\" stroke-width=\"6\"/>\n    <rect x=\"310\" y=\"116\" width=\"50\" height=\"24\" rx=\"4\" fill=\"#1f2430\" stroke=\"#090b10\" stroke-width=\"6\"/>\n    <circle cx=\"335\" cy=\"116\" r=\"8\" fill=\"#ff0055\"/>\n    \n    <!-- Viewfinder / Monster Eyes (Top Center) -->\n    <rect x=\"220\" y=\"156\" width=\"72\" height=\"32\" rx=\"6\" fill=\"#090b10\"/>\n    <rect x=\"226\" y=\"162\" width=\"60\" height=\"20\" rx=\"4\" fill=\"#111318\"/>\n    <!-- Glowing Angry Eyes -->\n    <polygon points=\"236,178 250,168 260,178\" fill=\"#00f0ff\"/>\n    <polygon points=\"276,178 262,168 252,178\" fill=\"#00f0ff\"/>\n    <line x1=\"240\" y1=\"170\" x2=\"256\" y2=\"176\" stroke=\"#ff0055\" stroke-width=\"2\"/>\n    <line x1=\"272\" y1=\"170\" x2=\"256\" y2=\"176\" stroke=\"#ff0055\" stroke-width=\"2\"/>\n\n    <!-- Grip Texture Lines (Left &amp; Right sides) -->\n    <line x1=\"130\" y1=\"170\" x2=\"130\" y2=\"310\" stroke=\"#090b10\" stroke-width=\"4\" stroke-linecap=\"round\"/>\n    <line x1=\"140\" y1=\"170\" x2=\"140\" y2=\"310\" stroke=\"#090b10\" stroke-width=\"4\" stroke-linecap=\"round\"/>\n    <line x1=\"382\" y1=\"170\" x2=\"382\" y2=\"310\" stroke=\"#090b10\" stroke-width=\"4\" stroke-linecap=\"round\"/>\n    <line x1=\"372\" y1=\"170\" x2=\"372\" y2=\"310\" stroke=\"#090b10\" stroke-width=\"4\" stroke-linecap=\"round\"/>\n\n    <!-- FLASH UNIT -->\n    <rect x=\"160\" y=\"156\" width=\"48\" height=\"24\" rx=\"4\" fill=\"#090b10\"/>\n    <path d=\"M168 162 L192 162 L200 174 L160 174 Z\" fill=\"#ffcc00\" opacity=\"0.9\"/>\n    <line x1=\"170\" y1=\"168\" x2=\"190\" y2=\"168\" stroke=\"#090b10\" stroke-width=\"2\"/>\n\n    <!-- THE MONSTER LENS (Center Bezel + Sharp Teeth) -->\n    <!-- Outer Lens Ring Shading -->\n    <circle cx=\"256\" cy=\"250\" r=\"88\" fill=\"#090b10\"/>\n    <circle cx=\"256\" cy=\"250\" r=\"78\" fill=\"#1a1f2c\" stroke=\"#00f0ff\" stroke-width=\"3\"/>\n    <circle cx=\"256\" cy=\"250\" r=\"68\" fill=\"#111318\"/>\n\n    <!-- Sharp Triangle Teeth on Lens Bezel (Monster Jaw) -->\n    <g id=\"lens-teeth\" fill=\"#f5f5f5\" stroke=\"#090b10\" stroke-width=\"2\">\n      <!-- Top teeth -->\n      <polygon points=\"236,182 246,200 256,182\"/>\n      <polygon points=\"256,182 266,200 276,182\"/>\n      <!-- Bottom teeth -->\n      <polygon points=\"236,318 246,300 256,318\"/>\n      <polygon points=\"256,318 266,300 276,318\"/>\n      <!-- Left teeth -->\n      <polygon points=\"182,236 200,246 182,256\"/>\n      <!-- Right teeth -->\n      <polygon points=\"330,236 312,246 330,256\"/>\n      <!-- Diagonal teeth -->\n      <polygon points=\"202,202 218,218 206,224\"/>\n      <polygon points=\"310,202 294,218 306,224\"/>\n      <polygon points=\"202,298 218,282 206,276\"/>\n      <polygon points=\"310,298 294,282 306,276\"/>\n    </g>\n\n    <!-- Inner Lens Aperture / Eye Ball -->\n    <circle cx=\"256\" cy=\"250\" r=\"54\" fill=\"url(#lensGrad)\" stroke=\"#090b10\" stroke-width=\"4\"/>\n    <!-- Cyber Pupil / Crosshair -->\n    <circle cx=\"256\" cy=\"250\" r=\"24\" fill=\"#090b10\" stroke=\"#ff0055\" stroke-width=\"4\"/>\n    <circle cx=\"256\" cy=\"250\" r=\"8\" fill=\"#00f0ff\"/>\n    <line x1=\"256\" y1=\"210\" x2=\"256\" y2=\"290\" stroke=\"#00f0ff\" stroke-width=\"2\" opacity=\"0.7\"/>\n    <line x1=\"216\" y1=\"250\" x2=\"296\" y2=\"250\" stroke=\"#00f0ff\" stroke-width=\"2\" opacity=\"0.7\"/>\n\n    <!-- Drip / Slime Accent (Streetwear edge) -->\n    <path d=\"M220 318 C 220 338, 230 338, 230 318 Z\" fill=\"#ff0055\" stroke=\"#090b10\" stroke-width=\"2\"/>\n    <path d=\"M276 318 C 276 344, 290 344, 290 325 Z\" fill=\"#ff0055\" stroke=\"#090b10\" stroke-width=\"2\"/>\n  </g>\n\n  <!-- BRUTALIST GEOMETRIC FRAMING &amp; ACCENTS -->\n  <g id=\"framing-elements\">\n    <!-- Top-Left Corner Bracket -->\n    <path d=\"M32 70 L32 32 L96 32\" fill=\"none\" stroke=\"#090b10\" stroke-width=\"6\" stroke-linecap=\"square\"/>\n    <!-- Top-Right Corner Bracket -->\n    <path d=\"M480 70 L480 32 L416 32\" fill=\"none\" stroke=\"#090b10\" stroke-width=\"6\" stroke-linecap=\"square\"/>\n    <!-- Bottom-Left Corner Bracket -->\n    <path d=\"M32 442 L32 480 L96 480\" fill=\"none\" stroke=\"#090b10\" stroke-width=\"6\" stroke-linecap=\"square\"/>\n    <!-- Bottom-Right Corner Bracket -->\n    <path d=\"M480 442 L480 480 L416 480\" fill=\"none\" stroke=\"#090b10\" stroke-width=\"6\" stroke-linecap=\"square\"/>\n\n    <!-- Crosshair Markers -->\n    <circle cx=\"32\" cy=\"256\" r=\"4\" fill=\"#ff0055\"/>\n    <line x1=\"24\" y1=\"256\" x2=\"40\" y2=\"256\" stroke=\"#090b10\" stroke-width=\"2\"/>\n    <circle cx=\"480\" cy=\"256\" r=\"4\" fill=\"#ff0055\"/>\n    <line x1=\"472\" y1=\"256\" x2=\"488\" y2=\"256\" stroke=\"#090b10\" stroke-width=\"2\"/>\n\n    <!-- Micro Barcode &amp; Serial Number (Techwear detail) -->\n    <g transform=\"translate(160, 444)\">\n      <rect x=\"0\" y=\"0\" width=\"4\" height=\"18\" fill=\"#090b10\"/>\n      <rect x=\"7\" y=\"0\" width=\"2\" height=\"18\" fill=\"#090b10\"/>\n      <rect x=\"12\" y=\"0\" width=\"6\" height=\"18\" fill=\"#090b10\"/>\n      <rect x=\"21\" y=\"0\" width=\"3\" height=\"18\" fill=\"#090b10\"/>\n      <rect x=\"27\" y=\"0\" width=\"5\" height=\"18\" fill=\"#090b10\"/>\n      <rect x=\"35\" y=\"0\" width=\"2\" height=\"18\" fill=\"#090b10\"/>\n      <rect x=\"40\" y=\"0\" width=\"8\" height=\"18\" fill=\"#090b10\"/>\n      <rect x=\"51\" y=\"0\" width=\"3\" height=\"18\" fill=\"#090b10\"/>\n      <text x=\"60\" y=\"14\" font-family=\"Courier New, monospace\" font-size=\"12\" font-weight=\"bold\" fill=\"#090b10\">SYS_990//FCS</text>\n    </g>\n  </g>\n\n  <!-- BOLD TYPOGRAPHY -->\n  <g id=\"typography\">\n    <!-- SUBTITLE: CAPTURE THE CHAOS (Top Banner) -->\n    <rect x=\"146\" y=\"52\" width=\"220\" height=\"22\" fill=\"#090b10\"/>\n    <text x=\"256\" y=\"68\" font-family=\"'Arial Black', Impact, sans-serif\" font-size=\"11\" font-weight=\"bold\" fill=\"#ffcc00\" text-anchor=\"middle\" letter-spacing=\"3\">CAPTURE THE CHAOS</text>\n\n    <!-- MAIN TITLE: FOCUS MONSTER (Bottom Heavyweight) -->\n    <!-- Glitch / Shadow Duplicate behind -->\n    <text x=\"258\" y=\"402\" font-family=\"Impact, 'Arial Black', sans-serif\" font-size=\"46\" font-style=\"italic\" fill=\"#00f0ff\" text-anchor=\"middle\" letter-spacing=\"2\">FOCUS MONSTER</text>\n    <text x=\"254\" y=\"398\" font-family=\"Impact, 'Arial Black', sans-serif\" font-size=\"46\" font-style=\"italic\" fill=\"#ff0055\" text-anchor=\"middle\" letter-spacing=\"2\">FOCUS MONSTER</text>\n    <!-- Primary Main Text -->\n    <text x=\"256\" y=\"400\" font-family=\"Impact, 'Arial Black', sans-serif\" font-size=\"46\" font-style=\"italic\" fill=\"#090b10\" text-anchor=\"middle\" letter-spacing=\"2\">FOCUS MONSTER</text>\n  </g>\n\n  <!-- FOREGROUND VECTORED DISTRESS / SLASH ACCENTS -->\n  <path d=\"M80 100 L110 80\" stroke=\"#ff0055\" stroke-width=\"4\" stroke-linecap=\"round\"/>\n  <path d=\"M420 410 L440 390\" stroke=\"#00f0ff\" stroke-width=\"4\" stroke-linecap=\"round\"/>\n  <polygon points=\"90,360 100,350 105,365\" fill=\"#090b10\"/>\n  <polygon points=\"410,140 425,135 420,150\" fill=\"#090b10\"/>",
+        "mode": "ai_generated",
+        "prompt": "Camiseta jeans rosa claro desgastada, com logo de máquina fotográfica com cara de monstrinho"
+      },
+      "exported_texture_path": "textures/mh_assets/asset_440_albedo.png",
       "file_hashes_sha256": {
         "mhclo": "3c0760583eaa28a7eaa53987b9ebd489594195abaf5d22a8462915da170b9e66",
         "obj": "2a710fd6bbad9fb10b5399c21c6f71c238b5b75d53da6bb6969a0c2db67c6c23",
@@ -802,6 +947,40 @@ _Nenhum acessório extra cadastrado neste projeto._
         1.005
       ],
       "use_original_texture": false,
+      "material_spec": {
+        "materialClass": "cloth",
+        "summaryPt": "Calça social bicolor com listras verticais em preto e roxo escuro, acabamento em tecido alfaiataria fosco de alta qualidade PBR.",
+        "baseColorHex": "#0E001F",
+        "secondaryColorHex": "#121212",
+        "accentColorHex": "#4A154B",
+        "roughness": 0.85,
+        "metalness": 0,
+        "transmission": 0,
+        "ior": 1.5,
+        "opacity": 1,
+        "clearcoat": 0,
+        "sheen": 0.15,
+        "doubleSide": true,
+        "weavePattern": "pinstripe",
+        "patternScale": 16,
+        "wearAmount": 0.05,
+        "hasCustomEmblem": false,
+        "emblemArtStyle": "typography_slogan",
+        "emblemArtBrief": "Nenhum emblema customizado necessário para esta peça social de alfaiataria.",
+        "emblemTitle": "",
+        "emblemSubtitle": "",
+        "emblemPlacement": "none",
+        "emblemScale": 1,
+        "emblemRotationDeg": 0,
+        "emblemAutoAlignUv": true,
+        "emblemFlipX": false,
+        "emblemBlendMode": "screenprint",
+        "emblemDistress": 0,
+        "emblemSvgMarkup": "",
+        "mode": "ai_generated",
+        "prompt": "calça social bicolor: preta e roxo, com listras verticais"
+      },
+      "exported_texture_path": "textures/mh_assets/asset_1809_albedo.png",
       "file_hashes_sha256": {
         "mhclo": "9f54162825892f95c053e0a2025ccbd5de6ae4030e6e63e970a4edc234ff9e55",
         "obj": "7d3c77def97408d19d10bde600e7e6cd43f0da19781b6a71a328ebaed8357cd1",
@@ -888,7 +1067,7 @@ _Nenhum acessório extra cadastrado neste projeto._
         "suspicious_badge": null,
         "suspicious_reasons": []
       },
-      "chosen_color_hex": "#280042",
+      "chosen_color_hex": "#1A2536",
       "diffuse_avg_hex": "#9C99E6",
       "diffuse_avg_rgb": [
         0.612,
@@ -897,11 +1076,45 @@ _Nenhum acessório extra cadastrado neste projeto._
       ],
       "diffuse_avg_source": "png_pixels",
       "multiplicative_tint_rgb": [
-        0.256,
-        0,
-        0.287
+        0.167,
+        0.242,
+        0.234
       ],
       "use_original_texture": false,
+      "material_spec": {
+        "materialClass": "denim",
+        "summaryPt": "Luvas de luta em tecido denim escuro resistente, simulando a trama clássica de sarja azul índigo profundo com costuras reforçadas.",
+        "baseColorHex": "#1A2536",
+        "secondaryColorHex": "#0D131C",
+        "accentColorHex": "#2D3E55",
+        "roughness": 0.82,
+        "metalness": 0,
+        "transmission": 0,
+        "ior": 1.5,
+        "opacity": 1,
+        "clearcoat": 0,
+        "sheen": 0.1,
+        "doubleSide": true,
+        "weavePattern": "denim_twill",
+        "patternScale": 16,
+        "wearAmount": 0.15,
+        "hasCustomEmblem": false,
+        "emblemArtStyle": "typography_slogan",
+        "emblemArtBrief": "jeans escuro",
+        "emblemTitle": "",
+        "emblemSubtitle": "",
+        "emblemPlacement": "none",
+        "emblemScale": 1,
+        "emblemRotationDeg": 0,
+        "emblemAutoAlignUv": true,
+        "emblemFlipX": false,
+        "emblemBlendMode": "screenprint",
+        "emblemDistress": 0,
+        "emblemSvgMarkup": "",
+        "mode": "ai_generated",
+        "prompt": "jeans escuro"
+      },
+      "exported_texture_path": "textures/mh_assets/asset_95_albedo.png",
       "file_hashes_sha256": {
         "mhclo": "d9941430c0a6ce1029df1526606d66a5ff1e801975939e19808c2fd1c7eca38a",
         "obj": "ecd6c00a8989bf20723edc0e4d83d0246983ca7d995435bdfae42100f3cd6f89",
@@ -991,7 +1204,7 @@ _Nenhum acessório extra cadastrado neste projeto._
           "16.4% das arestas > 2× a mediana (malha irregular)"
         ]
       },
-      "chosen_color_hex": "#280042",
+      "chosen_color_hex": "#121212",
       "diffuse_avg_hex": "#9F5C2B",
       "diffuse_avg_rgb": [
         0.623,
@@ -1000,11 +1213,45 @@ _Nenhum acessório extra cadastrado neste projeto._
       ],
       "diffuse_avg_source": "png_pixels",
       "multiplicative_tint_rgb": [
-        0.252,
-        0,
-        1.55
+        0.113,
+        0.195,
+        0.423
       ],
       "use_original_texture": false,
+      "material_spec": {
+        "materialClass": "leather",
+        "summaryPt": "Couro preto clássico para calçados com textura de grão sutil, acabamento semi-fosco e reflexos controlados típicos de sapatos formais e elegantes.",
+        "baseColorHex": "#121212",
+        "secondaryColorHex": "#0A0A0A",
+        "accentColorHex": "#262626",
+        "roughness": 0.42,
+        "metalness": 0.05,
+        "transmission": 0,
+        "ior": 1.5,
+        "opacity": 1,
+        "clearcoat": 0.25,
+        "sheen": 0,
+        "doubleSide": true,
+        "weavePattern": "leather_grain",
+        "patternScale": 16,
+        "wearAmount": 0.1,
+        "hasCustomEmblem": false,
+        "emblemArtStyle": "emblem_patch",
+        "emblemArtBrief": "couro preto de sapato",
+        "emblemTitle": "",
+        "emblemSubtitle": "",
+        "emblemPlacement": "none",
+        "emblemScale": 1,
+        "emblemRotationDeg": 0,
+        "emblemAutoAlignUv": true,
+        "emblemFlipX": false,
+        "emblemBlendMode": "screenprint",
+        "emblemDistress": 0,
+        "emblemSvgMarkup": "",
+        "mode": "ai_generated",
+        "prompt": "couro preto de sapato"
+      },
+      "exported_texture_path": "textures/mh_assets/asset_622_albedo.png",
       "file_hashes_sha256": {
         "mhclo": "cd0d962441eaed2a77cebe37672ce25eef24101fbf38452847405f7668378971",
         "obj": "0b116de3452d5f3c3219c078774ba44bf7462f1d4a73511aabd4b1a11a4ed695",
@@ -1019,6 +1266,145 @@ _Nenhum acessório extra cadastrado neste projeto._
         "diffuseUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/1422/599809156/Shoes_Monk_Strap.png",
         "thumbUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/1422/1845028337/shoes_monk_strap_male.thumb",
         "renderUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/1422/1036019278/Shoes_Monk_Strap_PIC.png"
+      }
+    },
+    {
+      "nid": 3331,
+      "name": "Sagerfrog's Glasses 01",
+      "slot": "accessory",
+      "slot_label_pt": "Acessório",
+      "raw_category": "Accessory",
+      "basemesh": "hm08",
+      "raw_basemesh": "hm08",
+      "author": "spamrakuen",
+      "license": "CC0",
+      "z_depth": 50,
+      "target_fit_preview": {
+        "status": "distorcao_visivel",
+        "label_pt": "⚠ Distorção visível no preview",
+        "severity": "warning",
+        "reasons": [
+          "28.2% das arestas > 2× mediana após fit (malha irregular)"
+        ],
+        "fitted_bbox_m": {
+          "min": [
+            -0.078,
+            1.591,
+            -0.001
+          ],
+          "max": [
+            0.078,
+            1.632,
+            0.159
+          ],
+          "size": [
+            0.155,
+            0.041,
+            0.16
+          ]
+        },
+        "fitted_median_edge_m": 0.0067,
+        "fitted_max_edge_m": 0.048,
+        "fitted_long_edge_pct": 28.22,
+        "penetration_pct": 0,
+        "degenerate_tri_pct": 3.58,
+        "out_of_bounds_m": 0
+      },
+      "source_mesh_stats": {
+        "vertices": 660,
+        "faces": 642,
+        "triangles": 1284,
+        "edges": 1294,
+        "bbox_obj_units": {
+          "min": [
+            -0.733,
+            7.071,
+            0.068
+          ],
+          "max": [
+            0.733,
+            7.464,
+            1.488
+          ],
+          "size": [
+            1.465,
+            0.393,
+            1.42
+          ]
+        },
+        "median_edge_length": 0.0257,
+        "max_edge_length": 0.4204,
+        "long_edge_ratio_pct_over_2x_median": 42.5,
+        "max_to_median_ratio": 16.35,
+        "is_suspicious_source_mesh": true,
+        "suspicious_badge": "malha suspeita — testar no preview",
+        "suspicious_reasons": [
+          "Arestas gigantes no .obj (máx 0.420 · 16.4× mediana)",
+          "42.5% das arestas > 2× a mediana (malha irregular)"
+        ]
+      },
+      "chosen_color_hex": "#FFC0CB",
+      "diffuse_avg_hex": "#79726E",
+      "diffuse_avg_rgb": [
+        0.475,
+        0.448,
+        0.433
+      ],
+      "diffuse_avg_source": "png_pixels",
+      "multiplicative_tint_rgb": [
+        2.103,
+        1.681,
+        1.837
+      ],
+      "use_original_texture": false,
+      "material_spec": {
+        "materialClass": "glass",
+        "summaryPt": "Material de vidro transparente com transmissão luminosa e leves reflexos em tom rosa, adequado para lentes de óculos.",
+        "baseColorHex": "#FFC0CB",
+        "secondaryColorHex": "#FFE4E1",
+        "accentColorHex": "#FF69B4",
+        "roughness": 0.08,
+        "metalness": 0.05,
+        "transmission": 0.85,
+        "ior": 1.52,
+        "opacity": 0.45,
+        "clearcoat": 1,
+        "sheen": 0,
+        "doubleSide": true,
+        "weavePattern": "tinted_glass_gradient",
+        "patternScale": 10,
+        "wearAmount": 0,
+        "hasCustomEmblem": false,
+        "emblemArtStyle": "typography_slogan",
+        "emblemArtBrief": "No custom emblem needed for clear optical lenses.",
+        "emblemTitle": "",
+        "emblemSubtitle": "",
+        "emblemPlacement": "none",
+        "emblemScale": 1,
+        "emblemRotationDeg": 0,
+        "emblemAutoAlignUv": true,
+        "emblemFlipX": false,
+        "emblemBlendMode": "normal",
+        "emblemDistress": 0,
+        "emblemSvgMarkup": "",
+        "mode": "ai_generated",
+        "prompt": "vidro transparente com leves reflexos rosas"
+      },
+      "exported_texture_path": null,
+      "file_hashes_sha256": {
+        "mhclo": "8a99da6ffbfb1db87c1c077f3d490980cf408a3ed0267939386aa09ef64f0c48",
+        "obj": "fa28001ce1eccbc099d6bfc6898dcd05a1a0160e7816b4325bd3f4c1c1d3108c",
+        "mhmat": "1fc4e6a5d400ccbed43615169a23e0b471cbd57e8a60e2dcba84cda6e7b014c4",
+        "diffuse": "abdffba05114cdcaa040809dbe800d54b9de17af192ea4a9efefd5537fdc102f"
+      },
+      "urls": {
+        "pageUrl": "https://www.makehumancommunity.org/node/3331",
+        "mhcloUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/6454/1148000986/Sagerfrog's_Glasses_01.mhclo",
+        "objUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/6454/1826624191/Sagerfrog's_Glasses_01.obj",
+        "mhmatUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/6454/1837743221/Sagerfrog's_Glasses_01.mhmat",
+        "diffuseUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/6454/1881907640/Sagerfrog's_Glasses_01.png",
+        "thumbUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/6454/1074100673/thumb01.thumb",
+        "renderUrl": "http://files.makehumancommunity.org/sites/default/files/clothes/6454/1144418402/01.png"
       }
     }
   ],
@@ -1076,6 +1462,8 @@ _Nenhum acessório extra cadastrado neste projeto._
     "skin_hex": "#E9C3AE",
     "hair_hex": "#4C1C22",
     "hair_accent_hex": "#6E2833",
+    "hair_highlight_pattern": "mechas",
+    "hair_highlight_intensity": 0.75,
     "hair_style": "bald",
     "hair_volume": 1.1,
     "eye_left_hex": "#520387",
@@ -1523,7 +1911,7 @@ _Nenhum acessório extra cadastrado neste projeto._
     "selected_kit_index": 0,
     "kit_garment_colors": {},
     "lighting_mood": "noir_night",
-    "viewport_brightness": 1.12,
+    "viewport_brightness": 1.7,
     "sculpt_deltas": {}
   },
   "scene_light": {

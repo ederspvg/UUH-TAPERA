@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c34aiultoxwm4"
-path="res://.godot/imported/banana_plant_wood_rotten_roughness.png-a47e9d54a2f21d307d4059ce1c4d6eac.ctex"
+path.s3tc="res://.godot/imported/banana_plant_wood_rotten_roughness.png-a47e9d54a2f21d307d4059ce1c4d6eac.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "e11884d2b5b569a0c51d314315b904c6"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/models/kits/rodoviaria_tapera/banana_plant_wood_rotten_roughness.png"
-dest_files=["res://.godot/imported/banana_plant_wood_rotten_roughness.png-a47e9d54a2f21d307d4059ce1c4d6eac.ctex"]
+dest_files=["res://.godot/imported/banana_plant_wood_rotten_roughness.png-a47e9d54a2f21d307d4059ce1c4d6eac.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
@@ -43,4 +44,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0
