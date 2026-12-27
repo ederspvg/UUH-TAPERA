@@ -149,8 +149,36 @@ def main():
         if p.intersects(rect):
             lots.append(p)
     lots_u = unary_union(lots) if lots else Polygon()
+    # UPD-254 (poda GF5, decisao do Mestre): grau global dos extremos dos trechos
+    # (chave arredondada 1 m) — ponta solta = rua que termina sem conectar.
+    from collections import Counter as _Counter
+    _grau = _Counter()
+    for _r in malha.get("ruas", []):
+        for _tr in _r.get("trechos", []):
+            if len(_tr) < 2:
+                continue
+            for _p in (_tr[0], _tr[1]):
+                _grau[(round(float(_p[0])), round(float(_p[1])))] += 1
+
+    def _poda(chain):
+        """Corta pontas terminais (grau global 1) a >8 m de qualquer lote:
+        rua que nao chega em lote nao serve a ninguem (ponta morta do canonico)."""
+        from shapely.geometry import Point as _Pt
+        ch = list(chain)
+        cortou = 0
+        for _ in range(2):  # [0]=tras, [1]=frente, uma passada cada, em loop interno
+            while len(ch) >= 2:
+                end = ch[0] if _ == 0 else ch[-1]
+                if _grau.get((round(end[0]), round(end[1])), 0) != 1:
+                    break
+                if lots and min(_Pt(end).distance(p) for p in lots) <= 8.0:
+                    break
+                ch = ch[1:] if _ == 0 else ch[:-1]
+                cortou += 1
+        return ch, cortou
 
     asf_bufs, wide_bufs, avenidas = [], [], []
+    n_podas = [0]
     ctx = clip_rect(cx, cy, 30.0)  # contexto p/ suavizar antes de recortar na celula
     for rua in malha.get("ruas", []):
         nome = rua.get("nome", "")
@@ -158,7 +186,12 @@ def main():
         chains = _chains(rua.get("trechos", []))
         lines = []
         if chains:
-            for ch in chains:
+            for ch0 in chains:
+                ch, cortou = _poda(ch0)
+                if len(ch) < 2:
+                    continue
+                if cortou and LineString(ch).intersects(ctx):
+                    n_podas[0] += cortou
                 ln = LineString(ch).intersection(ctx)
                 if ln.is_empty:
                     continue
@@ -216,7 +249,7 @@ def main():
     os.makedirs(odir, exist_ok=True)
     with open(os.path.join(odir, "ruas.json"), "w", encoding="utf-8") as f:
         json.dump(out_j, f)
-    print(f"RUAS {cx},{cy} asfalto={len(out['asfalto'])} calcada={len(out['calcada'])} tracejado={len(out['tracejado'])} tris")
+    print(f"RUAS {cx},{cy} asfalto={len(out['asfalto'])} calcada={len(out['calcada'])} tracejado={len(out['tracejado'])} tris podas={n_podas[0]}")
 
 
 if __name__ == "__main__":
