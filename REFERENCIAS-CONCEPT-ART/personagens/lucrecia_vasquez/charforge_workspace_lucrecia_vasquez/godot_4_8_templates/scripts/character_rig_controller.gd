@@ -1,6 +1,4 @@
 extends Node3D
-class_name GoblinCharacterRigController
-
 @export var default_animation: String = "Idle_Breathing"
 @export var active_kit_index: int = 1
 @export var active_shader_preset: String = "noir_wolf_among_us"

@@ -73,9 +73,15 @@ def main():
     prancha = json.load(open(os.path.join(ROOT, "data", "prancha_sw.json"), encoding="utf-8"))
     cel = [r for r in prancha["lotes"]
            if int(r["centroide"][0] // 50) == a.cx and int(r["centroide"][1] // 50) == a.cy]
-    dentro = [r for r in cel if r["modo"] == "cenario"]
+    # UPD-274: predio_residencial especial_revisar entra como cenario (mesma
+    # seed) — sem isso o trecho de teste nao tem NENHUM predio (reclamacao do
+    # Mestre); os demais especial/heroi seguem fora do piloto GF5.
+    def _dentro(r):
+        return r["modo"] == "cenario" or (r["tipo_lote"] == "predio_residencial" and r["modo"] == "especial_revisar")
+
+    dentro = [r for r in cel if _dentro(r)]
     fora = [{"lote_id": r["lote_id"], "tipo_lote": r["tipo_lote"], "modo": r["modo"]}
-            for r in cel if r["modo"] != "cenario"]
+            for r in cel if not _dentro(r)]
     if not dentro:
         raise SystemExit(f"celula ({a.cx},{a.cy}) sem lotes cenario")
 

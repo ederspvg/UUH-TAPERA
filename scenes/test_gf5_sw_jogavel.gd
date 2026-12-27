@@ -12,6 +12,12 @@ extends Node3D
 const SPAWN: Vector3 = Vector3(-865.0, 0.1, 1810.0)  # Rua do Funileiro can. (1635,4310) h=40,3 plano medido, celula (32,86) (UPD-268)
 const TIMES: Array = [[10, 0, "DIA"], [17, 1, "ENTARDECER"], [21, 2, "NOITE"], [2, 3, "MADRUGADA"]]
 const HOUR_REAL_S: float = 60.0  # 1 hora de jogo por 60 s reais
+# UPD-274: pontos de vista (tecla R) — [xz mundo, yaw do Player, nome]
+const VIEWPOINTS: Array = [
+	[Vector2(-865.0, 1810.0), 0.0, "spawn (Funileiro)"],
+	[Vector2(-1047.0, 1743.0), -PI / 4.0, "Rodoviaria lote 7111"],
+	[Vector2(-853.0, 1758.0), PI, "predio 8767 (Barqueiro)"],
+]
 
 var _hud: Label = null
 var _time_idx: int = 0
@@ -27,6 +33,8 @@ var _stars: MeshInstance3D = null
 var _clouds: MeshInstance3D = null
 var _rain: GPUParticles3D = null
 var _player: Node3D = null
+var _view_idx: int = 0
+var _view_name: String = "spawn (Funileiro)"
 var _weather: int = 0  # 0 limpo, 1 nublado, 2 chuva
 var _weather_timer: float = 0.0
 var _cloud_alpha: float = 0.0
@@ -105,6 +113,7 @@ func _ready() -> void:
 		add_child(gf5)
 	gf5.set("radius_cells", 2)  # UPD-269: 5x5 — raio 1 mostrava o vazio alem das 9 celulas
 	gf5.call("setup", player_inst)
+	_cria_rodoviaria()
 
 	# Audio MECHA-ORCHESTRA: trilha por periodo + ambiente por periodo/chuva
 	# + fala da Clara (tecla V; toca uma vez na abertura apos 2 s)
@@ -509,7 +518,61 @@ func _atualiza_hud() -> void:
 	elif fase > 0.3:
 		fase_nome = "quarto"
 	var clima: String = ["limpo", "nublado", "CHUVA"][_weather]
-	_hud.text = "SW jogavel (GF5) — WASD mover · mouse camera · V voz da Clara · P clima · 1 DIA · 2 ENTARDECER · 3 NOITE · 4 MADRUGADA\n%02d:%02d · lua %s · %s" % [hh, mm, fase_nome, clima]
+	_hud.text = "SW jogavel (GF5) — WASD mover · mouse camera · V voz da Clara · P clima · R ponto: %s · 1 DIA · 2 ENTARDECER · 3 NOITE · 4 MADRUGADA\n%02d:%02d · lua %s · %s" % [_view_name, hh, mm, fase_nome, clima]
+
+
+## UPD-274: nucleo do complexo da Rodoviaria (pecas do Mestre, mesmas posicoes
+## do builder oficial) sobre o lote canonico 7111 (centroide can. 1480,9/4215,3
+## -> mundo -1019,1/1715,3; plataforma nivelada 43,9 m), eixo longo alinhado ao
+## eixo NE da pegada (rotacao -45 graus). So o nucleo do terminal — o entorno
+## completo da cena de teste nao e instanciado aqui (duplicaria ruas/casas GF5).
+func _rod_inst(parent: Node3D, path: String, nome: String, pos: Vector3, rot_y: float = 0.0) -> void:
+	var ps: PackedScene = load(path) as PackedScene
+	if ps == null:
+		push_warning("[SW] rodoviaria peca nao carregou: " + path)
+		return
+	var inst: Node3D = ps.instantiate() as Node3D
+	inst.name = nome
+	inst.position = pos
+	inst.rotation.y = rot_y
+	parent.add_child(inst)
+
+
+func _cria_rodoviaria() -> void:
+	var holder := Node3D.new()
+	holder.name = "RodoviariaComplexo"
+	holder.position = Vector3(-1019.1, 43.93, 1715.3)
+	holder.rotation.y = -PI / 4.0
+	add_child(holder)
+	var term := "res://assets/models/goblin_scene_3d/uuh_bus_terminal_"
+	_rod_inst(holder, term + "platform_02.glb", "TerminalPlatform", Vector3.ZERO)
+	_rod_inst(holder, term + "building_01.glb", "TerminalBuilding", Vector3(-22, 0.42, -3.5))
+	for k: int in range(4):
+		_rod_inst(holder, term + "canopy_module_03.glb", "Canopy%d" % k, Vector3(4.5 + float(k) * 11.0, 0, 1.5))
+		_rod_inst(holder, term + "bench_bin_04.glb", "Bench%d" % k, Vector3(4.5 + float(k) * 11.0, 0.42, 1.5))
+	var lamp_spots: Array[Vector3] = [Vector3(-38, 0.42, 13.2), Vector3(-22, 0.42, 13.2), Vector3(-5, 0.42, 9.3), Vector3(42.8, 0.42, 9.0)]
+	for i: int in range(lamp_spots.size()):
+		_rod_inst(holder, term + "lamp_post_05.glb", "LampPost%d" % i, lamp_spots[i], float(i) * 0.7)
+	_rod_inst(holder, "res://assets/models/goblin_scene_3d/onibus_rodoviario_t2.glb", "VehicleBus", Vector3(17.2, 0.09, 11.6), PI * 0.5)
+
+
+func _teleport_view(idx: int) -> void:
+	_view_idx = idx
+	var vp: Array = VIEWPOINTS[idx]
+	var xz: Vector2 = vp[0] as Vector2
+	_view_name = String(vp[2])
+	if _player == null:
+		return
+	var ty: float = _terrain_y_at(xz)
+	var dest := Vector3(xz.x, ty + 0.1, xz.y)
+	_player.set("velocity", Vector3.ZERO)
+	_player.global_position = dest
+	_player.rotation.y = float(vp[1])
+	for fol_name: String in ["DimitriWolf", "LucreciaV2"]:
+		var fol: Node = get_node_or_null(fol_name)
+		if fol is Node3D:
+			(fol as Node3D).global_position = dest + Vector3(2.6 if fol_name == "DimitriWolf" else -2.6, 0.0, 0.8)
+	_atualiza_hud()
 
 
 func _input(event: InputEvent) -> void:
@@ -517,6 +580,9 @@ func _input(event: InputEvent) -> void:
 		var k: int = (event as InputEventKey).keycode
 		if k == KEY_V and _voice_player != null:
 			_voice_player.play()
+			return
+		if k == KEY_R:
+			_teleport_view((_view_idx + 1) % VIEWPOINTS.size())
 			return
 		if k == KEY_P:
 			_weather = (_weather + 1) % 3

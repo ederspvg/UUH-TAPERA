@@ -664,8 +664,8 @@ class Construtor:
                                  extra={"semente": int(self.rec["seed"]) % 7919 + i * 131})
                 for sx in (-1, 1):
                     lx = d["pos"] + sx * (d["larg"] / 2 + 0.42)
-                    self.add("luminaria_braco", "box", (lx, y0 + 2.42, zf + 0.16), [0.05, 0.05, 0.3], "mat_esquadria", "acessorio")
-                    self.add("luminaria", "box", (lx, y0 + 2.28, zf + 0.34), [0.17, 0.24, 0.17], "mat_esquadria", "acessorio")
+                    self.add("luminaria_braco", "box", (lx, y0 + 2.42, zf + 0.16), [0.05, 0.05, 0.3], "mat_poste", "acessorio")
+                    self.add("luminaria", "box", (lx, y0 + 2.28, zf + 0.34), [0.17, 0.24, 0.17], "mat_poste", "acessorio")
                     self.add("luminaria_lente", "box", (lx, y0 + 2.28, zf + 0.44), [0.12, 0.17, 0.03], "mat_lampada", "acessorio")
                 if self.tipo in ("predio_residencial", "comercio_pequeno", "galpao_ativo", "galpao_abandonado",
                                  "industria_abandonada", "posto_saude", "escola") and self.rng.random() < 0.7:
@@ -730,8 +730,8 @@ class Construtor:
             px = minx + 1.2 + self.rng.uniform(0, 2.0)
             while px < maxx - 0.4:
                 pz = maxz + 2.15
-                self.add("poste_luz", "poste_luz", (px, 2.75, pz), [1.8, 5.5, 0.2], "mat_esquadria", "acessorio", rot=(0, -90, 0))
-                self.add("lampada_cabeca", "box", (px, 5.32, pz + 1.55), [0.3, 0.12, 0.55], "mat_esquadria", "acessorio")
+                self.add("poste_luz", "poste_luz", (px, 2.75, pz), [1.8, 5.5, 0.2], "mat_poste", "acessorio", rot=(0, -90, 0))
+                self.add("lampada_cabeca", "box", (px, 5.32, pz + 1.55), [0.3, 0.12, 0.55], "mat_poste", "acessorio")
                 self.add("lampada_lente", "box", (px, 5.24, pz + 1.55), [0.22, 0.05, 0.42], "mat_lampada", "acessorio")
                 px += self.rng.uniform(9.0, 13.0)
         if self.tipo in ("galpao_ativo", "galpao_abandonado", "industria_abandonada", "comercio_pequeno") and self.rng.random() < 0.65:
@@ -889,6 +889,7 @@ def materiais_v3(rec):
         {"id": "mat_cruz", "cor_base_hex": "#b3392e", "padrao_procedural": "metal_painted"},
         {"id": "mat_base", "cor_base_hex": "#453d34", "padrao_procedural": "concrete", "tile_m": 2.0},
         {"id": "mat_cerca", "cor_base_hex": "#34383e", "padrao_procedural": "metal_painted"},
+        {"id": "mat_poste", "cor_base_hex": "#23262b", "padrao_procedural": "metal_painted", "metalness": 0.4, "roughness": 0.55},
         {"id": "mat_lampada", "cor_base_hex": "#ffd9a0", "padrao_procedural": "metal_painted", "emissive_hex": "#ffb45e", "emissive_strength": 2.0},
         {"id": "mat_neon_rosa", "cor_base_hex": "#ff5fa2", "padrao_procedural": "metal_painted", "emissive_hex": "#ff3d8a", "emissive_strength": 2.2},
         {"id": "mat_neon_ciano", "cor_base_hex": "#5fe8ff", "padrao_procedural": "metal_painted", "emissive_hex": "#25c8e8", "emissive_strength": 2.2},

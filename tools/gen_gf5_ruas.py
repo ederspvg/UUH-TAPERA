@@ -187,11 +187,36 @@ def _kit_tris(lines, rect, lots_er):
     asf_o, sar_o, guia_o, guia_av_o = [], [], [], []
     rect_b = rect.buffer(0.6)
 
-    def emit(outl, tri, desired, fmt6, cull_back):
+    _cur = [-1]  # linha corrente (p/ cull de cruzamento UPD-273)
+    _inters = [[] for _ in lines]
+    for _i in range(len(lines)):
+        for _j in range(_i + 1, len(lines)):
+            _x = lines[_i][0].intersection(lines[_j][0])
+            if _x.is_empty:
+                continue
+            _pts = []
+            if _x.geom_type == "Point":
+                _pts = [_x]
+            elif hasattr(_x, "geoms"):
+                _pts = [g for g in _x.geoms if g.geom_type == "Point"]
+            for _pt in _pts:
+                _inters[_i].append((float(_pt.x), float(_pt.y), lines[_j][1] / 2.0))
+                _inters[_j].append((float(_pt.x), float(_pt.y), lines[_i][1] / 2.0))
+
+    def emit(outl, tri, desired, fmt6, cull_back, cull_cross=False):
         cen = ((tri[0][0] + tri[1][0] + tri[2][0]) / 3.0,
                (tri[0][1] + tri[1][1] + tri[2][1]) / 3.0)
         if not lots_er.is_empty and lots_er.covers(Point(cen)):
             return
+        # UPD-273/274: guia/sarjeta NAO atravessa outra via — a peca sai perto
+        # de um PONTO DE INTERSECCAO real com outra linha (dentro da caixa do
+        # cruzamento ao longo desta via). Intersecao por distancia a linha
+        # apagava guias de ruas paralelas proximas (medido: 31,85/31,86 zeradas).
+        if cull_cross:
+            _p = Point(cen)
+            for (_ix, _iy, _oh) in _inters[_cur[0]]:
+                if (_p.x - _ix) ** 2 + (_p.y - _iy) ** 2 < (_oh + 0.45) ** 2:
+                    return
         ga, gb, gc = _godot(tri[0]), _godot(tri[1]), _godot(tri[2])
         nv = _cross(ga, gb, gc)
         ln_n = math.sqrt(nv[0] ** 2 + nv[1] ** 2 + nv[2] ** 2) or 1.0
@@ -209,11 +234,12 @@ def _kit_tris(lines, rect, lots_er):
         else:
             outl.append([[round(v[0], 3), round(v[1], 3), round(v[2], 3)] for v in tri])
 
-    def quad(outl, p00, p10, p11, p01, desired, fmt6, cull_back):
-        emit(outl, (p00, p10, p11), desired, fmt6, cull_back)
-        emit(outl, (p00, p11, p01), desired, fmt6, cull_back)
+    def quad(outl, p00, p10, p11, p01, desired, fmt6, cull_back, cull_cross=False):
+        emit(outl, (p00, p10, p11), desired, fmt6, cull_back, cull_cross)
+        emit(outl, (p00, p11, p01), desired, fmt6, cull_back, cull_cross)
 
     for li, (ln0, larg) in enumerate(lines):
+        _cur[0] = li
         half = larg / 2.0
         jit = (li % 5) * 0.004
         part_all = ln0.intersection(rect_b)
@@ -267,7 +293,7 @@ def _kit_tris(lines, rect, lots_er):
                         d = des[f]
                         ln_d = math.sqrt(d[0] ** 2 + d[1] ** 2 + d[2] ** 2) or 1.0
                         quad(dests[f], q[0], q[1], q[2], q[3],
-                             (d[0] / ln_d, d[1] / ln_d, d[2] / ln_d), True, False)
+                             (d[0] / ln_d, d[1] / ln_d, d[2] / ln_d), True, False, True)
     return asf_o, sar_o, guia_o, guia_av_o
 
 
@@ -380,7 +406,7 @@ def main():
         if clipped.is_empty:
             continue
         for tri in tris_of(clipped, rect):
-            out["lote_chao"].append([[p[0], p[1], 0.03, 0.0, 1.0, 0.0] for p in tri])
+            out["lote_chao"].append([[p[0], p[1], 0.015, 0.0, 1.0, 0.0] for p in tri])
     # tracejado: dashes filtrados pelo asfalto final
     for seg in avenidas:
         s = seg.intersection(rect)

@@ -109,15 +109,20 @@ func _noir_wrap(original: Material, hatch: float, ink: float, rim: float, outlin
 	return mat
 
 
-## AABB da peca no espaco do holder do lote (sobe a cadeia ate o holder).
-func _lot_local_aabb(mi: MeshInstance3D, holder: Node) -> AABB:
+## Transform da peca no espaco do holder do lote (sobe a cadeia ate o holder).
+func _lot_local_transform(mi: MeshInstance3D, holder: Node) -> Transform3D:
 	var t: Transform3D = mi.transform
 	var p: Node = mi.get_parent()
 	while p != null and p != holder:
 		if p is Node3D:
 			t = (p as Node3D).transform * t
 		p = p.get_parent()
-	return t * mi.get_aabb()
+	return t
+
+
+## AABB da peca no espaco do holder do lote.
+func _lot_local_aabb(mi: MeshInstance3D, holder: Node) -> AABB:
+	return _lot_local_transform(mi, holder) * mi.get_aabb()
 
 
 ## Funde caixas sobrepostas (seguidas de uniao gulosa ate o teto) — colisao
@@ -191,7 +196,9 @@ func _build_streets(root: Node3D, cx: int, cy: int) -> void:
 	var _mat_guia_amarela: Material = _tex_mat("res://assets/textures/sidewalk_pack_city_albedo.png", "res://assets/textures/sidewalk_pack_city_normal.png", "", Color(0.62, 0.44, 0.12))
 	# UPD-271: sarjeta (concreto escuro) + placa de piso do terreo por lote (ceramica)
 	var _mat_sarjeta: Material = _tex_mat("res://assets/textures/sidewalk_pack_city_albedo.png", "res://assets/textures/sidewalk_pack_city_normal.png", "", Color(0.34, 0.33, 0.30))
-	var _mat_lote_chao: Material = _tex_mat("res://assets/textures/sidewalk_pack_city_albedo.png", "res://assets/textures/sidewalk_pack_city_normal.png", "", Color(0.40, 0.37, 0.33))
+	# UPD-273: lote = terra/grama compactada (NAO a textura da calcada, que
+	# fundia lote+calcada num mar de pavimento unico)
+	var _mat_lote_chao: Material = _tex_mat("res://assets/textures/grass_pack_city_albedo.png", "res://assets/textures/grass_pack_city_normal.png", "", Color(0.62, 0.54, 0.40))
 	# UPD-250: superficie recortada pelos lotes (tools/gen_gf5_ruas.py) —
 	# triangulos em coords. da cidade; nunca invade lote por construcao.
 	var ruas_path := "res://data/gf5/cell_%02d_%02d/ruas.json" % [cx, cy]
@@ -209,7 +216,7 @@ func _build_streets(root: Node3D, cx: int, cy: int) -> void:
 	var y_jitter: float = float((cx + cy) % 3) * 0.004  # evita coplanar entre celulas vizinhas
 	var tipos: Array = [
 		["asfalto", _mat_asfalto, 0.04 + y_jitter, 3.0],
-		["calcada", _mat_calcada, 0.12 + y_jitter, 2.5],
+		["calcada", _mat_calcada, 0.12 + y_jitter, 1.6],
 		["tracejado", _mat_tracejado, 0.048 + y_jitter, 1.0],
 		["guia", _mat_guia, 0.0, 1.0],
 		["guia_amarela", _mat_guia_amarela, 0.0, 1.0],
@@ -385,21 +392,27 @@ func _initialize() -> void:
 		var inst: Node = packed.instantiate()
 		holder.add_child(inst)
 		inst.owner = root  # so a raiz da instancia; filhos seguem da cena GLB (sem embutir)
-		# UPD-266: colisao por peca fundida (substitui a caixa unica UPD-265):
-		# cada MeshInstance vira caixa no espaco do lote, fundidas as que se
-		# tocam — paredes bloqueiam, interior/portas ficam livres. Vidro,
-		# decal e microdetalhe (<12 cm nas 3 dimensoes) nao colidem.
-		var _boxes: Array = []
+		# UPD-274: colisao EXATA por peca (pedido do Mestre, doc Godot:
+		# ConcavePolygonShape3D e trimesh oca/lenta — p/ pecas convexas usa-se
+		# forma convexa). Cada peca vira UMA caixa ORIENTADA pela transformacao
+		# exata da peca no lote x AABB local da malha — sem fusao entre pecas:
+		# parede = caixa da parede, barra diagonal da grade = caixa diagonal
+		# fina (beco entre lote e grade fica livre). Vidro/decal/microdetalhe
+		# (<12 cm) e telhado/peca alta (>2,6 m) nao colidem.
+		var _cbody := StaticBody3D.new()
+		_cbody.name = "CollisionBody"
+		holder.add_child(_cbody)
+		_cbody.owner = root
+		var _npieces: int = 0
 		for node_v: Variant in inst.find_children("*", "MeshInstance3D", true, false):
 			var mi0: MeshInstance3D = node_v as MeshInstance3D
 			if mi0 == null or mi0.mesh == null:
 				continue
-			var _a0: AABB = _lot_local_aabb(mi0, holder)
-			var _s0: Vector3 = _a0.size
-			if _s0.x < 0.12 and _s0.y < 0.12 and _s0.z < 0.12:
+			var _la: AABB = mi0.get_aabb()
+			var _ls: Vector3 = _la.size
+			if _ls.x < 0.12 and _ls.y < 0.12 and _ls.z < 0.12:
 				continue
-			# UPD-271: telhado/peca alta fora do alcance nao colide — a AABB do
-			# telhado inclinado virava cubo gigante impedindo aproximar da casa
+			var _a0: AABB = _lot_local_aabb(mi0, holder)
 			if _a0.position.y > 2.6 or mi0.name.to_lower().begins_with("telha"):
 				continue
 			var _glass: bool = false
@@ -410,22 +423,21 @@ func _initialize() -> void:
 					break
 			if _glass:
 				continue
-			_boxes.append(_a0)
-		_boxes = _merge_collision_boxes(_boxes, 128)
-		if not _boxes.is_empty():
-			var _cbody := StaticBody3D.new()
-			_cbody.name = "CollisionBody"
-			holder.add_child(_cbody)
-			_cbody.owner = root
-			for b_v: Variant in _boxes:
-				var _bb: AABB = b_v as AABB
-				var _cshape := CollisionShape3D.new()
-				var _box := BoxShape3D.new()
-				_box.size = Vector3(maxf(_bb.size.x, 0.05), maxf(_bb.size.y, 0.05), maxf(_bb.size.z, 0.05))
-				_cshape.shape = _box
-				_cshape.position = _bb.position + _bb.size * 0.5
-				_cbody.add_child(_cshape)
-				_cshape.owner = root
+			var _pivot := Node3D.new()
+			_pivot.name = "Piece_%s" % mi0.name
+			_pivot.transform = _lot_local_transform(mi0, holder)
+			_cbody.add_child(_pivot)
+			_pivot.owner = root
+			var _cshape2 := CollisionShape3D.new()
+			var _box2 := BoxShape3D.new()
+			_box2.size = Vector3(maxf(_ls.x, 0.05), maxf(_ls.y, 0.05), maxf(_ls.z, 0.05))
+			_cshape2.shape = _box2
+			_cshape2.position = _la.get_center()
+			_pivot.add_child(_cshape2)
+			_cshape2.owner = root
+			_npieces += 1
+		if _npieces == 0:
+			_cbody.queue_free()
 		# UPD-264: noir TWAU no cenario — converte superficies opacas nao
 		# emissivas (vidro BLEND e janela acesa ficam intactos)
 		for node_v: Variant in inst.find_children("*", "MeshInstance3D", true, false):
@@ -434,6 +446,17 @@ func _initialize() -> void:
 				continue
 			for s_idx: int in range(mi.mesh.get_surface_count()):
 				var orig_m: Material = mi.mesh.surface_get_material(s_idx)
+				# UPD-273: poste/luminaria em metal escuro — o mat_esquadria do
+				# GLB lia branco no sol+rim (print do Mestre). Lente fica.
+				var _nm: String = mi.name.to_lower()
+				if (_nm.begins_with("poste_luz") or _nm.begins_with("luminaria") or _nm.begins_with("lampada")) and not _nm.contains("lente"):
+					var _dark := StandardMaterial3D.new()
+					_dark.albedo_color = Color(0.16, 0.17, 0.19)
+					_dark.metallic = 0.55
+					_dark.roughness = 0.45
+					mi.set_surface_override_material(s_idx, _noir_wrap(_dark, 0.85, 0.55, 1.2, true))
+					mi.owner = root  # UPD-274: sem dono o override nao persiste no pack
+					continue
 				var wrapped_m: Material = _noir_wrap(orig_m, 0.85, 0.55, 1.2, true)
 				if wrapped_m != orig_m:
 					mi.set_surface_override_material(s_idx, wrapped_m)
