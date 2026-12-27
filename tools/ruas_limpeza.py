@@ -9,6 +9,11 @@ Duas correcoes na fonte (stage 8 do citygen) / no canonico atual:
    removidas em cascata — rua que nao chega em lote nao serve a ninguem.
    (O limiar e sobre o segmento, nao a ponta: rua de frente corre a ~7 m do
    lote no eixo, mas a ponta pode estar a 30 m — UPD-256 pos-auditoria.)
+3. FECHO (UPD-258): ponta terminal a <=80 m de outra rua, com o caminho
+   livre de lotes e tecido urbano no meio, RECEBE um trecho de ligacao ate
+   a rua vizinha — fragmento morto perto de rua vira fecho de quarteirao
+   (pedido do Mestre no print do HTML). Lacuna <1 m e so encoste de vertice:
+   a ponta e movida p/ o ponto de contato (snap), sem trecho novo.
 Lotes NUNCA sao tocados (geometria/enderecos intactos).
 """
 from shapely.geometry import LineString, Polygon
@@ -26,7 +31,7 @@ def _segs_of(rua):
     return out
 
 
-def limpar_trechos(ruas, lot_polys, clip_tol_m=0.0, poda_dist_m=8.0):
+def limpar_trechos(ruas, lot_polys, clip_tol_m=0.0, poda_dist_m=8.0, fecho_max_m=80.0):
     """ruas: [{nome, trechos, comprimento_m}] (trechos = pares de pontos).
     lot_polys: lista de shapely Polygon. Retorna (ruas_limpas, stats)."""
     lots_u = unary_union(lot_polys) if lot_polys else Polygon()
@@ -50,7 +55,8 @@ def limpar_trechos(ruas, lot_polys, clip_tol_m=0.0, poda_dist_m=8.0):
         seg = LineString([a, b])
         return any(seg.distance(lot_polys[i]) <= dist for i in tree.query(seg.buffer(dist)))
 
-    stats = {"trechos_antes": 0, "trechos_depois_clip": 0, "podas": 0, "ruas_perdidas": 0}
+    stats = {"trechos_antes": 0, "trechos_depois_clip": 0, "podas": 0, "ruas_perdidas": 0,
+             "fechos": 0, "snaps": 0}
     # 1) clip por lotes
     clipped = []
     for rua in ruas:
@@ -96,6 +102,67 @@ def limpar_trechos(ruas, lot_polys, clip_tol_m=0.0, poda_dist_m=8.0):
                     stats["podas"] += 1
                     changed = True
                     break
+    # 3) FECHO de pontas near outra rua (UPD-258): fragmento perto de rua
+    #    vizinha liga nela e fecha o quarteirao, em vez de morrer no meio do loteamento.
+    if fecho_max_m and fecho_max_m > 0:
+        from shapely.geometry import Point as _Pt2
+        lots_erod = lots_u.buffer(-0.3) if lot_polys else Polygon()
+        seg_lines = [LineString([a, b]) if alive[i] else LineString([(0, 0), (0, 0)])
+                     for i, (_ri, a, b) in enumerate(flat)]
+        seg_tree = STRtree([ln for i, ln in enumerate(seg_lines) if alive[i]])
+        alive_idx = [i for i in range(len(flat)) if alive[i]]
+        pos_of = {idx: k for k, idx in enumerate(alive_idx)}
+
+        def _deg():
+            dg = {}
+            for i in alive_idx:
+                _ri, a, b = flat[i]
+                dg[key(a)] = dg.get(key(a), 0) + 1
+                dg[key(b)] = dg.get(key(b), 0) + 1
+            return dg
+
+        deg_f = _deg()
+        terminais = []
+        for i in alive_idx:
+            _ri, a, b = flat[i]
+            for end in (a, b):
+                if deg_f.get(key(end), 0) == 1:
+                    terminais.append((i, end))
+        novos = []
+        for i, end in terminais:
+            ri, a, b = flat[i]
+            pt = _Pt2(end)
+            best = (1e18, None, None)
+            for k in seg_tree.query(pt.buffer(fecho_max_m)):
+                j = alive_idx[k]
+                if j == i:
+                    continue
+                ln = seg_lines[j]
+                dist = pt.distance(ln)
+                if dist < best[0]:
+                    best = (dist, j, ln.interpolate(ln.project(pt)))
+            dist, _j, proj_pt = best
+            if proj_pt is None or dist > fecho_max_m or dist <= 0.05:
+                continue
+            proj = (float(proj_pt.x), float(proj_pt.y))
+            if dist < 1.0:
+                # snap: encosta de vertice — move a ponta p/ o contato (sem trecho novo)
+                flat[i] = (ri, proj, b) if end == a else (ri, a, proj)
+                stats["snaps"] += 1
+                continue
+            conn = LineString([end, proj])
+            if lot_polys and not lots_erod.is_empty and conn.intersection(lots_erod).length > 0.5:
+                continue
+            mid = _Pt2((end[0] + proj[0]) / 2.0, (end[1] + proj[1]) / 2.0)
+            if tree is not None and not any(mid.distance(lot_polys[t]) <= 25.0
+                                            for t in tree.query(mid.buffer(25.0))):
+                continue
+            novos.append((ri, end, proj))
+            stats["fechos"] += 1
+        for segs_novo in novos:
+            flat.append(segs_novo)
+            alive.append(True)
+
     out = []
     por_rua = {}
     for i, (ri, a, b) in enumerate(flat):
