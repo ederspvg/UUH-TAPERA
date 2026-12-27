@@ -6,9 +6,64 @@ extends SceneTree
 ## posicao/yaw do manifesto (raiz na origem do mundo; instancias absolutas).
 
 const WORLD_HALF := 2500.0
-var _mat_asfalto: StandardMaterial3D = null
-var _mat_calcada: StandardMaterial3D = null
-var _mat_tracejado: StandardMaterial3D = null
+var _mat_asfalto: Material = null
+var _mat_calcada: Material = null
+var _mat_tracejado: Material = null
+var _noir_cache: Dictionary = {}
+var _noir_shader: Shader = null
+var _noir_outline_mat: ShaderMaterial = null
+var _flat_white: Texture2D = null
+
+
+## Converte StandardMaterial -> par UUH Noir (UPD-264, pedido do Mestre:
+## shader TWAU so funcionava nos personagens; cenario GF5 agora recebe o
+## mesmo tratamento no pack — vidro/transparente e emissivo ficam intactos).
+func _noir_wrap(original: Material, hatch: float, ink: float, rim: float, outline: bool, floor_val: float = 0.18, sat: float = 1.12) -> Material:
+	if original == null:
+		return original
+	if original is ShaderMaterial:
+		return original
+	if not (original is StandardMaterial3D):
+		return original
+	var std: StandardMaterial3D = original as StandardMaterial3D
+	if std.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+		return original
+	if std.emission_enabled:
+		return original
+	if _noir_shader == null:
+		_noir_shader = load("res://assets/shaders/uuh_noir_toon.gdshader") as Shader
+		var out_sh: Shader = load("res://assets/shaders/uuh_noir_outline.gdshader") as Shader
+		if out_sh != null:
+			_noir_outline_mat = ShaderMaterial.new()
+			_noir_outline_mat.shader = out_sh
+			_noir_outline_mat.set_shader_parameter("outline_width", 0.0025)
+		var flat_img := Image.create(4, 4, false, Image.FORMAT_RGB8)
+		flat_img.fill(Color(1, 1, 1))
+		_flat_white = ImageTexture.create_from_image(flat_img)
+	if _noir_shader == null:
+		return original
+	var key_tex: String = std.albedo_texture.resource_path if std.albedo_texture != null else ""
+	var cache_key: String = "%s|%s|%.2f|%.2f|%.2f|%s|%.2f|%.2f" % [key_tex, str(std.albedo_color), hatch, ink, rim, str(outline), floor_val, sat]
+	if _noir_cache.has(cache_key):
+		return _noir_cache[cache_key] as Material
+	var mat := ShaderMaterial.new()
+	mat.shader = _noir_shader
+	if outline and _noir_outline_mat != null:
+		mat.next_pass = _noir_outline_mat
+	mat.set_shader_parameter("shadow_smoothness", 0.12)
+	mat.set_shader_parameter("shadow_threshold", 0.45)
+	mat.set_shader_parameter("rim_intensity", rim)
+	mat.set_shader_parameter("hatch_strength", hatch)
+	mat.set_shader_parameter("ink_strength", ink)
+	mat.set_shader_parameter("shadow_floor", floor_val)
+	mat.set_shader_parameter("saturation_boost", sat)
+	mat.set_shader_parameter("albedo_texture", std.albedo_texture if std.albedo_texture != null else _flat_white)
+	mat.set_shader_parameter("roughness_texture", std.roughness_texture if std.roughness_texture != null else _flat_white)
+	if std.normal_texture != null:
+		mat.set_shader_parameter("normal_texture", std.normal_texture)
+	mat.set_shader_parameter("albedo_tint", std.albedo_color)
+	_noir_cache[cache_key] = mat
+	return mat
 
 
 func _tex_mat(albedo: String, normal: String, rough: String, tint: Color) -> StandardMaterial3D:
@@ -30,8 +85,8 @@ func _tex_mat(albedo: String, normal: String, rough: String, tint: Color) -> Sta
 
 func _build_streets(root: Node3D, cx: int, cy: int) -> void:
 	# UPD-249: texturas reais em metros (tile asfalto 3,0 m / calcada 2,5 m).
-	_mat_asfalto = _tex_mat("res://assets/textures/asphalt_pack_city_albedo.png", "res://assets/textures/asphalt_pack_city_normal.png", "res://assets/textures/asphalt_pack_city_roughness.png", Color(0.92, 0.92, 0.94))
-	_mat_calcada = _tex_mat("res://assets/textures/sidewalk_pack_city_albedo.png", "res://assets/textures/sidewalk_pack_city_normal.png", "res://assets/textures/sidewalk_pack_city_roughness.png", Color(0.82, 0.80, 0.75))
+	_mat_asfalto = _noir_wrap(_tex_mat("res://assets/textures/asphalt_pack_city_albedo.png", "res://assets/textures/asphalt_pack_city_normal.png", "res://assets/textures/asphalt_pack_city_roughness.png", Color(1.30, 1.30, 1.32)), 0.30, 0.30, 0.4, false, 0.45, 0.95)
+	_mat_calcada = _noir_wrap(_tex_mat("res://assets/textures/sidewalk_pack_city_albedo.png", "res://assets/textures/sidewalk_pack_city_normal.png", "res://assets/textures/sidewalk_pack_city_roughness.png", Color(0.82, 0.80, 0.75)), 0.30, 0.30, 0.4, false, 0.45, 0.95)
 	_mat_tracejado = StandardMaterial3D.new()
 	_mat_tracejado.albedo_color = Color(0.85, 0.80, 0.55)
 	_mat_tracejado.roughness = 0.9
@@ -128,7 +183,7 @@ func _initialize() -> void:
 	if grass_nt != null:
 		gm.normal_texture = grass_nt
 		gm.normal_enabled = true
-	ground.material_override = gm
+	ground.material_override = _noir_wrap(gm, 0.30, 0.30, 0.4, false, 0.45, 0.95)
 	root.add_child(ground)
 	ground.owner = root
 	var lotes: Array = man.get("lotes", [])
@@ -150,6 +205,17 @@ func _initialize() -> void:
 		var inst: Node = packed.instantiate()
 		holder.add_child(inst)
 		inst.owner = root  # so a raiz da instancia; filhos seguem da cena GLB (sem embutir)
+		# UPD-264: noir TWAU no cenario — converte superficies opacas nao
+		# emissivas (vidro BLEND e janela acesa ficam intactos)
+		for node_v: Variant in inst.find_children("*", "MeshInstance3D", true, false):
+			var mi: MeshInstance3D = node_v as MeshInstance3D
+			if mi == null or mi.mesh == null:
+				continue
+			for s_idx: int in range(mi.mesh.get_surface_count()):
+				var orig_m: Material = mi.mesh.surface_get_material(s_idx)
+				var wrapped_m: Material = _noir_wrap(orig_m, 0.85, 0.55, 1.2, true)
+				if wrapped_m != orig_m:
+					mi.set_surface_override_material(s_idx, wrapped_m)
 	_build_streets(root, cx, cy)
 	var packed_scene := PackedScene.new()
 	var err: int = packed_scene.pack(root)
