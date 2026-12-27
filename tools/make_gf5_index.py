@@ -31,6 +31,23 @@ def main():
             "lod": bool(lotes[0].get("lod")),
         }
         print(f"{cx},{cy}: lotes={len(lotes)} tris={celulas[f'{cx},{cy}']['tris']}")
+    # celulas SO-RUAS (sem manifesto: cena montada so com ruas.json) — entram
+    # p/ o streaming nao abrir buraco de rua entre celulas bakeadas (UPD-262)
+    for cena_path in sorted(glob.glob(os.path.join(ROOT, "scenes", "gf5", "cell_*.tscn"))):
+        base = os.path.basename(cena_path)  # cell_CX_CY.tscn
+        partes = base[5:-5].split("_")
+        if len(partes) != 2:
+            continue
+        cx, cy = int(partes[0]), int(partes[1])
+        if f"{cx},{cy}" in celulas:
+            continue
+        celulas[f"{cx},{cy}"] = {
+            "cena": "res://scenes/gf5/" + base,
+            "lotes": 0,
+            "tris": 0,
+            "lod": True,
+        }
+        print(f"{cx},{cy}: SO-RUAS indexada")
     out = os.path.join(ROOT, "data", "gf5", "index_gf5.json")
     with open(out, "w", encoding="utf-8") as f:
         json.dump({"celulas": celulas}, f, ensure_ascii=False, indent=2)

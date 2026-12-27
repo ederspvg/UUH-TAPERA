@@ -62,7 +62,7 @@ def limpar_trechos(ruas, lot_polys, clip_tol_m=0.0, poda_dist_m=8.0, fecho_max_m
         return any(seg.distance(lot_polys[i]) <= dist for i in tree.query(seg.buffer(dist)))
 
     stats = {"trechos_antes": 0, "trechos_depois_clip": 0, "podas": 0, "ruas_perdidas": 0,
-             "fechos": 0, "snaps": 0, "fechos_roteados": 0, "dedup": 0, "spurs": 0}
+             "fechos": 0, "snaps": 0, "fechos_roteados": 0, "dedup": 0, "spurs": 0, "contorno": 0}
     # 1) clip pelo INTERIOR erodido (0,3 m): rua de frente corre colada na
     #    borda do lote — dentro da margem e frente legitima, nao travessia.
     #    (Clip pelo poligono cru brigava com o fecho rente a borda a cada
@@ -531,7 +531,7 @@ def limpar_trechos(ruas, lot_polys, clip_tol_m=0.0, poda_dist_m=8.0, fecho_max_m
                     continue
                 plen = sum(_math.hypot(simp[k + 1][0] - simp[k][0], simp[k + 1][1] - simp[k][1])
                            for k in range(len(simp) - 1))
-                if plen > min(450.0, dist * 3.0 + 120.0):
+                if plen > min(450.0, dist * 2.5 + 80.0):
                     continue
                 ln = LineString(simp)
                 if not lots_erod.is_empty and any(
@@ -554,12 +554,91 @@ def limpar_trechos(ruas, lot_polys, clip_tol_m=0.0, poda_dist_m=8.0, fecho_max_m
                         pp = _Pt2(ap)
                         if any(pp.distance(lot_polys[t]) <= 30.0 for t in tree.query(pp.buffer(30.0))):
                             perto += 1
-                    if perto / len(amostras) < 0.5:
+                    if perto / len(amostras) < 0.8:
                         continue
                 for k in range(len(simp) - 1):
                     novos.append((ri, simp[k], simp[k + 1]))
                 stats["fechos_roteados"] += 1
                 _roteado_feito.add((i, key(end)))
+
+        # 3c) CONTOUR (UPD-261): ligacao entre juncoes/quinas por caminho
+        #     rente aos lotes (frente faltante de quarteirao) — segmento que
+        #     nunca foi tracado: nao ha ponta terminal p/ o fecho enxergar.
+        try:
+            from shapely.geometry import Point as _PtC
+            _ends_c = []
+            for _kk, _inc in _incid.items():
+                _dirs_c = _dirs(_inc)
+                _is_junc = len(_inc) >= 3
+                _is_quina = (len(_inc) == 2 and len(_dirs_c) == 2
+                             and -0.77 < (_dirs_c[0][0] * _dirs_c[1][0] + _dirs_c[0][1] * _dirs_c[1][1]) < 0.77)
+                if _is_junc or _is_quina:
+                    _ends_c.append((_inc[0][0], _inc[0][1]))
+            _pts_c = [_PtC(p) for _i, p in _ends_c]
+            _tree_c = STRtree(_pts_c) if _pts_c else None
+            _uso_c = {}
+
+            def _amostras_ok(path_pts, frac_lote=0.8, frac_rua_max=0.3):
+                _ln = LineString(path_pts)
+                _am = []
+                _n = max(2, int(_ln.length // 10))
+                for _ai in range(_n + 1):
+                    _pp = _ln.interpolate(_ai / _n, normalized=True)
+                    _am.append(_pp)
+                if not _am:
+                    return False
+                _perto_lote = 0
+                _perto_rua = 0
+                for _pp in _am:
+                    if any(_pp.distance(lot_polys[t]) <= 12.0 for t in tree.query(_pp.buffer(12.0))):
+                        _perto_lote += 1
+                    for _jj in seg_tree.query(_pp.buffer(5.0)):
+                        if _pp.distance(seg_lines[alive_idx[_jj]]) <= 5.0:
+                            _perto_rua += 1
+                            break
+                return (_perto_lote / len(_am) >= frac_lote
+                        and _perto_rua / len(_am) <= frac_rua_max)
+
+            _pares = []
+            if _tree_c is not None:
+                for _ii, (_si, _pa) in enumerate(_ends_c):
+                    for _jj in _tree_c.query(_pts_c[_ii].buffer(250.0)):
+                        if _jj <= _ii:
+                            continue
+                        _pb = _ends_c[_jj][1]
+                        _dist = _pts_c[_ii].distance(_pts_c[_jj])
+                        if 30.0 <= _dist <= 250.0:
+                            _pares.append((_dist, _ii, int(_jj)))
+            _pares.sort()
+            _tentativas = 0
+            for _dist, _ii, _jj in _pares:
+                _si, _pa = _ends_c[_ii]
+                _sj, _pb = _ends_c[_jj]
+                if _uso_c.get(_ii, 0) >= 2 or _uso_c.get(_jj, 0) >= 2:
+                    continue
+                _mid = _PtC(((_pa[0] + _pb[0]) / 2.0, (_pa[1] + _pb[1]) / 2.0))
+                if tree is None or not any(_mid.distance(lot_polys[t]) <= 15.0
+                                           for t in tree.query(_mid.buffer(15.0))):
+                    continue
+                _tentativas += 1
+                if _tentativas > 15000:
+                    break
+                # SO reto rente a lote: caminho por visibilidade criava web
+                # dentro de vazio/bolso (borrao no diagnostico, UPD-261)
+                _path = None
+                _ln0 = LineString([_pa, _pb])
+                if (lots_erod.is_empty or _ln0.intersection(lots_erod).length <= 0.5) and _amostras_ok([_pa, _pb]):
+                    _path = [_pa, _pb]
+                if not _path:
+                    continue
+                _ri_c = flat[_si][0]
+                for _k2 in range(len(_path) - 1):
+                    novos.append((_ri_c, _path[_k2], _path[_k2 + 1]))
+                _uso_c[_ii] = _uso_c.get(_ii, 0) + 1
+                _uso_c[_jj] = _uso_c.get(_jj, 0) + 1
+                stats["contorno"] = stats.get("contorno", 0) + 1
+        except Exception:
+            pass
 
         for segs_novo in novos:
             flat.append(segs_novo)
