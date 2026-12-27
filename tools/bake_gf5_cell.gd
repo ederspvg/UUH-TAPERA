@@ -179,8 +179,8 @@ func _tex_mat(albedo: String, normal: String, rough: String, tint: Color) -> Sta
 
 func _build_streets(root: Node3D, cx: int, cy: int) -> void:
 	# UPD-249: texturas reais em metros (tile asfalto 3,0 m / calcada 2,5 m).
-	_mat_asfalto = _noir_wrap(_tex_mat("res://assets/textures/asphalt_pack_city_albedo.png", "res://assets/textures/asphalt_pack_city_normal.png", "res://assets/textures/asphalt_pack_city_roughness.png", Color(1.30, 1.30, 1.32)), 0.30, 0.30, 0.4, false, 0.45, 0.95)
-	_mat_calcada = _noir_wrap(_tex_mat("res://assets/textures/sidewalk_pack_city_albedo.png", "res://assets/textures/sidewalk_pack_city_normal.png", "res://assets/textures/sidewalk_pack_city_roughness.png", Color(0.82, 0.80, 0.75)), 0.30, 0.30, 0.4, false, 0.45, 0.95)
+	_mat_asfalto = _noir_wrap(_tex_mat("res://assets/textures/asphalt_pack_city_albedo.png", "res://assets/textures/asphalt_pack_city_normal.png", "res://assets/textures/asphalt_pack_city_roughness.png", Color(1.30, 1.30, 1.32)), 0.30, 0.30, 0.0, false, 0.45, 0.95)
+	_mat_calcada = _noir_wrap(_tex_mat("res://assets/textures/sidewalk_pack_city_albedo.png", "res://assets/textures/sidewalk_pack_city_normal.png", "res://assets/textures/sidewalk_pack_city_roughness.png", Color(0.82, 0.80, 0.75)), 0.30, 0.30, 0.0, false, 0.45, 0.95)
 	_mat_tracejado = StandardMaterial3D.new()
 	_mat_tracejado.albedo_color = Color(0.85, 0.80, 0.55)
 	_mat_tracejado.roughness = 0.9
@@ -291,7 +291,8 @@ func _initialize() -> void:
 					Vector2(_ter_origem.x + float(i) * _ter_passo, _ter_origem.y + float(j + 1) * _ter_passo),
 					Vector2(_ter_origem.x + float(i + 1) * _ter_passo, _ter_origem.y + float(j + 1) * _ter_passo),
 				]
-				var order: Array[int] = [0, 2, 1, 1, 2, 3]
+				# UPD-269: winding invertido (Godot = CW); [0,2,1] era cullado de cima
+				var order: Array[int] = [0, 1, 2, 1, 3, 2]
 				for oi: int in order:
 					var qp: Vector2 = quad_pts[oi]
 					verts.append(Vector3(qp.x - WORLD_HALF, _terrain_h(qp.x, qp.y) - 0.05, qp.y - WORLD_HALF))
@@ -299,41 +300,9 @@ func _initialize() -> void:
 					var _hz2: float = _terrain_h(qp.x, qp.y + 1.25) - _terrain_h(qp.x, qp.y - 1.25)
 					norms.append(Vector3(-_hx2 / 2.5, 1.0, -_hz2 / 2.5).normalized())
 					uvs.append(Vector2(qp.x / 7.0, qp.y / 7.0))
-		# Saia no perimetro ate abaixo da cota minima da celula: sem ela (4 m)
-		# a borda a ~40 m contra vizinho plano deixava ver ceu/vazio por baixo
-		# (paredao da captura do Mestre, reprovado). UV: u ao longo da aresta,
-		# v = profundidade/7 — o mapeamento antigo (x,z) estirava na vertical.
-		var _cell_min: float = 1e18
-		for _hv: float in _ter_alturas:
-			_cell_min = minf(_cell_min, _hv)
-		var _skirt_segs: Array = []
-		for i2: int in range(_ter_nx - 1):
-			_skirt_segs.append([Vector2(_ter_origem.x + float(i2) * _ter_passo, _ter_origem.y), Vector2(_ter_origem.x + float(i2 + 1) * _ter_passo, _ter_origem.y), Vector3(0, 0, -1)])
-			_skirt_segs.append([Vector2(_ter_origem.x + float(i2 + 1) * _ter_passo, _ter_origem.y + float(_ter_ny - 1) * _ter_passo), Vector2(_ter_origem.x + float(i2) * _ter_passo, _ter_origem.y + float(_ter_ny - 1) * _ter_passo), Vector3(0, 0, 1)])
-		for j2: int in range(_ter_ny - 1):
-			_skirt_segs.append([Vector2(_ter_origem.x + float(_ter_nx - 1) * _ter_passo, _ter_origem.y + float(j2) * _ter_passo), Vector2(_ter_origem.x + float(_ter_nx - 1) * _ter_passo, _ter_origem.y + float(j2 + 1) * _ter_passo), Vector3(1, 0, 0)])
-			_skirt_segs.append([Vector2(_ter_origem.x, _ter_origem.y + float(j2 + 1) * _ter_passo), Vector2(_ter_origem.x, _ter_origem.y + float(j2) * _ter_passo), Vector3(-1, 0, 0)])
-		for seg_v: Variant in _skirt_segs:
-			var seg: Array = seg_v as Array
-			var pa: Vector2 = seg[0] as Vector2
-			var pb: Vector2 = seg[1] as Vector2
-			var nout: Vector3 = seg[2] as Vector3
-			var ta := Vector3(pa.x - WORLD_HALF, _terrain_h(pa.x, pa.y) - 0.05, pa.y - WORLD_HALF)
-			var tb := Vector3(pb.x - WORLD_HALF, _terrain_h(pb.x, pb.y) - 0.05, pb.y - WORLD_HALF)
-			var ba := Vector3(ta.x, minf(_cell_min - 2.0, ta.y - 4.0), ta.z)
-			var bb := Vector3(tb.x, minf(_cell_min - 2.0, tb.y - 4.0), tb.z)
-			var _u_a: float = (pa.x / 7.0) if absf(nout.z) > 0.5 else (pa.y / 7.0)
-			var _u_b: float = (pb.x / 7.0) if absf(nout.z) > 0.5 else (pb.y / 7.0)
-			var _uv_ta := Vector2(_u_a, 0.0)
-			var _uv_tb := Vector2(_u_b, 0.0)
-			var _uv_ba := Vector2(_u_a, (ta.y - ba.y) / 7.0)
-			var _uv_bb := Vector2(_u_b, (tb.y - bb.y) / 7.0)
-			var _spts: Array[Vector3] = [ta, tb, ba, tb, bb, ba]
-			var _suvs: Array[Vector2] = [_uv_ta, _uv_tb, _uv_ba, _uv_tb, _uv_bb, _uv_ba]
-			for _si: int in range(_spts.size()):
-				verts.append(_spts[_si])
-				norms.append(nout)
-				uvs.append(_suvs[_si])
+		# UPD-269: SEM saia. Vizinhos usam o mesmo campo de altura (arestas
+		# compartilhadas = superficie continua); a saia em toda borda virava
+		# paredao exposto onde o vizinho desce (reprovado pelo Mestre).
 		var arrays: Array = []
 		arrays.resize(Mesh.ARRAY_MAX)
 		arrays[Mesh.ARRAY_VERTEX] = verts
@@ -343,7 +312,7 @@ func _initialize() -> void:
 		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 		ground.mesh = am
 		ground.position = Vector3.ZERO
-		ground.material_override = _noir_wrap(gm, 0.30, 0.30, 0.4, false, 0.45, 0.95)
+		ground.material_override = _noir_wrap(gm, 0.30, 0.30, 0.0, false, 0.45, 0.95)
 		root.add_child(ground)
 		ground.owner = root
 		var tbody := StaticBody3D.new()
@@ -374,7 +343,7 @@ func _initialize() -> void:
 		var ccx: float = (float(cx) + 0.5) * 50.0 - WORLD_HALF
 		var ccz: float = (float(cy) + 0.5) * 50.0 - WORLD_HALF
 		ground.position = Vector3(ccx, -0.06, ccz)
-		ground.material_override = _noir_wrap(gm, 0.30, 0.30, 0.4, false, 0.45, 0.95)
+		ground.material_override = _noir_wrap(gm, 0.30, 0.30, 0.0, false, 0.45, 0.95)
 		root.add_child(ground)
 		ground.owner = root
 	var lotes: Array = man.get("lotes", [])

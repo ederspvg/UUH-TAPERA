@@ -5,8 +5,9 @@ Base: DEM do citygen (data/terrain_tapera_altura.npy, 500x500 a 10 m, linha=y,
 coluna=x — calibragem vs altitude_m dos lotes: erro mediano ~7,5 m) suavizado.
 Plataforma: lotes vizinhos encostados (distancia <=2,5 m) formam o quarteirao;
 a elevacao dele e a MEDIANA de altitude_m dos seus lotes (aterro de loteamento).
-height_at(x, y): dentro do quarteirao -> plataforma; ate 8 m fora -> talude
-suave plataforma->DEM; longe -> DEM suavizado. Cache em
+height_at(x, y): dentro do quarteirao -> plataforma exata; fora -> IDW das
+plataformas vizinhas + DEM (ruas interpolam entre quarteiroes, sem costura).
+Cache em
 data/gf5/terrain_components.pkl (derivado, gitignored).
 """
 import json
@@ -23,7 +24,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CANON = os.path.join(ROOT, "GDD-UUH-TAPERA", "mapa-level-design-tapera.json")
 DEM_P = os.path.join(ROOT, "data", "terrain_tapera_altura.npy")
 CACHE = os.path.join(ROOT, "data", "gf5", "terrain_components.pkl")
-BLEND_M = 16.0
+# (blend antigo removido na UPD-269 — ver height_at/IDW)
 
 _dem = None
 _comps = None  # list[(polygon, plateau)]
@@ -116,22 +117,28 @@ def lot_plateau_map():
     return _lot_plateau
 
 
+IDW_R = 48.0
+IDW_DEM_DIST = 14.0
+
+
 def height_at(x, y):
+    # UPD-269: IDW entre plataformas vizinhas + DEM. O blend pelo componente
+    # mais proximo criava penhasco na linha media da rua (costura entre
+    # quarteiroes de cotas diferentes) e rua em "dique" sobre os lotes
+    # (puxada ao DEM). Dentro do quarteirao: plataforma exata. Fora:
+    # media ponderada por 1/(d+0,5)^2 dos quarteiroes a <=48 m + peso do DEM
+    # — rua entre dois quarteiroes interpola as duas plataformas, sem costura.
     _ensure()
     base = dem_height(x, y)
     pt = Point(x, y)
-    best = None
-    best_d = 1e18
-    for ci in _comp_tree.query(pt.buffer(BLEND_M)):
+    sw = 1.0 / (IDW_DEM_DIST * IDW_DEM_DIST)
+    sh = sw * base
+    for ci in _comp_tree.query(pt.buffer(IDW_R)):
         poly, plateau = _comps[ci]
         if poly.covers(pt):
             return plateau
-        dist = poly.distance(pt)
-        if dist < best_d:
-            best_d = dist
-            best = plateau
-    if best is not None and best_d <= BLEND_M:
-        t = best_d / BLEND_M
-        t = t * t * (3.0 - 2.0 * t)
-        return best * (1.0 - t) + base * t
-    return base
+        d = poly.distance(pt)
+        w = 1.0 / ((d + 0.5) * (d + 0.5))
+        sw += w
+        sh += w * plateau
+    return sh / sw

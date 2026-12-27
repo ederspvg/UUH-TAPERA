@@ -103,6 +103,7 @@ func _ready() -> void:
 		var scr: GDScript = load("res://scenes/autoloads/GF5Streamer.gd") as GDScript
 		gf5 = scr.new()
 		add_child(gf5)
+	gf5.set("radius_cells", 2)  # UPD-269: 5x5 — raio 1 mostrava o vazio alem das 9 celulas
 	gf5.call("setup", player_inst)
 
 	# Audio MECHA-ORCHESTRA: trilha por periodo + ambiente por periodo/chuva
@@ -180,6 +181,15 @@ func _night_factor(h: float) -> float:
 
 
 func _process(delta: float) -> void:
+	# UPD-269: recuperacao queda_atraves — se a celula ainda nao carregou
+	# quando o Player cai, recoloca na superficie amostrada do terreno
+	if _player != null:
+		var _pp: Vector3 = _player.global_position
+		var _ty: float = _terrain_y_at(Vector2(_pp.x, _pp.z))
+		if _ty > 1.0 and _pp.y < _ty - 2.0:
+			_player.set("velocity", Vector3.ZERO)
+			_pp.y = _ty + 0.1
+			_player.global_position = _pp
 	# Relogio continuo: 1 h de jogo a cada HOUR_REAL_S segundos
 	_demo_hour += delta / HOUR_REAL_S
 	if _demo_hour >= 24.0:
