@@ -33,3 +33,7 @@ tools/asset_scout/cache/
 tools/goblin_scene_3d/library.db
 tools/texture_catalog/texturas.db
 tools/texture_catalog/texturas.db-journal
+
+# GF5: artefatos derivados por celula (schemas/GLBs regeneraveis deterministicos
+# via tools/gen_gf5_celula.py --bake; 83 MB por celula de 50 m — nunca versionar)
+data/gf5/
