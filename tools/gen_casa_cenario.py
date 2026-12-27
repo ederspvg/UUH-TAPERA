@@ -15,13 +15,15 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def find_tex(candidates):
-    """Primeiro basename candidato que exista em assets/textures (topo ou urban/)."""
-    for sub in ("assets/textures", "assets/textures/urban"):
-        d = os.path.join(ROOT, sub)
-        if not os.path.isdir(d):
-            continue
-        have = {f.lower(): f for f in os.listdir(d)}
-        for c in candidates:
+    """Primeiro CANDIDATO que exista (topo ou urban/). UPD-241: a ordem dos
+    candidatos manda sobre a pasta — antes o loop por pasta deixava o
+    terracotta da raiz vencer o telhado de barro do Mestre em urban/."""
+    dirs = [os.path.join(ROOT, s) for s in ("assets/textures", "assets/textures/urban")]
+    haves = []
+    for d in dirs:
+        haves.append({f.lower(): f for f in os.listdir(d)} if os.path.isdir(d) else {})
+    for c in candidates:
+        for have in haves:
             if c.lower() in have:
                 return have[c.lower()]
     return None
@@ -385,6 +387,18 @@ def materiais(rec):
         mats[0]["arquivo_textura"] = parede_tex
     if tel_tex:
         mats[6]["arquivo_textura"] = tel_tex
+    # UPD-241 (acabamento): abandonado usa variante envelhecida da MESMA
+    # textura (o cor_base nao multiplica textura ligada no builder).
+    abandonado = rec.get("condicao") == "abandonado" or "abandonad" in rec["tipo_lote"]
+    if abandonado:
+        if parede_tex == "brick_red_wall_albedo.png":
+            aw = find_tex(["brick_red_wall_aged_albedo.png"])
+            if aw:
+                mats[0]["arquivo_textura"] = aw
+        if tel_tex == "roof_fibrocement_albedo.png":
+            at = find_tex(["roof_fibrocement_aged_albedo.png"])
+            if at:
+                mats[6]["arquivo_textura"] = at
     return mats
 
 

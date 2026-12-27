@@ -4,7 +4,7 @@
   "categoria": "arquitetura",
   "$nota_fw": "Gerado por tools/gen_construcao_v3.py + tools/gen_planta.py (deterministico, seed do lote; UPD-238). Planta: 2 volumes, 12 comodos, area 195.4 m2 (alvo 299.9). Paredes derivadas da planta; portas/janelas/macanetas/telhas modeladas no builder. Modo prancha=cenario: casca provisoria; interior heroi e GF3b sobre esta planta.",
   "dimensoes_totais_m": {
-    "largura_x": 10.84,
+    "largura_x": 10.64,
     "altura_y": 9.19,
     "profundidade_z": 17.76
   },
@@ -13,7 +13,8 @@
       "id": "mat_parede",
       "cor_base_hex": "#cbbfa5",
       "padrao_procedural": "plaster",
-      "tile_m": 1.6
+      "tile_m": 1.6,
+      "arquivo_textura": "tijolo_palha_fachada_historico_ref01.png"
     },
     {
       "id": "mat_pedra",
@@ -49,7 +50,7 @@
       "cor_base_hex": "#a35c40",
       "padrao_procedural": "concrete",
       "tile_m": 3.2,
-      "arquivo_textura": "roof_terracotta_albedo.png"
+      "arquivo_textura": "roof_clay_tiles_albedo.jpg"
     },
     {
       "id": "mat_agua_azul",
@@ -12368,7 +12369,7 @@
       "id": "fascia_beiral_509",
       "tipo_primitiva": "box",
       "posicao_m": [
-        -5.672,
+        -5.472,
         5.4,
         2.203
       ],
@@ -12392,7 +12393,7 @@
       "id": "fascia_beiral_510",
       "tipo_primitiva": "box",
       "posicao_m": [
-        4.932,
+        4.732,
         5.4,
         2.203
       ],
@@ -13434,16 +13435,16 @@
       "tipo_primitiva": "box",
       "posicao_m": [
         -5.233,
-        3.141,
+        3.158,
         -6.079
       ],
       "dimensoes_m": [
         0.15,
-        0.735,
-        0.355
+        0.756,
+        0.349
       ],
       "rotacao_deg": [
-        11.0,
+        0,
         0,
         0
       ],
@@ -13458,16 +13459,16 @@
       "tipo_primitiva": "box",
       "posicao_m": [
         -5.233,
-        3.107,
+        3.124,
         -5.73
       ],
       "dimensoes_m": [
         0.15,
-        0.666,
-        0.355
+        0.688,
+        0.349
       ],
       "rotacao_deg": [
-        11.0,
+        0,
         0,
         0
       ],
@@ -13482,16 +13483,16 @@
       "tipo_primitiva": "box",
       "posicao_m": [
         -5.233,
-        3.073,
+        3.09,
         -5.381
       ],
       "dimensoes_m": [
         0.15,
-        0.597,
-        0.355
+        0.62,
+        0.349
       ],
       "rotacao_deg": [
-        11.0,
+        0,
         0,
         0
       ],
@@ -13506,16 +13507,16 @@
       "tipo_primitiva": "box",
       "posicao_m": [
         -5.233,
-        3.039,
+        3.056,
         -5.032
       ],
       "dimensoes_m": [
         0.15,
-        0.528,
-        0.355
+        0.552,
+        0.349
       ],
       "rotacao_deg": [
-        11.0,
+        0,
         0,
         0
       ],
@@ -13530,16 +13531,16 @@
       "tipo_primitiva": "box",
       "posicao_m": [
         -5.233,
-        3.005,
+        3.022,
         -4.683
       ],
       "dimensoes_m": [
         0.15,
-        0.459,
-        0.355
+        0.485,
+        0.349
       ],
       "rotacao_deg": [
-        11.0,
+        0,
         0,
         0
       ],
@@ -13554,16 +13555,16 @@
       "tipo_primitiva": "box",
       "posicao_m": [
         -5.233,
-        2.971,
+        2.988,
         -4.335
       ],
       "dimensoes_m": [
         0.15,
-        0.39,
-        0.355
+        0.417,
+        0.349
       ],
       "rotacao_deg": [
-        11.0,
+        0,
         0,
         0
       ],
@@ -13578,16 +13579,16 @@
       "tipo_primitiva": "box",
       "posicao_m": [
         -5.233,
-        2.938,
+        2.954,
         -3.986
       ],
       "dimensoes_m": [
         0.15,
-        0.321,
-        0.355
+        0.349,
+        0.349
       ],
       "rotacao_deg": [
-        11.0,
+        0,
         0,
         0
       ],
@@ -13602,16 +13603,16 @@
       "tipo_primitiva": "box",
       "posicao_m": [
         -5.233,
-        2.904,
+        2.921,
         -3.637
       ],
       "dimensoes_m": [
         0.15,
-        0.252,
-        0.355
+        0.281,
+        0.349
       ],
       "rotacao_deg": [
-        11.0,
+        0,
         0,
         0
       ],
@@ -13626,16 +13627,16 @@
       "tipo_primitiva": "box",
       "posicao_m": [
         -5.233,
-        2.87,
+        2.887,
         -3.288
       ],
       "dimensoes_m": [
         0.15,
-        0.183,
-        0.355
+        0.213,
+        0.349
       ],
       "rotacao_deg": [
-        11.0,
+        0,
         0,
         0
       ],
@@ -13650,16 +13651,16 @@
       "tipo_primitiva": "box",
       "posicao_m": [
         -5.233,
-        2.836,
+        2.853,
         -2.939
       ],
       "dimensoes_m": [
         0.15,
-        0.114,
-        0.355
+        0.146,
+        0.349
       ],
       "rotacao_deg": [
-        11.0,
+        0,
         0,
         0
       ],
@@ -13674,16 +13675,16 @@
       "tipo_primitiva": "box",
       "posicao_m": [
         -2.021,
-        3.141,
+        3.158,
         -6.079
       ],
       "dimensoes_m": [
         0.15,
-        0.735,
-        0.355
+        0.756,
+        0.349
       ],
       "rotacao_deg": [
-        11.0,
+        0,
         0,
         0
       ],
@@ -13698,16 +13699,16 @@
       "tipo_primitiva": "box",
       "posicao_m": [
         -2.021,
-        3.107,
+        3.124,
         -5.73
       ],
       "dimensoes_m": [
         0.15,
-        0.666,
-        0.355
+        0.688,
+        0.349
       ],
       "rotacao_deg": [
-        11.0,
+        0,
         0,
         0
       ],
@@ -13722,16 +13723,16 @@
       "tipo_primitiva": "box",
       "posicao_m": [
         -2.021,
-        3.073,
+        3.09,
         -5.381
       ],
       "dimensoes_m": [
         0.15,
-        0.597,
-        0.355
+        0.62,
+        0.349
       ],
       "rotacao_deg": [
-        11.0,
+        0,
         0,
         0
       ],
@@ -13746,16 +13747,16 @@
       "tipo_primitiva": "box",
       "posicao_m": [
         -2.021,
-        3.039,
+        3.056,
         -5.032
       ],
       "dimensoes_m": [
         0.15,
-        0.528,
-        0.355
+        0.552,
+        0.349
       ],
       "rotacao_deg": [
-        11.0,
+        0,
         0,
         0
       ],
@@ -13770,16 +13771,16 @@
       "tipo_primitiva": "box",
       "posicao_m": [
         -2.021,
-        3.005,
+        3.022,
         -4.683
       ],
       "dimensoes_m": [
         0.15,
-        0.459,
-        0.355
+        0.485,
+        0.349
       ],
       "rotacao_deg": [
-        11.0,
+        0,
         0,
         0
       ],
@@ -13794,16 +13795,16 @@
       "tipo_primitiva": "box",
       "posicao_m": [
         -2.021,
-        2.971,
+        2.988,
         -4.335
       ],
       "dimensoes_m": [
         0.15,
-        0.39,
-        0.355
+        0.417,
+        0.349
       ],
       "rotacao_deg": [
-        11.0,
+        0,
         0,
         0
       ],
@@ -13818,16 +13819,16 @@
       "tipo_primitiva": "box",
       "posicao_m": [
         -2.021,
-        2.938,
+        2.954,
         -3.986
       ],
       "dimensoes_m": [
         0.15,
-        0.321,
-        0.355
+        0.349,
+        0.349
       ],
       "rotacao_deg": [
-        11.0,
+        0,
         0,
         0
       ],
@@ -13842,16 +13843,16 @@
       "tipo_primitiva": "box",
       "posicao_m": [
         -2.021,
-        2.904,
+        2.921,
         -3.637
       ],
       "dimensoes_m": [
         0.15,
-        0.252,
-        0.355
+        0.281,
+        0.349
       ],
       "rotacao_deg": [
-        11.0,
+        0,
         0,
         0
       ],
@@ -13866,16 +13867,16 @@
       "tipo_primitiva": "box",
       "posicao_m": [
         -2.021,
-        2.87,
+        2.887,
         -3.288
       ],
       "dimensoes_m": [
         0.15,
-        0.183,
-        0.355
+        0.213,
+        0.349
       ],
       "rotacao_deg": [
-        11.0,
+        0,
         0,
         0
       ],
@@ -13890,16 +13891,16 @@
       "tipo_primitiva": "box",
       "posicao_m": [
         -2.021,
-        2.836,
+        2.853,
         -2.939
       ],
       "dimensoes_m": [
         0.15,
-        0.114,
-        0.355
+        0.146,
+        0.349
       ],
       "rotacao_deg": [
-        11.0,
+        0,
         0,
         0
       ],

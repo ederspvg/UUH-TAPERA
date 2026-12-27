@@ -146,6 +146,16 @@ def materiais(rec):
         mats[0]["arquivo_textura"] = tex_parede
     if tex_tel:
         mats[6]["arquivo_textura"] = tex_tel
+    # UPD-241 (acabamento): abandonado usa variante envelhecida da mesma textura.
+    if abandonado:
+        if tex_parede == "mansao_board_concrete_albedo.png":
+            aw = find_tex(["mansao_board_concrete_aged_albedo.png"])
+            if aw:
+                mats[0]["arquivo_textura"] = aw
+        if tex_tel == "roof_fibrocement_albedo.png":
+            at = find_tex(["roof_fibrocement_aged_albedo.png"])
+            if at:
+                mats[6]["arquivo_textura"] = at
     return mats
 
 

@@ -530,15 +530,17 @@ class Construtor:
             self.add("telhado_1a", "telha_modelada", (cx, top_y + subida / 2 + 0.03, cz),
                      [w + 0.7, 0.06, comp], "mat_telhado", rot=(ang, 0, 0), extra=extra_tel)
             self.add("empena_alta", "box", (cx, top_y + subida / 2, z0 + 0.075), [w, subida, 0.15], "mat_parede")
-            cos_a = math.cos(math.radians(ang))
+            # UPD-241: fatias RETAS em degraus (altura na borda alta) — rotacionar
+            # fazia a empena ler como rampa inclinada de tijolo nas laterais.
             for sx_ in (-1, 1):
                 for i in range(10):
                     zc_ = z0 + d * (i + 0.5) / 10
-                    hm = subida * (0.5 - (zc_ - cz) / comp)
+                    z_hi = zc_ - (d / 10) / 2
+                    hm = subida * (0.5 - (z_hi - cz) / comp)
                     if hm < 0.04:
                         continue
                     self.add("empena_lat", "box", (cx + sx_ * (w / 2 - 0.075), top_y + hm / 2, zc_),
-                             [0.15, hm / cos_a, (d / 10) / cos_a], "mat_parede", rot=(ang, 0, 0))
+                             [0.15, hm, d / 10], "mat_parede")
             return
         # 2aguas (com monitor opcional de galpao/industria)
         ang = 30.0 if vol["papel"] == "nave" and self.tipo == "igreja" else 19.0
@@ -552,7 +554,7 @@ class Construtor:
             self.add("telhado_t", "telha_modelada", (cx, cy_, cz - half / 2), [w + 0.7, 0.06, comp],
                      "mat_telhado", rot=(-ang, 0, 0), extra=extra_tel)
             self.add("cumeeira", "box", (cx, top_y + rise + 0.07, cz), [w + 0.75, 0.13, 0.32], "mat_telhado")
-            for ez in (cz - half - 0.33, cz + half + 0.33):
+            for ez in (cz - half - 0.13, cz + half + 0.13):  # UPD-241: encostada na borda da telha (0.33 flutuava)
                 self.add("fascia_beiral", "box", (cx, top_y + 0.02, ez), [w + 0.75, 0.16, 0.07], "mat_esquadria", "acessorio")
             if rng.random() < 0.65 and w >= 4 and d >= 4:
                 dx_ = cx + rng.uniform(-w / 4, w / 4); dz_ = cz + half * 0.42
@@ -575,7 +577,7 @@ class Construtor:
             self.add("telhado_e", "telha_modelada", (cx - half / 2, cy_, cz), [comp, 0.06, d + 0.7],
                      "mat_telhado", rot=(0, 0, ang), extra=extra_tel)
             self.add("cumeeira", "box", (cx, top_y + rise + 0.07, cz), [0.32, 0.13, d + 0.75], "mat_telhado")
-            for ex in (cx - half - 0.33, cx + half + 0.33):
+            for ex in (cx - half - 0.13, cx + half + 0.13):  # UPD-241: idem
                 self.add("fascia_beiral", "box", (ex, top_y + 0.02, cz), [0.07, 0.16, d + 0.75], "mat_esquadria", "acessorio")
             if rng.random() < 0.65 and w >= 4 and d >= 4:
                 dz_ = cz + rng.uniform(-d / 4, d / 4); dx_ = cx + half * 0.42

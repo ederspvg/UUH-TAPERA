@@ -4,7 +4,7 @@
   "categoria": "arquitetura",
   "$nota_fw": "Gerado por tools/gen_construcao_v3.py + tools/gen_planta.py (deterministico, seed do lote; UPD-238). Planta: 3 volumes, 7 comodos, area 205.4 m2 (alvo 288.0). Paredes derivadas da planta; portas/janelas/macanetas/telhas modeladas no builder. Modo prancha=especial_revisar: casca provisoria; interior heroi e GF3b sobre esta planta.",
   "dimensoes_totais_m": {
-    "largura_x": 8.93,
+    "largura_x": 8.53,
     "altura_y": 9.08,
     "profundidade_z": 37.07
   },
@@ -14,7 +14,7 @@
       "cor_base_hex": "#77705f",
       "padrao_procedural": "concrete",
       "tile_m": 2.2,
-      "arquivo_textura": "mansao_board_concrete_albedo.png"
+      "arquivo_textura": "mansao_board_concrete_aged_albedo.png"
     },
     {
       "id": "mat_pedra",
@@ -50,7 +50,7 @@
       "cor_base_hex": "#9a958a",
       "padrao_procedural": "concrete",
       "tile_m": 2.4,
-      "arquivo_textura": "roof_fibrocement_albedo.png"
+      "arquivo_textura": "roof_fibrocement_aged_albedo.png"
     },
     {
       "id": "mat_portao_galpao",
@@ -9668,7 +9668,7 @@
       "id": "fascia_beiral_397",
       "tipo_primitiva": "box",
       "posicao_m": [
-        -4.867,
+        -4.667,
         5.7,
         4.162
       ],
@@ -9692,7 +9692,7 @@
       "id": "fascia_beiral_398",
       "tipo_primitiva": "box",
       "posicao_m": [
-        3.343,
+        3.143,
         5.7,
         4.162
       ],
@@ -10448,7 +10448,7 @@
       "id": "fascia_beiral_429",
       "tipo_primitiva": "box",
       "posicao_m": [
-        -5.52,
+        -5.32,
         5.7,
         -11.569
       ],
@@ -10472,7 +10472,7 @@
       "id": "fascia_beiral_430",
       "tipo_primitiva": "box",
       "posicao_m": [
-        -0.945,
+        -1.145,
         5.7,
         -11.569
       ],
@@ -10841,16 +10841,16 @@
       "tipo_primitiva": "box",
       "posicao_m": [
         -1.55,
-        6.431,
+        6.469,
         -14.743
       ],
       "dimensoes_m": [
         0.15,
-        1.53,
-        0.786
+        1.577,
+        0.771
       ],
       "rotacao_deg": [
-        11.0,
+        0,
         0,
         0
       ],
@@ -10865,16 +10865,16 @@
       "tipo_primitiva": "box",
       "posicao_m": [
         -1.55,
-        6.356,
+        6.394,
         -13.972
       ],
       "dimensoes_m": [
         0.15,
-        1.377,
-        0.786
+        1.427,
+        0.771
       ],
       "rotacao_deg": [
-        11.0,
+        0,
         0,
         0
       ],
@@ -10889,16 +10889,16 @@
       "tipo_primitiva": "box",
       "posicao_m": [
         -1.55,
-        6.281,
+        6.319,
         -13.201
       ],
       "dimensoes_m": [
         0.15,
-        1.225,
-        0.786
+        1.277,
+        0.771
       ],
       "rotacao_deg": [
-        11.0,
+        0,
         0,
         0
       ],
@@ -10913,16 +10913,16 @@
       "tipo_primitiva": "box",
       "posicao_m": [
         -1.55,
-        6.206,
+        6.244,
         -12.429
       ],
       "dimensoes_m": [
         0.15,
-        1.072,
-        0.786
+        1.127,
+        0.771
       ],
       "rotacao_deg": [
-        11.0,
+        0,
         0,
         0
       ],
@@ -10937,16 +10937,16 @@
       "tipo_primitiva": "box",
       "posicao_m": [
         -1.55,
-        6.131,
+        6.169,
         -11.658
       ],
       "dimensoes_m": [
         0.15,
-        0.919,
-        0.786
+        0.977,
+        0.771
       ],
       "rotacao_deg": [
-        11.0,
+        0,
         0,
         0
       ],
@@ -10961,16 +10961,16 @@
       "tipo_primitiva": "box",
       "posicao_m": [
         -1.55,
-        6.056,
+        6.094,
         -10.887
       ],
       "dimensoes_m": [
         0.15,
-        0.766,
-        0.786
+        0.827,
+        0.771
       ],
       "rotacao_deg": [
-        11.0,
+        0,
         0,
         0
       ],
@@ -10985,16 +10985,16 @@
       "tipo_primitiva": "box",
       "posicao_m": [
         -1.55,
-        5.981,
+        6.019,
         -10.116
       ],
       "dimensoes_m": [
         0.15,
-        0.614,
-        0.786
+        0.677,
+        0.771
       ],
       "rotacao_deg": [
-        11.0,
+        0,
         0,
         0
       ],
@@ -11009,16 +11009,16 @@
       "tipo_primitiva": "box",
       "posicao_m": [
         -1.55,
-        5.906,
+        5.944,
         -9.344
       ],
       "dimensoes_m": [
         0.15,
-        0.461,
-        0.786
+        0.528,
+        0.771
       ],
       "rotacao_deg": [
-        11.0,
+        0,
         0,
         0
       ],
@@ -11033,16 +11033,16 @@
       "tipo_primitiva": "box",
       "posicao_m": [
         -1.55,
-        5.831,
+        5.869,
         -8.573
       ],
       "dimensoes_m": [
         0.15,
-        0.308,
-        0.786
+        0.378,
+        0.771
       ],
       "rotacao_deg": [
-        11.0,
+        0,
         0,
         0
       ],
@@ -11057,16 +11057,16 @@
       "tipo_primitiva": "box",
       "posicao_m": [
         -1.55,
-        5.756,
+        5.794,
         -7.802
       ],
       "dimensoes_m": [
         0.15,
-        0.156,
-        0.786
+        0.228,
+        0.771
       ],
       "rotacao_deg": [
-        11.0,
+        0,
         0,
         0
       ],
@@ -11081,16 +11081,16 @@
       "tipo_primitiva": "box",
       "posicao_m": [
         0.9,
-        6.431,
+        6.469,
         -14.743
       ],
       "dimensoes_m": [
         0.15,
-        1.53,
-        0.786
+        1.577,
+        0.771
       ],
       "rotacao_deg": [
-        11.0,
+        0,
         0,
         0
       ],
@@ -11105,16 +11105,16 @@
       "tipo_primitiva": "box",
       "posicao_m": [
         0.9,
-        6.356,
+        6.394,
         -13.972
       ],
       "dimensoes_m": [
         0.15,
-        1.377,
-        0.786
+        1.427,
+        0.771
       ],
       "rotacao_deg": [
-        11.0,
+        0,
         0,
         0
       ],
@@ -11129,16 +11129,16 @@
       "tipo_primitiva": "box",
       "posicao_m": [
         0.9,
-        6.281,
+        6.319,
         -13.201
       ],
       "dimensoes_m": [
         0.15,
-        1.225,
-        0.786
+        1.277,
+        0.771
       ],
       "rotacao_deg": [
-        11.0,
+        0,
         0,
         0
       ],
@@ -11153,16 +11153,16 @@
       "tipo_primitiva": "box",
       "posicao_m": [
         0.9,
-        6.206,
+        6.244,
         -12.429
       ],
       "dimensoes_m": [
         0.15,
-        1.072,
-        0.786
+        1.127,
+        0.771
       ],
       "rotacao_deg": [
-        11.0,
+        0,
         0,
         0
       ],
@@ -11177,16 +11177,16 @@
       "tipo_primitiva": "box",
       "posicao_m": [
         0.9,
-        6.131,
+        6.169,
         -11.658
       ],
       "dimensoes_m": [
         0.15,
-        0.919,
-        0.786
+        0.977,
+        0.771
       ],
       "rotacao_deg": [
-        11.0,
+        0,
         0,
         0
       ],
@@ -11201,16 +11201,16 @@
       "tipo_primitiva": "box",
       "posicao_m": [
         0.9,
-        6.056,
+        6.094,
         -10.887
       ],
       "dimensoes_m": [
         0.15,
-        0.766,
-        0.786
+        0.827,
+        0.771
       ],
       "rotacao_deg": [
-        11.0,
+        0,
         0,
         0
       ],
@@ -11225,16 +11225,16 @@
       "tipo_primitiva": "box",
       "posicao_m": [
         0.9,
-        5.981,
+        6.019,
         -10.116
       ],
       "dimensoes_m": [
         0.15,
-        0.614,
-        0.786
+        0.677,
+        0.771
       ],
       "rotacao_deg": [
-        11.0,
+        0,
         0,
         0
       ],
@@ -11249,16 +11249,16 @@
       "tipo_primitiva": "box",
       "posicao_m": [
         0.9,
-        5.906,
+        5.944,
         -9.344
       ],
       "dimensoes_m": [
         0.15,
-        0.461,
-        0.786
+        0.528,
+        0.771
       ],
       "rotacao_deg": [
-        11.0,
+        0,
         0,
         0
       ],
@@ -11273,16 +11273,16 @@
       "tipo_primitiva": "box",
       "posicao_m": [
         0.9,
-        5.831,
+        5.869,
         -8.573
       ],
       "dimensoes_m": [
         0.15,
-        0.308,
-        0.786
+        0.378,
+        0.771
       ],
       "rotacao_deg": [
-        11.0,
+        0,
         0,
         0
       ],
@@ -11297,16 +11297,16 @@
       "tipo_primitiva": "box",
       "posicao_m": [
         0.9,
-        5.756,
+        5.794,
         -7.802
       ],
       "dimensoes_m": [
         0.15,
-        0.156,
-        0.786
+        0.228,
+        0.771
       ],
       "rotacao_deg": [
-        11.0,
+        0,
         0,
         0
       ],

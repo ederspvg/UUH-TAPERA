@@ -42,6 +42,29 @@ Cenário/ambiente mantém a mescla já aprovada: neon urbano em `Z01` (Osasco) e
 * Aplicação em lote: `scripts/apply_uuh_noir_material.gd` (@tool: anexar à cena, ajustar exports, botão "Aplicar UUH Noir"; usa `set_surface_override_material`, não altera os recursos originais e copia albedo/roughness/normal/tint dos `StandardMaterial3D`);
 * Os shaders legados `toon_comic_noir`/`outline_inverted_hull` permanecem no repo como histórico dos kits/cenas já montados — o par `uuh_noir_*` é o canônico para personagens novos (migração dos antigos é oportunística, sem retrabalho em massa).
 
+## 4.1 Estudo WAU/Trollhunters → Godot 4.8 (2026-12-26, refs do Mestre)
+
+Referências estudadas: prints de *The Wolf Among Us* (noite neon, dia exterior, interiores) + *Trollhunters* (colorido com sombras duras) + imagens aleatórias do mesmo idioma gráfico. Mapeamento traço → técnica (doc oficial `spatial_shader` 4.8):
+
+| Traço da referência | Técnica Godot 4.8 no par canônico |
+| :--- | :--- |
+| Preto absoluto nas sombras profundas | `light()` customizado: `DIFFUSE_LIGHT` por luz; piso `shadow_floor=0.18` + `shadow_color` azul-violeta escuro (vec4 0.16,0.18,0.34 ≈ `#2E2E57`) |
+| Blocos de cor viva, 2-3 tons por superfície | Rampa posterizada em `light()` (`diffuse_toon`) + `saturation_boost=1.12` no albedo (1.16 estourou telhado no pôr-do-sol — medido) |
+| Contorno de silhueta nanquim | `uuh_noir_outline` inverted-hull via `next_pass`; largura por escala (personagem 0.0015-0.004; arquitetura futura ≥0.01) |
+| Linha preta no terminador luz/sombra | Faixa de tinta (`ink_strength`/`ink_band_width`) sobre a transição da rampa |
+| Hachura de HQ na sombra | Diagonal em espaço de tela (`hatch_fc`) multiplicando a luz, AA por `fwidth`; cruzada só no núcleo (`hatch_cross_strength`); fade 6-20 m (longe vira ruído) |
+| Separação rim de luz na silhueta | Fresnel em `light()` (`rim_color/intensity/threshold`), quente no sol / ciano no neon — por material, não global |
+| Sombras projetadas duras | `ATTENUATION` (shadow map) multiplica o difuso; rampa só pelo ângulo (senão o tom morre a poucos metros) |
+| Clima, não só noite | Céu procedural + fog por horário na cena (sol/lua/neblina — item de cena, não de shader); dia sem fog |
+| Sem estourar no sol forte | Joelho de luminância (`highlight_rolloff`) preservando o matiz; Compatibility não tem tonemap HDR útil p/ isto |
+
+**Paleta de trabalho (amostragem visual das refs):** preto absoluto `#05060A` · sombra azul-violeta fria · meio-tom saturado do albedo · luz quente âmbar no sol / ciano-magenta no neon · acentos vivos (vermelho-coat, teal) mantidos pelo `saturation_boost`.
+
+**Receita de aplicação (medida no A/B da rodoviária nova, UPD-240):**
+* Personagens/vegetação/ônibus: par canônico atual (já validado em retratos/cenas).
+* Arquitetura: **não** aplicar em lote cru — o teste colou telhado laranja-vivo à noite (persistiu com rim 0; suspeito specular/albedo sob práticas) e o terreno manchou. Entrada por superfície na passada de acabamento/GF5: prédios `rim_intensity ≤0.35`, `specular_intensity` baixa em telhados foscas, sem saturação extra em superfícies já intensas.
+* Exclusões permanentes: terreno, ruas, água, vidro/decals/emissivos (o helper já pula transparentes; o builder pula glass/farol/letreiro).
+
 ## 5. Orçamentos
 
 * Personagens: meta **≤10.000 tris totais** por modelo (probe na engine antes da promoção; peças fora do Decimate — cabelo/sobrancelha/cílios — contam no total);
