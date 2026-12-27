@@ -185,6 +185,9 @@ func _build_streets(root: Node3D, cx: int, cy: int) -> void:
 	_mat_tracejado.albedo_color = Color(0.85, 0.80, 0.55)
 	_mat_tracejado.roughness = 0.9
 	_mat_tracejado.cull_mode = BaseMaterial3D.CULL_DISABLED
+	# UPD-270: guia (meio-fio) elevada — concreto texturizado escurecido, sem cull
+	var _mat_guia: Material = _tex_mat("res://assets/textures/sidewalk_pack_city_albedo.png", "res://assets/textures/sidewalk_pack_city_normal.png", "", Color(0.42, 0.40, 0.37))
+	var _mat_guia_amarela: Material = _tex_mat("res://assets/textures/sidewalk_pack_city_albedo.png", "res://assets/textures/sidewalk_pack_city_normal.png", "", Color(0.62, 0.44, 0.12))
 	# UPD-250: superficie recortada pelos lotes (tools/gen_gf5_ruas.py) —
 	# triangulos em coords. da cidade; nunca invade lote por construcao.
 	var ruas_path := "res://data/gf5/cell_%02d_%02d/ruas.json" % [cx, cy]
@@ -204,6 +207,8 @@ func _build_streets(root: Node3D, cx: int, cy: int) -> void:
 		["asfalto", _mat_asfalto, 0.04 + y_jitter, 3.0],
 		["calcada", _mat_calcada, 0.12 + y_jitter, 2.5],
 		["tracejado", _mat_tracejado, 0.048 + y_jitter, 1.0],
+		["guia", _mat_guia, 0.0, 1.0],
+		["guia_amarela", _mat_guia_amarela, 0.0, 1.0],
 	]
 	for td in tipos:
 		var tris: Array = (parsed as Dictionary).get(td[0], [])
@@ -219,8 +224,12 @@ func _build_streets(root: Node3D, cx: int, cy: int) -> void:
 				var p: Array = p_v as Array
 				var px: float = float(p[0])
 				var py: float = float(p[1])
-				verts.append(Vector3(px - WORLD_HALF, _terrain_h(px, py) + y, py - WORLD_HALF))
-				if _ter_ok:
+				# guia (UPD-270): [x,y,dy,nx,nup,nz] — dy/normal por vertice da propria faixa
+				var _vy: float = float(p[2]) if p.size() >= 3 else y
+				verts.append(Vector3(px - WORLD_HALF, _terrain_h(px, py) + _vy, py - WORLD_HALF))
+				if p.size() >= 6:
+					norms.append(Vector3(float(p[3]), float(p[4]), float(p[5])))
+				elif _ter_ok:
 					var _hx: float = _terrain_h(px + 1.25, py) - _terrain_h(px - 1.25, py)
 					var _hz: float = _terrain_h(px, py + 1.25) - _terrain_h(px, py - 1.25)
 					norms.append(Vector3(-_hx / 2.5, 1.0, -_hz / 2.5).normalized())
