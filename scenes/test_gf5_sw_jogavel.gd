@@ -466,7 +466,7 @@ func _atualiza_hud() -> void:
 	elif fase > 0.3:
 		fase_nome = "quarto"
 	var clima: String = ["limpo", "nublado", "CHUVA"][_weather]
-	_hud.text = "SW jogavel (GF5) — WASD mover · mouse camera · V voz da Clara · 1 DIA · 2 ENTARDECER · 3 NOITE · 4 MADRUGADA\n%02d:%02d · lua %s · %s" % [hh, mm, fase_nome, clima]
+	_hud.text = "SW jogavel (GF5) — WASD mover · mouse camera · V voz da Clara · P clima · 1 DIA · 2 ENTARDECER · 3 NOITE · 4 MADRUGADA\n%02d:%02d · lua %s · %s" % [hh, mm, fase_nome, clima]
 
 
 func _input(event: InputEvent) -> void:
@@ -474,6 +474,14 @@ func _input(event: InputEvent) -> void:
 		var k: int = (event as InputEventKey).keycode
 		if k == KEY_V and _voice_player != null:
 			_voice_player.play()
+			return
+		if k == KEY_P:
+			_weather = (_weather + 1) % 3
+			_weather_timer = 0.0
+			if _rain != null:
+				_rain.emitting = _weather == 2
+			_troca_audio_periodo()
+			_atualiza_hud()
 			return
 		var idx: int = -1
 		match k:
