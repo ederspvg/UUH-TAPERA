@@ -2781,6 +2781,11 @@ def main():
             _e8["trechos"].append([[round(float(_sg8[0]), 1), round(float(_sg8[1]), 1)],
                                    [round(float(_sg8[2]), 1), round(float(_sg8[3]), 1)]])
             _e8["comprimento_m"] += math.hypot(_sg8[2] - _sg8[0], _sg8[3] - _sg8[1])
+        # UPD-256 (cirurgia do Mestre): ruas nunca cruzam lotes e nao tem pontas mortas
+        from ruas_limpeza import limpar_trechos as _limpar_ruas8
+        _ruas_clean8, _stats_lim8 = _limpar_ruas8(
+            list(_ruas_idx8.values()), [_poly8 for _poly8, _u8, _pd8 in lots_m2])
+        print(f"[stage8] limpeza de ruas: {_stats_lim8}")
         _bairros_idx8 = {}
         for _nm8 in _lot_nomeacao_g7:
             _bairros_idx8[_nm8["bairro"]] = _bairros_idx8.get(_nm8["bairro"], 0) + 1
@@ -2792,7 +2797,7 @@ def main():
                      "voltas": int(args.laps), "fontes_nomeacao": dict(_fontes_nome7)},
             "bairros": [{"nome": _n8, "lotes": _c8} for _n8, _c8 in sorted(_bairros_idx8.items())],
             "ruas": [{"nome": _v8["nome"], "trechos": _v8["trechos"],
-                      "comprimento_m": round(_v8["comprimento_m"], 1)} for _v8 in _ruas_idx8.values()],
+                      "comprimento_m": round(_v8["comprimento_m"], 1)} for _v8 in _ruas_clean8],
             "pontes": [[[round(float(x), 1), round(float(y), 1)] for x, y in _pb8] for _pb8 in _bridges_m2],
             "lotes": []}
         for _i8, (_poly8, _uso8, _pads8) in enumerate(lots_m2):

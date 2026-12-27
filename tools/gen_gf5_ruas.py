@@ -188,10 +188,13 @@ def main():
                 _uso.setdefault((round(float(_p[0])), round(float(_p[1]))), set()).add(_ri)
     _junction_keys = {k for k, v in _uso.items() if len(v) >= 2}
 
-    def _poda(chain):
-        """Corta pontas terminais (grau global 1) a >8 m de qualquer lote:
-        rua que nao chega em lote nao serve a ninguem (ponta morta do canonico)."""
-        from shapely.geometry import Point as _Pt
+    def _poda(chain, limiar):
+        """Corta pontas terminais (grau global 1) cujo segmento terminal esta
+        a mais do limiar por classe (Rua 12/Estrada 15/Avenida 30 m — recuo
+        legitimo medido no canonico, UPD-256) de qualquer lote: rua
+        que nao chega em lote nao serve a ninguem (ponta morta). O limiar e
+        sobre o SEGMENTO, nao a ponta — rua de frente pode ter a ponta a
+        30 m do lote e o meio colado nele (UPD-256)."""
         ch = list(chain)
         cortou = 0
         for _ in range(2):  # [0]=tras, [1]=frente, uma passada cada, em loop interno
@@ -199,7 +202,9 @@ def main():
                 end = ch[0] if _ == 0 else ch[-1]
                 if _grau.get((round(end[0]), round(end[1])), 0) != 1:
                     break
-                if lots and min(_Pt(end).distance(p) for p in lots) <= 8.0:
+                viz = ch[1] if _ == 0 else ch[-2]
+                seg = LineString([end, viz])
+                if lots and min(seg.distance(p) for p in lots) <= limiar:
                     break
                 ch = ch[1:] if _ == 0 else ch[:-1]
                 cortou += 1
@@ -215,7 +220,8 @@ def main():
         lines = []
         if chains:
             for ch0 in chains:
-                ch, cortou = _poda(ch0)
+                _thr_poda = 30.0 if larg >= 14.0 else (15.0 if larg >= 10.0 else 12.0)
+                ch, cortou = _poda(ch0, _thr_poda)
                 if len(ch) < 2:
                     continue
                 if cortou and LineString(ch).intersects(ctx):
