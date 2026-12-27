@@ -161,6 +161,319 @@ def _repair(segs, malha, rect, ctx, ox, oy, size, margin, odir):
         _segs.remove(min(_cand, key=lambda g: g.length))
     clipped = _segs
 
+    # UPD-280 v5 (decisao do Mestre: parar de reparar tracados canonicos —
+    # a rede antiga nasce duplicada e nenhum reparo a salva): rede DERIVADA
+    # dos perimetros dos componentes de lotes. Amostra pontos da borda de
+    # cada componente (lotes dissolvidos) + moldura externa; ridges de
+    # Voronoi entre componentes DIFERENTES nascem no meio do corredor entre
+    # blocos opostos = linha unica de rua, sem paralela duplicada por
+    # construcao. O canonico fica so p/ classificar indefinidos (acima).
+    from scipy.spatial import Voronoi as _Vor
+
+    def _ends_local(lines_):
+        grau_ = Counter()
+        for g_ in lines_:
+            cs_ = list(g_.coords)
+            grau_[(round(cs_[0][0]), round(cs_[0][1]))] += 1
+            grau_[(round(cs_[-1][0]), round(cs_[-1][1]))] += 1
+        return grau_
+
+    _comps = []
+    _lu = lots_u.buffer(0.25)
+    for _g in (list(_lu.geoms) if hasattr(_lu, "geoms") else [_lu]):
+        if _g.geom_type == "Polygon" and _g.area > 20.0:
+            _comps.append(_g)
+    _nlotcomps = len(_comps)
+    # todo indefinido >=600 m2 (praca/parque E borda) tambem gera contorno
+    # (UPD-280): o ridge entre a borda dele e a do lote forma a rua ao redor
+    # do espaco aberto; buffer 2 m so p/ a amostra nao colar no corredor.
+    _gen_polys = [d["_poly"] for d in _classify(_segs) if d["area_m2"] >= 600.0]
+    for _p in _gen_polys:
+        _pb = _p.buffer(2.0)
+        for _g in (list(_pb.geoms) if hasattr(_pb, "geoms") else [_pb]):
+            if _g.geom_type == "Polygon" and _g.area > 50.0:
+                _comps.append(_g)
+    _praca_buf = unary_union([_p.buffer(1.0) for _p in _praca_polys]) \
+        if _praca_polys else Polygon()
+    _pts, _tag = [], []
+    for _ci, _p in enumerate(_comps):
+        for _r in [_p.exterior] + list(_p.interiors):
+            if _r is None or _r.length < 6.0:
+                continue
+            _n = max(int(_r.length // 3.0), 3)
+            for _k in range(_n):
+                _q = _r.interpolate(_k / _n, normalized=True)
+                _pts.append((float(_q.x), float(_q.y)))
+                _tag.append(_ci)
+    _frame = ctx.buffer(35.0).boundary
+    _nf = max(int(_frame.length // 8.0), 8)
+    for _k in range(_nf):
+        _q = _frame.interpolate(_k / _nf, normalized=True)
+        _pts.append((float(_q.x), float(_q.y)))
+        _tag.append(-1)
+    _vor = _Vor(_pts)
+    _raw = []
+    _lots_b = lots_u.buffer(0.2)
+    for (_i1, _i2), _rv in zip(_vor.ridge_points, _vor.ridge_vertices):
+        if _tag[_i1] == _tag[_i2] or -1 in _rv or len(_rv) != 2:
+            continue
+        _ls = LineString([tuple(_vor.vertices[_v]) for _v in _rv])
+        if _ls.length < 0.3:
+            continue
+        _mid = _ls.interpolate(0.5, normalized=True)
+        # sem rejeitar por ponto medio dentro do lote: o atalho de quina e
+        # clipado depois por lots_er; rejeitar o ridge quebrava cada esquina
+        if lots_u.distance(_mid) > 18.0:
+            continue
+        # ridge lote-lote cruzando o MIOLO da praca = esporao, nao rua;
+        # perto da borda (<=7 m do lote) pode ser a rua — mantem.
+        if 0 <= _tag[_i1] < _nlotcomps and 0 <= _tag[_i2] < _nlotcomps \
+                and not _praca_buf.is_empty and _praca_buf.covers(_mid) \
+                and lots_u.distance(_mid) > 7.0:
+            continue
+        _raw.append(_ls)
+
+    def _clip_lines(_lns, _barrier=None):
+        _o = []
+        for _g in _lns:
+            _df = _g.difference(lots_er if _barrier is None else _barrier)
+            for _h in (list(_df.geoms) if hasattr(_df, "geoms") else [_df]):
+                if _h.geom_type == "LineString" and _h.length > 1.0:
+                    _o.append(_h)
+        _u = unary_union(_o) if _o else Polygon()
+        return [g for g in (list(_u.geoms) if hasattr(_u, "geoms") else [_u])
+                if g.geom_type == "LineString"]
+
+    _dsegs = _clip_lines(_raw)
+    # poda de esporoes CURTOS somente (cadeia terminal <=6 m: artefato de
+    # amostragem): cadeia longa e rua de verdade que termina em praca/borda —
+    # fica e o fecho A* existente a liga. (UPD-280: poda segmento a segmento
+    # comeu a rede em arvore inteira na 1a tentativa.)
+    for _ in range(300):
+        _adj_s = {}
+        for _ei, _g in enumerate(_dsegs):
+            _cs = list(_g.coords)
+            for _e in (_cs[0], _cs[-1]):
+                _adj_s.setdefault((round(_e[0]), round(_e[1])), []).append(_ei)
+        _removed = False
+        for _node, _es in list(_adj_s.items()):
+            if len(_es) != 1:
+                continue
+            _nx, _ny = _node
+            if not (ox + 3.0 < _nx < ox + size - 3.0
+                    and oy + 3.0 < _ny < oy + size - 3.0):
+                continue
+            _chain, _cur, _prev_e, _len = [], _node, -1, 0.0
+            while True:
+                _nxt = [e for e in _adj_s[_cur] if e != _prev_e]
+                if not _nxt:
+                    break
+                _ei = _nxt[0]
+                _g = _dsegs[_ei]
+                _cs = list(_g.coords)
+                _chain.append(_ei)
+                _len += _g.length
+                _end = _cs[-1] if (round(_cs[0][0]), round(_cs[0][1])) == _cur \
+                    else _cs[0]
+                _end = (round(float(_end[0])), round(float(_end[1])))
+                if len(_adj_s.get(_end, [])) != 2 or _len > 6.0:
+                    break
+                _prev_e, _cur = _ei, _end
+            if _chain and _len <= 6.0:
+                for _ei in sorted(_chain, reverse=True):
+                    _dsegs.pop(_ei)
+                _removed = True
+                break
+        if not _removed:
+            break
+
+    # simplifica cadeias entre juncoes (tol 1,5 m preserva os extremos)
+    def _simplify_chains(_lns, tol=1.5):
+        from collections import defaultdict as _dd
+        _adj, _edges = _dd(list), []
+        for _g in _lns:
+            _cs = [(round(float(x), 3), round(float(y), 3)) for x, y in _g.coords]
+            if len(_cs) < 2:
+                continue
+            _ei = len(_edges)
+            _edges.append(_cs)
+            _adj[_cs[0]].append(_ei)
+            _adj[_cs[-1]].append(_ei)
+        _used = [False] * len(_edges)
+        _paths = []
+
+        def _walk(_start, _first):
+            _pts2, _cur, _ei = [], _start, _first
+            while True:
+                _used[_ei] = True
+                _cs = _edges[_ei]
+                _seq = _cs if _cs[0] == _cur else _cs[::-1]
+                _pts2.extend(_seq if not _pts2 else _seq[1:])
+                _cur = _seq[-1]
+                if _cur == _start or len(_adj[_cur]) != 2:
+                    break
+                _nxt = [e for e in _adj[_cur] if not _used[e]]
+                if not _nxt:
+                    break
+                _ei = _nxt[0]
+            return _pts2
+
+        for _n in [n for n, es in _adj.items() if len(es) != 2]:
+            for _ei in list(_adj[_n]):
+                if not _used[_ei]:
+                    _paths.append(_walk(_n, _ei))
+        for _ei in range(len(_edges)):
+            if not _used[_ei]:
+                _paths.append(_walk(_edges[_ei][0], _ei))
+        _res = []
+        for _p2 in _paths:
+            if len(_p2) < 2:
+                continue
+            _ls2 = LineString(_p2)
+            _sm = _ls2.simplify(tol, preserve_topology=False) \
+                if _ls2.length > tol * 2 else _ls2
+            if _p2[0] == _p2[-1] and _sm.geom_type == "LineString":
+                _cc = list(_sm.coords)
+                if math.hypot(_cc[-1][0] - _p2[0][0],
+                              _cc[-1][1] - _p2[0][1]) > 0.01:
+                    _cc.append(_p2[0])
+                    _sm = LineString(_cc)
+            if _sm.geom_type == "LineString" and _sm.length > 0.5:
+                _res.append(_sm)
+        return _res
+
+    # UPD-280b: costuras de buffer onde o Voronoi nao alcanca (corredor largo
+    # vira praca: sem bloco oposto a <=18 m nao ha ridge). P/ cada par de
+    # componentes a <=20 m, a interseccao dos buffers de 9 m e uma lente cujo
+    # eixo (extremos por projecao no diametro) e a costura no meio do corredor.
+    # So entra costura onde a rede derivada esta a >3 m do ponto medio dela.
+    _seam_comps = list(_comps) + [ctx.buffer(45.0).difference(ctx.buffer(20.0))]
+    _net_u = unary_union(_dsegs) if _dsegs else Polygon()
+    _seams = []
+    for _i in range(len(_seam_comps)):
+        for _j in range(_i + 1, len(_seam_comps)):
+            _ca, _cb = _seam_comps[_i], _seam_comps[_j]
+            if _ca.distance(_cb) > 20.0:
+                continue
+            _inter = _ca.buffer(9.0).intersection(_cb.buffer(9.0))
+            _parts = [g for g in (list(_inter.geoms) if hasattr(_inter, "geoms") else [_inter])
+                      if g.geom_type == "Polygon" and g.area > 20.0]
+            if not _parts:
+                continue
+            _lp = max(_parts, key=lambda g: g.area)
+            _hull = list(_lp.convex_hull.exterior.coords)[:-1]
+            if len(_hull) < 3:
+                continue
+            _diam, _pa, _pb = -1.0, None, None
+            for _a in range(len(_hull)):
+                for _b in range(_a + 1, len(_hull)):
+                    _dd = math.hypot(_hull[_a][0] - _hull[_b][0], _hull[_a][1] - _hull[_b][1])
+                    if _dd > _diam:
+                        _diam, _pa, _pb = _dd, _hull[_a], _hull[_b]
+            if _diam < 4.0:
+                continue
+            _ux, _uy = (_pb[0] - _pa[0]) / _diam, (_pb[1] - _pa[1]) / _diam
+            _projs = [((p[0] - _pa[0]) * _ux + (p[1] - _pa[1]) * _uy, p) for p in _hull]
+            _mn = min(p[0] for p in _projs)
+            _mx = max(p[0] for p in _projs)
+            _lo = [p[1] for p in _projs if p[0] < _mn + 2.0]
+            _hi = [p[1] for p in _projs if p[0] > _mx - 2.0]
+            _ea = (sum(p[0] for p in _lo) / len(_lo), sum(p[1] for p in _lo) / len(_lo))
+            _eb = (sum(p[0] for p in _hi) / len(_hi), sum(p[1] for p in _hi) / len(_hi))
+            _sm_mid = ((_ea[0] + _eb[0]) / 2, (_ea[1] + _eb[1]) / 2)
+            from shapely.geometry import Point as _Pt
+            if not _net_u.is_empty and _net_u.distance(_Pt(_sm_mid)) <= 3.0:
+                continue
+            _seam = LineString([_ea, _eb]).difference(lots_er)
+            for _h in (list(_seam.geoms) if hasattr(_seam, "geoms") else [_seam]):
+                if _h.geom_type == "LineString" and _h.length > 2.0:
+                    _seams.append(_h)
+    if _seams:
+        # hibrido (melhor medido): Voronoi onde alcanca + costura onde falta.
+        # Costuras sozinhas reprovaram no preview (lentes curtas demais).
+        _dsegs = _clip_lines(_dsegs + _seams)
+        print(f"  [v5-costura] costuras_adicionadas={len(_seams)}")
+
+    # snap de vertices <=tol (religa cadeias cortadas pelo clip nos cantos) +
+    # simplify suave 0,9 m SEM re-clip (o re-clip pos-simplify abria buracos
+    # nas juncoes — medido nos previews v5 anteriores).
+    def _snap_lines(_lns, _tol):
+        _allp = []
+        for _g in _lns:
+            _allp.extend([(float(x), float(y)) for x, y in _g.coords])
+        _par = list(range(len(_allp)))
+
+        def _fnd(i):
+            while _par[i] != i:
+                _par[i] = _par[_par[i]]
+                i = _par[i]
+            return i
+
+        _grd = {}
+        for _i, (_x, _y) in enumerate(_allp):
+            _key = (int(_x // _tol), int(_y // _tol))
+            for _dj in (-1, 0, 1):
+                for _di in (-1, 0, 1):
+                    for _j in _grd.get((_key[0] + _di, _key[1] + _dj), []):
+                        if math.hypot(_allp[_j][0] - _x, _allp[_j][1] - _y) <= _tol:
+                            _ri, _rj = _fnd(_i), _fnd(_j)
+                            if _ri != _rj:
+                                _par[_rj] = _ri
+            _grd.setdefault(_key, []).append(_i)
+        _clu = {}
+        for _i, _p in enumerate(_allp):
+            _clu.setdefault(_fnd(_i), []).append(_p)
+        _smap = {}
+        for _membros in _clu.values():
+            _c = (sum(p[0] for p in _membros) / len(_membros),
+                  sum(p[1] for p in _membros) / len(_membros))
+            for _p in _membros:
+                _smap[_p] = _c
+        _out = []
+        for _g in _lns:
+            _coords = []
+            for _x, _y in _g.coords:
+                _s = _smap.get((float(_x), float(_y)), (float(_x), float(_y)))
+                if not _coords or math.hypot(_s[0] - _coords[-1][0],
+                                              _s[1] - _coords[-1][1]) > 0.05:
+                    _coords.append(_s)
+            if len(_coords) >= 2:
+                _nl = LineString(_coords)
+                if _nl.length > 0.5:
+                    _out.append(_nl)
+        return _out
+
+    _dsegs = _snap_lines(_dsegs, 1.5)
+    _derived = _snap_lines(_simplify_chains(_dsegs, tol=1.2), 1.5)
+    print(f"  [v5] componentes={len(_comps)} pontos={len(_pts)} "
+          f"ridges_aproveitados={len(_raw)} segmentos_derivados={len(_derived)}")
+    # diagnostico por etapa/preview cru (UPD-280): onde a rede derivada se perde
+    for _nm, _lns in (("raw", _raw), ("clip", _clip_lines(_raw)),
+                      ("podado", _dsegs), ("derivado", _derived)):
+        _cnt = sum(1 for _g in _lns
+                   if _g.intersection(box(1600, 4200, 1650, 4320)).length > 1.0)
+        print(f"  [v5-etapa] {_nm}: total={len(_lns)} no_corredor_leste={_cnt}")
+    try:
+        _S = 1000
+        _im = Image.new("RGB", (_S, _S), (235, 235, 230))
+        _dr = ImageDraw.Draw(_im)
+
+        def _XY(x, y):
+            return ((x - ox) / size * _S, _S - (y - oy) / size * _S)
+
+        for _p in lots_ctx:
+            if _p.geom_type == "Polygon":
+                _dr.polygon([_XY(x, y) for x, y in _p.exterior.coords],
+                            fill=(205, 210, 200), outline=(150, 155, 145))
+        for _g in _raw:
+            _dr.line([_XY(x, y) for x, y in _g.coords], fill=(200, 30, 30), width=1)
+        for _g in _derived:
+            _dr.line([_XY(x, y) for x, y in _g.coords], fill=(30, 60, 220), width=2)
+        _im.save(os.path.join(odir, "preview_v5raw.png"))
+    except Exception as _e:
+        print("  [v5] preview cru falhou:", _e)
+    clipped = _derived
+
     def _ends(lines):
         grau = Counter()
         for g in lines:
@@ -262,8 +575,9 @@ def _repair(segs, malha, rect, ctx, ox, oy, size, margin, odir):
     from shapely.ops import nearest_points
 
     connectors = []
+    _failed_dead = set()
     lines_cur = list(clipped)
-    for _iter in range(24):
+    for _iter in range(80):
         uni_now = unary_union(lines_cur)
         noded_now = [g for g in (list(uni_now.geoms) if hasattr(uni_now, "geoms") else [uni_now])
                      if g.geom_type == "LineString"]
@@ -272,6 +586,8 @@ def _repair(segs, malha, rect, ctx, ox, oy, size, margin, odir):
             break
         progress = False
         for (dx_, dy_) in dead_now:
+            if (dx_, dy_) in _failed_dead:
+                continue
             # celulas do segmento incidente (a propria rua nao e alvo valido)
             forb = set()
             for g in noded_now:
@@ -284,6 +600,7 @@ def _repair(segs, malha, rect, ctx, ox, oy, size, margin, odir):
             path = _astar(cell_of(dx_, dy_), frozenset(forb))
             if not path or len(path) < 2:
                 print(f"  [reparo] sem rota p/ ponta {dx_},{dy_} path={None if not path else len(path)}")
+                _failed_dead.add((dx_, dy_))
                 continue
             pts = [center_of(i, j) for i, j in path]
             pts[0] = (float(dx_), float(dy_))
@@ -292,13 +609,15 @@ def _repair(segs, malha, rect, ctx, ox, oy, size, margin, odir):
             pts[-1] = (float(snap.x), float(snap.y))
             if len(pts) < 2:
                 print(f"  [reparo] ponta {dx_},{dy_} path degenerado len={len(path)}")
+                _failed_dead.add((dx_, dy_))
                 continue
             _raw = LineString(pts)
             ln = _raw.simplify(2.5) if _raw.length > 6.0 else _raw
             if ln.intersection(lots_u).length > 0.05 and _raw.intersection(lots_u).length <= 0.05:
                 ln = _raw
-            if ln.length < 0.05:
+            if ln.length < 0.005:
                 print(f"  [reparo] ponta {dx_},{dy_} conector curto demais len={ln.length:.2f}")
+                _failed_dead.add((dx_, dy_))
                 continue
             connectors.append(ln)
             lines_cur.append(ln)
@@ -320,6 +639,12 @@ def _repair(segs, malha, rect, ctx, ox, oy, size, margin, odir):
     for f in polygonize(uni):
         if rect.covers(f.centroid) and f.area > 80.0:
             faces_f.append(f)
+    _allf = list(polygonize(uni))
+    _derf = list(polygonize(unary_union(_derived))) if _derived else []
+    print(f"  [faces] final polygonize={len(_allf)} "
+          f"areas_top={[round(f.area, 1) for f in sorted(_allf, key=lambda f: -f.area)[:8]]} "
+          f"| derivado polygonize={len(_derf)} "
+          f"areas_top={[round(f.area, 1) for f in sorted(_derf, key=lambda f: -f.area)[:8]]}")
     rua_lote = 0.0
     rua_miolo = 0.0
     for g in flines:
@@ -367,6 +692,8 @@ def _repair(segs, malha, rect, ctx, ox, oy, size, margin, odir):
     img.save(os.path.join(odir, "preview_repaired.png"))
 
     rep = {
+        "metodo_v5": "UPD-280: hibrido Voronoi entre componentes (amostragem 3 m) + costuras de buffer 9 m onde o Voronoi nao alcanca; canonico so classifica indefinidos",
+        "segmentos_derivados_voronoi": len(_derived),
         "segmentos_apos_clip": len(clipped),
         "conectores_roteados": len(connectors),
         "pontas_mortas_apos_reparo": len(dead_f),
