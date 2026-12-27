@@ -66,6 +66,57 @@ func _noir_wrap(original: Material, hatch: float, ink: float, rim: float, outlin
 	return mat
 
 
+## AABB da peca no espaco do holder do lote (sobe a cadeia ate o holder).
+func _lot_local_aabb(mi: MeshInstance3D, holder: Node) -> AABB:
+	var t: Transform3D = mi.transform
+	var p: Node = mi.get_parent()
+	while p != null and p != holder:
+		if p is Node3D:
+			t = (p as Node3D).transform * t
+		p = p.get_parent()
+	return t * mi.get_aabb()
+
+
+## Funde caixas sobrepostas (seguidas de uniao gulosa ate o teto) — colisao
+## por peca fundida segue as paredes e deixa o interior livre (UPD-266).
+func _merge_collision_boxes(boxes: Array, max_n: int = 64) -> Array:
+	var sorted_boxes: Array = boxes.duplicate()
+	sorted_boxes.sort_custom(func(a: AABB, b: AABB) -> bool: return a.get_volume() > b.get_volume())
+	var out: Array = []
+	for b_v: Variant in sorted_boxes:
+		var b: AABB = b_v as AABB
+		var placed: bool = false
+		for i: int in range(out.size()):
+			var a: AABB = out[i] as AABB
+			if a.grow(0.06).intersects(b):
+				var m: AABB = a.merge(b)
+				# so funde se a uniao nao criar vazio grande (parede em L/perpendicular nao funde)
+				if m.get_volume() <= (a.get_volume() + b.get_volume()) * 1.25:
+					out[i] = m
+					placed = true
+					break
+		if not placed:
+			out.append(b)
+	while out.size() > max_n:
+		var best_i: int = -1
+		var best_j: int = -1
+		var best_d: float = 1e18
+		for i: int in range(out.size()):
+			var ca: Vector3 = (out[i] as AABB).get_center()
+			for j: int in range(i + 1, out.size()):
+				var cb: Vector3 = (out[j] as AABB).get_center()
+				var d: float = ca.distance_squared_to(cb)
+				if d < best_d:
+					best_d = d
+					best_i = i
+					best_j = j
+		if best_i < 0:
+			break
+		out[best_i] = (out[best_i] as AABB).merge(out[best_j] as AABB)
+		out.remove_at(best_j)
+	return out
+
+
 func _tex_mat(albedo: String, normal: String, rough: String, tint: Color) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = tint
@@ -205,29 +256,43 @@ func _initialize() -> void:
 		var inst: Node = packed.instantiate()
 		holder.add_child(inst)
 		inst.owner = root  # so a raiz da instancia; filhos seguem da cena GLB (sem embutir)
-		# UPD-265: colisao simples por lote (AABB local do GLB em caixa estatica;
-		# aproxima a pegada do predio — porta/vano viram parede, suficiente p/ teste)
-		var _mn := Vector3(1e9, 1e9, 1e9)
-		var _mx := Vector3(-1e9, -1e9, -1e9)
+		# UPD-266: colisao por peca fundida (substitui a caixa unica UPD-265):
+		# cada MeshInstance vira caixa no espaco do lote, fundidas as que se
+		# tocam — paredes bloqueiam, interior/portas ficam livres. Vidro,
+		# decal e microdetalhe (<12 cm nas 3 dimensoes) nao colidem.
+		var _boxes: Array = []
 		for node_v: Variant in inst.find_children("*", "MeshInstance3D", true, false):
 			var mi0: MeshInstance3D = node_v as MeshInstance3D
-			if mi0 != null and mi0.mesh != null:
-				var _a0: AABB = mi0.transform * mi0.get_aabb()
-				_mn = _mn.min(_a0.position)
-				_mx = _mx.max(_a0.position + _a0.size)
-		if _mx.x > _mn.x:
+			if mi0 == null or mi0.mesh == null:
+				continue
+			var _a0: AABB = _lot_local_aabb(mi0, holder)
+			var _s0: Vector3 = _a0.size
+			if _s0.x < 0.12 and _s0.y < 0.12 and _s0.z < 0.12:
+				continue
+			var _glass: bool = false
+			for s0_idx: int in range(mi0.mesh.get_surface_count()):
+				var _m0: Material = mi0.mesh.surface_get_material(s0_idx)
+				if _m0 is StandardMaterial3D and (_m0 as StandardMaterial3D).transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+					_glass = true
+					break
+			if _glass:
+				continue
+			_boxes.append(_a0)
+		_boxes = _merge_collision_boxes(_boxes, 64)
+		if not _boxes.is_empty():
 			var _cbody := StaticBody3D.new()
 			_cbody.name = "CollisionBody"
-			var _cshape := CollisionShape3D.new()
-			var _box := BoxShape3D.new()
-			var _sz: Vector3 = _mx - _mn
-			_box.size = Vector3(maxf(_sz.x, 0.5), maxf(_sz.y, 0.5), maxf(_sz.z, 0.5))
-			_cshape.shape = _box
-			_cshape.position = (_mn + _mx) * 0.5
-			_cbody.add_child(_cshape)
-			_cshape.owner = root
 			holder.add_child(_cbody)
 			_cbody.owner = root
+			for b_v: Variant in _boxes:
+				var _bb: AABB = b_v as AABB
+				var _cshape := CollisionShape3D.new()
+				var _box := BoxShape3D.new()
+				_box.size = Vector3(maxf(_bb.size.x, 0.05), maxf(_bb.size.y, 0.05), maxf(_bb.size.z, 0.05))
+				_cshape.shape = _box
+				_cshape.position = _bb.position + _bb.size * 0.5
+				_cbody.add_child(_cshape)
+				_cshape.owner = root
 		# UPD-264: noir TWAU no cenario — converte superficies opacas nao
 		# emissivas (vidro BLEND e janela acesa ficam intactos)
 		for node_v: Variant in inst.find_children("*", "MeshInstance3D", true, false):
