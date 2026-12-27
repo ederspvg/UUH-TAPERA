@@ -30,8 +30,8 @@ func _tex_mat(albedo: String, normal: String, rough: String, tint: Color) -> Sta
 
 func _build_streets(root: Node3D, cx: int, cy: int) -> void:
 	# UPD-249: texturas reais em metros (tile asfalto 3,0 m / calcada 2,5 m).
-	_mat_asfalto = _tex_mat("res://assets/textures/asphalt_cracked_albedo.png", "res://assets/textures/asphalt_cracked_normal.png", "res://assets/textures/asphalt_cracked_roughness.png", Color(0.85, 0.85, 0.87))
-	_mat_calcada = _tex_mat("res://assets/textures/sidewalk_slab_albedo.png", "res://assets/textures/sidewalk_slab_normal.png", "res://assets/textures/sidewalk_slab_roughness.png", Color(0.92, 0.90, 0.86))
+	_mat_asfalto = _tex_mat("res://assets/textures/asphalt_pack_city_albedo.png", "res://assets/textures/asphalt_pack_city_normal.png", "res://assets/textures/asphalt_pack_city_roughness.png", Color(0.92, 0.92, 0.94))
+	_mat_calcada = _tex_mat("res://assets/textures/sidewalk_pack_city_albedo.png", "res://assets/textures/sidewalk_pack_city_normal.png", "res://assets/textures/sidewalk_pack_city_roughness.png", Color(0.82, 0.80, 0.75))
 	_mat_tracejado = StandardMaterial3D.new()
 	_mat_tracejado.albedo_color = Color(0.85, 0.80, 0.55)
 	_mat_tracejado.roughness = 0.9
@@ -116,8 +116,18 @@ func _initialize() -> void:
 	var ccz: float = (float(cy) + 0.5) * 50.0 - WORLD_HALF
 	ground.position = Vector3(ccx, -0.06, ccz)
 	var gm := StandardMaterial3D.new()
-	gm.albedo_color = Color(0.42, 0.46, 0.36)
+	gm.albedo_color = Color(0.85, 0.88, 0.82)
 	gm.roughness = 0.95
+	gm.texture_repeat = true
+	gm.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	gm.uv1_scale = Vector3(10.0, 10.0, 1.0)
+	var grass_at: Texture2D = load("res://assets/textures/grass_pack_city_albedo.png") as Texture2D
+	if grass_at != null:
+		gm.albedo_texture = grass_at
+	var grass_nt: Texture2D = load("res://assets/textures/grass_pack_city_normal.png") as Texture2D
+	if grass_nt != null:
+		gm.normal_texture = grass_nt
+		gm.normal_enabled = true
 	ground.material_override = gm
 	root.add_child(ground)
 	ground.owner = root

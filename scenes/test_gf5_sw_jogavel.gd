@@ -11,6 +11,7 @@ var _hud: Label = null
 var _time_idx: int = 0
 var _amb_player: AudioStreamPlayer = null
 var _voice_player: AudioStreamPlayer = null
+var _music_player: AudioStreamPlayer = null
 
 
 func _ready() -> void:
@@ -35,8 +36,18 @@ func _ready() -> void:
 	mi.mesh = plane
 	mi.position = Vector3(SPAWN.x, -0.03, SPAWN.z)
 	var mat: StandardMaterial3D = StandardMaterial3D.new()
-	mat.albedo_color = Color(0.20, 0.27, 0.18)
+	mat.albedo_color = Color(0.80, 0.84, 0.76)
 	mat.roughness = 1.0
+	mat.texture_repeat = true
+	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	mat.uv1_scale = Vector3(90.0, 90.0, 1.0)
+	var grass_at: Texture2D = load("res://assets/textures/grass_pack_city_albedo.png") as Texture2D
+	if grass_at != null:
+		mat.albedo_texture = grass_at
+	var grass_nt: Texture2D = load("res://assets/textures/grass_pack_city_normal.png") as Texture2D
+	if grass_nt != null:
+		mat.normal_texture = grass_nt
+		mat.normal_enabled = true
 	mi.material_override = mat
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	body.add_child(mi)
@@ -47,13 +58,13 @@ func _ready() -> void:
 	player_inst.name = "Player"
 	player_inst.set("default_model_path", "res://assets/models/characters/clara_vampire.glb")
 	player_inst.position = SPAWN
-	player_inst.rotation.y = -PI * 0.5
+	player_inst.rotation.y = 0.0  # UPD-263: -PI/2 entortava WASD/camera (caranguejo)
 	add_child(player_inst)
 
 	var fol_a: CompanionFollower = _make_follower("DimitriWolf", "dimitri_guerra",
-			"res://assets/models/characters/dimitri_werewolf.glb", SPAWN + Vector3(1.4, 0.0, -2.2))
+			"res://assets/models/characters/dimitri_werewolf.glb", SPAWN + Vector3(2.6, 0.0, 0.8))
 	var fol_b: CompanionFollower = _make_follower("LucreciaV2", "lucrecia_vasquez",
-			"res://assets/models/characters/lucrecia_vasquez_v2.glb", SPAWN + Vector3(1.4, 0.0, 2.2))
+			"res://assets/models/characters/lucrecia_vasquez_v2.glb", SPAWN + Vector3(-2.6, 0.0, 0.8))
 	var player_body: Player = player_inst as Player
 	if player_body != null:
 		player_body.set_trio([fol_a, fol_b])
@@ -67,12 +78,12 @@ func _ready() -> void:
 
 	# Audio MECHA-ORCHESTRA (lote noturno): trilha noir em loop + ambiente
 	# por periodo + fala da Clara (tecla V; toca uma vez na abertura apos 2 s)
-	var music: AudioStreamPlayer = AudioStreamPlayer.new()
-	music.name = "MusicPlayer"
-	music.stream = load("res://assets/audio/sw/sw_noir_loop.ogg") as AudioStream
-	music.volume_db = -16.0
-	add_child(music)
-	music.play()
+	_music_player = AudioStreamPlayer.new()
+	_music_player.name = "MusicPlayer"
+	_music_player.stream = load("res://assets/audio/sw/music_dia_neural.ogg") as AudioStream
+	_music_player.volume_db = -14.0
+	add_child(_music_player)
+	_music_player.play()
 	_amb_player = AudioStreamPlayer.new()
 	_amb_player.name = "AmbiencePlayer"
 	_amb_player.stream = load("res://assets/audio/sw/sw_dia.ogg") as AudioStream
@@ -187,4 +198,10 @@ func _input(event: InputEvent) -> void:
 				if amb_stream != null and amb_stream != _amb_player.stream:
 					_amb_player.stream = amb_stream
 					_amb_player.play()
+			if _music_player != null:
+				var mus_path: String = "res://assets/audio/sw/music_noite_orquestral.ogg" if idx >= 2 else "res://assets/audio/sw/music_dia_neural.ogg"
+				var mus_stream: AudioStream = load(mus_path) as AudioStream
+				if mus_stream != null and mus_stream != _music_player.stream:
+					_music_player.stream = mus_stream
+					_music_player.play()
 			_atualiza_hud()

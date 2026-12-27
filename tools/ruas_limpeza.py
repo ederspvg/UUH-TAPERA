@@ -62,7 +62,7 @@ def limpar_trechos(ruas, lot_polys, clip_tol_m=0.0, poda_dist_m=8.0, fecho_max_m
         return any(seg.distance(lot_polys[i]) <= dist for i in tree.query(seg.buffer(dist)))
 
     stats = {"trechos_antes": 0, "trechos_depois_clip": 0, "podas": 0, "ruas_perdidas": 0,
-             "fechos": 0, "snaps": 0, "fechos_roteados": 0, "dedup": 0, "spurs": 0, "contorno": 0}
+             "fechos": 0, "snaps": 0, "fechos_roteados": 0, "dedup": 0, "spurs": 0, "contorno": 0, "frente": 0}
     # 1) clip pelo INTERIOR erodido (0,3 m): rua de frente corre colada na
     #    borda do lote — dentro da margem e frente legitima, nao travessia.
     #    (Clip pelo poligono cru brigava com o fecho rente a borda a cada
@@ -643,6 +643,193 @@ def limpar_trechos(ruas, lot_polys, clip_tol_m=0.0, poda_dist_m=8.0, fecho_max_m
         for segs_novo in novos:
             flat.append(segs_novo)
             alive.append(True)
+
+    # 4) FRONTAGE (UPD-263): cadeia de arestas externas de lote SEM rua a
+    #    <=12 m (frente faltante de quarteirao-ilha) vira rua de contorno
+    #    deslocada 7 m p/ fora, ligada nas ruas das duas pontas. Divisa
+    #    interna entre lotes nao conta (ponto 4 m p/ fora dentro de outro lote).
+    if lot_polys and tree is not None:
+        try:
+            from shapely.geometry import Point as _PtF
+            _segF = [LineString([a, b]) for _ri, a, b in flat if True]
+            _aliveF = [i for i in range(len(flat)) if alive[i]]
+            _linesF = [_segF[i] for i in _aliveF]
+            _streeF = STRtree(_linesF) if _linesF else None
+            _erodF = lots_u.buffer(-0.3)
+
+            def _perto_rua(pp, dist):
+                if _streeF is None:
+                    return False
+                return any(pp.distance(_linesF[t]) <= dist for t in _streeF.query(pp.buffer(dist)))
+
+            def _dentro_outro(pp, skip):
+                return any(pp.within(lot_polys[t]) for t in tree.query(pp.buffer(1.0)) if t != skip)
+
+            _edgesF = []  # (ka, kb, a, b, normal_fora, lote_idx)
+            for _li, _lot in enumerate(lot_polys):
+                _cen = _lot.centroid
+                _ring = list(_lot.exterior.coords)
+                for _k in range(len(_ring) - 1):
+                    _a, _b = _ring[_k], _ring[_k + 1]
+                    _elen = ((_b[0] - _a[0]) ** 2 + (_b[1] - _a[1]) ** 2) ** 0.5
+                    if _elen < 12.0:
+                        continue
+                    _mx, _my = (_a[0] + _b[0]) / 2.0, (_a[1] + _b[1]) / 2.0
+                    _nx, _ny = -(_b[1] - _a[1]) / _elen, (_b[0] - _a[0]) / _elen
+                    if _nx * (_mx - _cen.x) + _ny * (_my - _cen.y) < 0:
+                        _nx, _ny = -_nx, -_ny
+                    if _dentro_outro(_PtF(_mx + _nx * 4.0, _my + _ny * 4.0), _li):
+                        continue
+                    _cov = 0
+                    for _t in range(5):
+                        _pp = _PtF(_a[0] + (_b[0] - _a[0]) * _t / 4.0, _a[1] + (_b[1] - _a[1]) * _t / 4.0)
+                        if _perto_rua(_pp, 12.0):
+                            _cov += 1
+                    if _cov <= 1:
+                        _edgesF.append((_a, _b, (_nx, _ny), _li))
+            # cadeia: grafo vertice->arestas; caminha das pontas (grau 1)
+            _adjF = {}
+            for _ei, (_a, _b, _nn, _li) in enumerate(_edgesF):
+                _adjF.setdefault(key(_a), []).append(_ei)
+                _adjF.setdefault(key(_b), []).append(_ei)
+            _usadaF = [False] * len(_edgesF)
+
+            def _walk_F(start_ei, start_pt):
+                # descobre a componente e comeca de uma ponta (grau 1) dela
+                _comp = {start_ei}
+                _stack = [start_ei]
+                while _stack:
+                    _e = _stack.pop()
+                    for _v in (_edgesF[_e][0], _edgesF[_e][1]):
+                        for _x in _adjF.get(key(_v), []):
+                            if _x not in _comp and not _usadaF[_x]:
+                                _comp.add(_x)
+                                _stack.append(_x)
+                _degc = {}
+                for _e in _comp:
+                    for _v in (_edgesF[_e][0], _edgesF[_e][1]):
+                        _degc[key(_v)] = _degc.get(key(_v), 0) + 1
+                _ends = {k for k, v in _degc.items() if v == 1}
+                if _ends:
+                    for _e in _comp:
+                        if key(_edgesF[_e][0]) in _ends:
+                            start_pt = _edgesF[_e][0]
+                            break
+                        if key(_edgesF[_e][1]) in _ends:
+                            start_pt = _edgesF[_e][1]
+                            break
+                _ei0 = [x for x in _adjF.get(key(start_pt), []) if not _usadaF[x]]
+                if not _ei0:
+                    return [], [], 0.0
+                path_pts = [start_pt]
+                normais = []
+                ei = _ei0[0]
+                cur = start_pt
+                total = 0.0
+                while ei is not None and not _usadaF[ei]:
+                    _usadaF[ei] = True
+                    _a, _b, _nn, _li = _edgesF[ei]
+                    nxt = _b if key(cur) == key(_a) else _a
+                    total += ((nxt[0] - cur[0]) ** 2 + (nxt[1] - cur[1]) ** 2) ** 0.5
+                    normais.append(_nn)
+                    path_pts.append(nxt)
+                    # proxima aresta nao usada no vertice (mais reta preferida)
+                    _cands = [x for x in _adjF.get(key(nxt), []) if not _usadaF[x]]
+                    if not _cands:
+                        break
+                    if len(_cands) == 1:
+                        ei = _cands[0]
+                    else:
+                        _vx, _vy = nxt[0] - cur[0], nxt[1] - cur[1]
+                        _vn = (_vx * _vx + _vy * _vy) ** 0.5 or 1.0
+                        ei = max(_cands, key=lambda x: ((_edgesF[x][1] if key(_edgesF[x][0]) == key(nxt) else _edgesF[x][0])[0] - nxt[0]) * _vx / _vn
+                                 + ((_edgesF[x][1] if key(_edgesF[x][0]) == key(nxt) else _edgesF[x][0])[1] - nxt[1]) * _vy / _vn)
+                    cur = nxt
+                    if total > 950.0:
+                        break
+                return path_pts, normais, total
+
+            def _proj_street(pt):
+                _pp = _PtF(pt)
+                best = (1e18, None)
+                for _t in _streeF.query(_pp.buffer(60.0)):
+                    _d = _pp.distance(_linesF[_t])
+                    if _d < best[0]:
+                        best = (_d, _linesF[_t].interpolate(_linesF[_t].project(_pp)))
+                return best
+
+            for _ei in range(len(_edgesF)):
+                if _usadaF[_ei]:
+                    continue
+                # comeca de uma ponta da cadeia se houver; senao da aresta atual
+                _a0 = _edgesF[_ei][0]
+                _path_pts, _normais, _total = _walk_F(_ei, _a0)
+                if len(_path_pts) < 2 or _total < 20.0:
+                    continue
+                _is_loop = len(_path_pts) > 3 and key(_path_pts[-1]) == key(_path_pts[0])
+                # offset 7 m: normal media dos vizinhos em cada vertice
+                _off = []
+                for _vi, _vp in enumerate(_path_pts):
+                    _ns = []
+                    if _vi > 0:
+                        _ns.append(_normais[_vi - 1])
+                    if _vi < len(_normais):
+                        _ns.append(_normais[_vi])
+                    _ax = sum(n[0] for n in _ns) / len(_ns)
+                    _ay = sum(n[1] for n in _ns) / len(_ns)
+                    _an = (_ax * _ax + _ay * _ay) ** 0.5 or 1.0
+                    _off.append((_vp[0] + _ax / _an * 7.0, _vp[1] + _ay / _an * 7.0))
+                if _is_loop:
+                    # laco de contorno de quarteirao: aceita se toca rua
+                    # existente (<=12 m) em >=2 pontos e o perimetro cabe
+                    if _total > 900.0:
+                        continue
+                    _toques = 0
+                    for _op in _off:
+                        _dd0, _pp0x = _proj_street(_op)
+                        if _pp0x is not None and _dd0 <= 12.0:
+                            _toques += 1
+                    if _toques < 2:
+                        continue
+                    _poly = list(_off) + [_off[0]]
+                else:
+                    if _total > 900.0:
+                        continue
+                    _d0, _p0 = _proj_street(_off[0])
+                    _d1, _p1 = _proj_street(_off[-1])
+                    if _p0 is None or _p1 is None or _d0 > 35.0 or _d1 > 35.0:
+                        continue
+                    _poly = [(float(_p0.x), float(_p0.y))] + _off + [(float(_p1.x), float(_p1.y))]
+                # simplifica colineares
+                _simp = [_poly[0]]
+                for _vi in range(1, len(_poly) - 1):
+                    _a1, _b1, _c1 = _simp[-1], _poly[_vi], _poly[_vi + 1]
+                    _cross = abs((_b1[0] - _a1[0]) * (_c1[1] - _b1[1]) - (_b1[1] - _a1[1]) * (_c1[0] - _b1[0]))
+                    if _cross > 1.0:
+                        _simp.append(_b1)
+                _simp.append(_poly[-1])
+                if any((not _erodF.is_empty) and LineString([_simp[_k], _simp[_k + 1]]).intersection(_erodF).length > 0.5
+                       for _k in range(len(_simp) - 1)):
+                    continue
+                # rua dona: a da ponta inicial (continuidade de nome)
+                _ri_f = flat[_aliveF[0]][0] if _aliveF else 0
+                _pp0 = _PtF(_off[0])
+                _best_ri = None
+                _best_d = 1e18
+                for _t in _streeF.query(_pp0.buffer(60.0)):
+                    _dd = _pp0.distance(_linesF[_t])
+                    if _dd < _best_d:
+                        _best_d = _dd
+                        _best_ri = flat[_aliveF[_t]][0]
+                if _best_ri is not None:
+                    _ri_f = _best_ri
+                for _k in range(len(_simp) - 1):
+                    if _simp[_k] != _simp[_k + 1]:
+                        flat.append((_ri_f, _simp[_k], _simp[_k + 1]))
+                        alive.append(True)
+                stats["frente"] = stats.get("frente", 0) + 1
+        except Exception:
+            pass
 
     out = []
     por_rua = {}
