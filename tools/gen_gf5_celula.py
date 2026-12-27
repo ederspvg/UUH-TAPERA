@@ -65,6 +65,7 @@ def main():
     ap.add_argument("cx", type=int)
     ap.add_argument("cy", type=int)
     ap.add_argument("--bake", action="store_true")
+    ap.add_argument("--lod", action="store_true", help="bake LOD seletivo do builder (UPD-245)")
     ap.add_argument("--out-root", default=os.path.join(ROOT, "data", "gf5"))
     a = ap.parse_args()
 
@@ -98,7 +99,7 @@ def main():
             "mundo_godot": [rec["centroide"][0] - 2500.0, 0.0, rec["centroide"][1] - 2500.0],
             "frente_basis": {"u": u, "v": v}, "yaw_deg_formula": round(yaw, 3),
             "schema": rel_schema, "glb": f"glb/{schema['modelo_id']}.glb",
-            "pecas": len(schema["pecas"]), "tris": None,
+            "pecas": len(schema["pecas"]), "tris": None, "lod": bool(a.lod),
         }
         lotes.append(item)
         print(f"schema lote {rec['lote_id']} ({rec['tipo_lote']}/{rec['perfil_estilo']}) pecas={item['pecas']} yaw={yaw:.1f}", flush=True)
@@ -106,9 +107,11 @@ def main():
     if a.bake:
         for item, rec in zip(lotes, dentro):
             s = os.path.join(out, item["schema"]); g = os.path.join(out, item["glb"])
-            r = subprocess.run([sys.executable, os.path.join(ROOT, "tools/goblin_scene_3d/cli.py"),
-                                "build", s, g, "--textures", "assets/textures"],
-                               capture_output=True, text=True, cwd=ROOT)
+            cmd = [sys.executable, os.path.join(ROOT, "tools/goblin_scene_3d/cli.py"),
+                   "build", s, g, "--textures", "assets/textures"]
+            if a.lod:
+                cmd += ["--lod"]
+            r = subprocess.run(cmd, capture_output=True, text=True, cwd=ROOT)
             ok = [l for l in (r.stdout + r.stderr).splitlines() if "GLB=" in l]
             if ok:
                 for tok in ok[0].split():

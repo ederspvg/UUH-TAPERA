@@ -59,15 +59,21 @@ DECAL_FILES = {  # decal id -> arquivo (em --decals)
 }
 
 
+LOD = False  # UPD-245: modo LOD seletivo (bake GF5) — ver _prim_telha/box abaixo
+
+
 def _args():
     argv = sys.argv[sys.argv.index("--") + 1:]
+    lod = "--lod" in argv
+    if lod:
+        argv.remove("--lod")
     opts = {}
     for k in ("--render", "--textures", "--decals"):
         if k in argv:
             i = argv.index(k)
             opts[k] = argv[i + 1]
             argv = argv[:i] + argv[i + 2:]
-    return argv[0], argv[1], opts.get("--render"), opts.get("--textures"), opts.get("--decals")
+    return argv[0], argv[1], opts.get("--render"), opts.get("--textures"), opts.get("--decals"), lod
 
 
 def _resized(src, outdir, maxdim=1024):
@@ -243,6 +249,8 @@ def _prim_telha(name, dim, extra):
     """Placa de telhado ondulada: canais no sentido da queda + degraus de sobreposicao (relevo real)."""
     W, L = max(dim[0], 0.1), max(dim[2], 0.1)
     tw = float(extra.get("telha_larg_m", 0.38)); th = float(extra.get("telha_alt_m", 0.34))
+    if LOD:  # UPD-245: grade 2x mais grossa (~1/4 dos tris da placa; textura carrega o resto)
+        tw *= 2.0; th *= 2.0
     amp = float(extra.get("relevo_m", 0.035)); thick = float(extra.get("espessura_m", 0.045))
     nx = max(4, min(48, int(round(W / max(tw, 0.05))) * 3))
     nz = max(4, min(40, int(round(L / max(th, 0.05))) * 2))
@@ -862,7 +870,9 @@ def _place(obj, peca):
                           math.radians(float(rot[1])))
 
 
-def build(schema_path, out_glb, render_png, texdir=None, decaldir=None):
+def build(schema_path, out_glb, render_png, texdir=None, decaldir=None, lod=False):
+    global LOD
+    LOD = bool(lod)
     data = json.load(open(schema_path, encoding="utf-8"))
     mats = {m["id"]: m for m in data.get("materiais", [])}
     cache = {}
@@ -878,20 +888,23 @@ def build(schema_path, out_glb, render_png, texdir=None, decaldir=None):
             ob = bpy.context.active_object
             ob.scale = (dim[0] / 2, dim[2] / 2, dim[1] / 2)
             bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
-            bev = ob.modifiers.new("bev", "BEVEL")
-            bev.width = max(0.002, min(0.02, min(dim) * 0.18))
-            bev.segments = 2
-            bpy.context.view_layer.objects.active = ob
-            bpy.ops.object.modifier_apply(modifier=bev.name)
+            # UPD-245 LOD: caixa pequena (dentilho/barra de janela) sem bevel —
+            # o chanfro e invisivel nessa escala e custava ~96 tris/peca.
+            if not (LOD and min(dim) < 0.22):
+                bev = ob.modifiers.new("bev", "BEVEL")
+                bev.width = max(0.002, min(0.02, min(dim) * 0.18))
+                bev.segments = 1 if LOD else 2
+                bpy.context.view_layer.objects.active = ob
+                bpy.ops.object.modifier_apply(modifier=bev.name)
             # tile_m: UV por projecao de caixa aplicado apos a primitiva (bloco unico abaixo).
         elif tipo == "cylinder":
-            bpy.ops.mesh.primitive_cylinder_add(vertices=20, radius=dim[0] / 2, depth=dim[1])
+            bpy.ops.mesh.primitive_cylinder_add(vertices=10 if LOD else 20, radius=dim[0] / 2, depth=dim[1])
             ob = bpy.context.active_object
         elif tipo == "cone":
-            bpy.ops.mesh.primitive_cone_add(vertices=20, radius1=dim[0] / 2, radius2=0.0, depth=dim[1])
+            bpy.ops.mesh.primitive_cone_add(vertices=10 if LOD else 20, radius1=dim[0] / 2, radius2=0.0, depth=dim[1])
             ob = bpy.context.active_object
         elif tipo == "sphere":
-            bpy.ops.mesh.primitive_uv_sphere_add(segments=20, ring_count=12, radius=0.5)
+            bpy.ops.mesh.primitive_uv_sphere_add(segments=12 if LOD else 20, ring_count=8 if LOD else 12, radius=0.5)
             ob = bpy.context.active_object
             ob.scale = (dim[0], dim[2], dim[1])
             bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
@@ -900,7 +913,7 @@ def build(schema_path, out_glb, render_png, texdir=None, decaldir=None):
                 print(f"[build] AVISO {name}: 'arch' v1 vira torus completo (meio-arco na v2)")
             tube = max(0.01, dim[1])
             bpy.ops.mesh.primitive_torus_add(major_radius=max(0.01, (dim[0] - tube) / 2),
-                                             minor_radius=tube / 2, major_segments=28, minor_segments=12)
+                                             minor_radius=tube / 2, major_segments=16 if LOD else 28, minor_segments=8 if LOD else 12)
             ob = bpy.context.active_object
         elif tipo == "plane":
             bpy.ops.mesh.primitive_plane_add(size=2.0)
@@ -1089,5 +1102,5 @@ def build(schema_path, out_glb, render_png, texdir=None, decaldir=None):
 
 
 if __name__ == "__main__":
-    _s, _o, _r, _t, _d = _args()
-    build(_s, _o, _r, _t, _d)
+    _s, _o, _r, _t, _d, _lod = _args()
+    build(_s, _o, _r, _t, _d, lod=_lod)

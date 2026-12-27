@@ -82,6 +82,8 @@ def cmd_build(a):
         cmd += ["--textures", _prep1024(a.textures, "texturas")]
     if a.decals:
         cmd += ["--decals", _prep1024(a.decals, "decals")]
+    if getattr(a, "lod", False):
+        cmd += ["--lod"]
     r = subprocess.run(cmd, capture_output=True, text=True)
     for line in (r.stdout or "").splitlines():
         if "[build]" in line or "Error" in line or "Traceback" in line:
@@ -172,7 +174,7 @@ def main():
     p = sub.add_parser("search"); p.add_argument("termo"); p.set_defaults(f=cmd_search_list)
     p = sub.add_parser("list"); p.set_defaults(f=cmd_search_list)
     p = sub.add_parser("build"); p.add_argument("schema"); p.add_argument("saida")
-    p.add_argument("--render"); p.add_argument("--textures"); p.add_argument("--decals")
+    p.add_argument("--render"); p.add_argument("--textures"); p.add_argument("--decals"); p.add_argument("--lod", action="store_true")
     p.set_defaults(f=cmd_build)
     p = sub.add_parser("prompt"); p.add_argument("spec"); p.set_defaults(f=cmd_prompt)
     p = sub.add_parser("generate"); p.add_argument("spec"); p.set_defaults(f=cmd_generate)
