@@ -20,8 +20,8 @@
   "leste": "zerado por construcao (mascara pre-checkpoint + cone + extracao)"
  },
  "obstaculos": {
-  "n": 48,
-  "area_ha": 110.1,
+  "n": 96,
+  "area_ha": 334.4,
   "penalidade": "30 dentro, gradiente ate 40 m da borda; excluidos da extracao"
  },
  "convencao_arrays": "linha 0 = NORTE (como os .npy de entrada); avenues.json em metros canonicos (x leste, y norte do sul)",
@@ -35,103 +35,103 @@
   "nota": "largura=(2*EDT-1)*10m; 1 celula de raster = canalizavel (regra UPD-334 a 1m e passo 3)"
  },
  "destinos": {
-  "alcancados": 3062,
+  "alcancados": 3363,
   "atribuidos": 4800,
-  "teto": 1738,
-  "pct_alcancados": 63.8
+  "teto": 1437,
+  "pct_alcancados": 70.1
  },
  "ciclos_detalhe": [
   {
    "ciclo": 0,
-   "pois": 480,
-   "passos": 1108460,
-   "alcancados": 596,
+   "pois": 438,
+   "passos": 1058631,
+   "alcancados": 651,
    "atribuidos": 960,
-   "teto": 364,
+   "teto": 309,
    "nao_atribuidos": 0
   },
   {
    "ciclo": 1,
-   "pois": 480,
-   "passos": 1119568,
-   "alcancados": 587,
+   "pois": 441,
+   "passos": 993769,
+   "alcancados": 695,
    "atribuidos": 960,
-   "teto": 373,
+   "teto": 265,
    "nao_atribuidos": 0
   },
   {
    "ciclo": 2,
-   "pois": 480,
-   "passos": 1104297,
-   "alcancados": 601,
+   "pois": 437,
+   "passos": 1058736,
+   "alcancados": 665,
    "atribuidos": 960,
-   "teto": 359,
+   "teto": 295,
    "nao_atribuidos": 0
   },
   {
    "ciclo": 3,
-   "pois": 480,
-   "passos": 1046101,
-   "alcancados": 634,
+   "pois": 439,
+   "passos": 1035029,
+   "alcancados": 675,
    "atribuidos": 960,
-   "teto": 326,
+   "teto": 285,
    "nao_atribuidos": 0
   },
   {
    "ciclo": 4,
-   "pois": 480,
-   "passos": 1002986,
-   "alcancados": 644,
+   "pois": 445,
+   "passos": 1031088,
+   "alcancados": 677,
    "atribuidos": 960,
-   "teto": 316,
+   "teto": 283,
    "nao_atribuidos": 0
   }
  ],
- "feromonio_max": 3489.65,
+ "feromonio_max": 2284.48,
  "limiar_primario": 0.7,
  "extracao_primaria": {
-  "km": 147.87,
-  "segmentos": 1723,
-  "componentes": 12,
-  "maior_componente_km": 69.63,
-  "share_maior_pct": 47.09
+  "km": 110.06,
+  "segmentos": 1284,
+  "componentes": 21,
+  "maior_componente_km": 40.88,
+  "share_maior_pct": 37.14
  },
  "varredura_limiares": {
   "0.4": {
-   "km": 164.23,
-   "segmentos": 1856,
-   "componentes": 12,
-   "maior_componente_km": 73.66,
-   "share_maior_pct": 44.85
+   "km": 113.06,
+   "segmentos": 1288,
+   "componentes": 14,
+   "maior_componente_km": 40.66,
+   "share_maior_pct": 35.96
   },
   "0.7": {
-   "km": 147.87,
-   "segmentos": 1723,
-   "componentes": 12,
-   "maior_componente_km": 69.63,
-   "share_maior_pct": 47.09
+   "km": 110.06,
+   "segmentos": 1284,
+   "componentes": 21,
+   "maior_componente_km": 40.88,
+   "share_maior_pct": 37.14
   },
   "1.0": {
-   "km": 132.6,
-   "segmentos": 1539,
-   "componentes": 13,
-   "maior_componente_km": 64.15,
-   "share_maior_pct": 48.37
+   "km": 101.49,
+   "segmentos": 1196,
+   "componentes": 26,
+   "maior_componente_km": 34.75,
+   "share_maior_pct": 34.24
   },
   "1.5": {
-   "km": 117.32,
-   "segmentos": 1336,
-   "componentes": 15,
-   "maior_componente_km": 59.41,
-   "share_maior_pct": 50.64
+   "km": 96.32,
+   "segmentos": 1102,
+   "componentes": 27,
+   "maior_componente_km": 34.17,
+   "share_maior_pct": 35.47
   },
   "2.0": {
-   "km": 107.26,
-   "segmentos": 1194,
-   "componentes": 18,
-   "maior_componente_km": 55.43,
-   "share_maior_pct": 51.67
+   "km": 89.28,
+   "segmentos": 1037,
+   "componentes": 28,
+   "maior_componente_km": 28.53,
+   "share_maior_pct": 31.95
   }
  },
- "tempo_total_s": 632.8
+ "tempo_total_s": 597.4
 }

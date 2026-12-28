@@ -50,7 +50,7 @@ CELL = 10.0
 OFFSETS_DEG = (-70, -52, -35, -17, 0, 17, 35, 52, 70)
 
 
-def gen_obstacles(rng, count, domain_cells, wide_mask, x_max, size_m):
+def gen_obstacles(rng, count, domain_cells, wide_mask, x_max, size_m, escala=1.2):
     """Obstaculos virtuais sorteados SOBRE o dominio (port fiel do
     gen_obstacles do citygen, UPD-160: tamanhos x0,85, area min 8700),
     em coords internas (u=leste, v=linha do array a partir do norte).
@@ -67,13 +67,13 @@ def gen_obstacles(rng, count, domain_cells, wide_mask, x_max, size_m):
         ang0 = rng.uniform(0, math.pi)
         pts = []
         if kind == "disk":
-            r0 = rng.uniform(72, 119)
+            r0 = rng.uniform(72, 119) * escala
             for k in range(14):
                 th = 2 * math.pi * k / 14
                 r = r0 * rng.uniform(0.75, 1.25)
                 pts.append((cx + r * math.cos(th), cy + r * math.sin(th)))
         elif kind == "quad":
-            hw, hh = rng.uniform(68, 110), rng.uniform(68, 110)
+            hw, hh = rng.uniform(68, 110) * escala, rng.uniform(68, 110) * escala
             for dx, dy in ((-hw, -hh), (hw, -hh), (hw, hh), (-hw, hh)):
                 jx, jy = dx * rng.uniform(0.8, 1.2), dy * rng.uniform(0.8, 1.2)
                 pts.append((cx + jx * math.cos(ang0) - jy * math.sin(ang0),
@@ -81,10 +81,10 @@ def gen_obstacles(rng, count, domain_cells, wide_mask, x_max, size_m):
         else:
             for k in range(3):
                 th = ang0 + 2 * math.pi * k / 3 + rng.uniform(-0.3, 0.3)
-                r = rng.uniform(93, 140)
+                r = rng.uniform(93, 140) * escala
                 pts.append((cx + r * math.cos(th), cy + r * math.sin(th)))
         poly = Polygon(pts)
-        if not poly.is_valid or poly.area < 8700:
+        if not poly.is_valid or poly.area < 8700 * escala * escala:
             continue
         minx, miny, maxx, maxy = poly.bounds
         if minx < 0 or maxx > x_max or miny < 0 or maxy > size_m:
@@ -119,8 +119,8 @@ def main():
     ap.add_argument("--thr-abs", type=float, default=0.7)
     ap.add_argument("--x-max", type=float, default=2500.0,
                     help="dominio urbano: so quadrantes NW+SW (x<=x-max); leste zerado por construcao [UPD-336]")
-    ap.add_argument("--obstacles", type=int, default=48,
-                    help="obstaculos virtuais semeados sobre o dominio (padrao citygen; 0 desliga) [UPD-337]")
+    ap.add_argument("--obstacles", type=int, default=96,
+                    help="obstaculos virtuais semeados sobre o dominio (0 desliga); tamanho x1,2 [UPD-338]")
     args = ap.parse_args()
     t_inicio = time.time()
     rng = random.Random(args.seed)
