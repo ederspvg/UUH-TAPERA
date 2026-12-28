@@ -8,7 +8,8 @@ Uso: python tools/gen_tile_build_data.py [--origin 1450 4100]
 """
 import argparse, json, math, os
 import numpy as np
-from shapely.geometry import Polygon, LineString, Point
+from shapely.geometry import Polygon, LineString, Point, box
+from shapely.ops import triangulate
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PE = {"casa": 2.8, "casa_abandonada": 2.8, "predio_residencial": 2.8,
@@ -83,6 +84,76 @@ def main():
             "z_base_m": round(zb, 3), "ring": ring,
             "muro_altura_m": c["muro_altura_m"], "muro_segs": muros,
         })
+    # UPD-301: bandas RECORTADAS pelos discos de juncao e pelo retangulo do
+    # tile (trianguladas no prep, z interpolado na borda original da faixa) —
+    # faixa nao desenha mais por cima da peca da juncao nem fora do tile.
+    _dr_b = json.load(open(os.path.join(ROOT, "temp_assets", "novo_level_ruas",
+                                        "tile_1450_4100", "ruas_tile.json"), encoding="utf-8"))
+    _dj_b = json.load(open(os.path.join(ROOT, "temp_assets", "novo_level_juncoes",
+                                        "tile_1450_4100", "juncoes_tile.json"), encoding="utf-8"))
+    _discs_b = [Point(float(j["centro"][0]), float(j["centro"][1])).buffer(float(j["raio_m"]))
+                for j in _dj_b["juncoes"]]
+    _rect_b = box(ox, oy, ox + float(n), oy + float(n))
+
+    def _z_na_borda(pts_ring, x, y):
+        # UPD-301b: mistura ponderada pelas DUAS bordas do strip (externa =
+        # metade inicial dos pts, interna = metade final invertida). O vizinho
+        # unico alternava o z ao longo do arco do disco e serilhava a faixa.
+        def _nearest(edge):
+            best_d = None; best_p = None; best_z = 0.0
+            for i in range(len(edge) - 1):
+                ax, ay, az = edge[i]
+                bx, by, bz = edge[i + 1]
+                dx, dy = bx - ax, by - ay
+                L2 = dx * dx + dy * dy
+                t = 0.0 if L2 < 1e-12 else max(0.0, min(1.0, ((x - ax) * dx + (y - ay) * dy) / L2))
+                px, py = ax + t * dx, ay + t * dy
+                d = (x - px) ** 2 + (y - py) ** 2
+                if best_d is None or d < best_d:
+                    best_d = d; best_p = (px, py); best_z = az + t * (bz - az)
+            return best_d, best_z
+
+        half_b = len(pts_ring) // 2
+        d_o, z_o = _nearest(pts_ring[:half_b])
+        d_i, z_i = _nearest(pts_ring[half_b:][::-1])
+        if d_o is None:
+            return z_i or 0.0
+        if d_i is None:
+            return z_o
+        so, si = math.sqrt(d_o), math.sqrt(d_i)
+        if so + si < 1e-9:
+            return (z_o + z_i) / 2
+        return z_i * (so / (so + si)) + z_o * (si / (so + si))
+
+    bandas_tri = []
+    for _ri_b, _rua_b in enumerate(_dr_b["ruas"]):
+        for _bi_b, _bd_b in enumerate(_rua_b["bandas"]):
+            _pts_b = [(float(p[0]), float(p[1]), float(p[2])) for p in _bd_b["pts"]]
+            if len(_pts_b) < 4:
+                continue
+            _poly_b = Polygon([(p[0], p[1]) for p in _pts_b]).buffer(0)
+            if not any(_poly_b.intersects(_d_b) for _d_b in _discs_b):
+                continue  # longe de juncao: builder usa o strip liso original
+            for _g_b in (list(_poly_b.geoms) if hasattr(_poly_b, "geoms") else [_poly_b]):
+                _rest_b = _g_b
+                for _disc_b in _discs_b:
+                    if _rest_b.intersects(_disc_b):
+                        _rest_b = _rest_b.difference(_disc_b)
+                _rest_b = _rest_b.intersection(_rect_b)
+                for _part_b in (list(_rest_b.geoms) if hasattr(_rest_b, "geoms") else [_rest_b]):
+                    if _part_b.geom_type != "Polygon" or _part_b.area < 0.05:
+                        continue
+                    for _tri_b in triangulate(_part_b):
+                        _cl_b = _tri_b.intersection(_part_b)
+                        for _t_b in (list(_cl_b.geoms) if hasattr(_cl_b, "geoms") else [_cl_b]):
+                            if _t_b.geom_type != "Polygon" or _t_b.area < 1e-6:
+                                continue
+                            _ring_t = list(_t_b.exterior.coords)[:3]
+                            _verts_t = [[round(float(_vx), 2), round(float(_vy), 2),
+                                         round(_z_na_borda(_pts_b, float(_vx), float(_vy)), 3)]
+                                        for _vx, _vy in _ring_t]
+                            bandas_tri.append({"material": _bd_b["material"], "tri": _verts_t,
+                                               "banda_id": [_ri_b, _bi_b]})
     # UPD-300: spots solidos sobre o asfalto (ou fora do tile) NAO entram no
     # pack — planter/arvore/poste na pista era o defeito circulado pelo Mestre.
     # Bueiro fica (grade flush na sarjeta por regra). Filtro na fonte (prep).
@@ -95,17 +166,20 @@ def main():
         if not (ox <= _x <= ox + float(n) and oy <= _y <= oy + float(n)):
             _spots_fora.append({"tipo": _s["tipo"], "motivo": "fora do tile"})
             continue
-        if _s["tipo"] != "bueiro" and any(g.contains(Point(_x, _y)) for g in asf):
+        # UPD-301: bueiro sobre o asfalto tambem sai (lugar dele e a sarjeta;
+        # o circulo do Mestre era bueiro no meio da pista)
+        if any(g.contains(Point(_x, _y)) for g in asf):
             _spots_fora.append({"tipo": _s["tipo"], "motivo": "sobre asfalto"})
             continue
         _spots_ok.append(_s)
     odir = a.out or os.path.join(ROOT, "temp_assets", "novo_level_tile", f"tile_{int(ox)}_{int(oy)}")
     os.makedirs(odir, exist_ok=True)
-    json.dump({"construcoes": out_cons, "spots": _spots_ok, "spots_filtrados": _spots_fora},
+    json.dump({"construcoes": out_cons, "spots": _spots_ok, "spots_filtrados": _spots_fora,
+               "bandas_tri": bandas_tri},
               open(os.path.join(odir, "build_data.json"), "w", encoding="utf-8"),
               ensure_ascii=False)
-    print(f"build_data: {len(out_cons)} construcoes, spots {len(_spots_ok)} ok / "
-          f"{len(_spots_fora)} filtrados -> {odir}/build_data.json")
+    print(f"build_data: {len(out_cons)} construcoes, bandas_tri={len(bandas_tri)}, "
+          f"spots {len(_spots_ok)} ok / {len(_spots_fora)} filtrados -> {odir}/build_data.json")
 
 
 if __name__ == "__main__":

@@ -65,6 +65,20 @@ def quad_out(m, a, b, c, d):
     tri(m, ia, ib, ic); tri(m, ia, ic, idd)
 
 
+def prisma_parede(m, p0, p1, esp, b0, b1, t0, t1):
+    """Parede/muro como PRISMA com espessura (UPD-301): faces externa/interna
+    + topo. Antes era plano unico coplanar — 'folha de papel' sem espessura,
+    divergente da caixa de colisao 1.13 (0,30/0,15 m)."""
+    dx, dy = p1[0] - p0[0], p1[1] - p0[1]
+    L = math.hypot(dx, dy) or 1.0
+    nx, ny = -dy / L * esp / 2, dx / L * esp / 2
+    o0 = (p0[0] + nx, p0[1] + ny); o1 = (p1[0] + nx, p1[1] + ny)
+    i0 = (p0[0] - nx, p0[1] - ny); i1 = (p1[0] - nx, p1[1] - ny)
+    quad_out(m, (o0[0], o0[1], b0), (o1[0], o1[1], b1), (o1[0], o1[1], t1), (o0[0], o0[1], t0))
+    quad_out(m, (i1[0], i1[1], b1), (i0[0], i0[1], b0), (i0[0], i0[1], t0), (i1[0], i1[1], t1))
+    quad_out(m, (i0[0], i0[1], t0), (i1[0], i1[1], t1), (o1[0], o1[1], t1), (o0[0], o0[1], t0))
+
+
 def ccw(pts):
     s = 0.0
     for (x1, y1), (x2, y2) in zip(pts, pts[1:] + pts[:1]):
@@ -257,16 +271,17 @@ def main():
     TILE_RECT = (ox, oy, ox + float(n), oy + float(n))  # UPD-300: clip de borda
     _minx, _miny, _maxx, _maxy = TILE_RECT
 
-    # terreno 2 m da grade 1.3
+    # terreno 1 m da grade 1.3 (UPD-301: a 2 m a interpolacao atravessava as
+    # faixas da rua nas curvas; -0,06 p/ nunca furar a secao)
     mat("terreno")
-    step = 2
+    step = 1
     idxs = list(range(0, n, step))
     if idxs[-1] != n - 1:
         idxs.append(n - 1)
     tv = {}
     for iy in idxs:
         for ix in idxs:
-            tv[(ix, iy)] = vi("terreno", (ox + ix + 0.5, oy + iy + 0.5, grid[iy, ix] - 0.02))
+            tv[(ix, iy)] = vi("terreno", (ox + ix + 0.5, oy + iy + 0.5, grid[iy, ix] - 0.06))
     for a in range(len(idxs) - 1):
         for b in range(len(idxs) - 1):
             i0, i1, j0, j1 = idxs[a], idxs[a + 1], idxs[b], idxs[b + 1]
@@ -284,11 +299,31 @@ def main():
         return any((cxq - dx) ** 2 + (cyq - dy) ** 2 < (rr * 0.98) ** 2
                    for dx, dy, rr in _discs)
 
-    # bandas 1.4 (strip externo/interno), clipadas ao retangulo do tile
+    # bandas 1.4: preferir as trianguladas/clipadas do prep (UPD-301);
+    # fallback = strips antigos com corte por disco (UPD-300)
     dr = json.load(open(os.path.join(ROOT, "temp_assets", "novo_level_ruas",
                                      "tile_1450_4100", "ruas_tile.json"), encoding="utf-8"))
-    for r in dr["ruas"]:
-        for bd in r["bandas"]:
+    _bd_pre = json.load(open(os.path.join(odir, "build_data.json"), encoding="utf-8"))
+    _bandas_tri = _bd_pre.get("bandas_tri")
+    if _bandas_tri:
+        for _bt in _bandas_tri:
+            _v = _bt["tri"]
+            if len(_v) < 3:
+                continue
+            _a3, _b3, _c3 = _v[0], _v[1], _v[2]
+            _cz = ((_b3[0] - _a3[0]) * (_c3[1] - _a3[1])
+                   - (_b3[1] - _a3[1]) * (_c3[0] - _a3[0]))
+            _ids = [vi(_bt["material"], q) for q in (_a3, _b3, _c3)]
+            if _cz >= 0:
+                tri(_bt["material"], _ids[0], _ids[1], _ids[2])
+            else:
+                tri(_bt["material"], _ids[0], _ids[2], _ids[1])
+    _tri_keys = {(int(t["banda_id"][0]), int(t["banda_id"][1]))
+                 for t in (_bandas_tri or []) if t.get("banda_id")}
+    for _ri_r, r in enumerate(dr["ruas"]):
+        for _bi_r, bd in enumerate(r["bandas"]):
+            if (_ri_r, _bi_r) in _tri_keys:
+                continue  # banda recortada do prep substitui o strip
             m = bd["material"]; mat(m)
             pts = bd["pts"]; half = len(pts) // 2
             outer, inner = pts[:half], pts[half:][::-1]
@@ -324,11 +359,9 @@ def main():
                 continue
             if not (_minx <= (p0[0] + p1[0]) / 2 <= _maxx and _miny <= (p0[1] + p1[1]) / 2 <= _maxy):
                 continue  # UPD-300: parede fora do tile nao flutua no vazio
-            b0 = (p0[0], p0[1], grid_h(p0[0], p0[1]) - 0.3)
-            b1 = (p1[0], p1[1], grid_h(p1[0], p1[1]) - 0.3)
-            t0 = (p0[0], p0[1], zb_c + alt)
-            t1 = (p1[0], p1[1], zb_c + alt)
-            quad_out(pm, b0, b1, t1, t0)
+            prisma_parede(pm, p0, p1, 0.30,
+                          grid_h(p0[0], p0[1]) - 0.3, grid_h(p1[0], p1[1]) - 0.3,
+                          zb_c + alt, zb_c + alt)
         mat(c["mat_telhado"])
         poly_face(c["mat_telhado"], ring, zb_c + alt + 0.02)
         # muros ja recortados pelo asfalto no prep (mesma regra da 1.13)
@@ -337,16 +370,9 @@ def main():
         for q0, q1 in c["muro_segs"]:
             if not (_minx <= (q0[0] + q1[0]) / 2 <= _maxx and _miny <= (q0[1] + q1[1]) / 2 <= _maxy):
                 continue
-            quad_out("muro",
-                     (q0[0], q0[1], grid_h(q0[0], q0[1]) - 0.2),
-                     (q1[0], q1[1], grid_h(q1[0], q1[1]) - 0.2),
-                     (q1[0], q1[1], grid_h(q1[0], q1[1]) + h),
-                     (q0[0], q0[1], grid_h(q0[0], q0[1]) + h))
-            quad_out("muro",
-                     (q1[0], q1[1], grid_h(q1[0], q1[1]) - 0.2),
-                     (q0[0], q0[1], grid_h(q0[0], q0[1]) - 0.2),
-                     (q0[0], q0[1], grid_h(q0[0], q0[1]) + h),
-                     (q1[0], q1[1], grid_h(q1[0], q1[1]) + h))
+            prisma_parede("muro", q0, q1, 0.15,
+                          grid_h(q0[0], q0[1]) - 0.2, grid_h(q1[0], q1[1]) - 0.2,
+                          grid_h(q0[0], q0[1]) + h, grid_h(q1[0], q1[1]) + h)
 
     # spots 1.8 (filtrados no prep: solido sobre asfalto/fora do tile fora, UPD-300)
     _bd_spots = dc.get("spots")
