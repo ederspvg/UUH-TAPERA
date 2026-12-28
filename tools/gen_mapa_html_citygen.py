@@ -149,8 +149,21 @@ def main():
             ev = poi.get("endereco_vinculado") or {}
             co = poi.get("coordenada") or [0, 0, 0]
             _lotp = lot_by_id.get(ev.get("lote_id")) if ev else None
-            _px = int(_lotp["centroide"][0]) if _lotp else int(co[0] * 50 + 25)
-            _py = int(_lotp["centroide"][1]) if _lotp else int(co[1] * 50 + 25)
+            if _lotp:
+                # UPD-329: icone ancorado NO lote (ponto do poligono mais
+                # proximo do POI), nunca no centroide — centroide de parque
+                # de vale caia no meio do rio.
+                from shapely.geometry import Polygon as _PgP, Point as _PtP
+                from shapely.ops import nearest_points as _npP
+                _polyP = _PgP(_lotp["poligono"])
+                _ox = float(co[0]) * 50 + 25 if abs(float(co[0])) <= 200 else float(co[0])
+                _oy = float(co[1]) * 50 + 25 if abs(float(co[1])) <= 200 else float(co[1])
+                _origP = _PtP(_ox, _oy)
+                _dispP = _origP if _polyP.contains(_origP) else _npP(_polyP, _origP)[0]
+                _px, _py = int(round(_dispP.x)), int(round(_dispP.y))
+            else:
+                _px = int(co[0] * 50 + 25)
+                _py = int(co[1] * 50 + 25)
             pois.append({"nome": poi.get("nome", poi.get("id", "POI")),
                          "x": _px, "y": _py, "z": co[2] if len(co) > 2 else 0,
                          "lote": ev.get("lote_id") if ev else None,
@@ -165,8 +178,28 @@ def main():
                       "centroide": _ints([l["centroide"]])[0], "area_m2": l["area_m2"]}
                      for l in mata.get("lotes", [])]
     trilhas = canon.get("trilhas_mata_camada_0", {})
-    dados["trilhas"] = [{"nome": t["nome"], "tipo": t["tipo"], "trajeto": _ints(t["trajeto"])}
-                        for t in trilhas.get("trilhas", [])]
+    # UPD-329: trilha so desenha fora da mancha urbana (recortada dos lotes) —
+    # trajeto bruto reta 16 km retalhava quadras como viga amarela.
+    from shapely.geometry import LineString as _LsT, Polygon as _PgT
+    from shapely.ops import unary_union as _uuT
+    _clean_t = []
+    for l_ in lots:
+        _g_t = _PgT(l_["poligono"])
+        if not _g_t.is_valid:
+            _g_t = _g_t.buffer(0)
+        if not _g_t.is_empty:
+            _clean_t.append(_g_t)
+    _lots_u_t = _uuT(_clean_t).buffer(2)
+    dados["trilhas"] = []
+    for t in trilhas.get("trilhas", []):
+        _parts_t = []
+        _tr = t.get("trajeto") or []
+        if len(_tr) >= 2:
+            _diff_t = _LsT(_tr).difference(_lots_u_t)
+            for _pp in (list(_diff_t.geoms) if hasattr(_diff_t, "geoms") else [_diff_t]):
+                if not _pp.is_empty and _pp.length > 5:
+                    _parts_t.append(_ints(list(_pp.coords)))
+        dados["trilhas"].append({"nome": t["nome"], "tipo": t["tipo"], "trajetos": _parts_t})
 
     sub = canon.get("subsolo_enderecos_camada_0", {})
     dados["subsolo"] = [{"id": l["id"], "nome": l["nome"], "tipo": l["tipo"], "nivel": l["nivel"], "z": l["z"],
@@ -302,8 +335,8 @@ def main():
         _lug(m["nome"], m["centroide"][0], m["centroide"][1], 1.4,
              f"Lote de mata · {m['tipo']} · {m['id']}", "L-mata")
     for t in dados["trilhas"]:
-        if t["trajeto"]:
-            _mid = t["trajeto"][len(t["trajeto"]) // 2]
+        if t.get("trajetos"):
+            _mid = t["trajetos"][0][len(t["trajetos"][0]) // 2]
             _lug(t["nome"], _mid[0], _mid[1], 1.0, f"Trilha · {t['tipo']}", "L-trilhas")
     for hd in hidro:
         if hd["pts"]:
@@ -359,7 +392,7 @@ def main():
 TEMPLATE = r"""<!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tapera — Mapa Interativo v2 (CityGen)</title>
+<title>Tapera — Mapa Interativo v3 (CityGen)</title>
 <style>
  html,body{margin:0;height:100%;font-family:system-ui,Segoe UI,Arial;background:#14181c;color:#e8e2d4}
  #top{position:absolute;top:0;left:0;right:0;padding:8px 12px;background:#101418e8;display:flex;gap:10px;align-items:center;z-index:5;flex-wrap:wrap}
@@ -376,7 +409,7 @@ TEMPLATE = r"""<!DOCTYPE html>
  #coord{position:absolute;left:10px;bottom:8px;font-size:12px;color:#9fb4c4;z-index:5}
  .leg{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px}
 </style></head><body>
-<div id="top"><b>TAPERA — Mapa Interativo v2</b>
+<div id="top"><b>TAPERA — Mapa Interativo v3</b>
  <input id="busca" list="sugestoes" placeholder="Buscar bairro, rua, local, facção...">
  <datalist id="sugestoes"></datalist>
  <select id="base-style" style="background:#1d242c;color:#e8e2d4;padding:6px;border-radius:6px">
@@ -534,17 +567,18 @@ function desenhar(){
   // infra
   if(L('L-infra')){
     const ram=DATA.infra.ramal, usi=DATA.infra.usina;
-    if(ram){ ctx.strokeStyle='#ffd166'; ctx.lineWidth=Math.max(1.5,34*view.s); ctx.beginPath();
+    if(ram){ ctx.strokeStyle='#ffd166'; ctx.globalAlpha=0.55; ctx.lineWidth=Math.min(Math.max(1.5,34*view.s),26); ctx.beginPath();
       ctx.moveTo(X(2250),Y(0)); ctx.lineTo(X(2250),Y(5000)); ctx.stroke(); }
     if(usi){ ctx.strokeStyle='#ffd166'; ctx.lineWidth=2; ctx.beginPath();
       usi.poligono.forEach((p,i)=> i?ctx.lineTo(X(p[0]),Y(p[1])):ctx.moveTo(X(p[0]),Y(p[1]))); ctx.closePath(); ctx.stroke(); }
+    ctx.globalAlpha=1; }
   }
   // mata + trilhas
   if(L('L-mata')){
     for(const m of DATA.mata){ ctx.beginPath(); m.poligono.forEach((p,i)=> i?ctx.lineTo(X(p[0]),Y(p[1])):ctx.moveTo(X(p[0]),Y(p[1]))); ctx.closePath();
       ctx.fillStyle='#ffd16688'; ctx.fill(); ctx.strokeStyle='#ffd166'; ctx.lineWidth=1; ctx.stroke(); } }
-  if(L('L-trilhas')){ ctx.strokeStyle='#ffd166'; ctx.setLineDash([6,4]); ctx.lineWidth=Math.max(1,8*view.s);
-    for(const t of DATA.trilhas){ ctx.beginPath(); t.trajeto.forEach((p,i)=> i?ctx.lineTo(X(p[0]),Y(p[1])):ctx.moveTo(X(p[0]),Y(p[1]))); ctx.stroke(); }
+  if(L('L-trilhas')){ ctx.strokeStyle='#ffd166'; ctx.setLineDash([6,4]); ctx.lineWidth=Math.min(Math.max(1,5*view.s),14);
+    for(const t of DATA.trilhas){ for(const tr of (t.trajetos||[])){ ctx.beginPath(); tr.forEach((p,i)=> i?ctx.lineTo(X(p[0]),Y(p[1])):ctx.moveTo(X(p[0]),Y(p[1]))); ctx.stroke(); } }
     ctx.setLineDash([]); }
   // subsolo
   const nivSel=document.getElementById('nivel-sub').value;

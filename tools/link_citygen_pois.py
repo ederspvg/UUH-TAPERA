@@ -123,6 +123,28 @@ def main():
     walk_pois(mapa, pois)
     vinculados = 0
     sem_lote = []
+    # UPD-329: agua do canonico — POI comum nao cai em lote cujo centroide
+    # esta nela (parques do vale empilhados no rio); parque/mata so p/ POI
+    # de natureza parque (penalidade), nunca por bonus de area.
+    from shapely.geometry import Polygon as _Pg, Point as _Pt
+    from shapely.ops import unary_union as _uu_lk
+    _ca_lk = (mapa.get("malha_urbana_citygen") or {}).get("corpos_agua") or {}
+    _agua_parts = []
+    for _p in _ca_lk.get("lagos", []) or []:
+        try:
+            _agua_parts.append(_Pg(_p).buffer(10))
+        except Exception:
+            pass
+    for _p in _ca_lk.get("cursos", []) or []:
+        try:
+            from shapely.geometry import LineString as _Ls_lk
+            _agua_parts.append(_Ls_lk(_p).buffer(10))
+        except Exception:
+            pass
+    _AGUA_LK = _uu_lk(_agua_parts) if _agua_parts else _Pg()
+
+    def _eh_parque_like(txt_upper):
+        return any(k in txt_upper for k in ("PARQUE", "MIRANTE", "CAMPING", "MATA", "TRILHA", "RAMAL", "USINA", "BOSQUE"))
     _pendentes = []  # UPD-293: (poi, pt, aceitos, regra, txt) p/ busca em estagios
 
     _tomados = set()  # UPD-328: um POI por lote (cafe+mercearia no mesmo endereco era este furo)
@@ -158,7 +180,11 @@ def main():
             d = math.hypot(lt["cx"] - pt[0], lt["cy"] - pt[1])
             if d > args.tolerancia:
                 continue
+            if not _eh_parque_like(txt) and _AGUA_LK.contains(_Pt(lt["cx"], lt["cy"])):
+                continue
             score = d - min(lt["area"], 2000.0) / 100.0
+            if not _eh_parque_like(txt) and lt["tipo_lote"] in ("parque", "zona_de_mata"):
+                score += 500.0
             if ("CASARAO" in txt or "MORRO" in txt) and lt["bairro"] == "Morro Velho":
                 score -= 300.0
             if melhor_score is None or score < melhor_score:
@@ -189,7 +215,11 @@ def main():
             d = math.hypot(lt["cx"] - pt[0], lt["cy"] - pt[1])
             if tol is not None and d > tol:
                 continue
+            if not _eh_parque_like(txt) and _AGUA_LK.contains(_Pt(lt["cx"], lt["cy"])):
+                continue
             score = d - min(lt["area"], 2000.0) / 100.0
+            if not _eh_parque_like(txt) and lt["tipo_lote"] in ("parque", "zona_de_mata"):
+                score += 500.0
             if ("CASARAO" in txt or "MORRO" in txt) and lt["bairro"] == "Morro Velho":
                 score -= 300.0
             if melhor_score is None or score < melhor_score:

@@ -23,7 +23,7 @@ import json
 import math
 import os
 
-from shapely.geometry import Polygon, MultiPolygon
+from shapely.geometry import Polygon, MultiPolygon, LineString
 from shapely.ops import unary_union
 from shapely.strtree import STRtree
 
@@ -42,22 +42,72 @@ def _poly_of(lot):
     return g
 
 
+def _simple(g):
+    """Polígono com buraco -> simples via ponte de fenda fina (anel único do canônico)."""
+    for _ in range(12):
+        if not g.interiors:
+            break
+        ext = [(float(x), float(y)) for x, y in g.exterior.coords[:-1]]
+        hole = [(float(x), float(y)) for x, y in g.interiors[0].coords[:-1]]
+        best = None
+        for i, (ex, ey) in enumerate(ext):
+            for j, (hx, hy) in enumerate(hole):
+                dd = (ex - hx) ** 2 + (ey - hy) ** 2
+                if best is None or dd < best[0]:
+                    best = (dd, i, j)
+        _, i, j = best
+        E = ext[i]
+        H = hole[j]
+        d = math.hypot(H[0] - E[0], H[1] - E[1])
+        if d < 1e-9:
+            break
+        # fenda fina ligando buraco ao exterior: vira entalhe (simples, válido)
+        dl = min(0.15, d / 4.0)
+        ng = g.difference(LineString([E, H]).buffer(dl))
+        if isinstance(ng, MultiPolygon):
+            ng = max(ng.geoms, key=lambda q: q.area)
+        if not ng.is_valid:
+            ng = ng.buffer(0)
+            if isinstance(ng, MultiPolygon):
+                ng = max(ng.geoms, key=lambda q: q.area)
+        if not isinstance(ng, Polygon) or ng.is_empty:
+            break
+        g = ng
+    return g
+
+
 def _ring(g):
     if isinstance(g, MultiPolygon):
         g = max(g.geoms, key=lambda q: q.area)
     if g.is_empty:
         return []
+    if g.interiors:
+        g = _simple(g)
     return [[round(float(x), 3), round(float(y), 3)] for x, y in g.exterior.coords[:-1]]
 
 
 def _parts(g):
     if isinstance(g, MultiPolygon):
         return list(g.geoms)
-    return [g] if not g.is_empty else []
+    if isinstance(g, Polygon):
+        return [g] if not g.is_empty else []
+    if hasattr(g, "geoms"):
+        out = []
+        for sub in g.geoms:
+            out.extend(_parts(sub))
+        return out
+    return []
 
 
 def _sync_lot(lot, g):
-    lot["poligono"] = _ring(g)
+    ring = _ring(g)
+    if ring and not Polygon(ring).is_valid:
+        # arredondamento criou auto-interseção: volta às coords do buffer(0)
+        g2 = g.buffer(0)
+        if isinstance(g2, MultiPolygon):
+            g2 = max(g2.geoms, key=lambda q: q.area)
+        ring = [[float(x), float(y)] for x, y in g2.exterior.coords[:-1]]
+    lot["poligono"] = ring
     c = g.centroid
     lot["centroide"] = [round(c.x, 1), round(c.y, 1)]
     lot["area_m2"] = round(g.area, 1)
@@ -89,6 +139,20 @@ def main():
     malha = canon["malha_urbana_citygen"]
     lots = malha["lotes"]
     geoms = [_poly_of(l) for l in lots]
+    # 0) validade: polígono inválido (ex.: arredondamento de fusão) -> buffer(0)
+    _n_inv = 0
+    for _i0, _g0 in enumerate(geoms):
+        _raw0 = Polygon(lots[_i0]["poligono"]) if lots[_i0].get("poligono") else _g0
+        if not _raw0.is_empty and not _raw0.is_valid:
+            _g0 = _raw0
+            _g0 = _g0.buffer(0)
+            if isinstance(_g0, MultiPolygon):
+                _g0 = max(_g0.geoms, key=lambda q: q.area)
+            geoms[_i0] = _g0
+            if _g0.is_valid:
+                _sync_lot(lots[_i0], _g0)
+                _n_inv += 1
+    print(f"[REPARO] poligonos invalidos corrigidos: {_n_inv}")
     alive = [not g.is_empty for g in geoms]
     stats = {"micro_fundidos": 0, "mata_fundidos": 0, "mata_removidos": 0, "mata_mantidos": 0}
 
@@ -161,6 +225,117 @@ def main():
     geoms = [g for i, g in enumerate(geoms) if alive[i]]
     malha["lotes"] = lots
     print(f"[REPARO] lotes finais: {len(lots)}")
+
+    # 2b) franja do recuo (UPD-329): anel de ate 11 m dos lotes, fora do
+    # corredor de rua, e devolvido as testadas que o cercam — lote encosta
+    # no corredor em todas as frentes (o anel externo da cidade fica fora).
+    from shapely.geometry import LineString as _LS2
+    def _half_draw(nome):
+        return 15.0 if str(nome).startswith("Avenida") else (7.0 if str(nome).startswith("Travessa") else 8.0)
+    _corr_parts = []
+    _rua_lines_all = []
+    for r in malha.get("ruas", []):
+        for tj in r.get("trechos", []):
+            if len(tj) >= 2:
+                _ls = _LS2(tj)
+                _rua_lines_all.append(_ls)
+                _corr_parts.append(_ls.buffer(_half_draw(r.get("nome", ""))))
+    _corr_u = unary_union(_corr_parts) if _corr_parts else Polygon()
+    _rua_u = unary_union(_rua_lines_all) if _rua_lines_all else Polygon()
+    _lots_u = unary_union(geoms)
+    _ring_u = _lots_u.buffer(11).difference(_lots_u).difference(_corr_u)
+    _outer_b = _lots_u.buffer(11).boundary
+    _tree_f = STRtree(geoms)
+    _n_fringe = 0
+    _n_fringe_fail = 0
+    for _comp in _parts(_ring_u):
+        if _comp.area < 1.0:
+            continue
+        if not _comp.is_valid:
+            _comp = _comp.buffer(0)
+            if _comp.is_empty:
+                continue
+        try:
+            _ext_share = _comp.boundary.intersection(_outer_b).length / max(_comp.length, 1e-9)
+        except Exception:
+            _n_fringe_fail += 1
+            continue
+        if _ext_share > 0.25:
+            continue  # anel externo da mancha urbana: nao e franja de testada
+        try:
+            _cands = [int(j) for j in _tree_f.query(_comp.buffer(12))]
+            _cands.sort(key=lambda j: -_comp.boundary.intersection(geoms[j].buffer(12).boundary).length)
+        except Exception:
+            _n_fringe_fail += 1
+            continue
+        _claimed = Polygon()
+        for _ci in _cands:
+            try:
+                _piece = _comp.intersection(geoms[_ci].buffer(12)).difference(_claimed)
+            except Exception:
+                _n_fringe_fail += 1
+                continue
+            if _piece.is_empty or _piece.area < 0.5:
+                continue
+            _claimed = _claimed.union(_piece)
+            if not _claimed.is_valid:
+                _claimed = _claimed.buffer(0)
+            _merged = geoms[_ci].union(_piece)
+            if not _merged.is_valid:
+                _merged = _merged.buffer(0)
+            _mp = sorted(_parts(_merged), key=lambda q: -q.area)
+            if _mp:
+                geoms[_ci] = _mp[0]
+                _sync_lot(lots[_ci], geoms[_ci])
+                _n_fringe += 1
+    print(f"[REPARO] franja: falhas de overlay isoladas={_n_fringe_fail}")
+    print(f"[REPARO] franja fundida em testadas: {_n_fringe} pecas")
+
+    # 2c) parque/mata sem testada nao tem endereco (UPD-329): numero zerado
+    _n_sem_num = 0
+    for _l2, _g2 in zip(lots, geoms):
+        if _l2.get("tipo_lote") in ("parque", "zona_de_mata") and _l2.get("numero"):
+            if _g2.distance(_rua_u) > 25.0:
+                _l2["numero"] = 0
+                _n_sem_num += 1
+    print(f"[REPARO] parque/mata sem numero (sem testada): {_n_sem_num}")
+
+    # 2d) sobreposicoes residuais da franja: a interseccao sai do lote menor
+    _tree_o = STRtree(geoms)
+    _n_ov = 0
+    for _i3, _g3 in enumerate(list(geoms)):
+        if _g3.is_empty:
+            continue
+        for _j3raw in _tree_o.query(_g3):
+            _j3 = int(_j3raw)
+            if _j3 <= _i3:
+                continue
+            try:
+                _inter = geoms[_i3].intersection(geoms[_j3])
+            except Exception:
+                continue
+            if _inter.is_empty or _inter.area <= 1.0:
+                continue
+            _min_a = min(geoms[_i3].area, geoms[_j3].area)
+            if _inter.area >= 0.9 * _min_a:
+                _loser = _i3 if geoms[_i3].area >= geoms[_j3].area else _j3
+            else:
+                _loser = _i3 if geoms[_i3].area <= geoms[_j3].area else _j3
+            _nova = geoms[_loser].difference(_inter)
+            if not _nova.is_valid:
+                _nova = _nova.buffer(0)
+            _mp3 = sorted(_parts(_nova), key=lambda q: -q.area)
+            if not _mp3 or _mp3[0].area < 1.0:
+                _loser = _j3 if _loser == _i3 else _i3
+                _nova = geoms[_loser].difference(_inter)
+                if not _nova.is_valid:
+                    _nova = _nova.buffer(0)
+                _mp3 = sorted(_parts(_nova), key=lambda q: -q.area)
+            if _mp3:
+                geoms[_loser] = _mp3[0]
+                _sync_lot(lots[_loser], geoms[_loser])
+                _n_ov += 1
+    print(f"[REPARO] sobreposicoes resolvidas: {_n_ov}")
 
     # 3) plataformas por lote (quadra = componente de lotes que se tocam)
     parent = list(range(len(lots)))
@@ -244,3 +419,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
