@@ -172,7 +172,7 @@ def _clip_rect(pts):
     return pts
 
 
-def poly_face(m, pts2d, z):
+def poly_face(m, pts2d, z, zfunc=None):
     pts = _clip_rect([(float(p[0]), float(p[1])) for p in pts2d])
     if len(pts) < 3:
         return
@@ -183,16 +183,19 @@ def poly_face(m, pts2d, z):
         area_tri += abs((pts[t[1]][0] - pts[t[0]][0]) * (pts[t[2]][1] - pts[t[0]][1])
                         - (pts[t[1]][1] - pts[t[0]][1]) * (pts[t[2]][0] - pts[t[0]][0])) / 2
     area_poly = shoelace(pts)
+    def _zv(x, y):
+        return zfunc(x, y) if zfunc is not None else z
+
     if abs(area_tri - area_poly) > 0.05 * max(area_poly, 1.0):
         # fallback: fan do centroide medio (poligonos de juncao sao estrelados)
         cx = sum(p[0] for p in pts) / len(pts)
         cy = sum(p[1] for p in pts) / len(pts)
-        cen = vi(m, (cx, cy, z))
-        ring = [vi(m, (x, y, z)) for x, y in pts]
+        cen = vi(m, (cx, cy, _zv(cx, cy)))
+        ring = [vi(m, (x, y, _zv(x, y))) for x, y in pts]
         for i in range(len(ring)):
             tri(m, cen, ring[i], ring[(i + 1) % len(ring)])
         return
-    ids = [vi(m, (x, y, z)) for x, y in pts]
+    ids = [vi(m, (x, y, _zv(x, y))) for x, y in pts]
     for t in tris:
         tri(m, ids[t[0]], ids[t[1]], ids[t[2]])
 
@@ -337,15 +340,17 @@ def main():
                     continue
                 quad_up(m, outer[k], outer[k + 1], inner[k + 1], inner[k])
 
-    # juncoes 1.5
+    # juncoes 1.5 — UPD-302: pecas DRAPADAS no campo de altura (z por vertice
+    # do grid 1.3 + perfil), nao plano unico: plano furava/soterrrava em
+    # trechos e o terreno aparecia no meio do cruzamento (foto do Mestre)
     for j in dj["juncoes"]:
         z = float(j["z_no_m"]) + 0.01
         for poly in j.get("asfalto", []):
             if len(poly) >= 3:
-                poly_face("asfalto", poly, z)
+                poly_face("asfalto", poly, z, zfunc=lambda x, y: grid_h(x, y) + 0.04)
         for poly in j.get("calcadas_cantos", []):
             if len(poly) >= 3:
-                poly_face("calcada", poly, z + 0.02)
+                poly_face("calcada", poly, z + 0.02, zfunc=lambda x, y: grid_h(x, y) + 0.18)
 
     # construcoes 1.11 (paredes/telhado/muros) — build_data do prep shapely;
     # altura = pe-direito x pavimentos (mesma tabela da 1.13, no prep)
