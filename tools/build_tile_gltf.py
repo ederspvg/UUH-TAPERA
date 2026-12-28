@@ -285,11 +285,32 @@ def main():
     # UPD-303: rebaixamento sob as ruas vindo do prep (nunca furar a secao)
     _toff_path = os.path.join(odir, "terrain_offset.npy")
     _toff = np.load(_toff_path).astype(np.float64) if os.path.exists(_toff_path) else None
+    # UPD-307: sob a reserva viaria o terreno usa a grade DESFOCADA (blur 7x7,
+    # mesma do assentamento das pecas/juncoes) — a grade bruta tem degrau de
+    # 1,43 m na juncao da Av. Santo Ivo (medido) e furava o asfalto da peca.
+    _pad_b = np.pad(grid, 3, mode="edge")
+    _cs_b = np.cumsum(np.cumsum(_pad_b, axis=0), axis=1)
+    _cs_b = np.pad(_cs_b, ((1, 0), (1, 0)), mode="constant")
+    grid_blur = (_cs_b[7:, 7:] - _cs_b[:-7, 7:] - _cs_b[7:, :-7] + _cs_b[:-7, :-7]) / 49.0
+    _discs_terr = []
+    _dj_terr_path = os.path.join(ROOT, "temp_assets", "novo_level_juncoes",
+                                 "tile_1450_4100", "juncoes_tile.json")
+    if os.path.exists(_dj_terr_path):
+        _dj_terr = json.load(open(_dj_terr_path, encoding="utf-8"))
+        _discs_terr = [(float(j["centro"][0]), float(j["centro"][1]), float(j["raio_m"]))
+                       for j in _dj_terr["juncoes"]]
     tv = {}
     for iy in idxs:
         for ix in idxs:
             _off = float(_toff[iy, ix]) if _toff is not None else 0.0
-            tv[(ix, iy)] = vi("terreno", (ox + ix + 0.5, oy + iy + 0.5, grid[iy, ix] - 0.06 + _off))
+            _px = ox + ix + 0.5; _py = oy + iy + 0.5
+            _sob_rua = _off < 0 or any((_px - dx) ** 2 + (_py - dy) ** 2 < rr * rr
+                                        for dx, dy, rr in _discs_terr)
+            if _sob_rua:
+                _zt = grid_blur[iy, ix] - 0.16
+            else:
+                _zt = grid[iy, ix] - 0.06 + _off
+            tv[(ix, iy)] = vi("terreno", (ox + ix + 0.5, oy + iy + 0.5, _zt))
     for a in range(len(idxs) - 1):
         for b in range(len(idxs) - 1):
             i0, i1, j0, j1 = idxs[a], idxs[a + 1], idxs[b], idxs[b + 1]
@@ -307,12 +328,39 @@ def main():
         return any((cxq - dx) ** 2 + (cyq - dy) ** 2 < (rr * 0.98) ** 2
                    for dx, dy, rr in _discs)
 
+    # UPD-307: PECAS MODULARES (UPD-306, pivo do Mestre) — se o gerador
+    # modular rodou, ele ASSUME ruas+juncoes; bandas_tri/strips/discos
+    # antigos abaixo ficam como fallback so sem o arquivo modular.
+    _modular = False
+    _pecas_path = os.path.join(ROOT, "temp_assets", "novo_level_ruas_modular",
+                               "tile_1450_4100", "pecas_rua_tile.json")
+    if os.path.exists(_pecas_path):
+        _dp = json.load(open(_pecas_path, encoding="utf-8"))
+        def _draw_tris(malhas):
+            for _m, _tris in malhas.items():
+                mat(_m)
+                for _t in _tris:
+                    if len(_t) < 3:
+                        continue
+                    _ids = [vi(_m, q) for q in _t[:3]]
+                    tri(_m, _ids[0], _ids[1], _ids[2])
+        for _p in _dp.get("pecas", []):
+            _draw_tris(_p["malhas"])
+        for _j in _dp.get("juncoes", []):
+            _draw_tris(_j["malhas"])
+        _modular = bool(_dp.get("pecas"))
+        print(f"[TILE-GLB] pecas modulares: {len(_dp.get('pecas', []))} pecas, "
+              f"{len(_dp.get('juncoes', []))} juncoes (stats tris={_dp.get('stats', {}).get('tris')})")
+
     # bandas 1.4: preferir as trianguladas/clipadas do prep (UPD-301);
     # fallback = strips antigos com corte por disco (UPD-300)
     dr = json.load(open(os.path.join(ROOT, "temp_assets", "novo_level_ruas",
                                      "tile_1450_4100", "ruas_tile.json"), encoding="utf-8"))
     _bd_pre = json.load(open(os.path.join(odir, "build_data.json"), encoding="utf-8"))
     _bandas_tri = _bd_pre.get("bandas_tri")
+    if _modular:
+        dr = {"ruas": []}  # strips antigos nao desenham (peca modular assume)
+        _bandas_tri = []
     if _bandas_tri:
         for _bt in _bandas_tri:
             _v = _bt["tri"]
@@ -348,7 +396,7 @@ def main():
     # juncoes 1.5 — UPD-302: pecas DRAPADAS no campo de altura (z por vertice
     # do grid 1.3 + perfil), nao plano unico: plano furava/soterrrava em
     # trechos e o terreno aparecia no meio do cruzamento (foto do Mestre)
-    for j in dj["juncoes"]:
+    for j in ([] if _modular else dj["juncoes"]):
         z = float(j["z_no_m"]) + 0.01
         for poly in j.get("asfalto", []):
             if len(poly) >= 3:
