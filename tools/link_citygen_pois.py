@@ -123,6 +123,22 @@ def main():
     walk_pois(mapa, pois)
     vinculados = 0
     sem_lote = []
+    _pendentes = []  # UPD-293: (poi, pt, aceitos, regra, txt) p/ busca em estagios
+
+    def _vincular(poi, melhor, regra_nome, pt):
+        poi["endereco_vinculado"] = {
+            "lote_indice": melhor["idx"],
+            "lote_id": melhor["id"],
+            "tipo_lote": melhor["tipo_lote"],
+            "bairro": melhor["bairro"],
+            "rua": melhor["rua"],
+            "numero": melhor["numero"],
+            "regra_compatibilidade": regra_nome or "qualquer",
+            "distancia_m": round(math.hypot(melhor["cx"] - pt[0], melhor["cy"] - pt[1]), 1),
+        }
+        poi["coordenada"] = [int(melhor["cx"] // 50), int(melhor["cy"] // 50), 0]
+        poi["coordenada_metros"] = [round(melhor["cx"], 1), round(melhor["cy"], 1)]
+
     for poi in pois:
         pt = poi_point(poi)
         if pt is None:
@@ -152,21 +168,52 @@ def main():
                 melhor = max(_cands_site, key=lambda _lt: _lt["area"])
                 _regra_site = "sitio_canonico_maior_lote"
         if melhor is None:
-            sem_lote.append(poi.get("id", "?"))
+            _pendentes.append((poi, pt, aceitos, regra, txt))
             continue
-        poi["endereco_vinculado"] = {
-            "lote_indice": melhor["idx"],
-            "lote_id": melhor["id"],
-            "tipo_lote": melhor["tipo_lote"],
-            "bairro": melhor["bairro"],
-            "rua": melhor["rua"],
-            "numero": melhor["numero"],
-            "regra_compatibilidade": _regra_site or "qualquer",
-            "distancia_m": round(math.hypot(melhor["cx"] - pt[0], melhor["cy"] - pt[1]), 1),
-        }
-        poi["coordenada"] = [int(melhor["cx"] // 50), int(melhor["cy"] // 50), 0]
-        poi["coordenada_metros"] = [round(melhor["cx"], 1), round(melhor["cy"], 1)]
+        _vincular(poi, melhor, _regra_site, pt)
         vinculados += 1
+
+    # UPD-293 (ordem do Mestre): NENHUM POI sem candidato — busca em estagios:
+    # B) tipo compativel a <=2000 m; C) tipo compativel em qualquer lugar;
+    # D) lote mais proximo (qualquer tipo). Lore nao prende POI a micro-regiao.
+    def _buscar(pt, aceitos, txt, tol):
+        melhor = None; melhor_score = None
+        for lt in lots:
+            if aceitos is not None and lt["tipo_lote"] not in aceitos:
+                continue
+            d = math.hypot(lt["cx"] - pt[0], lt["cy"] - pt[1])
+            if tol is not None and d > tol:
+                continue
+            score = d - min(lt["area"], 20000.0) / 100.0
+            if ("CASARAO" in txt or "MORRO" in txt) and lt["bairro"] == "Morro Velho":
+                score -= 300.0
+            if melhor_score is None or score < melhor_score:
+                melhor_score = score; melhor = lt
+        return melhor
+
+    _estagios = []
+    for _rotulo, _tol, _aceita_tipo in (("busca_ampliada_2000", 2000.0, True),
+                                       ("tipo_compativel_distante", None, True),
+                                       ("lote_mais_proximo", None, False)):
+        _restantes = []
+        for (poi, pt, aceitos, regra, txt) in _pendentes:
+            _acc = aceitos if _aceita_tipo else None
+            _mel = _buscar(pt, _acc, txt, _tol)
+            if _mel is None:
+                _restantes.append((poi, pt, aceitos, regra, txt))
+                continue
+            _vincular(poi, _mel, f"{regra or 'qualquer'}|{_rotulo}", pt)
+            vinculados += 1
+            _estagios.append((poi.get("id", "?"), _rotulo, _mel["id"],
+                              round(math.hypot(_mel["cx"] - pt[0], _mel["cy"] - pt[1]), 1)))
+        _pendentes = _restantes
+        if not _pendentes:
+            break
+    sem_lote = [p[0].get("id", "?") for p in _pendentes]
+    if _estagios:
+        print(f"[LINK] estagios de ampliacao vincularam {len(_estagios)} POIs:")
+        for _e in _estagios:
+            print(f"[LINK]   {_e[0]} via {_e[1]} -> lote {_e[2]} a {_e[3]} m")
 
     with open(args.out, "w", encoding="utf-8") as fp:
         json.dump(mapa, fp, ensure_ascii=False, indent=1)
