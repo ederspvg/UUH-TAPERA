@@ -7,6 +7,19 @@
 > gerados até aqui NÃO estão aprovados** — nenhum trabalho de áudio nesta
 > reconstrução.
 >
+> **UPD-308 — PLANO REFEITO (aprovado pelo Mestre, 2026-12-28):** volta a proposta
+> original dele — **kit de construção modular paramétrico gerado na Godot**
+> (ruas, pontes, muros de arrimo, plataformas de quadra, escadas) a partir de
+> schemas salvos em biblioteca classificada por tipo; construções continuam pelo
+> **gerador por tipo de lote** (planta que cabe no lote → construção). Um script
+> na Godot popula cada tile de 250 × 250 m a partir dessas duas fontes. As
+> Fases 1.4/1.5/1.14 e o bake GF5 ficam **históricos** (ver “Onde fracassamos”
+> na Fase 1R); o trabalho novo começa na Fase 1R abaixo. Decisões fechadas:
+> (1) peças geradas em GDScript em runtime (determinístico, sem Blender no
+> loop); (2) construções montadas na Godot desde a planta (sem GLB por lote do
+> builder antigo); (3) plataforma por face do grafo, muro de arrimo absorve o
+> desnível; (4) tile piloto continua 1450,4100.
+>
 > Legenda: `[x]` concluída e provada · `[~]` em andamento · `[ ]` pendente
 
 ## Fase 0 — Congelamento e inventário
@@ -32,12 +45,30 @@
 - [x] `1.13` Colisão desde a fonte — **UPD-296**: `tools/gen_tile_colisao.py` (terreno = grade 1.3 refeita conferida máx. 0,016 m; 1.069 caixas orientadas dos próprios segmentos — parede 437/muro 409/spots sólidos 223, bueiro excluído flush; sondas 437/437 parede, 73/73 interior livre, 0/846 sobre asfalto após recorte de 11 segmentos de muro dos lotes 7989/7992/9280/9281 na fonte). Pack trimesh por origem na 1.14. Preview em `evidencias/novo_level_colisao/`
 - [x] `1.14` Prova visual do tile — **UPD-297**: GLB do tile (74.691 tris, 21 materiais) desde as fontes 1.3–1.13 (`tools/gen_tile_build_data.py` + `tools/build_tile_gltf.py`) + probe Godot (`tools/probe_novo_level_tile.gd`/`novo_level_walker.gd`): 6 prints conferidos um a um (câmeras por linha de visada livre medida; 3 enquadramentos reprovados na auto-inspeção e refeitos) + travessia medida 4/4 (rua 7,53 m, meio-fio eixo→calçada, parede bloqueia a 0,46 m, interior livre 2,98 m). Resíduos declarados no UPD-297 (materiais sólidos sem textura/noir, copas placeholder, telhado plano sem vãos, bandas além da borda, FPS não medido). Prints em `evidencias/novo_level_prova/`
 
-## Fase 2 — Produção por tiles
-- [ ] `2.1` Grade oficial de tiles 250 × 250 m sobre o mapa 5 × 5 km (400 tiles), com contexto de borda e IDs estáveis de ruas/lotes
-- [ ] `2.2` Gerador retomável por tile (cache, parágrafo de erro, log), conectado pelas bordas ao grafo global
-- [ ] `2.3` Benchmark de tempo/tile; só escalar se o tempo por tile for aceitável nesta máquina
-- [ ] `2.4` Gerar o quadrante sudoeste tile a tile (100 tiles), validando cada um nos portões da Fase 0
-- [ ] `2.5` Streaming por setores do tile (raio próximo em detalhe, distante em LOD)
+## Fase 1R — Kit modular paramétrico na Godot (plano refeito, UPD-308)
+
+### Onde fracassamos (ler antes de codar — não repetir)
+- **GF5 (bake por célula):** GLB monolítico por célula custou 44–79k tris/lote e ~60 h de bake no SW pleno; bake encerrado em 792 células. Lição: asset único bakeado por célula não escala — peça reutilizável instanciada/gerada na engine escala.
+- **Faixas contínuas 1.4 + prep (UPD-300..305):** ruas deformadas em foto — triangulação earcut de banda recortada na junção (triângulos gigantes dobrando), calçada com z = grade bruta (zigue-zague na transição de platô) e disco de junção só com vértices no perímetro. Rejeitado pelo Mestre (“lixo imprestável” como rua).
+- **Modular v1 (UPD-307):** peças de 4 m assentadas funcionaram em reta/curva e no disco de asfalto, mas os cantos de calçada herdados da 1.5 saíram em estrela nas 3 variantes testadas (geometria = faixas cruzando o disco, não é peça de canto); fragmento de calçada flutuante na borda do disco; planters sobre o disco (spots filtrados pela geometria antiga).
+- **Causa raiz comum:** malha derivada de polígono/grade contínua com z da grade bruta — e a grade 1.3 tem **degrau de 1,43 m em ~3 m** dentro da junção da Av. Santo Ivo (medido). Qualquer malha drapada nisso dobra. **Regra:** peça paramétrica resolve o próprio assentamento (z0/z1/rampa limitada por construção); nunca draped sobre grade bruta.
+- **O que NÃO fracassou e fica:** canônico promovido UPD-298 (validado por comparador independente), seções transversais 1.4 (viram schemas), campo 1.3 como *dado* (DEM/platôs), regra de colisão da 1.13 (caixas dos próprios segmentos), spots da 1.8, gerador de plantas GF3 (gen_planta → construção por tipo; GF4 zerado), catálogo GF1b como ponto de partida da biblioteca.
+
+### Tarefas (uma atômica por vez, Portão A + Portão B com foto por peça/tile)
+- [ ] `1R.1` **Biblioteca de schemas v2** (`tools/catalogo_pecas_rua.json`, a partir do `catalogo_pecas.json` GF1b): famílias `rua` (reta/curva/junção/canto × Avenida/Rua/Travessa/pedestre), `ponte` (deck/pilar/encontro), `muro_arrimo` (alturas/canto/escada), `plataforma` (laje de quadra + saia + transição), `escada`; cada schema com parâmetros (comprimento/raio/larguras/alturas), perfil da seção, materiais/texturas aprovados, regra de colisão e orçamento de tris. **← PRÓXIMO EXATO**
+- [ ] `1R.2` **`kit_builder.gd`** (gerador determinístico em GDScript): reta/curva = extrusão do perfil do schema com z0→z1 e rampa limitada; junção = leque radial a partir dos braços reais (configuração qualquer); plataforma = laje + saia; muro = prisma por altura solicitada; colisão gerada junto do mesmo segmento. Prova: cena de peças isoladas renderizada (foto por família) + contagens de tris.
+- [ ] `1R.3` **Assentamento no terreno:** plataformas por face com altura **global** por face (tile vizinho concorda); ruas peça a peça ao longo do grafo com grade longitudinal limitada; muro de arrimo onde |Δh| plataforma×rua > limiar (definir, ~0,45 m); pontes onde segmento cruza água ≤80 m com urbano dos dois lados.
+- [ ] `1R.4` **`tile_populator.gd`** no piloto 1450,4100: lê o pacote do tile (fatia do canônico: ruas/lotes/faces + DEM), popula ruas/pontes/muros/plataformas/spots, streaming por raio (padrão CityStreamer), cache de mesh por tile. Aceite: 6 prints conferidos (mesmos enquadramentos de `evidencias/novo_level_prova/`) + travessia medida + seam de borda do tile conferido.
+- [ ] `1R.5` **Construções desde a planta:** `gen_planta.py` (existente) gera a planta por lote/tipo; `kit_builder` monta na Godot paredes com espessura, vãos (porta/janela), telhado e muros do lote — substituindo footprints 1.11 + builder Blender no tile. Herói-interior (GF3b) fora desta etapa.
+- [ ] `1R.6` **Benchmark vs orçamentos** (0.3): tempo de população/tile, tris/tile ≤400 mil, nós ≤600/tile (MultiMesh por variante de peça), materiais ≤40, raio 3×3 ≤1,5M tris, FPS medido no raio. Só avança pra Fase 2 se fechar.
+- [ ] `1R.7` Aposentadorias formais registradas: bandas 1.4/prep/bake GLB do tile viram fallback histórico (não deletar); GF5 segue aposentado.
+
+## Fase 2 — Produção por tiles (sobre a Fase 1R)
+- [ ] `2.1` Grade oficial de tiles 250 × 250 m sobre o mapa 5 × 5 km (400 tiles): pacote de dados por tile (fatia do canônico + DEM + tabela global face→altura de plataforma), contexto de borda de 1 peça e IDs estáveis de ruas/lotes/faces
+- [ ] `2.2` `tile_populator.gd` retomável por tile (cache de mesh em disco, log por tile), conectado pelas bordas ao grafo global — altura de plataforma e z de borda de rua vêm da função global, nunca de estado local do tile
+- [ ] `2.3` Benchmark de tempo/tile da 1R.6 repetido por região (só escalar se aceitável nesta máquina)
+- [ ] `2.4` Popular o quadrante sudoeste tile a tile (100 tiles), validando cada um nos portões da Fase 0 + foto de aceite por tile
+- [ ] `2.5` Streaming por tile (raio próximo montado em detalhe; distante só terreno/plataformas ou descarregado), padrão CityStreamer
 
 ## Fase 3 — Expansão
 - [ ] `3.1` Tipos especiais completos (escola, hospital, prefeitura, teatro, estádio, museu) como peças heroicas sobre lotes reservados
@@ -51,3 +82,6 @@
 - Nenhum elemento decorativo sem spot/regra que justifique o lugar.
 - Nenhum material com fallback branco silencioso.
 - Nenhuma entrega sem prints de vários ângulos conferidos pelo agente.
+- **Peça paramétrica resolve o próprio assentamento** (z0/z1, rampa, raio): proibido drapear malha sobre a grade bruta do campo 1.3 (degrau de 1,43 m medido em junção) — a grade é dado de entrada pra calcular alturas de plataforma/braço, não superfície de assentamento.
+- **Um gerador só** (`kit_builder.gd`): a mesma função monta a peça isolada de preview e a peça no tile; colisão nasce do mesmo segmento que gera a malha.
+- Biblioteca de schemas é a fonte da verdade das peças: peça fora do catálogo não entra em cena; variação nova = schema novo (ou parâmetro novo), nunca mesh única ad-hoc.
