@@ -39,7 +39,7 @@ var _shots: Array = [
 	["01_overview", Vector3(1740, 4060, 165), CENTRO],
 	["02_avenida", Vector3(1640, 4175, 44.0), Vector3(1645, 4225, 42.0)],
 	["03_juncao", Vector3(1497.2, 4223.6, 44.8), Vector3(1503.3, 4208.8, 41.8)],
-	["04_casa7987", Vector3(1575, 4200, 44.5), Vector3(1578, 4226, 43.0)],
+	["04_casa7993", Vector3(1575, 4200, 44.5), Vector3(1578, 4226, 43.0)],
 	["05_calcada_meiofio", Vector3(1656, 4204, 43.6), Vector3(1647, 4214, 42.1)],
 	["06_casa_obliqua", Vector3(1571.9, 4240.8, 46.5), Vector3(1578, 4226, 43.5)],
 ]
@@ -143,11 +143,11 @@ func _setup_walk(idx: int) -> bool:
 		1:  # meio-fio: do eixo da avenida p/ leste (calcada dir x>=1650,3)
 			_walker.global_position = _g(Vector3(1645, 4217.6, 43.3))
 			_walker.call("begin", "meio_fio_leste", 1, Vector3(1, 0, 0), 120)
-		2:  # parede: lote 7987, parede x=1582,54, inicio 2,46 m fora, anda -x
+		2:  # parede: lote 7993 (malha promovida UPD-298), parede x=1583,29, inicio ~1,7 m fora, anda -x
 			_walker.global_position = _g(Vector3(1585.0, 4227.0, 43.2))
-			_walker.set("ref_pos", _g(Vector3(1582.54, 4227.0, 41.5 + 2.8)))
+			_walker.set("ref_pos", _g(Vector3(1583.29, 4227.0, 41.5 + 3.2)))
 			_walker.call("begin", "parede_bloqueia", 2, Vector3(-1, 0, 0), 120)
-		3:  # interior: centroide do footprint 7987, anda +x 1 s (livre)
+		3:  # interior: ponto dentro do footprint 7993, anda +x 1 s (livre)
 			_walker.global_position = _g(Vector3(1575.7, 4226.0, 43.2))
 			_walker.call("begin", "interior_livre", 3, Vector3(1, 0, 0), 60)
 		_:
