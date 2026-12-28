@@ -76,7 +76,59 @@ def main():
                         if math.hypot(q1[0] - q0[0], q1[1] - q0[1]) >= 0.5:
                             muros.append([[round(float(q0[0]), 2), round(float(q0[1]), 2)],
                                           [round(float(q1[0]), 2), round(float(q1[1]), 2)]])
+        # UPD-304: telhado inclinado (quadril) triangulado no prep — o plano
+        # chapado do pack lia como caixa; z por vertice = distancia ao segmento
+        # de cumieira (eixo do retangulo minimo), encontra o beiral sem vao.
+        telhado_tri = []
+        if c["tipo"] not in ("predio_residencial", "galpao_ativo", "galpao_abandonado"):
+            _simp_t = simp
+            _mrr_t = _simp_t.minimum_rotated_rectangle
+            _mc_t = list(_mrr_t.exterior.coords)
+            _edges_t = [(_mc_t[i], _mc_t[i + 1]) for i in range(len(_mc_t) - 1)]
+            (_ea_t, _eb_t) = max(_edges_t, key=lambda e: math.hypot(e[1][0] - e[0][0], e[1][1] - e[0][1]))
+            _ux_t, _uy_t = _eb_t[0] - _ea_t[0], _eb_t[1] - _ea_t[1]
+            _lu_t = math.hypot(_ux_t, _uy_t) or 1.0
+            _ux_t, _uy_t = _ux_t / _lu_t, _uy_t / _lu_t
+            _vx_t, _vy_t = -_uy_t, _ux_t
+            _ring_t = [(float(x), float(y)) for x, y in _simp_t.exterior.coords]
+            _us_t = [_x * _ux_t + _y * _uy_t for _x, _y in _ring_t]
+            _vs_t = [_x * _vx_t + _y * _vy_t for _x, _y in _ring_t]
+            _umin_t, _umax_t = min(_us_t), max(_us_t)
+            _vmin_t, _vmax_t = min(_vs_t), max(_vs_t)
+            _larg_t = max(_vmax_t - _vmin_t, 0.1)
+            _comp_t = max(_umax_t - _umin_t, 0.1)
+            _umid_t = (_umin_t + _umax_t) / 2
+            _vmid_t = (_vmin_t + _vmax_t) / 2
+            _half_ridge_t = max(0.2, (_comp_t - _larg_t) / 2)
+            _ra_t = (_umid_t * _ux_t + _vmid_t * _vx_t - _ux_t * _half_ridge_t,
+                     _umid_t * _uy_t + _vmid_t * _vy_t - _uy_t * _half_ridge_t)
+            _rb_t = (_umid_t * _ux_t + _vmid_t * _vx_t + _ux_t * _half_ridge_t,
+                     _umid_t * _uy_t + _vmid_t * _vy_t + _uy_t * _half_ridge_t)
+            _rise_t = min(2.4, max(0.8, (_larg_t / 2) * 0.53))
+            if c["tipo"] == "igreja":
+                _rise_t *= 1.4
+            _eave_t = zb + PE.get(c["tipo"], 2.8) * int(c["pavimentos"]) + 0.02
+            _mat_t = "telha_zinco" if c["tipo"] in ("galpao_ativo", "galpao_abandonado") else "telha_barro"
+
+            def _z_telhado_t(_x, _y):
+                _dx, _dy = _rb_t[0] - _ra_t[0], _rb_t[1] - _ra_t[1]
+                _L2 = _dx * _dx + _dy * _dy
+                _tt = 0.0 if _L2 < 1e-12 else max(0.0, min(1.0, ((_x - _ra_t[0]) * _dx + (_y - _ra_t[1]) * _dy) / _L2))
+                _px, _py = _ra_t[0] + _tt * _dx, _ra_t[1] + _tt * _dy
+                _d = math.hypot(_x - _px, _y - _py)
+                return _eave_t + _rise_t * max(0.0, 1.0 - _d / (_larg_t / 2))
+
+            for _tri_t in triangulate(_simp_t):
+                _cl_t = _tri_t.intersection(_simp_t)
+                for _tt2_t in (list(_cl_t.geoms) if hasattr(_cl_t, "geoms") else [_cl_t]):
+                    if _tt2_t.geom_type != "Polygon" or _tt2_t.area < 1e-6:
+                        continue
+                    _verts_t = [[round(float(_vx), 2), round(float(_vy), 2),
+                                 round(_z_telhado_t(float(_vx), float(_vy)), 3)]
+                                for _vx, _vy in list(_tt2_t.exterior.coords)[:3]]
+                    telhado_tri.append({"material": _mat_t, "tri": _verts_t})
         out_cons.append({
+            "telhado_tri": telhado_tri,
             "lote_id": c["lote_id"], "tipo": c["tipo"],
             "mat_parede": "parede_" + c["materiais_parede"][0],
             "mat_telhado": "telha_zinco" if c["tipo"] in ("galpao_ativo", "galpao_abandonado") else "telha_barro",

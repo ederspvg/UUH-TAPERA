@@ -33,6 +33,7 @@ CORES = {
     "tronco": (0.33, 0.25, 0.17, 1), "copa": (0.28, 0.46, 0.20, 1),
     "banco_madeira": (0.45, 0.33, 0.20, 1), "planter": (0.42, 0.38, 0.34, 1),
     "bueiro": (0.12, 0.13, 0.15, 1),
+    "vidro": (0.10, 0.14, 0.19, 1), "porta": (0.25, 0.16, 0.10, 1),
 }
 V, F = {}, {}
 
@@ -371,8 +372,64 @@ def main():
             prisma_parede(pm, p0, p1, 0.30,
                           grid_h(p0[0], p0[1]) - 0.6, grid_h(p1[0], p1[1]) - 0.6,
                           zb_c + alt, zb_c + alt)
-        mat(c["mat_telhado"])
-        poly_face(c["mat_telhado"], ring, zb_c + alt + 0.02)
+        # telhado inclinado do prep (UPD-304) ou plano p/ predio/galpao
+        _ttri = c.get("telhado_tri") or []
+        if _ttri:
+            for _bt in _ttri:
+                _v = _bt["tri"]
+                if len(_v) < 3:
+                    continue
+                _a3, _b3, _c3 = _v[0], _v[1], _v[2]
+                _cz = ((_b3[0] - _a3[0]) * (_c3[1] - _a3[1])
+                       - (_b3[1] - _a3[1]) * (_c3[0] - _a3[0]))
+                _ids = [vi(_bt["material"], q) for q in (_a3, _b3, _c3)]
+                if _cz >= 0:
+                    tri(_bt["material"], _ids[0], _ids[1], _ids[2])
+                else:
+                    tri(_bt["material"], _ids[0], _ids[2], _ids[1])
+        else:
+            mat(c["mat_telhado"])
+            poly_face(c["mat_telhado"], ring, zb_c + alt + 0.02)
+        # janelas/porta nas fachadas (UPD-304): caixas de vidro/porta sobre a
+        # face externa da parede (1 por pavimento), porta no maior segmento
+        _pav_n = max(1, int(round(alt / PE.get(c["tipo"], 2.8))))
+        _fh = alt / _pav_n
+        _cenb = simp_centroid = (sum(p[0] for p in ring) / len(ring), sum(p[1] for p in ring) / len(ring))
+        _segs_j = [(p0, p1) for p0, p1 in zip(ring, ring[1:] + ring[:1])
+                   if math.hypot(p1[0] - p0[0], p1[1] - p0[1]) >= 2.2]
+        _seg_porta = max(_segs_j, key=lambda s: math.hypot(s[1][0] - s[0][0], s[1][1] - s[0][1]),
+                         default=None)
+        for p0, p1 in _segs_j:
+            _mx, _my = (p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2
+            if not (_minx <= _mx <= _maxx and _miny <= _my <= _maxy):
+                continue
+            _dxw, _dyw = p1[0] - p0[0], p1[1] - p0[1]
+            _lw = math.hypot(_dxw, _dyw) or 1.0
+            _nxw, _nyw = -_dyw / _lw, _dxw / _lw
+            if (_mx + _nxw - _cenb[0]) ** 2 + (_my + _nyw - _cenb[1]) ** 2 < (_mx - _nxw - _cenb[0]) ** 2 + (_my - _nyw - _cenb[1]) ** 2:
+                _nxw, _nyw = -_nxw, -_nyw
+            _yaww = math.atan2(_dyw, _dxw)
+            _nwin = max(1, int(_lw // 2.4))
+            for _f in range(_pav_n):
+                _zc_w = zb_c + _f * _fh + min(_fh * 0.62, 1.8)
+                for _iw in range(_nwin):
+                    _fr = (_iw + 1) / (_nwin + 1)
+                    if _seg_porta is not None and (p0, p1) == _seg_porta and _f == 0 and abs(_fr - 0.5) < 0.2:
+                        continue
+                    _wx = p0[0] + _dxw * _fr + _nxw * 0.18
+                    _wy = p0[1] + _dyw * _fr + _nyw * 0.18
+                    add_box("vidro", _wx, _wy, _zc_w, 0.95, 0.06, min(1.2, _fh - 0.7), _yaww)
+        if _seg_porta is not None:
+            _p0, _p1 = _seg_porta
+            _mx, _my = (p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2
+            if _minx <= _mx <= _maxx and _miny <= _my <= _maxy:
+                _dxw, _dyw = _p1[0] - _p0[0], _p1[1] - _p0[1]
+                _lw = math.hypot(_dxw, _dyw) or 1.0
+                _nxw, _nyw = -_dyw / _lw, _dxw / _lw
+                if (_mx + _nxw - _cenb[0]) ** 2 + (_my + _nyw - _cenb[1]) ** 2 < (_mx - _nxw - _cenb[0]) ** 2 + (_my - _nyw - _cenb[1]) ** 2:
+                    _nxw, _nyw = -_nxw, -_nyw
+                add_box("porta", _mx + _nxw * 0.18, _my + _nyw * 0.18, zb_c + 1.05,
+                        0.95, 0.07, 2.1, math.atan2(_dyw, _dxw))
         # muros ja recortados pelo asfalto no prep (mesma regra da 1.13)
         mat("muro")
         h = float(c["muro_altura_m"])
