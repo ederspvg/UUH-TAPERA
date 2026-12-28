@@ -50,7 +50,7 @@ CELL = 10.0
 OFFSETS_DEG = (-70, -52, -35, -17, 0, 17, 35, 52, 70)
 
 
-def gen_obstacles(rng, count, domain_cells, wide_mask, x_max, size_m, escala=1.2):
+def gen_obstacles(rng, count, domain_cells, wide_mask, x_max, size_m, escala=1.32):
     """Obstaculos virtuais sorteados SOBRE o dominio (port fiel do
     gen_obstacles do citygen, UPD-160: tamanhos x0,85, area min 8700),
     em coords internas (u=leste, v=linha do array a partir do norte).
@@ -144,9 +144,12 @@ def main():
     width_m = np.where(water, np.maximum(0.0, (2.0 * edtd - 1.0) * CELL), 0.0)
     water_cost = np.zeros_like(H)
     water_cost[water & (width_m <= CELL)] = 4.0                        # canalizavel (galeria/parque linear)
-    water_cost[water & (width_m > CELL) & (width_m <= 40.0)] = 25.0   # rio: ponte provavel
-    water_cost[water & (width_m > 40.0)] = 80.0                        # rio largo/lago: custo alto, nao parede
+    water_cost[water & (width_m > CELL) & (width_m <= 25.0)] = 25.0    # rio estreito: ponte permitida
+    water_cost[water & (width_m > 25.0)] = 80.0                        # (bloqueado duro abaixo; custo so p/ leitura)
     wide_water = water & (width_m > CELL)
+    # UPD-340 (ordem do Mestre): so cruza agua com margem a margem <=25 m;
+    # agua mais larga (interior de lago/rio) e BLOQUEIO DURO p/ movimento.
+    water_block = water & (width_m > 25.0)
     # custo de declive recalibrado p/ o DEM novo (rugoso: medio 0,223/p90 0,52
     # vs DEM antigo suavizado) — a escala antiga 1+60g^2/teto30 fazia o cone
     # fugir de qualquer travessia e so 10% dos destinos eram alcancados
@@ -158,6 +161,7 @@ def main():
 
     costL = cost.tolist(); gradeL = grade.tolist()
     wideL = wide_water.tolist()
+    waterBlockL = water_block.tolist()
     pher = [[0.0] * W for _ in range(Hh)]
 
     # obstaculos virtuais semeados sobre o dominio oeste (port do citygen:
@@ -177,6 +181,7 @@ def main():
                        np.where(_dist_obs < 40.0, 30.0 * (1.0 - _dist_obs / 40.0), 0.0))
     obsPenL = obs_pen.tolist()
     obsMaskL = obs_mask.tolist()
+    dist_obs_cells = ndimage.distance_transform_edt(~obs_mask)  # p/ rejeicao de POI com margem
     print(f"[SWARM2] obstaculos={len(obstacles)} area={sum(p.area for p in obstacles)/10000:.1f} ha "
           f"(dominio={len(_domain_cells)} cel)", flush=True)
 
@@ -196,7 +201,8 @@ def main():
                 continue
             # destino/spawn so em terreno suave (ponto urbano plausivel);
             # travessia de encosta e custo do caminho, nao do endpoint
-            if wide_water[iy, ix] or obs_mask[iy, ix] or grade[iy, ix] > 0.25:
+            # UPD-340: POI nunca em agua nem em area de proibicao (com margem de 1,5 celula)
+            if water[iy, ix] or dist_obs_cells[iy, ix] <= 1.5 or grade[iy, ix] > 0.25:
                 continue
             if any(math.hypot(u - pu, v - pv) < 120 for pu, pv in pts):
                 continue
@@ -325,6 +331,8 @@ def main():
                                 c += 1000.0; break
                             if obsMaskL[iy][ix]:
                                 c += 1000.0; break  # UPD-339: obstaculo NAO cruzavel (bloqueio duro)
+                            if waterBlockL[iy][ix]:
+                                c += 1000.0; break  # UPD-340: agua >25m margem-a-margem NAO cruzavel
                             c += costL[iy][ix] + obsPenL[iy][ix]
                             pv = pher[iy][ix]
                             c -= 4.0 * (pv / (pv + 4.0)) if pv > 0 else 0.0
@@ -334,12 +342,12 @@ def main():
                     heading = best_h
                     _nx = px + math.cos(heading) * CELL; _ny = py + math.sin(heading) * CELL
                     _nix = int(_nx // CELL); _niy = int(_ny // CELL)
-                    if 0 <= _nix < W and 0 <= _niy < Hh and not obsMaskL[_niy][_nix]:
-                        px, py = _nx, _ny  # bloqueio duro: nunca pisa dentro de obstaculo
+                    if 0 <= _nix < W and 0 <= _niy < Hh and not obsMaskL[_niy][_nix] and not waterBlockL[_niy][_nix]:
+                        px, py = _nx, _ny  # bloqueio duro: nunca pisa em obstaculo nem em agua >25m
                     ix = int(px // CELL); iy = int(py // CELL)
                     if 0 <= ix < W and 0 <= iy < Hh:
                         # deposito so com progresso rumo ao waypoint, sem tabu
-                        if math.hypot(wp[0] - px, wp[1] - py) < d_now - 0.01 and (ix, iy) not in tabu and not obsMaskL[iy][ix]:
+                        if math.hypot(wp[0] - px, wp[1] - py) < d_now - 0.01 and (ix, iy) not in tabu and not obsMaskL[iy][ix] and not waterBlockL[iy][ix]:
                             g = gradeL[iy][ix]
                             pher[iy][ix] += 1.0 / (1.0 + 30.0 * g * g)
                         tabu.append((ix, iy))
@@ -448,6 +456,10 @@ def main():
     with open(os.path.join(args.out, "avenues.json"), "w", encoding="utf-8") as fp:
         json.dump(avenues_out, fp, ensure_ascii=False)
 
+    _pois_obs = sum(1 for (pu, pv) in last_pois
+                    if obs_mask[min(Hh - 1, int(pv // CELL)), min(W - 1, int(pu // CELL))])
+    _pois_agua = sum(1 for (pu, pv) in last_pois
+                     if water[min(Hh - 1, int(pv // CELL)), min(W - 1, int(pu // CELL))])
     stats = {
         "passo": "rerun 2 — formigas c/ feromonio de travessia (DEM novo 40x40)",
         "seed": args.seed, "ciclos": args.cycles, "agentes": args.agents,
@@ -458,6 +470,8 @@ def main():
         "obstaculos": {"n": len(obstacles),
                        "area_ha": round(sum(p.area for p in obstacles) / 10000.0, 1),
                        "penalidade": "30 dentro, gradiente ate 40 m da borda; excluidos da extracao"},
+        "agua_bloqueada": {"celulas_gt25m": int(water_block.sum()), "regra": "cruzamento so com margem-a-margem <=25 m (bloqueio duro; feromonio de ponte so no cruzavel estreito)"},
+        "pois_violacoes_ultimo_ciclo": {"dentro_obstaculo": int(_pois_obs), "em_agua": int(_pois_agua)},
         "convencao_arrays": "linha 0 = NORTE (como os .npy de entrada); avenues.json em metros canonicos (x leste, y norte do sul)",
         "agua_por_largura": {
             "canalizavel_le10m_celulas": int((water & (width_m <= CELL)).sum()), "custo": 4.0,
