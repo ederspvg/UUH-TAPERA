@@ -1,0 +1,140 @@
+{
+  "$nota": "Catalogo de pecas modulares de infraestrutura urbana (1R.1, UPD-309) — schemas para o kit_builder.gd (1R.2) montar a cidade em tiles de 250 m sobre o canonico promovido (UPD-298) e o campo 1.3 como DADO. Tres camadas: (1) schemas de infra por extrusao de perfil (rua/ponte/muro/plataforma); (2) primitivas deformadas do builder goblin_scene_3d (pecas ricas proximas da camera, malha unica, ver 'primitivas_deformadas'); (3) pecas hero/backdrop por composicao (referencia, instanciadas como GLB unico). Regras permanentes: peca parametrica resolve o proprio assentamento (z0/z1/rampa limitada; NUNCA drapear sobre a grade bruta — degrau de 1,43 m medido na juncao da Av. Santo Ivo); colisao nasce do mesmo segmento que gera a malha; material por tag resolvida em arquivo real (nenhum branco silencioso); peca fora do catalogo nao entra em cena. O catalogo irmao de construcoes (paredes/portas/janelas) continua em tools/catalogo_pecas.json (GF1b) e e consumido por referencia na 1R.5.",
+  "meta": {
+    "versao": 2,
+    "unidade": "metro",
+    "grade_planta_m": 0.5,
+    "classes_via": ["Avenida", "Rua", "Travessa", "pedestre"],
+    "orcamentos_tile": {"tris_max": 400000, "nos_max": 600, "materiais_max": 40, "geracao_max_min": 10, "streaming_carregado_tris_max": 1500000},
+    "fontes": {
+      "secoes_1_4": "tools/gen_tile_ruas.py (Avenida 21,7 m / Rua 12,5 m / Travessa 8,3 m; bandas asfalto+sarjeta+guia+calcada)",
+      "juncao_1_5": "tools/gen_tile_juncoes.py (disco = maior meia-largura participante; disco - calcadas)",
+      "ponte_1_6": "tools/gen_tile_hidro.py (vao <=80 m urbano dos dois lados; deck = maior margem +0,6 m; pilares nos tercos enterrados 1,5 m)",
+      "plataforma_1_3": "tools/gen_tile_altura.py (plato = max(mediana,P75) do DEM suavizado entre vizinhas; transicao 15-60 m)",
+      "colisao_1_13": "tools/gen_tile_colisao.py (caixas orientadas dos proprios segmentos; itens flush excluidos)",
+      "kit_modular_v1": "UPD-307 (pecas de 4 m assentadas: RETA/CURVA + JUNCAO disco rampado; cantos de calcada como peca propria — estrelas herdadas rejeitadas)",
+      "primitivas_deformadas": "tools/goblin_scene_3d/build_glb.py (malha procedural unica por primitiva modelada/deformada, UPD-238+)"
+    },
+    "decisoes_pendentes_mestre": [
+      "pedestre: perfil so-calcaada de 2,5 m (proposta 1R.1; sem asfalto)",
+      "topo da guia +0,15 m (secao 1.4 provada) vs +0,20 m (experimento UPD-270) — adotado +0,15",
+      "raio minimo de curva por classe: Avenida 30 m / Rua 15 m / Travessa 8 m / pedestre 4 m (proposta; conferir contra o grafo real na 1R.4)",
+      "gatilho do muro de arrimo: |dh| plataforma x rua > 0,45 m (indicado na 1R.3 do checklist)",
+      "escada por referencia ao catalogo GF1b (circulacao), sem duplicar schemas"
+    ]
+  },
+  "materiais": {
+    "mat_asfalto": {"nome": "Asfalto urbano gasto", "arquivo_textura": "asphalt_cracked_albedo.png", "tile_m": 1.6, "roughness": 0.92, "metalness": 0.0},
+    "mat_tabuleiro": {"nome": "Asfalto de tabuleiro (ponte)", "arquivo_textura": "asphalt_worn_albedo.png", "tile_m": 1.6, "roughness": 0.9, "metalness": 0.0},
+    "mat_sarjeta": {"nome": "Concreto de sarjeta", "arquivo_textura": "concrete_mold_albedo.png", "tile_m": 1.2, "roughness": 0.9, "metalness": 0.0},
+    "mat_guia": {"nome": "Concreto de meio-fio", "arquivo_textura": "concrete_mold_albedo.png", "tile_m": 1.2, "roughness": 0.9, "metalness": 0.0},
+    "mat_calcada": {"nome": "Calcada em placas de cimento", "arquivo_textura": "sidewalk_slab_albedo.png", "tile_m": 1.6, "roughness": 0.9, "metalness": 0.0},
+    "mat_concreto_estrutural": {"nome": "Concreto estrutural (muro/plataforma)", "arquivo_textura": "mansao_board_concrete_albedo.png", "tile_m": 1.6, "roughness": 0.9, "metalness": 0.0},
+    "mat_pedra_sapata": {"nome": "Pedra de sapata/encontro", "arquivo_textura": "mansao_basalt_albedo.png", "tile_m": 1.6, "roughness": 0.95, "metalness": 0.0},
+    "mat_terra_saia": {"nome": "Terra de encosta (saia da plataforma)", "arquivo_textura": "forest_mud_albedo.png", "tile_m": 2.0, "roughness": 1.0, "metalness": 0.0},
+    "mat_aco_ponte": {"nome": "Aco estrutural de ponte", "arquivo_textura": "rusted_iron_albedo.png", "tile_m": 1.2, "roughness": 0.55, "metalness": 0.7}
+  },
+  "perfis_classe": {
+    "Avenida": {"total_m": 21.7, "bandas_meia_secao": [
+      {"banda": "asfalto", "largura_m": 7.0, "dz_m": 0.06, "material_id": "mat_asfalto"},
+      {"banda": "sarjeta", "largura_m": 0.6, "dz_m": -0.02, "material_id": "mat_sarjeta"},
+      {"banda": "guia", "largura_m": 0.25, "dz_m": 0.15, "material_id": "mat_guia"},
+      {"banda": "calcada", "largura_m": 3.0, "dz_m": "plataforma", "material_id": "mat_calcada"}
+    ]},
+    "Rua": {"total_m": 12.5, "bandas_meia_secao": [
+      {"banda": "asfalto", "largura_m": 3.5, "dz_m": 0.06, "material_id": "mat_asfalto"},
+      {"banda": "sarjeta", "largura_m": 0.5, "dz_m": -0.02, "material_id": "mat_sarjeta"},
+      {"banda": "guia", "largura_m": 0.25, "dz_m": 0.15, "material_id": "mat_guia"},
+      {"banda": "calcada", "largura_m": 2.0, "dz_m": "plataforma", "material_id": "mat_calcada"}
+    ]},
+    "Travessa": {"total_m": 8.3, "bandas_meia_secao": [
+      {"banda": "asfalto", "largura_m": 2.0, "dz_m": 0.06, "material_id": "mat_asfalto"},
+      {"banda": "sarjeta", "largura_m": 0.4, "dz_m": -0.02, "material_id": "mat_sarjeta"},
+      {"banda": "guia", "largura_m": 0.25, "dz_m": 0.15, "material_id": "mat_guia"},
+      {"banda": "calcada", "largura_m": 1.5, "dz_m": "plataforma", "material_id": "mat_calcada"}
+    ]},
+    "pedestre": {"total_m": 2.5, "bandas_meia_secao": [
+      {"banda": "calcada", "largura_m": 1.25, "dz_m": "plataforma", "material_id": "mat_calcada"}
+    ]}
+  },
+  "schemas": [
+    {
+      "id": "rua_reta", "nome": "Peca de rua reta (extrusao do perfil)", "familia": "rua", "forma": "reta",
+      "geometria": {"tipo": "perfil_extrudado", "perfil_ref": "perfis_classe.<classe_via>", "espelho": "meia_secao_simetrica"},
+      "parametros": {"comprimento_m": {"min": 2.0, "max": 8.0, "padrao": 4.0, "nota": "passo da peca; comprimento real vem do grafo (modular v1 = 4 m)"}, "inclinacao_longitudinal_max": 0.20, "classes_via": ["Avenida", "Rua", "Travessa", "pedestre"]},
+      "colisao": {"regra": "caixas_por_banda", "detalhe": "guia+calcada como degraus do perfil (topo da peca e a superficie transitavel); asfalto/sarjeta flush, sem caixa propria"},
+      "orcamento_tris": {"max_por_m": 250, "max_peca": 2000},
+      "estilos": ["todos"], "modos": ["cenario"]
+    },
+    {
+      "id": "rua_curva", "nome": "Peca de rua curva (extrusao ao longo de arco)", "familia": "rua", "forma": "curva",
+      "geometria": {"tipo": "perfil_extrudado", "perfil_ref": "perfis_classe.<classe_via>", "espelho": "meia_secao_simetrica"},
+      "parametros": {"raio_min_m_por_classe": {"Avenida": 30.0, "Rua": 15.0, "Travessa": 8.0, "pedestre": 4.0}, "angulo_max_por_peca_deg": 45.0, "inclinacao_longitudinal_max": 0.20, "classes_via": ["Avenida", "Rua", "Travessa", "pedestre"]},
+      "colisao": {"regra": "caixas_por_banda", "detalhe": "segmentos curtos seguindo o arco (max 5 m) com a mesma regra da reta"},
+      "orcamento_tris": {"max_por_m": 350, "max_peca": 3000},
+      "estilos": ["todos"], "modos": ["cenario"]
+    },
+    {
+      "id": "rua_juncao", "nome": "Juncao de ruas (disco de asfalto entre bracos reais)", "familia": "rua", "forma": "juncao",
+      "geometria": {"tipo": "perfil_extrudado", "perfil_ref": "perfis_classe.<classe_dominante>", "regra_raio": "raio = maior meia-largura participante (1.5 provada)", "leque": "triangulacao radial entre os bracos reais do no (configuracao qualquer)", "cantos": "peca_canto separada por quadrante"},
+      "parametros": {"angulo_min_entre_bracos_deg": 15.0, "inclinacao_max": 0.20, "classes_via": ["Avenida", "Rua", "Travessa", "pedestre"]},
+      "colisao": {"regra": "disco_flush_mais_cantos", "detalhe": "disco de asfalto e superficie transitavel; cantos de calcada com caixa por quadrante (1.13)"},
+      "orcamento_tris": {"max_peca": 6000},
+      "estilos": ["todos"], "modos": ["cenario"]
+    },
+    {
+      "id": "rua_canto", "nome": "Canto de calcada de juncao (peca propria por quadrante)", "familia": "rua", "forma": "canto",
+      "geometria": {"tipo": "perfil_extrudado", "perfil_ref": "perfis_classe.<classe_dominante>", "regra": "interseccao do disco da juncao com as bandas guia+calcada do quadrante (nunca faixas cruzando o disco — licao UPD-307)"},
+      "parametros": {"largura_min_m": 0.8, "classes_via": ["Avenida", "Rua", "Travessa", "pedestre"]},
+      "colisao": {"regra": "caixa_por_quadrante", "detalhe": "degrau da guia herdado do perfil da classe do braco dominante"},
+      "orcamento_tris": {"max_peca": 1500},
+      "estilos": ["todos"], "modos": ["cenario"]
+    },
+    {
+      "id": "ponte_simples", "nome": "Ponte sobre agua/depressao (deck + pilares + encontros)", "familia": "ponte",
+      "geometria": {"tipo": "perfil_extrudado", "perfil_ref": "perfis_classe.<classe_via> (deck)", "subpecas_parametricas": ["pilar", "encontro"]},
+      "parametros": {"vao_max_m": 80.0, "elevacao_deck_margem_m": 0.6, "pilares": "tercos do vao", "base_pilar_enterrada_m": 1.5, "classes_via": ["Avenida", "Rua", "Travessa"], "nota": "regra provada na 1.6 (travessia <=80 m com urbano dos dois lados)"},
+      "colisao": {"regra": "convcol_tabuleiro_pilares", "detalhe": "topo do tabuleiro transitavel; pilares/encontros como primitivas -convcolonly (skill blender-env-toolkit §3)"},
+      "orcamento_tris": {"max_peca": 12000},
+      "estilos": ["todos"], "modos": ["cenario"]
+    },
+    {
+      "id": "muro_arrimo", "nome": "Muro de arrimo (absorve desnivel plataforma x rua)", "familia": "muro_arrimo",
+      "geometria": {"tipo": "perfil_extrudado", "secao": "prisma trapezoidal: face vertical + coroamento + sapata"},
+      "parametros": {"altura_m": {"min": 0.45, "max": 4.0, "padrao": 1.2}, "coroamento_m": 0.3, "sapata_largura_m": 0.6, "variantes": ["reto", "canto90"], "gatilho": "|dh| plataforma x rua > altura_min (1R.3)"},
+      "colisao": {"regra": "caixa_unica_orientada_por_segmento"},
+      "orcamento_tris": {"max_por_m": 400},
+      "estilos": ["todos"], "modos": ["cenario", "heroi"]
+    },
+    {
+      "id": "plataforma_quadra", "nome": "Plataforma de quadra (laje + saia + transicao)", "familia": "plataforma",
+      "geometria": {"tipo": "perfil_extrudado", "descricao": "laje plana na altura global da face com saia enterrada ate o DEM e anel de transicao"},
+      "parametros": {"altura_face": "funcao_global_face_para_altura (campo 1.3 como dado; tile vizinho concorda)", "laje_espessura_m": 0.3, "transicao_m": {"min": 15.0, "max": 60.0}, "saia_enterra_m": 0.3},
+      "colisao": {"regra": "laje_e_superficie", "detalhe": "topo da laje e o chao transitavel; saia sem colisao propria"},
+      "orcamento_tris": {"max_por_m2": 12},
+      "estilos": ["todos"], "modos": ["cenario"]
+    },
+    {
+      "id": "escada_externa", "nome": "Escada externa (referencia ao catalogo GF1b)", "familia": "escada",
+      "geometria": {"tipo": "referencia_catalogo", "catalogo": "tools/catalogo_pecas.json", "camada": "circulacao", "ids": ["circ_escada_reta", "circ_escada_l", "circ_escadaria_externa", "circ_rampa_acesso"]},
+      "parametros": {"nota": "componentes de circulacao ja catalogados na GF1b; o kit_builder os resolve pelo catalogo irmao (1R.5)"},
+      "colisao": {"regra": "degraus_do_schema_referenciado"},
+      "orcamento_tris": {"max_peca": 4000},
+      "estilos": ["todos"], "modos": ["cenario", "heroi"]
+    }
+  ],
+  "primitivas_deformadas": [
+    {"id": "prim_telha_colonial", "nome": "Telhado colonial de telhas (prancha deformada)", "builder_funcao": "_prim_telha", "builder_arquivo": "tools/goblin_scene_3d/build_glb.py", "status": "disponivel", "parametros_sugeridos": {"comprimento_m": "variavel", "onda_m": 0.18, "amplitude_m": 0.035}, "nota": "uma prancha subdivida ganha a ondulacao das telhas na malha — malha unica, nao telhas separadas"},
+    {"id": "prim_macaneta_alavanca", "nome": "Macaneta de alavanca (prisma deformado)", "builder_funcao": "_prim_macaneta", "builder_arquivo": "tools/goblin_scene_3d/build_glb.py", "status": "disponivel", "parametros_sugeridos": {"comprimento_m": 0.14}, "nota": "exemplo vivo da composicao do Mestre: cubo/prisma pinçado vira alavanca"},
+    {"id": "prim_macaneta_esferica", "nome": "Macaneta esferica com relevo (perfil revolucionado)", "builder_funcao": "_revolve_into (lathe)", "builder_arquivo": "tools/goblin_scene_3d/build_glb.py", "status": "a_criar_na_1R5", "parametros_sugeridos": {"diametro_m": 0.07, "perfil": "esfera pinçada com baixo-relevo"}, "nota": "esfera deformada por perfil de revolucao; primitiva dedicada entra na 1R.5 se o uso exigir"},
+    {"id": "prim_porta_completa", "nome": "Porta com batente e ferragens", "builder_funcao": "_prim_porta", "builder_arquivo": "tools/goblin_scene_3d/build_glb.py", "status": "disponivel"},
+    {"id": "prim_janela_completa", "nome": "Janela com moldura/montantes/travessas/vidro", "builder_funcao": "_prim_janela", "builder_arquivo": "tools/goblin_scene_3d/build_glb.py", "status": "disponivel"},
+    {"id": "prim_cantoneira_predio", "nome": "Cantoneira de predio", "builder_funcao": "_prim_cantoneira", "builder_arquivo": "tools/goblin_scene_3d/build_glb.py", "status": "disponivel"},
+    {"id": "prim_grade_protecao", "nome": "Grade de protecao", "builder_funcao": "_prim_grade", "builder_arquivo": "tools/goblin_scene_3d/build_glb.py", "status": "disponivel"},
+    {"id": "prim_escada_gaiola", "nome": "Escada gaiola industrial", "builder_funcao": "_prim_escada_gaiola", "builder_arquivo": "tools/goblin_scene_3d/build_glb.py", "status": "disponivel"}
+  ],
+  "pecas_heroi_referencia": [
+    {"id": "uuh_bg_tower_beaux_arts_01", "titulo": "Torre Historica Beaux-Arts/Neoclassica (fundo)", "geometria": {"tipo": "composicao"}, "origem": "schema GOBLIN-SCENE-3D do Mestre (2026-12-28) — embasamento de pedra, portal duplo articulado, arcada, 4 cupulas de canto + cupula central com lanterna, janelas reais com vidro", "dimensoes_totais_m": {"largura_x": 22.0, "altura_y": 64.0, "profundidade_z": 22.0}, "colisao": "box_simplificada_ou_desabilitada_no_fundo", "uso": "backdrop alem do perimetro jogavel (sem interior); GLB unico instanciado, nunca primitivas soltas em cena"},
+    {"id": "uuh_bridge_suspension_tower_module_01", "titulo": "Modulo de ponte pensil metalica (torre trelicada)", "geometria": {"tipo": "composicao"}, "origem": "schema GOBLIN-SCENE-3D do Mestre (2026-12-28) — sapata de pedra, 4 pernas trelicadas com contraventamentos em X, arcos ogivais, tabuleiro asfaltado com guarda-corpos, cabos em catenaria e tirantes", "dimensoes_totais_m": {"largura_x": 26.0, "altura_y": 86.0, "profundidade_z": 48.0}, "colisao": "box_tabuleiro (trimesh estatico ou box do tabuleiro; torres/tirantes sem colisao de detalhe)", "uso": "travessia heroica nomeada; duplicavel ao longo de Z com passo de 48 m via tile_populator"}
+  ]
+}
