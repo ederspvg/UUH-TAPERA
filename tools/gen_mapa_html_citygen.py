@@ -51,10 +51,17 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--saida", default=os.path.join(ROOT, "mapa-interativo-tapera-citygen-v2.html"))
     ap.add_argument("--canonico", default=CANON)
+    ap.add_argument("--mapa-city", default="",
+                    help="UPD-284: mapa-city candidato (malha nova); POIs caem para coordenada crua")
     args = ap.parse_args()
 
     canon = json.load(open(args.canonico, encoding="utf-8"))
     mapa = canon["malha_urbana_citygen"]
+    _malha_nova = False
+    if args.mapa_city:
+        _mc = json.load(open(args.mapa_city, encoding="utf-8"))
+        mapa = _mc["malha_urbana_citygen"] if "malha_urbana_citygen" in _mc else _mc
+        _malha_nova = True
     lots = mapa["lotes"]
     lot_by_id = {l["id"]: l for l in lots}
 
@@ -110,7 +117,7 @@ def main():
                 continue
             ev = poi.get("endereco_vinculado") or {}
             co = poi.get("coordenada") or [0, 0, 0]
-            _lotp = lot_by_id.get(ev.get("lote_id")) if ev else None
+            _lotp = None if _malha_nova else (lot_by_id.get(ev.get("lote_id")) if ev else None)
             _px = int(_lotp["centroide"][0]) if _lotp else int(co[0] * 50 + 25)
             _py = int(_lotp["centroide"][1]) if _lotp else int(co[1] * 50 + 25)
             pois.append({"nome": poi.get("nome", poi.get("id", "POI")),
@@ -144,7 +151,7 @@ def main():
             if not alvo:
                 continue
             lid = alvo.get("lote_id") or alvo.get("id")
-            lot = lot_by_id.get(lid)
+            lot = None if _malha_nova else lot_by_id.get(lid)
             sublot = next((s for s in dados["subsolo"] if s["id"] == lid), None)
             xy = sublot["centroide"] if sublot else (lot["centroide"] if lot else None)
             if xy:
@@ -152,7 +159,7 @@ def main():
                                     "nivel": alvo.get("nivel", "Superficie")})
         for fr in f.get("frentes_legitimas", []) or []:
             lid = fr.get("lote_id") or fr.get("id")
-            lot = lot_by_id.get(lid)
+            lot = None if _malha_nova else lot_by_id.get(lid)
             if lot:
                 fac_markers.append({"faccao": f["faccao"], "papel": "frente_legitima",
                                     "x": int(lot["centroide"][0]), "y": int(lot["centroide"][1]),
@@ -214,6 +221,14 @@ def main():
                       "pts": _blob(x0, y0, x1, y1, "represa usina atlantica")})
     except Exception:
         pass
+    # UPD-284: malha nova carrega corpos_agua proprios — eles mandam
+    _ca = mapa.get("corpos_agua") or {}
+    if _ca.get("lagos") or _ca.get("cursos"):
+        hidro = []
+        for _i_ca, _pts_ca in enumerate(_ca.get("lagos", [])):
+            hidro.append({"rotulo": f"Lago {_i_ca + 1}", "largura_m": 0, "pts": _ints(_pts_ca)})
+        for _i_ca, _pts_ca in enumerate(_ca.get("cursos", [])):
+            hidro.append({"rotulo": f"Curso {_i_ca + 1}", "largura_m": 6, "pts": _ints(_pts_ca)})
     dados["hidro"] = hidro
 
     # lugares pesquisaveis (UPD-175): POIs + infra (Ramal/Usina) + subsolo (Catacumbas/criptas)
@@ -299,6 +314,9 @@ def main():
         relevo_uri = "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
 
     html = TEMPLATE.replace("__DATA_JSON__", json.dumps(dados, ensure_ascii=False, separators=(",", ":")))
+    if _malha_nova:  # UPD-284: titulo/versao da malha nova
+        html = html.replace("Mapa Interativo v2", "Mapa Interativo v3")
+        html = html.replace("MAPA INTERATIVO v2", "MAPA INTERATIVO v3")
     html = html.replace("__RELEVO_IMG__", relevo_uri)
     with open(args.saida, "w", encoding="utf-8") as f:
         f.write(html)

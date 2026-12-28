@@ -831,7 +831,10 @@ def main():
     _reuse_pher_path = os.path.join(out_dir, f"pheromone_cycle{args.cycles - 1}.npy")
     _reuse_pher_ok = bool(getattr(args, "reuse_pheromone", False)) and os.path.exists(_reuse_pher_path)
     if _reuse_pher_ok:
-        pher = np.load(_reuse_pher_path).tolist()
+        _pher_ld = np.load(_reuse_pher_path)
+        if _pher_ld.shape != (Hh, W):  # UPD-283: campo salvo full, recorte nw precisa da fatia
+            _pher_ld = _pher_ld[iy0:iy1, ix0:ix1]
+        pher = _pher_ld.tolist()
         print(f"[CITYGEN][4-malha] feromonio reutilizado de {_reuse_pher_path} (sem rodar ciclos)", flush=True)
     else:
         for _stale_fw in glob.glob(os.path.join(out_dir, "pheromone_cycle*.npy")) + \
@@ -1302,7 +1305,7 @@ def main():
         _group_cells_g = []
         for _li in range(1, _n_t + 1):
             _ys_t, _xs_t = np.nonzero(_lab_t == _li)
-            if len(_xs_t) * 100.0 < 8000:
+            if len(_xs_t) * 100.0 < 400:  # UPD-283: lobo nenhum e descartado (vira face)
                 continue
             _comp_t = unary_union([_box_m2(ox + ix * CELL, oy + iy * CELL, ox + ix * CELL + CELL, oy + iy * CELL + CELL)
                                    for iy, ix in zip(_ys_t.tolist(), _xs_t.tolist())])
@@ -1313,7 +1316,7 @@ def main():
             _group_cells_g.append((_xs_t, _ys_t))
             _frag_src_g = _poly_t.difference(corridor_union.buffer(2)) if not corridor_union.is_empty else _poly_t
             for _part_t in _as_polys(_frag_src_g):
-                if _part_t.area >= 2500:
+                if _part_t.area >= 400:  # UPD-283: fragmento vira face (classificado depois)
                     terr_polys.append(_part_t)
         rng2 = random.Random(seed + 777)
         blocks_m2 = []; placed_u = None
@@ -1503,7 +1506,7 @@ def main():
                                                     _wpt_g(_fs1_g, _ft1_g), _wpt_g(_fs0_g, _ft1_g)])
                                 _fden_g = (_fs1_g - _fs0_g) * (_ft1_g - _ft0_g)
                                 for _part_g in _as_polys(_fcell_g.intersection(_quad_g)):
-                                    if _part_g.area < 250:
+                                    if _part_g.area < 80:  # UPD-283: resto vira face no fecho de vazios
                                         continue
                                     # UPD-144b: classifica o PEDACO REAL no referencial (s,t)
                                     # da grade — borda sinuosa do lobo nao rejeita mais a celula.
@@ -1706,6 +1709,10 @@ def main():
         if parks_m2:
             _parks_merged_g = _as_polys(unary_union([_pk_mg.buffer(1) for _pk_mg in parks_m2]).buffer(-1))
             parks_m2 = [q for q in _parks_merged_g if q.area >= 200]
+        # UPD-283: parque vira LOTE exportado (tipo parque) — area verde nao pode
+        # existir fora da malha de lotes (era invisivel no mapa-city)
+        for _pk283 in parks_m2:
+            lots_m2.append((_pk283, "parque", []))
         _tree_b = _STRTreeM2(blocks_m2) if blocks_m2 else None
         rings_m2 = []
         # UPD-145 (critica do Mestre): SEM anel individual por raycast e SEM
@@ -2080,6 +2087,128 @@ def main():
                        for _pth2, _br2 in _connectors) / 1000.0
         _area_terr2 = sum(_t2.area for _t2 in terr_polys)
         _area_blk2 = sum(_b2.area for _b2 in blocks_m2)
+        # UPD-283 FECHO DE VAZIOS NA FONTE (decisao do Mestre): dentro do dominio
+        # urbano NAO existe area sem lote. Sobra fina -> absorve no vizinho de
+        # maior divisa; relevo acidentado (declive medio >=12% ou max >=30%) ->
+        # zona de mata; plano encostando em avenida ou grande -> lote especial;
+        # plano restante -> parque urbano (barato agora, predio publico depois).
+        _gradHy_v, _gradHx_v = np.gradient(Hc, CELL)
+        _slope_v = np.hypot(_gradHx_v, _gradHy_v) * 100.0
+        # UPD-284: dominio SEM subtrair o corredor de avenidas — o miolo da
+        # juncao entre avenidas largas era invisivel ao fecho (area branca sem
+        # lote); o corredor entra como espaco viario e o miolo E classificado.
+        _domain_v = unary_union(_group_polys_g) if _group_polys_g else Polygon()
+        _ss_parts_v = [LineString(_pl).buffer(8) for _pl in _pink_lines_g if len(_pl) >= 2]
+        if not corridor_union.is_empty:
+            _ss_parts_v.append(corridor_union.buffer(2))
+        _ss_parts_v += [LineString([_sa_v, _sb_v]).buffer(7) for _sa_v, _sb_v in _kept_seg]
+        _ss_parts_v += [LineString(_pth_v).buffer(7) for _pth_v, _br_v in _connectors if len(_pth_v) >= 2]
+        _ss_parts_v += [LineString(_pth_v).buffer(7) for _pth_v in _yellow_paths_g if len(_pth_v) >= 2]
+        _street_space_v = unary_union(_ss_parts_v) if _ss_parts_v else Polygon()
+
+        _street_extra_v = []  # UPD-283b: franjas de corredor viram reserva viaria
+
+        def _residual_v():
+            _cov_v = unary_union([_pl_v for _pl_v, _u_v, _p_v in lots_m2]) if lots_m2 else Polygon()
+            _r_v = _domain_v.difference(_cov_v).difference(_street_space_v)
+            if _street_extra_v:
+                _r_v = _r_v.difference(unary_union(_street_extra_v))
+            return _r_v
+
+        _resid_stats_v = {"absorvidos": 0, "mata": 0, "parque": 0, "especial": 0,
+                          "franja_viario": 0, "area_restante_m2": 0.0}
+        from shapely import contains_xy as _contains_v
+        for _pass_v in range(4):
+            _parts_v = sorted([_q_v for _q_v in _as_polys(_residual_v()) if _q_v.area >= 1],
+                              key=lambda _q_v: _q_v.area)
+            if not _parts_v:
+                break
+            _tree_v = _STRTreeM2([_pl_v for _pl_v, _u_v, _p_v in lots_m2]) if lots_m2 else None
+            _n_lots0_v = len(lots_m2)
+            for _part_v in _parts_v:
+                _mnx_v, _mny_v, _mxx_v, _mxy_v = _part_v.bounds
+                _ix0_v = max(0, int((_mnx_v - ox) // CELL)); _ix1_v = min(W, int((_mxx_v - ox) // CELL) + 1)
+                _iy0_v = max(0, int((_mny_v - oy) // CELL)); _iy1_v = min(Hh, int((_mxy_v - oy) // CELL) + 1)
+                if _ix1_v <= _ix0_v or _iy1_v <= _iy0_v:
+                    _smean_v = _smax_v = 0.0
+                else:
+                    _xs_v = ox + (np.arange(_ix0_v, _ix1_v) + 0.5) * CELL
+                    _ys_v = oy + (np.arange(_iy0_v, _iy1_v) + 0.5) * CELL
+                    _XX_v, _YY_v = np.meshgrid(_xs_v, _ys_v)
+                    _in_v = _contains_v(_part_v, _XX_v, _YY_v)
+                    _vals_v = _slope_v[_iy0_v:_iy1_v, _ix0_v:_ix1_v][_in_v] \
+                        if _in_v.any() else np.array([0.0])
+                    _smean_v = float(_vals_v.mean()); _smax_v = float(_vals_v.max())
+                if _part_v.area < 700 or _part_v.buffer(-12).is_empty:
+                    _best_v = None; _bestlen_v = -1.0
+                    if _tree_v is not None:
+                        for _ti_v in _tree_v.query(_part_v.buffer(2)):
+                            _ti_v = int(_ti_v)
+                            if _ti_v >= _n_lots0_v:
+                                continue
+                            _bl_v = _part_v.boundary.intersection(lots_m2[_ti_v][0].boundary).length
+                            if _bl_v > _bestlen_v:
+                                _bestlen_v = _bl_v; _best_v = _ti_v
+                    if _best_v is None and _tree_v is not None:
+                        _cand_v = [int(_ti_v) for _ti_v in _tree_v.query(_part_v.centroid.buffer(600))
+                                   if int(_ti_v) < _n_lots0_v]
+                        if _cand_v:
+                            _best_v = min(_cand_v,
+                                          key=lambda _ti_v: _part_v.distance(lots_m2[_ti_v][0]))
+                    if _best_v is None:
+                        continue
+                    # UPD-283b: lasca longe do lote (>0,5 m) e franja de corredor
+                    # (diagnostico NW: miolo 0-1,3 m a 8-15 m do lote) — fundir
+                    # desconexa e descartar pedaco <80 m2 renascia o residuo.
+                    if _part_v.distance(lots_m2[_best_v][0]) > 0.5:
+                        _street_extra_v.append(_part_v.buffer(0.05))
+                        _resid_stats_v["franja_viario"] += 1
+                        continue
+                    _merged_v = lots_m2[_best_v][0].union(_part_v)
+                    if not _merged_v.is_valid:
+                        _merged_v = _merged_v.buffer(0)
+                    _mparts_v = sorted(_as_polys(_merged_v), key=lambda _q_v: -_q_v.area)
+                    if _mparts_v:
+                        lots_m2[_best_v] = (_mparts_v[0], lots_m2[_best_v][1], lots_m2[_best_v][2])
+                        for _mp_v in _mparts_v[1:]:
+                            if _mp_v.area >= 80:
+                                lots_m2.append((_mp_v, lots_m2[_best_v][1], []))
+                            else:
+                                _street_extra_v.append(_mp_v.buffer(0.05))
+                                _resid_stats_v["franja_viario"] += 1
+                    _resid_stats_v["absorvidos"] += 1
+                    continue
+                if _smean_v >= 12.0 or _smax_v >= 30.0:
+                    lots_m2.append((_part_v, "zona_mata", []))
+                    _resid_stats_v["mata"] += 1
+                elif (not corridor_union.is_empty and _part_v.distance(corridor_union) < 45) \
+                        or _part_v.area >= 8000:
+                    lots_m2.append((_part_v, "especial", _pads_for_lot(_part_v)))
+                    _resid_stats_v["especial"] += 1
+                else:
+                    lots_m2.append((_part_v, "parque", []))
+                    _resid_stats_v["parque"] += 1
+        _resid_final_v = _residual_v()
+        _resid_stats_v["area_restante_m2"] = round(float(_resid_final_v.area), 1)
+        # diagnostico do residuo (UPD-283b): o que sobrou e onde encosta
+        _rparts_v = sorted(_as_polys(_resid_final_v), key=lambda _q_v: -_q_v.area)
+        _diag_v = []
+        _tree_diag_v = _STRTreeM2([_pl_v for _pl_v, _u_v, _p_v in lots_m2]) if lots_m2 else None
+        for _q_v in _rparts_v[:12]:
+            _dmin_v = None
+            if _tree_diag_v is not None:
+                _cands_v = [int(_ti_v) for _ti_v in _tree_diag_v.query(_q_v.centroid.buffer(600))]
+                if _cands_v:
+                    _dmin_v = round(min(_q_v.distance(lots_m2[_ti_v][0]) for _ti_v in _cands_v), 1)
+            _diag_v.append({"area": round(_q_v.area, 1),
+                            "centroide": [round(_q_v.centroid.x), round(_q_v.centroid.y)],
+                            "largura_miolo_m": round(2 * _q_v.buffer(-1).area / max(_q_v.length, 1), 1)
+                            if _q_v.buffer(-1).area > 0 else 0.0,
+                            "dist_lote_mais_perto_m": _dmin_v})
+        _resid_stats_v["componentes_restantes"] = len(_rparts_v)
+        print(f"[CITYGEN][5b-vazios] {_resid_stats_v} lotes={len(lots_m2)}", flush=True)
+        print(f"[CITYGEN][5b-residuo] top={_diag_v}", flush=True)
+
         # ESTAGIO 6 — tipo_lote: funcao de cada lote com cotas debitaveis derivadas
         # de Santos (fator 0,20 = area urbanizada Tapera/Santos); cota e TETO.
         _tipos_cfg_g = [
@@ -2146,6 +2275,8 @@ def main():
         for _iz6, _lt6 in enumerate(lots_m2):
             if _lt6[1] == "zona_mata":
                 _tipos_lote_g[_iz6] = "zona_de_mata"
+            elif _lt6[1] == "parque":  # UPD-283: parque urbano exportado como lote
+                _tipos_lote_g[_iz6] = "parque"
         _quota_rest_g = { _n_t6: _quota_run_g(_q_t6) for _n_t6, _q_t6, _a_t6, _p_t6 in _tipos_cfg_g }
         _ordem_t6 = sorted(_tipos_cfg_g, key=lambda _t_t6: (_quota_rest_g[_t_t6[0]], -_t_t6[2]))
         for _nome_t6, _qfull_t6, _amin_t6, _pesos_t6 in _ordem_t6:
@@ -2295,6 +2426,314 @@ def main():
                       + _nomes_dados7.get("natureza", [])
                       + ["do " + _p for _p in _nomes_dados7.get("profissoes", [])])
         _rng_suf7 = list(dict.fromkeys(_sufixos7)); _rng_n7.shuffle(_rng_suf7)
+        # UPD-283 REDE FINAL DE RUAS NA FONTE: uma so malha (avenidas + rosas +
+        # vermelhas + conectores/portais/amarelas que antes se perdiam na
+        # exportacao), nodeada, clipada pelos lotes, snap guloso 2 m pelo centro
+        # (sem encadear), dedupe de paralelas sobrepostas e poda de cadeias
+        # terminais sem lote servido e fora da borda. Substitui o registro em
+        # tres fontes + baldes por angulo do estagio 7.
+        _src_lines_v = list(_avenue_lines_g)
+        for _pl_v in _pink_lines_g:
+            if len(_pl_v) >= 2:
+                _src_lines_v.append(LineString(_pl_v))
+        for _sa_v, _sb_v in _kept_seg:
+            _src_lines_v.append(LineString([_sa_v, _sb_v]))
+        # UPD-284: conector redundante nao entra — se as duas pontas ja estao
+        # na MESMA componente da rede base (avenidas+grade) ele so corta
+        # quina em X. Teste por componente (union-find sobre segmentos
+        # nodeados); ligacao entre componentes distintas e mantida.
+        _base_u_v = unary_union(_src_lines_v) if _src_lines_v else Polygon()
+        _base_segs_v = [g_v for g_v in (list(_base_u_v.geoms) if hasattr(_base_u_v, "geoms") else [_base_u_v])
+                        if g_v.geom_type == "LineString"]
+        _dsu_v = {}
+
+        def _dsu_find_v(_k_v):
+            _dsu_v.setdefault(_k_v, _k_v)
+            _r_v = _k_v
+            while _dsu_v[_r_v] != _r_v:
+                _r_v = _dsu_v[_r_v]
+            while _dsu_v[_k_v] != _r_v:
+                _dsu_v[_k_v], _k_v = _r_v, _dsu_v[_k_v]
+            return _r_v
+
+        def _dsu_union_v(_a_v, _b_v):
+            _ra_v, _rb_v = _dsu_find_v(_a_v), _dsu_find_v(_b_v)
+            if _ra_v != _rb_v:
+                _dsu_v[_rb_v] = _ra_v
+
+        def _nkey_v(_p_v):
+            return (round(float(_p_v[0]), 1), round(float(_p_v[1]), 1))
+
+        for _bs_v in _base_segs_v:
+            _bcs_v = list(_bs_v.coords)
+            _dsu_union_v(_nkey_v(_bcs_v[0]), _nkey_v(_bcs_v[-1]))
+        _base_tree_v = _STRTreeM2(_base_segs_v) if _base_segs_v else None
+
+        def _comp_at_v(_pt_v, _tol_v=3.0):
+            if _base_tree_v is None:
+                return None
+            _cands_v = [int(_ti_v) for _ti_v in _base_tree_v.query(Point(_pt_v).buffer(_tol_v))]
+            if not _cands_v:
+                return None
+            _bi_v = min(_cands_v, key=lambda _ti_v: _base_segs_v[_ti_v].distance(Point(_pt_v)))
+            if _base_segs_v[_bi_v].distance(Point(_pt_v)) > _tol_v:
+                return None
+            _bcs_v = list(_base_segs_v[_bi_v].coords)
+            return _dsu_find_v(_nkey_v(_bcs_v[0]))
+
+        _n_conn_keep_v = 0; _n_conn_drop_v = 0
+        _cand_paths_v = [list(_pth_v) for _pth_v, _br_v in _connectors if len(_pth_v) >= 2] + \
+                        [list(_pth_v) for _pth_v in _yellow_paths_g if len(_pth_v) >= 2]
+        for _pth_v in _cand_paths_v:
+            _c0_v = _comp_at_v(_pth_v[0])
+            _c1_v = _comp_at_v(_pth_v[-1])
+            if _c0_v is not None and _c0_v == _c1_v:
+                _n_conn_drop_v += 1
+                continue
+            _src_lines_v.append(LineString(_pth_v))
+            _n_conn_keep_v += 1
+            _join_v = []
+            if _c0_v is not None:
+                _join_v.append(_c0_v)
+            if _c1_v is not None:
+                _join_v.append(_c1_v)
+            if _base_tree_v is not None:
+                _ln_v = LineString(_pth_v)
+                for _ti_v in _base_tree_v.query(_ln_v.buffer(0.5)):
+                    _bcs_v = list(_base_segs_v[int(_ti_v)].coords)
+                    _join_v.append(_dsu_find_v(_nkey_v(_bcs_v[0])))
+            for _cj_v in _join_v[1:]:
+                _dsu_union_v(_join_v[0], _cj_v)
+        print(f"[CITYGEN][7-conectores] mantidos={_n_conn_keep_v} redundantes_removidos={_n_conn_drop_v}", flush=True)
+        _lots_u_v = unary_union([_pl_v for _pl_v, _u_v, _p_v in lots_m2]) if lots_m2 else Polygon()
+        _lots_er_v = _lots_u_v.buffer(-0.3)
+        _fsegs_v = []
+        _uni_v = unary_union(_src_lines_v) if _src_lines_v else Polygon()
+        for _g_v in (list(_uni_v.geoms) if hasattr(_uni_v, "geoms") else [_uni_v]):
+            if _g_v.geom_type != "LineString":
+                continue
+            _df_v = _g_v.difference(_lots_er_v)
+            for _h_v in (list(_df_v.geoms) if hasattr(_df_v, "geoms") else [_df_v]):
+                if _h_v.geom_type == "LineString" and _h_v.length > 1.0:
+                    _fsegs_v.append(_h_v)
+        # snap guloso pelo centro (2 m): junta pontas da mesma juncao sem
+        # encadear cluster (o transitivo colapsava juncoes — UPD-282)
+        _allp_v = []
+        for _g_v in _fsegs_v:
+            _allp_v.extend([(float(x), float(y)) for x, y in _g_v.coords])
+        _centers_v = []; _grid_v = {}; _assign_v = {}
+        for _p_v in _allp_v:
+            if _p_v in _assign_v:
+                continue
+            _found_v = None
+            _gx_v, _gy_v = int(_p_v[0] // 2.0), int(_p_v[1] // 2.0)
+            for _dj_v in (-1, 0, 1):
+                for _di_v in (-1, 0, 1):
+                    for _ci_v in _grid_v.get((_gx_v + _di_v, _gy_v + _dj_v), []):
+                        _c_v = _centers_v[_ci_v]
+                        if math.hypot(_p_v[0] - _c_v[0], _p_v[1] - _c_v[1]) <= 2.0:
+                            _found_v = _ci_v
+                            break
+                    if _found_v is not None:
+                        break
+                if _found_v is not None:
+                    break
+            if _found_v is None:
+                _found_v = len(_centers_v)
+                _centers_v.append([_p_v[0], _p_v[1], 1])
+                _grid_v.setdefault((_gx_v, _gy_v), []).append(_found_v)
+            else:
+                _c_v = _centers_v[_found_v]
+                _c_v[2] += 1
+                _c_v[0] += (_p_v[0] - _c_v[0]) / _c_v[2]
+                _c_v[1] += (_p_v[1] - _c_v[1]) / _c_v[2]
+            _assign_v[_p_v] = _found_v
+        _snapmap_v = {_p_v: (_centers_v[_ci_v][0], _centers_v[_ci_v][1])
+                      for _p_v, _ci_v in _assign_v.items()}
+        _fsegs2_v = []
+        for _g_v in _fsegs_v:
+            _coords_v = []
+            for _x_v, _y_v in _g_v.coords:
+                _s_v = _snapmap_v.get((float(_x_v), float(_y_v)), (float(_x_v), float(_y_v)))
+                if not _coords_v or math.hypot(_s_v[0] - _coords_v[-1][0],
+                                                _s_v[1] - _coords_v[-1][1]) > 0.05:
+                    _coords_v.append(_s_v)
+            if len(_coords_v) >= 2:
+                _nl_v = LineString(_coords_v)
+                if _nl_v.length > 0.5:
+                    _fsegs2_v.append(_nl_v)
+        _fsegs_v = [g_v for g_v in (list(unary_union(_fsegs2_v).geoms)
+                                    if hasattr(unary_union(_fsegs2_v), "geoms")
+                                    else [unary_union(_fsegs2_v)])
+                    if g_v.geom_type == "LineString"]
+        # UPD-283b: snap move vertices ate 2 m e pode empurrar trecho p/ dentro
+        # do miolo do lote — clip final garante zero por construcao
+        _fsegs3_v = []
+        for _g_v in _fsegs_v:
+            _df_v = _g_v.difference(_lots_er_v)
+            for _h_v in (list(_df_v.geoms) if hasattr(_df_v, "geoms") else [_df_v]):
+                if _h_v.geom_type == "LineString" and _h_v.length > 1.0:
+                    _fsegs3_v.append(_h_v)
+        _u3_v = unary_union(_fsegs3_v) if _fsegs3_v else Polygon()
+        _fsegs_v = [g_v for g_v in (list(_u3_v.geoms) if hasattr(_u3_v, "geoms") else [_u3_v])
+                    if g_v.geom_type == "LineString"]
+        # dedupe de paralelas sobrepostas (mesma rua desenhada 2x a <1,2 m)
+        if _fsegs_v:
+            _tree_f_v = _STRTreeM2(_fsegs_v)
+            _drop_v = set()
+            for _i_v, _sg_v in enumerate(_fsegs_v):
+                if _sg_v.length > 150.0:  # UPD-283b: duplicata nasce em trecho curto
+                    continue
+                for _j_v in _tree_f_v.query(_sg_v.buffer(1.2)):
+                    _j_v = int(_j_v)
+                    if _j_v == _i_v or _fsegs_v[_j_v].length <= _sg_v.length:
+                        continue
+                    if _sg_v.intersection(_fsegs_v[_j_v].buffer(1.2)).length > 0.8 * _sg_v.length:
+                        _drop_v.add(_i_v)
+                        break
+            if _drop_v:
+                _fsegs_v = [_sg_v for _i_v, _sg_v in enumerate(_fsegs_v) if _i_v not in _drop_v]
+                _u2_v = unary_union(_fsegs_v)
+                _fsegs_v = [g_v for g_v in (list(_u2_v.geoms) if hasattr(_u2_v, "geoms") else [_u2_v])
+                            if g_v.geom_type == "LineString"]
+
+        print(f"[CITYGEN][7-ruas] apos snap+dedupe: segmentos={len(_fsegs_v)} "
+              f"| checkpoint_total={time.time() - _t_inicio_cp:.0f}s", flush=True)
+
+        def _key_v(_p_v):
+            return (round(float(_p_v[0]), 1), round(float(_p_v[1]), 1))
+
+        def _build_adj_v(_segs_v):
+            _adj_r = {}
+            for _si_v, _sg_v in enumerate(_segs_v):
+                _cs_v = list(_sg_v.coords)
+                _adj_r.setdefault(_key_v(_cs_v[0]), []).append((_si_v, _key_v(_cs_v[-1])))
+                _adj_r.setdefault(_key_v(_cs_v[-1]), []).append((_si_v, _key_v(_cs_v[0])))
+            return _adj_r
+
+        _lots_tree_v = _STRTreeM2([_pl_v for _pl_v, _u_v, _p_v in lots_m2]) if lots_m2 else None
+
+        def _chain_serves_v(_pts_v):
+            if _lots_tree_v is None or len(_pts_v) < 2:
+                return False
+            _ln_v = LineString(_pts_v)
+            return any(_ln_v.distance(lots_m2[int(_ti_v)][0]) <= 10.0
+                       for _ti_v in _lots_tree_v.query(_ln_v.buffer(10.0)))
+
+        _rect_v = (ox, oy, ox + W * CELL, oy + Hh * CELL)
+
+        def _is_border_v(_p_v):
+            return (_p_v[0] < _rect_v[0] + 6 or _p_v[0] > _rect_v[2] - 6
+                    or _p_v[1] < _rect_v[1] + 6 or _p_v[1] > _rect_v[3] - 6)
+
+        # poda de cadeias terminais injustificadas (inteiras, juncao a ponta):
+        # sem lote servido a <=10 m e fora da borda = nao e rua, e resto de traco
+        for _iter_v in range(300):
+            _adj_cur_v = _build_adj_v(_fsegs_v)
+            _removed_v = False
+            _terms_v = [(_k_v, _v[0][0]) for _k_v, _v in _adj_cur_v.items() if len(_v) == 1]
+            for _tk_v, _tseg_v in _terms_v:
+                _chain_v = []; _pts_v = []; _cur_v = _tk_v; _seg_v = _tseg_v; _prev_v = -1
+                _start_pt_v = None
+                while True:
+                    _chain_v.append(_seg_v)
+                    _cs_v = list(_fsegs_v[_seg_v].coords)
+                    _seq_v = _cs_v if _key_v(_cs_v[0]) == _cur_v else _cs_v[::-1]
+                    _pts_v.extend(_seq_v if not _pts_v else _seq_v[1:])
+                    _cur_v = _key_v(_seq_v[-1])
+                    if len(_adj_cur_v.get(_cur_v, [])) != 2:
+                        break
+                    _nxt_v = [_si2_v for _si2_v, _ok2_v in _adj_cur_v[_cur_v] if _si2_v != _seg_v]
+                    if not _nxt_v:
+                        break
+                    _prev_v = _seg_v
+                    _seg_v = _nxt_v[0]
+                if _is_border_v(_pts_v[0]) or _chain_serves_v(_pts_v):
+                    continue
+                _kill_v = set(_chain_v)
+                _fsegs_v = [_sg_v for _si_v, _sg_v in enumerate(_fsegs_v) if _si_v not in _kill_v]
+                _removed_v = True
+                break
+            if not _removed_v:
+                break
+        print(f"[CITYGEN][7-ruas] apos poda de cadeias: segmentos={len(_fsegs_v)} "
+              f"| checkpoint_total={time.time() - _t_inicio_cp:.0f}s", flush=True)
+        _adj_fim_v = _build_adj_v(_fsegs_v)
+        _dead_just_v = sum(1 for _k_v, _v_v in _adj_fim_v.items()
+                            if len(_v_v) == 1 and not _is_border_v(_k_v))
+        # agrupamento em vias: caminha cumprindo a CONTINUACAO MAIS RETA nas
+        # juncoes (o resto — avenida que cruza rua — vira outra via que cruza)
+        _adj_w_v = _build_adj_v(_fsegs_v)
+        _used_w_v = set()
+        _node_pt_v = {}
+        for _sg_v in _fsegs_v:
+            _cs_v = list(_sg_v.coords)
+            _node_pt_v[_key_v(_cs_v[0])] = (float(_cs_v[0][0]), float(_cs_v[0][1]))
+            _node_pt_v[_key_v(_cs_v[-1])] = (float(_cs_v[-1][0]), float(_cs_v[-1][1]))
+
+        def _walk_w_v(_start_k_v, _first_seg_v):
+            _pts_w = []
+            _cur_w = _start_k_v
+            _seg_w = _first_seg_v
+            while True:
+                _used_w_v.add(_seg_w)
+                _cs_w = list(_fsegs_v[_seg_w].coords)
+                _seq_w = _cs_w if _key_v(_cs_w[0]) == _cur_w else _cs_w[::-1]
+                _pts_w.extend(_seq_w if not _pts_w else _seq_w[1:])
+                _cur_w = _key_v(_seq_w[-1])
+                if _cur_w == _start_k_v:
+                    break
+                _cands_w = [(_si_w, _ok_w) for _si_w, _ok_w in _adj_w_v.get(_cur_w, [])
+                            if _si_w not in _used_w_v]
+                if not _cands_w:
+                    break
+                if len(_adj_w_v.get(_cur_w, [])) == 1:
+                    break
+                _din_w = (_pts_w[-1][0] - _pts_w[-2][0], _pts_w[-1][1] - _pts_w[-2][1]) \
+                    if len(_pts_w) >= 2 else (1.0, 0.0)
+                _nd_w = math.hypot(*_din_w) or 1.0
+                _din_w = (_din_w[0] / _nd_w, _din_w[1] / _nd_w)
+
+                def _dot_w(_cand_w):
+                    _si_w, _ok_w = _cand_w
+                    _op_w = _node_pt_v[_ok_w]
+                    _vw = (_op_w[0] - _pts_w[-1][0], _op_w[1] - _pts_w[-1][1])
+                    _nw = math.hypot(*_vw) or 1.0
+                    return (_vw[0] * _din_w[0] + _vw[1] * _din_w[1]) / _nw
+
+                _seg_w = max(_cands_w, key=_dot_w)[0]
+            return _pts_w
+
+        _final_walks_v = []
+        _avenue_u_v = unary_union(_avenue_lines_g) if _avenue_lines_g else Polygon()
+        for _k_v in sorted(_adj_w_v, key=lambda _k_v: (_k_v[0], _k_v[1])):
+            if len(_adj_w_v[_k_v]) != 1:
+                continue
+            for _si_v, _ok_v in list(_adj_w_v[_k_v]):
+                if _si_v not in _used_w_v:
+                    _pts_w = _walk_w_v(_k_v, _si_v)
+                    if len(_pts_w) >= 2:
+                        _ln_w = LineString(_pts_w)
+                        _tipo_w = "Rua"
+                        if not _avenue_u_v.is_empty and _ln_w.length > 0 and \
+                                _ln_w.intersection(_avenue_u_v.buffer(7)).length > 0.5 * _ln_w.length:
+                            _tipo_w = "Avenida"
+                        _final_walks_v.append((_tipo_w, [(float(_x_w), float(_y_w)) for _x_w, _y_w in _pts_w]))
+        for _si_v in range(len(_fsegs_v)):
+            if _si_v in _used_w_v:
+                continue
+            _cs_v = list(_fsegs_v[_si_v].coords)
+            _pts_w = _walk_w_v(_key_v(_cs_v[0]), _si_v)
+            if len(_pts_w) >= 2:
+                _ln_w = LineString(_pts_w)
+                _tipo_w = "Rua"
+                if not _avenue_u_v.is_empty and _ln_w.length > 0 and \
+                        _ln_w.intersection(_avenue_u_v.buffer(7)).length > 0.5 * _ln_w.length:
+                    _tipo_w = "Avenida"
+                _final_walks_v.append((_tipo_w, [(float(_x_w), float(_y_w)) for _x_w, _y_w in _pts_w]))
+        print(f"[CITYGEN][7-ruas-finais] vias={len(_final_walks_v)} segmentos={len(_fsegs_v)} "
+              f"pontas_justificadas={_dead_just_v} fontes={len(_src_lines_v)}", flush=True)
+
         _street_groups7 = []
         def _reg_street7(_tipo7, _pts7):
             _mx7 = sum(float(_p[0]) for _p in _pts7) / len(_pts7)
@@ -2304,22 +2743,9 @@ def main():
             _ag7 = 9999.0 if water_union.is_empty else float(Point(_mx7, _my7).distance(water_union))
             _street_groups7.append({"gid": len(_street_groups7), "tipo": _tipo7, "x": _mx7, "y": _my7,
                                     "len": _ln7, "agua": _ag7})
-        for _ln7 in _avenue_lines_g:
-            _reg_street7("Avenida", list(_ln7.coords))
-        for _pl7 in _pink_lines_g:
-            if len(_pl7) >= 2:
-                _reg_street7("Rua", list(_pl7))
-        _red_pre7 = {}
-        for _sa7, _sb7 in _kept_seg:
-            _dx7, _dy7 = _sb7[0] - _sa7[0], _sb7[1] - _sa7[1]
-            _ang7 = math.degrees(math.atan2(_dy7, _dx7)) % 180.0
-            _bk7 = int(round(_ang7 / 10.0)); _ar7 = math.radians(_bk7 * 10.0)
-            _off7 = ((_sa7[0] + _sb7[0]) / 2 * -math.sin(_ar7) + (_sa7[1] + _sb7[1]) / 2 * math.cos(_ar7))
-            _red_pre7.setdefault((_bk7, int(round(_off7 / 12.0))), []).append((_sa7, _sb7))
-        for _segs7 in _red_pre7.values():
-            if len(_segs7) < 2:
-                continue
-            _reg_street7("Rua", [p for s in _segs7 for p in s])
+        # UPD-283: vias registradas = caminhadas da rede final (uma por via)
+        for _tipo_v7, _pts_v7 in _final_walks_v:
+            _reg_street7(_tipo_v7, _pts_v7)
         _comp_ctx7 = []
         for _ids7 in _comp_list7:
             _cx7 = sum(blocks_m2[_i7].centroid.x for _i7 in _ids7) / len(_ids7)
@@ -2587,31 +3013,10 @@ def main():
                     _named_segs_g7.append((_ax_g7 + (_bx_g7 - _ax_g7) * _t0_g7, _ay_g7 + (_by_g7 - _ay_g7) * _t0_g7,
                                            _ax_g7 + (_bx_g7 - _ax_g7) * _t1_g7, _ay_g7 + (_by_g7 - _ay_g7) * _t1_g7,
                                            _nome_g7, _gid_g7, _ux_g7, _uy_g7))
+        # UPD-283: segmentos nomeados saem das caminhadas da rede final
         _gid7 = 0
-        for _ln_g7 in _avenue_lines_g:
-            _add_named_polyline_g7(list(_ln_g7.coords), _nomes_rua_pre7[_gid7], _gid7)  # UPD-162
-            _gid7 += 1
-        for _pl_g7 in _pink_lines_g:
-            if len(_pl_g7) >= 2:
-                _add_named_polyline_g7(_pl_g7, _nomes_rua_pre7[_gid7], _gid7)  # UPD-162
-                _gid7 += 1
-        _red_groups7 = {}
-        for _sa7, _sb7 in _kept_seg:
-            _dx7, _dy7 = _sb7[0] - _sa7[0], _sb7[1] - _sa7[1]
-            _l7 = math.hypot(_dx7, _dy7) or 1.0
-            _ang7 = math.degrees(math.atan2(_dy7, _dx7)) % 180.0
-            _bk7 = int(round(_ang7 / 10.0))
-            _ar7 = math.radians(_bk7 * 10.0)
-            _off7 = ((_sa7[0] + _sb7[0]) / 2 * -math.sin(_ar7) + (_sa7[1] + _sb7[1]) / 2 * math.cos(_ar7))
-            _red_groups7.setdefault((_bk7, int(round(_off7 / 12.0))), []).append((_sa7, _sb7))
-        for _keyr7, _segsr7 in _red_groups7.items():
-            if len(_segsr7) < 2:
-                continue
-            _nome_r7 = _nomes_rua_pre7[_gid7]  # UPD-162
-            _ar7 = math.radians(_keyr7[0] * 10.0)
-            for _sa7, _sb7 in _segsr7:
-                _named_segs_g7.append((float(_sa7[0]), float(_sa7[1]), float(_sb7[0]), float(_sb7[1]),
-                                       _nome_r7, _gid7, math.cos(_ar7), math.sin(_ar7)))
+        for _tipo_v7, _pts_v7 in _final_walks_v:
+            _add_named_polyline_g7(_pts_v7, _nomes_rua_pre7[_gid7], _gid7)
             _gid7 += 1
         _seg_buckets7 = {}
         for _si7, _sg7 in enumerate(_named_segs_g7):
@@ -2692,6 +3097,8 @@ def main():
                            "conectores": len(_connectors), "conectores_km": round(_km_conn, 1),
                            "pontes": len(_bridges_m2), "nomeacao_fontes": dict(_fontes_nome7),
                            "mapa_city": "mapa-city.json",
+                           "vazios_5b": _resid_stats_v, "vias_finais": len(_final_walks_v),
+                           "pontas_justificadas": _dead_just_v,
                            "completacoes_amarelas": len(_yellow_paths_g),
                            "reconexoes_isolados": _n_reconn_g2,
                            "componentes_aneis": _ncomp2,
@@ -2762,6 +3169,8 @@ def main():
                 _d2.line([T(x - ox, y - oy) for x, y in _pl3], fill=(255, 150, 195, 255), width=3)
         for _path_y3 in _yellow_paths_g:
             _d2.line([T(x - ox, y - oy) for x, y in _path_y3], fill=(255, 235, 80, 255), width=4)
+        for _tipo_v3, _pts_v3 in _final_walks_v:  # UPD-283: rede final por cima
+            _d2.line([T(x - ox, y - oy) for x, y in _pts_v3], fill=(255, 255, 255, 255), width=2)
         _d2.rectangle([0, 0, S, 34], fill=(10, 12, 14))
         _d2.text((12, 9), f"CITYGEN MARCO2 — {len(blocks_m2)} quarteiroes, {len(lots_m2)} lotes | anel laranja | conector amarelo | avenida verde-claro | ponte roxa",
                  fill=(235, 225, 200))
@@ -2781,11 +3190,37 @@ def main():
             _e8["trechos"].append([[round(float(_sg8[0]), 1), round(float(_sg8[1]), 1)],
                                    [round(float(_sg8[2]), 1), round(float(_sg8[3]), 1)]])
             _e8["comprimento_m"] += math.hypot(_sg8[2] - _sg8[0], _sg8[3] - _sg8[1])
-        # UPD-256 (cirurgia do Mestre): ruas nunca cruzam lotes e nao tem pontas mortas
-        from ruas_limpeza import limpar_trechos as _limpar_ruas8
-        _ruas_clean8, _stats_lim8 = _limpar_ruas8(
-            list(_ruas_idx8.values()), [_poly8 for _poly8, _u8, _pd8 in lots_m2])
-        print(f"[stage8] limpeza de ruas: {_stats_lim8}")
+        # UPD-283: SEM cirurgia de ruas (ruas_limpeza aposentada como corretora).
+        # A rede ja nasce final no estagio 7; aqui so VALIDA e reprova a geracao.
+        _ruas_clean8 = list(_ruas_idx8.values())
+        _lots_u8 = unary_union([_poly8 for _poly8, _u8, _pd8 in lots_m2]) if lots_m2 else Polygon()
+        _miolo8 = 0.0
+        _allsegs8 = []
+        _lots_er8 = _lots_u8.buffer(-0.3)  # UPD-283b: uma vez so (era por segmento)
+        for _v8 in _ruas_clean8:
+            for _tr8 in _v8["trechos"]:
+                _ls8 = LineString([tuple(_tr8[0]), tuple(_tr8[1])])
+                _allsegs8.append(_ls8)
+                _miolo8 += _ls8.intersection(_lots_er8).length
+        _deg8 = collections.Counter()
+        for _ls8 in _allsegs8:
+            _cs8 = list(_ls8.coords)
+            _deg8[(round(_cs8[0][0], 1), round(_cs8[0][1], 1))] += 1
+            _deg8[(round(_cs8[-1][0], 1), round(_cs8[-1][1], 1))] += 1
+        _rect8 = _box_m2(ox, oy, ox + W * CELL, oy + Hh * CELL)
+        _dead8 = [_k8 for _k8, _dv8 in _deg8.items()
+                  if _dv8 == 1 and _rect8.buffer(-6).contains(Point(_k8))]
+        _stats_lim8 = {"modo": "validacao-sem-cirurgia", "rua_no_miolo_m": round(_miolo8, 2),
+                       "pontas_internas": len(_dead8),
+                       "pontas_justificadas": _dead_just_v,
+                       "vazio_residual_m2": _resid_stats_v["area_restante_m2"]}
+        print(f"[stage8] validacao: {_stats_lim8}", flush=True)
+        if _miolo8 > 50.0 or _resid_stats_v["area_restante_m2"] > 1000.0 \
+                or len(_dead8) > _dead_just_v:
+            raise SystemExit(f"[VALIDACAO] geracao REPROVADA: miolo={_miolo8:.1f}m "
+                             f"vazio={_resid_stats_v['area_restante_m2']}m2 "
+                             f"pontas={len(_dead8)} justificadas={_dead_just_v} — "
+                             f"corrigir o ALGORITMO, nunca remendar o desenho")
         _bairros_idx8 = {}
         for _nm8 in _lot_nomeacao_g7:
             _bairros_idx8[_nm8["bairro"]] = _bairros_idx8.get(_nm8["bairro"], 0) + 1
@@ -2799,6 +3234,22 @@ def main():
             "ruas": [{"nome": _v8["nome"], "trechos": _v8["trechos"],
                       "comprimento_m": round(_v8["comprimento_m"], 1)} for _v8 in _ruas_clean8],
             "pontes": [[[round(float(x), 1), round(float(y), 1)] for x, y in _pb8] for _pb8 in _bridges_m2],
+            # UPD-284 (ideia do Mestre): corpos de agua DENTRO da malha — um
+            # unico arquivo canonico carrega terreno/lotes/ruas/agua; consumidor
+            # nao depende de hydro.json lateral (gitignored).
+            "corpos_agua": {
+                "lagos": [[[round(float(x), 1), round(float(y), 1)] for x, y in _lp8.exterior.coords]
+                          for _lp8 in (lambda _ps: [p for p in _ps if p.geom_type == "Polygon"])(
+                              _as_polys(unary_union([Polygon(_lk8["contorno_m"]).buffer(0)
+                                                     for _lk8 in hydro.get("lagos", [])])
+                                        if hydro.get("lagos") else Polygon()))],
+                "cursos": [[[round(float(x), 1), round(float(y), 1)] for x, y in _cp8]
+                           for _cp8 in ([_s8["pts"] for _s8 in hydro.get("corregos_derivados", [])
+                                         if len(_s8.get("pts", [])) >= 2] +
+                                        [[(float(_a8), float(_b8)) for _a8, _b8, _c8 in _g8.get("perfil_m", [])]
+                                         for _g8 in hydro.get("guias", [])
+                                         if len(_g8.get("perfil_m", [])) >= 2])],
+            },
             "lotes": []}
         for _i8, (_poly8, _uso8, _pads8) in enumerate(lots_m2):
             _nom8 = _lot_nomeacao_g7[_i8]

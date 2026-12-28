@@ -1,0 +1,67 @@
+#!/usr/bin/env python3
+"""Validador independente de mapa-city (candidato v2 vs canonico atual).
+Uso: python validate_candidate.py <mapa-city.json> [<canonico.json>]
+Metricas: lotes, sobreposicao entre lotes, rua no miolo (erodido -0.3),
+pontas de rua dentro do recorte, lotes sem frente (<=12 m de trecho)."""
+import json, sys
+from collections import Counter
+from shapely.geometry import LineString, Polygon, Point
+from shapely.ops import unary_union
+from shapely.strtree import STRtree
+
+
+def load(path):
+    d = json.load(open(path, encoding="utf-8"))
+    if "malha_urbana_citygen" in d:
+        return d["malha_urbana_citygen"]
+    return d
+
+
+def measure(name, m):
+    _raw = [Polygon(l["poligono"]) for l in m["lotes"]]
+    invalidos = sum(1 for p in _raw if not p.is_valid)
+    lots = [p.buffer(0) if not p.is_valid else p for p in _raw]
+    print(f"[{name}] lotes_invalidos={invalidos}")
+    segs = []
+    for r in m.get("ruas", []):
+        for tr in r.get("trechos", []):
+            if len(tr) >= 2:
+                segs.append(LineString([(float(p[0]), float(p[1])) for p in tr]))
+    lots_u = unary_union(lots)
+    lots_er = lots_u.buffer(-0.3)
+    miolo = sum(s.intersection(lots_er).length for s in segs)
+    # sobreposicao entre lotes
+    tree = STRtree(lots)
+    overlaps = 0
+    for i, p in enumerate(lots):
+        for j in tree.query(p):
+            if j > i and p.intersection(lots[j]).area > 1.0:
+                overlaps += 1
+    # pontas (grau 1) com coordenadas arredondadas a 1 m
+    deg = Counter()
+    for s in segs:
+        cs = list(s.coords)
+        deg[(round(cs[0][0]), round(cs[0][1]))] += 1
+        deg[(round(cs[-1][0]), round(cs[-1][1]))] += 1
+    dead = [k for k, v in deg.items() if v == 1]
+    # lotes sem frente: centroide/distancia > 12 m de qualquer trecho
+    stree = STRtree(segs) if segs else None
+    sem_frente = 0
+    for p in lots:
+        if stree is None:
+            sem_frente += 1
+            continue
+        near = [segs[int(i)] for i in stree.query(p.buffer(12))]
+        if not near or min(p.distance(s) for s in near) > 12:
+            sem_frente += 1
+    tipos = Counter(l.get("tipo_lote", "?") for l in m["lotes"])
+    print(f"[{name}] lotes={len(lots)} vias={len(m.get('ruas', []))} trechos={len(segs)}")
+    print(f"[{name}] sobreposicoes={overlaps} rua_no_miolo_m={miolo:.1f} "
+          f"pontas_grau1={len(dead)} lotes_sem_frente12m={sem_frente}")
+    print(f"[{name}] tipos(parque/mata)={ {k: v for k, v in tipos.items() if k in ('parque', 'zona_de_mata')} }")
+
+
+if __name__ == "__main__":
+    measure(sys.argv[1].split("/")[-1], load(sys.argv[1]))
+    if len(sys.argv) > 2:
+        measure("canonico-atual", load(sys.argv[2]))
