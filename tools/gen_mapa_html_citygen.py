@@ -53,6 +53,8 @@ def main():
     ap.add_argument("--canonico", default=CANON)
     ap.add_argument("--mapa-city", default="",
                     help="UPD-284: mapa-city candidato (malha nova); POIs caem para coordenada crua")
+    ap.add_argument("--pois-vinculados", default="",
+                    help="UPD-292: mapa canonico com endereco_vinculado religado (link_citygen_pois)")
     args = ap.parse_args()
 
     canon = json.load(open(args.canonico, encoding="utf-8"))
@@ -107,8 +109,11 @@ def main():
 
     # POIs realocados (economia + locais) com endereco
     pois = []
-    eco = canon.get("economia_urbana_camada_0", {})
-    loc = canon.get("locais_camada_0", {})
+    _poi_src = canon
+    if args.pois_vinculados:  # UPD-292: POIs religados ao candidato
+        _poi_src = json.load(open(args.pois_vinculados, encoding="utf-8"))
+    eco = _poi_src.get("economia_urbana_camada_0", {})
+    loc = _poi_src.get("locais_camada_0", {})
     for lista in (eco.get("comercios_e_servicos", []), eco.get("hospedagens_e_alugueis", []),
                   loc.get("espacos_publicos_e_interesse_urbano", []),
                   loc.get("exploraveis_cidade_e_periferia", [])):
@@ -117,7 +122,7 @@ def main():
                 continue
             ev = poi.get("endereco_vinculado") or {}
             co = poi.get("coordenada") or [0, 0, 0]
-            _lotp = None if _malha_nova else (lot_by_id.get(ev.get("lote_id")) if ev else None)
+            _lotp = lot_by_id.get(ev.get("lote_id")) if ev else None
             _px = int(_lotp["centroide"][0]) if _lotp else int(co[0] * 50 + 25)
             _py = int(_lotp["centroide"][1]) if _lotp else int(co[1] * 50 + 25)
             pois.append({"nome": poi.get("nome", poi.get("id", "POI")),

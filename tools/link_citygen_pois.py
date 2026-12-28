@@ -78,6 +78,8 @@ def main():
         mapa = json.load(fp)
     with open(args.lots, encoding="utf-8") as fp:
         lots_raw = json.load(fp)
+    if isinstance(lots_raw, dict):  # UPD-292: aceita mapa-city (candidato) inteiro
+        lots_raw = lots_raw.get("malha_urbana_citygen", lots_raw).get("lotes", [])
 
     lots = []
     for i, l in enumerate(lots_raw):
@@ -87,7 +89,7 @@ def main():
         cx = sum(p[0] for p in poly) / len(poly)
         cy = sum(p[1] for p in poly) / len(poly)
         lots.append({
-            "idx": i, "cx": cx, "cy": cy, "tipo_lote": l.get("tipo_lote", "?"),
+            "idx": i, "id": l.get("id", i + 1), "cx": cx, "cy": cy, "tipo_lote": l.get("tipo_lote", "?"),
             "bairro": l.get("bairro", "?"), "rua": l.get("rua", "?"),
             "numero": l.get("numero", 0), "altitude_m": float(l.get("altitude_m", 0) or 0),
             "area": 0.0,
@@ -141,16 +143,25 @@ def main():
             if melhor_score is None or score < melhor_score:
                 melhor_score = score
                 melhor = lt
+        _regra_site = regra
+        if melhor is None and "RODOVIARIA" in txt:
+            # UPD-292: sitio canonico manda — maior lote a <=600 m do ponto do POI
+            _cands_site = [lt for lt in lots
+                           if math.hypot(lt["cx"] - pt[0], lt["cy"] - pt[1]) <= args.tolerancia]
+            if _cands_site:
+                melhor = max(_cands_site, key=lambda _lt: _lt["area"])
+                _regra_site = "sitio_canonico_maior_lote"
         if melhor is None:
             sem_lote.append(poi.get("id", "?"))
             continue
         poi["endereco_vinculado"] = {
             "lote_indice": melhor["idx"],
+            "lote_id": melhor["id"],
             "tipo_lote": melhor["tipo_lote"],
             "bairro": melhor["bairro"],
             "rua": melhor["rua"],
             "numero": melhor["numero"],
-            "regra_compatibilidade": regra or "qualquer",
+            "regra_compatibilidade": _regra_site or "qualquer",
             "distancia_m": round(math.hypot(melhor["cx"] - pt[0], melhor["cy"] - pt[1]), 1),
         }
         poi["coordenada"] = [int(melhor["cx"] // 50), int(melhor["cy"] // 50), 0]
