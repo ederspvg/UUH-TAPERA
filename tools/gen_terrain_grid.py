@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""tools/gen_terrain_grid.py — relevo a partir da grade 20x20 de códigos (UPD-330).
+"""tools/gen_terrain_grid.py — relevo a partir da grade NxN de códigos do Mestre (UPD-330/331).
 
 Substitui o preset por quadrantes do gen_terrain.py: cada célula de 250 m do
 CSV do Mestre declara um perfil (M montanhoso, O ondulado, A abismos com
@@ -41,15 +41,29 @@ PERFIS = {
 def ler_grade(path):
     with open(path, encoding="latin-1", newline="") as fp:
         rows = list(csv.reader(fp, delimiter=";"))
-    grid = []
+    raw = []
     for r in rows[1:]:
         if not r or not r[0].strip().isdigit():
             continue
-        cells = [c.strip() for c in r[1:21]]
-        if len(cells) == 20 and all(len(c) == 1 for c in cells):
-            grid.append(cells)
-    if len(grid) != 20:
-        raise SystemExit(f"[GRID] grade deve ser 20x20, veio {len(grid)} linhas")
+        cells = [c.strip() for c in r[1:]]
+        while cells and cells[-1] == "":
+            cells.pop()
+        if cells:
+            raw.append(cells)
+    if not raw:
+        raise SystemExit("[GRID] nenhuma linha na grade")
+    # largura = moda das larguras (linhas com anotação não esticam a grade)
+    from collections import Counter as _Counter
+    W = _Counter(len(c) for c in raw).most_common(1)[0][0]
+    grid = []
+    for cells in raw:
+        out = []
+        for k in range(W):
+            c = cells[k] if k < len(cells) else ""
+            if c not in ("M", "O", "A", "P", "L"):
+                c = out[-1] if out else "O"
+            out.append(c)
+        grid.append(out)
     return grid
 
 
@@ -126,7 +140,7 @@ def _priority_flood(H):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--csv", default=r"C:\Users\eder.silva\Downloads\mapa-relevo-legenda.csv")
+    ap.add_argument("--csv", default=os.path.join(ROOT, "data", "mapa-v2-relevo-legenda.csv"))
     ap.add_argument("--saida", default=os.path.join(ROOT, "data", "terrain_tapera"))
     ap.add_argument("--tamanho", type=float, default=5000.0)
     ap.add_argument("--celula", type=float, default=10.0)
@@ -135,16 +149,17 @@ def main():
     args = ap.parse_args()
     t0 = time.time()
     grid = ler_grade(args.csv)
-    G = 20
+    GY = len(grid)
+    GX = len(grid[0])
     n = int(round(args.tamanho / args.celula))
     rng = random.Random(args.semente * 7919 + 13)
-    print(f"[GRID] grade {G}x{G} celula DEM {args.celula}m ({n}x{n}) kg", flush=True)
+    print(f"[GRID] grade {GY}x{GX} celula DEM {args.celula}m ({n}x{n})", flush=True)
 
     bases = np.array([[PERFIS[c][0] for c in row] for row in grid], dtype=float)
     amps = np.array([[PERFIS[c][1] for c in row] for row in grid], dtype=float)
     base_up = _zoom_to(ndimage.gaussian_filter(bases, 0.8, mode="nearest"), (n, n))
     amp_up = _zoom_to(ndimage.gaussian_filter(amps, 0.8, mode="nearest"), (n, n))
-    code_up = ndimage.zoom(np.array([[PERFIS[c][0] for c in row] for row in grid]), (n / G, n / G), order=0)[:n, :n]
+    code_up = ndimage.zoom(np.array([[PERFIS[c][0] for c in row] for row in grid]), (n / GY, n / GX), order=0)[:n, :n]
     mask_code = {}
     for code in PERFIS:
         sel = np.array([[c == code for c in row] for row in grid], dtype=float)
@@ -167,10 +182,10 @@ def main():
 
     # L: bacias fundas e planas — achata cada cluster na cota do seu ponto mais baixo vizinho - 4 m
     from collections import deque
-    seen = np.zeros((G, G), dtype=bool)
+    seen = np.zeros((GY, GX), dtype=bool)
     lake_clusters = []
-    for i in range(G):
-        for j in range(G):
+    for i in range(GY):
+        for j in range(GX):
             if grid[i][j] == "L" and not seen[i, j]:
                 q = deque([(i, j)])
                 seen[i, j] = True
@@ -180,23 +195,27 @@ def main():
                     cells.append((x, y))
                     for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1)):
                         nx, ny = x + dx, y + dy
-                        if 0 <= nx < G and 0 <= ny < G and not seen[nx, ny] and grid[nx][ny] == "L":
+                        if 0 <= nx < GY and 0 <= ny < GX and not seen[nx, ny] and grid[nx][ny] == "L":
                             seen[nx, ny] = True
                             q.append((nx, ny))
                 lake_clusters.append(cells)
-    cell_px = n // G
-    _shore = ndimage.gaussian_filter(rs.rand(n, n), 3)
+    cell_py = max(n // GY, 1)
+    cell_px = max(n // GX, 1)
+    _shore = ndimage.gaussian_filter(rs.rand(n, n), 2)
     _shore = (_shore - _shore.min()) / max(1e-9, _shore.max() - _shore.min())
     lake_bottoms = []
     for cells in lake_clusters:
         mask_c = np.zeros((n, n), dtype=bool)
         for (ci, cj) in cells:
-            mask_c[ci * cell_px:(ci + 1) * cell_px, cj * cell_px:(cj + 1) * cell_px] = True
+            mask_c[ci * cell_py:(ci + 1) * cell_py, cj * cell_px:(cj + 1) * cell_px] = True
         ring = ndimage.binary_dilation(mask_c, iterations=3) & ~mask_c
         bottom = float(np.percentile(H[ring], 10)) - 5.0 if ring.any() else 16.0
         dist_out = ndimage.distance_transform_edt(~mask_c) * args.celula
+        dist_in = ndimage.distance_transform_edt(mask_c) * args.celula
+        _maxd = max(float(dist_in.max()), 1.0)
+        _bowl = 7.0 * (1.0 - np.clip(dist_in / _maxd, 0.0, 1.0)) ** 2
         wgt = np.clip(1.0 - dist_out / 120.0, 0.0, 1.0)
-        H = H * (1 - wgt) + (bottom + _shore * 1.6) * wgt
+        H = H * (1 - wgt) + (bottom + _bowl + _shore * 2.8) * wgt
         lake_bottoms.append(bottom)
         print(f"[GRID] lago cluster {cells}: fundo {bottom:.1f} m", flush=True)
     # entalhes de saida: de cada bacia L, desce pelo vizinho mais baixo (8-conn)
@@ -206,7 +225,7 @@ def main():
     for ci_l, cells in enumerate(lake_clusters):
         mask_c = np.zeros((n, n), dtype=bool)
         for (ci, cj) in cells:
-            mask_c[ci * cell_px:(ci + 1) * cell_px, cj * cell_px:(cj + 1) * cell_px] = True
+            mask_c[ci * cell_py:(ci + 1) * cell_py, cj * cell_px:(cj + 1) * cell_px] = True
         ring = ndimage.binary_dilation(mask_c, iterations=2) & ~mask_c
         if not ring.any():
             continue
@@ -327,7 +346,8 @@ def main():
     lo, hi = float(H.min()), float(H.max())
     Image.fromarray(((H - lo) / max(1e-9, hi - lo) * 65535).astype(np.uint16)).save(args.saida + "_altura16.png")
     Image.fromarray((umidade * 255).astype(np.uint8)).save(args.saida + "_umidade.png")
-    meta = {"fonte": "grade 20x20 CSV do Mestre (mapa-relevo-legenda.csv)", "semente": args.semente,
+    meta = {"fonte": f"grade {GY}x{GX} CSV do Mestre ({os.path.basename(args.csv)})", "semente": args.semente,
+            "grade_codigo": [GY, GX],
             "tamanho_m": args.tamanho, "celula_m": args.celula, "grade": [n, n],
             "min_m": round(lo, 1), "max_m": round(hi, 1), "lagos": lake_info,
             "rios_celulas": int(stream_mask.sum()), "nascentes_celulas": int(spring_mask.sum()),
