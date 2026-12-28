@@ -203,6 +203,9 @@ def main():
     cell_px = max(n // GX, 1)
     _shore = ndimage.gaussian_filter(rs.rand(n, n), 2)
     _shore = (_shore - _shore.min()) / max(1e-9, _shore.max() - _shore.min())
+    _shore_big = ndimage.gaussian_filter(rs.rand(n, n), 5)
+    _shore_big = (_shore_big - _shore_big.min()) / max(1e-9, _shore_big.max() - _shore_big.min())
+    _yy_grid, _xx_grid = np.mgrid[0:n, 0:n]
     lake_bottoms = []
     for cells in lake_clusters:
         mask_c = np.zeros((n, n), dtype=bool)
@@ -212,10 +215,18 @@ def main():
         bottom = float(np.percentile(H[ring], 10)) - 5.0 if ring.any() else 16.0
         dist_out = ndimage.distance_transform_edt(~mask_c) * args.celula
         dist_in = ndimage.distance_transform_edt(mask_c) * args.celula
-        _maxd = max(float(dist_in.max()), 1.0)
-        _bowl = 7.0 * (1.0 - np.clip(dist_in / _maxd, 0.0, 1.0)) ** 2
+        # tigela deformada angularmente (lobos harmônicos por bacia): a
+        # iso-curva da sangria não herda mais o retângulo do cluster (UPD-332)
+        _ys_c, _xs_c = np.where(mask_c)
+        _cy, _cx = float(_ys_c.mean()), float(_xs_c.mean())
+        _theta = np.arctan2(_yy_grid - _cy, _xx_grid - _cx)
+        _p1, _p2, _p3 = rng.uniform(0, 6.28), rng.uniform(0, 6.28), rng.uniform(0, 6.28)
+        _mod = 1.0 + 0.38 * np.sin(3 * _theta + _p1) + 0.22 * np.sin(5 * _theta + _p2) + 0.12 * np.sin(8 * _theta + _p3)
+        _eff = dist_in * _mod
+        _maxd = max(float(_eff[mask_c].max()) if mask_c.any() else 1.0, 1.0)
+        _bowl = 9.0 * (1.0 - np.clip(_eff / _maxd, 0.0, 1.0)) ** 2
         wgt = np.clip(1.0 - dist_out / 120.0, 0.0, 1.0)
-        H = H * (1 - wgt) + (bottom + _bowl + _shore * 2.8) * wgt
+        H = H * (1 - wgt) + (bottom + _bowl + _shore * 1.2 + _shore_big * 2.0) * wgt
         lake_bottoms.append(bottom)
         print(f"[GRID] lago cluster {cells}: fundo {bottom:.1f} m", flush=True)
     # entalhes de saida: de cada bacia L, desce pelo vizinho mais baixo (8-conn)
@@ -369,15 +380,11 @@ def main():
             for ci in range(3):
                 rgb[..., ci] = np.interp(hn, [s[0] for s in stops], [s[1][ci] for s in stops])
             return np.clip(rgb * sh[..., None], 0, 255).astype(np.uint8)
-        im = Image.fromarray(_shade(H)).resize((1000, 1000))
         dr_im = Image.fromarray(_shade(H)).resize((1000, 1000))
-        import PIL.ImageDraw as _IDD
-        _dr = _IDD.Draw(dr_im, "RGBA")
-        _wm = np.array(Image.fromarray((water_mask * 255).astype(np.uint8)).resize((1000, 1000), Image.NEAREST))
-        _ys, _xs = np.where(_wm > 0)
-        for _yy, _xx in zip(_ys[::7], _xs[::7]):
-            _dr.point((_xx, _yy), fill=(60, 140, 220, 255))
-        dr_im.save(os.path.join(outdir, "relevo_grid_hillshade.png"))
+        _arr = np.array(dr_im).astype(np.float32)
+        _wm = np.array(Image.fromarray((water_mask * 255).astype(np.uint8)).resize((1000, 1000), Image.NEAREST)) > 0
+        _arr[_wm] = _arr[_wm] * 0.45 + np.array([60, 140, 220], dtype=np.float32) * 0.55
+        Image.fromarray(np.clip(_arr, 0, 255).astype(np.uint8)).save(os.path.join(outdir, "relevo_grid40_hillshade.png"))
         sl = np.clip(decl * 100 / 60.0, 0, 1)
         Image.fromarray((sl * 255).astype(np.uint8)).resize((1000, 1000)).save(os.path.join(outdir, "relevo_grid_declive.png"))
         print("[GRID] previews em", outdir, flush=True)
