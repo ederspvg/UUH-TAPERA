@@ -9,7 +9,7 @@ Uso: python tools/gen_tile_build_data.py [--origin 1450 4100]
 import argparse, json, math, os
 import numpy as np
 from shapely.geometry import Polygon, LineString, Point, box
-from shapely.ops import triangulate
+from shapely.ops import triangulate, unary_union
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PE = {"casa": 2.8, "casa_abandonada": 2.8, "predio_residencial": 2.8,
@@ -172,8 +172,22 @@ def main():
             _spots_fora.append({"tipo": _s["tipo"], "motivo": "sobre asfalto"})
             continue
         _spots_ok.append(_s)
+    # UPD-303: mascara de rebaixamento do terreno sob as ruas (1 m): o builder
+    # subtrai 0,12 m nas celulas dentro das bandas — terreno nunca fura a
+    # secao da rua (foto 2 do Mestre), mesmo com interpolacao diferente.
+    _street_u = unary_union([Polygon([(float(p[0]), float(p[1])) for p in _bd2["pts"]]).buffer(0)
+                             for _rua2 in _dr_b["ruas"] for _bd2 in _rua2["bandas"]])
+    _off = np.zeros((n, n), dtype=np.float32)
+    if not _street_u.is_empty:
+        _xs_o = ox + (np.arange(n) + 0.5)
+        _ys_o = oy + (np.arange(n) + 0.5)
+        _XX_o, _YY_o = np.meshgrid(_xs_o, _ys_o)
+        from shapely import contains_xy as _contains_o
+        _off[_contains_o(_street_u, _XX_o, _YY_o)] = -0.12
+
     odir = a.out or os.path.join(ROOT, "temp_assets", "novo_level_tile", f"tile_{int(ox)}_{int(oy)}")
     os.makedirs(odir, exist_ok=True)
+    np.save(os.path.join(odir, "terrain_offset.npy"), _off)
     json.dump({"construcoes": out_cons, "spots": _spots_ok, "spots_filtrados": _spots_fora,
                "bandas_tri": bandas_tri},
               open(os.path.join(odir, "build_data.json"), "w", encoding="utf-8"),

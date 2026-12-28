@@ -281,10 +281,14 @@ def main():
     idxs = list(range(0, n, step))
     if idxs[-1] != n - 1:
         idxs.append(n - 1)
+    # UPD-303: rebaixamento sob as ruas vindo do prep (nunca furar a secao)
+    _toff_path = os.path.join(odir, "terrain_offset.npy")
+    _toff = np.load(_toff_path).astype(np.float64) if os.path.exists(_toff_path) else None
     tv = {}
     for iy in idxs:
         for ix in idxs:
-            tv[(ix, iy)] = vi("terreno", (ox + ix + 0.5, oy + iy + 0.5, grid[iy, ix] - 0.06))
+            _off = float(_toff[iy, ix]) if _toff is not None else 0.0
+            tv[(ix, iy)] = vi("terreno", (ox + ix + 0.5, oy + iy + 0.5, grid[iy, ix] - 0.06 + _off))
     for a in range(len(idxs) - 1):
         for b in range(len(idxs) - 1):
             i0, i1, j0, j1 = idxs[a], idxs[a + 1], idxs[b], idxs[b + 1]
@@ -365,7 +369,7 @@ def main():
             if not (_minx <= (p0[0] + p1[0]) / 2 <= _maxx and _miny <= (p0[1] + p1[1]) / 2 <= _maxy):
                 continue  # UPD-300: parede fora do tile nao flutua no vazio
             prisma_parede(pm, p0, p1, 0.30,
-                          grid_h(p0[0], p0[1]) - 0.3, grid_h(p1[0], p1[1]) - 0.3,
+                          grid_h(p0[0], p0[1]) - 0.6, grid_h(p1[0], p1[1]) - 0.6,
                           zb_c + alt, zb_c + alt)
         mat(c["mat_telhado"])
         poly_face(c["mat_telhado"], ring, zb_c + alt + 0.02)
@@ -376,7 +380,7 @@ def main():
             if not (_minx <= (q0[0] + q1[0]) / 2 <= _maxx and _miny <= (q0[1] + q1[1]) / 2 <= _maxy):
                 continue
             prisma_parede("muro", q0, q1, 0.15,
-                          grid_h(q0[0], q0[1]) - 0.2, grid_h(q1[0], q1[1]) - 0.2,
+                          grid_h(q0[0], q0[1]) - 0.6, grid_h(q1[0], q1[1]) - 0.6,
                           grid_h(q0[0], q0[1]) + h, grid_h(q1[0], q1[1]) + h)
 
     # spots 1.8 (filtrados no prep: solido sobre asfalto/fora do tile fora, UPD-300)
