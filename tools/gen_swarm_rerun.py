@@ -176,6 +176,7 @@ def main():
     obs_pen = np.where(obs_mask, 30.0,
                        np.where(_dist_obs < 40.0, 30.0 * (1.0 - _dist_obs / 40.0), 0.0))
     obsPenL = obs_pen.tolist()
+    obsMaskL = obs_mask.tolist()
     print(f"[SWARM2] obstaculos={len(obstacles)} area={sum(p.area for p in obstacles)/10000:.1f} ha "
           f"(dominio={len(_domain_cells)} cel)", flush=True)
 
@@ -322,6 +323,8 @@ def main():
                             ix = int(xx // CELL); iy = int(yy // CELL)
                             if not (0 <= ix < W and 0 <= iy < Hh) or xx >= args.x_max:
                                 c += 1000.0; break
+                            if obsMaskL[iy][ix]:
+                                c += 1000.0; break  # UPD-339: obstaculo NAO cruzavel (bloqueio duro)
                             c += costL[iy][ix] + obsPenL[iy][ix]
                             pv = pher[iy][ix]
                             c -= 4.0 * (pv / (pv + 4.0)) if pv > 0 else 0.0
@@ -329,11 +332,14 @@ def main():
                         if best_c is None or c < best_c:
                             best_c, best_h = c, hh
                     heading = best_h
-                    px += math.cos(heading) * CELL; py += math.sin(heading) * CELL
+                    _nx = px + math.cos(heading) * CELL; _ny = py + math.sin(heading) * CELL
+                    _nix = int(_nx // CELL); _niy = int(_ny // CELL)
+                    if 0 <= _nix < W and 0 <= _niy < Hh and not obsMaskL[_niy][_nix]:
+                        px, py = _nx, _ny  # bloqueio duro: nunca pisa dentro de obstaculo
                     ix = int(px // CELL); iy = int(py // CELL)
                     if 0 <= ix < W and 0 <= iy < Hh:
                         # deposito so com progresso rumo ao waypoint, sem tabu
-                        if math.hypot(wp[0] - px, wp[1] - py) < d_now - 0.01 and (ix, iy) not in tabu:
+                        if math.hypot(wp[0] - px, wp[1] - py) < d_now - 0.01 and (ix, iy) not in tabu and not obsMaskL[iy][ix]:
                             g = gradeL[iy][ix]
                             pher[iy][ix] += 1.0 / (1.0 + 30.0 * g * g)
                         tabu.append((ix, iy))
