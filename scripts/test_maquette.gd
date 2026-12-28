@@ -124,7 +124,7 @@ func _smooth01(t: float) -> float:
 
 
 func _main_y(z: float) -> float:
-	var pts: Array = [[-34.0, 4.5], [-32.0, 4.4], [-2.0, 2.6], [20.0, 1.5], [27.0, 1.7], [37.0, 1.7], [48.0, 0.7]]
+	var pts: Array = [[-34.0, 4.5], [-32.0, 4.4], [-2.0, 2.6], [20.0, 1.5], [27.0, 1.7], [36.0, 1.7], [38.0, 0.7], [48.0, 0.7]]
 	for i: int in range(pts.size() - 1):
 		var a: Array = pts[i] as Array
 		var b: Array = pts[i + 1] as Array
@@ -236,7 +236,7 @@ func _ready() -> void:
 
 	# cruzamento
 	var jh: float = float((plan.get("node_heights", {}) as Dictionary).get("M1", 2.6))
-	var junc: Node3D = builder.call("build_piece", "rua_juncao", "", {"arm_classes": ["Rua", "Rua", "Rua", "Rua"], "z": jh}) as Node3D
+	var junc: Node3D = builder.call("build_piece", "rua_juncao", "", {"arm_classes": ["Rua", "Rua", "Rua", "Rua"], "z": jh, "calcada_m": 0.0}) as Node3D
 	junc.position = Vector3(JUNCTION.x, 0.0, JUNCTION.z)
 	add_child(junc)
 
@@ -297,6 +297,12 @@ func _ready() -> void:
 		bridge.rotation.y = float(b.get("yaw", 0.0))
 		bridge.name = "ponte_canal"
 		add_child(bridge)
+
+	# encontros de ponte (asas de concreto nas duas margens)
+	for ez: float in [27.5, 36.5]:
+		for sx: float in [-1.0, 1.0]:
+			var wing := _box(self, Vector3(1.5, 1.7, 3.2), Vector3(sx * 6.1, 0.95, ez), _mat(Color(0.66, 0.64, 0.58)), "encontro_ponte")
+			wing.rotation.y = sx * 0.5
 
 	# canal + margens
 	_box(self, Vector3(112.0, 0.5, 8.0), Vector3(0.0, 0.1, 32.0), _mat(Color(0.16, 0.42, 0.62), 0.25), "canal")
@@ -376,7 +382,7 @@ func _ready() -> void:
 	# arvores: calcadas e margens do canal
 	for tz: float in [-28.0, -16.0, 8.0, 18.0]:
 		_tree(self, Vector3(-7.2, _terrain_h(-7.2, tz), tz))
-		if tz != 8.0:
+		if tz != 8.0 and tz != 18.0:
 			_tree(self, Vector3(7.2, _terrain_h(7.2, tz + 5.0), tz + 5.0))
 	for tx: float in [-44.0, -32.0, -20.0, -10.0, 12.0, 24.0, 36.0, 46.0]:
 		_tree(self, Vector3(tx, _terrain_h(tx, -7.4), -7.4))
@@ -388,14 +394,14 @@ func _ready() -> void:
 
 	# rotulos grandes (legiveis em 1920 px; fora do modo detalhe)
 	if not OS.get_cmdline_user_args().has("--closeup"):
-		_label(self, "QUADRA NW", Vector3(-20.75, 11.5, -20.25))
+		_label(self, "QUADRA NW", Vector3(-27.0, 11.5, -26.0))
 		_label(self, "QUADRA NE", Vector3(20.75, 12.0, -20.25))
-		_label(self, "QUADRA SW", Vector3(-20.75, 8.0, 14.25))
-		_label(self, "QUADRA SE ALTA", Vector3(20.75, 11.5, 18.0))
-		_label(self, "CRUZAMENTO", Vector3(-5.0, 10.0, -7.0))
+		_label(self, "QUADRA SW", Vector3(-24.0, 8.0, 16.0))
+		_label(self, "QUADRA SE ALTA", Vector3(24.0, 11.5, 14.0))
+		_label(self, "CRUZAMENTO", Vector3(0.0, 10.0, -13.0))
 		_label(self, "PONTE", Vector3(0.0, 7.0, 32.0))
 		_label(self, "ESCADA", Vector3(8.5, 8.5, 10.0))
-		_label(self, "MURO DE ARRIMO", Vector3(10.0, 6.0, 20.0))
+		_label(self, "MURO DE ARRIMO", Vector3(11.0, 5.2, 21.0))
 
 	# luz/ambiente/camera (mesmo padrao das provas)
 	var sun: DirectionalLight3D = DirectionalLight3D.new()

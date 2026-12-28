@@ -352,7 +352,8 @@ func _build_junction(schema: Dictionary, params: Dictionary) -> Node3D:
 		st_a.add_vertex(p1)
 		st_a.set_uv(Vector2(p0.x, p0.z) / tile_a)
 		st_a.add_vertex(p0)
-		_quad(tools, "mat_calcada", p0, p1, o1, o0, 0.0, (calc_w) / tile_c, 0.0, 1.0)
+		if calc_w > 0.01:
+			_quad(tools, "mat_calcada", p0, p1, o1, o0, 0.0, (calc_w) / tile_c, 0.0, 1.0)
 	var body := StaticBody3D.new()
 	body.name = "Colisao"
 	var shape := CollisionShape3D.new()
