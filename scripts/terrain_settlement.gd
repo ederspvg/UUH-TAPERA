@@ -30,6 +30,7 @@ const BRIDGE_MODULE_M := 8.0
 const BRIDGE_MAX_M := 80.0
 const BRIDGE_DECK_LIFT_M := 0.6
 const STREET_HALF_WIDTH := {"Avenida": 10.85, "Rua": 6.25, "Travessa": 4.15, "pedestre": 1.25}
+const SIDEWALK_WIDTH := {"Avenida": 3.0, "Rua": 2.0, "Travessa": 1.5, "pedestre": 2.5}
 
 
 func compute_settlement(data: Dictionary, opts: Dictionary = {}) -> Dictionary:
@@ -192,6 +193,31 @@ func compute_settlement(data: Dictionary, opts: Dictionary = {}) -> Dictionary:
 			run_start = run_end
 	walls = grouped_walls
 	var pads: Array = _build_level_pads(data, faces, edges, node_pos, node_heights, face_heights, junction_clearance, bridge_edges, opts)
+	var junctions: Array = []
+	for jn4: Variant in junction_clearance.keys():
+		var jid2: String = str(jn4)
+		if not node_pos.has(jid2):
+			continue
+		var jcp: Vector3 = node_pos[jid2] as Vector3
+		var jarms: Array = []
+		var jradius: float = 0.0
+		for ev3: Variant in edges:
+			var e3: Dictionary = ev3 as Dictionary
+			var other: String = ""
+			if str(e3.get("a", "")) == jid2:
+				other = str(e3.get("b", ""))
+			elif str(e3.get("b", "")) == jid2:
+				other = str(e3.get("a", ""))
+			if other.is_empty() or not node_pos.has(other):
+				continue
+			var op: Vector3 = node_pos[other] as Vector3
+			var dv := Vector2(op.x - jcp.x, op.z - jcp.z)
+			if dv.length() < 0.001:
+				continue
+			dv = dv.normalized()
+			jarms.append({"dir": [dv.x, dv.y], "class_via": str(e3.get("class_via", "Rua"))})
+			jradius = maxf(jradius, float(STREET_HALF_WIDTH.get(str(e3.get("class_via", "Rua")), 6.25)))
+		junctions.append({"node_id": jid2, "center": Vector3(jcp.x, float(node_heights.get(jid2, 0.0)), jcp.z), "height": float(node_heights.get(jid2, 0.0)), "radius": jradius, "arms": jarms})
 	return {
 		"face_heights": face_heights,
 		"node_heights": node_heights,
@@ -199,6 +225,7 @@ func compute_settlement(data: Dictionary, opts: Dictionary = {}) -> Dictionary:
 		"walls": walls,
 		"bridges": bridges,
 		"level_pads": pads,
+		"junctions": junctions,
 		"metrics": {
 			"max_grade": max_grade_seen,
 			"grade_ok": max_grade_seen <= max_grade + 0.0001,
@@ -306,7 +333,9 @@ func _build_level_pads(data: Dictionary, faces: Array, edges: Array, node_pos: D
 	for jn3: Variant in junction_clearance.keys():
 		var jid: String = str(jn3)
 		if node_pos.has(jid):
-			pads.append({"kind": "junction", "center": node_pos[jid], "radius": float(junction_clearance[jn3]) + 2.0, "height": float(node_heights.get(jid, 0.0)) + float(opts.get("pad_junction_dz", -0.35))})
+			var jc_pad: Vector3 = node_pos[jid] as Vector3
+			var jr_pad: float = float(junction_clearance[jn3])
+			pads.append({"kind": "rect", "rect": [jc_pad.x - jr_pad, jc_pad.z - jr_pad, jc_pad.x + jr_pad, jc_pad.z + jr_pad], "height": float(node_heights.get(jid, 0.0)) + float(opts.get("pad_junction_dz", -0.35))})
 	for fv: Variant in faces:
 		var face: Dictionary = fv as Dictionary
 		var fid: String = str(face.get("id", ""))

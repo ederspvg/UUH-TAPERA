@@ -75,10 +75,10 @@
       "estilos": ["todos"], "modos": ["cenario"]
     },
     {
-      "id": "rua_juncao", "nome": "Juncao de ruas (disco de asfalto entre bracos reais)", "familia": "rua", "forma": "juncao",
-      "geometria": {"tipo": "perfil_extrudado", "perfil_ref": "perfis_classe.<classe_dominante>", "regra_raio": "raio = maior meia-largura participante (1.5 provada)", "leque": "triangulacao radial entre os bracos reais do no (configuracao qualquer)", "cantos": "peca_canto separada por quadrante"},
+      "id": "rua_juncao", "nome": "Juncao de ruas em cruz (asfalto em + e calcadas de canto entre bracos reais)", "familia": "rua", "forma": "juncao",
+      "geometria": {"tipo": "perfil_extrudado", "perfil_ref": "perfis_classe.<classe_dominante>", "regra_raio": "envelope = maior meia-largura total participante; asfalto = uniao das faixas dos bracos (poligono em cruz, NUNCA disco — disco e rotatoria, peca separada)", "leque": "poligono em cruz triangulado do centro a partir dos bracos reais do no (direcoes + classes do plano)", "cantos": "calcadas de canto geometricas nos quadrantes entre bracos (dz calcada); pinturas (faixa de pedestre, meio-fio pintado) sao camada decal separada, nunca geometria da peca"},
       "parametros": {"angulo_min_entre_bracos_deg": 15.0, "inclinacao_max": 0.20, "classes_via": ["Avenida", "Rua", "Travessa", "pedestre"]},
-      "colisao": {"regra": "disco_flush_mais_cantos", "detalhe": "disco de asfalto e superficie transitavel; cantos de calcada com caixa por quadrante (1.13)"},
+      "colisao": {"regra": "platô_flush_mais_cantos", "detalhe": "plato em cruz de asfalto e superficie transitavel; cantos de calcada com caixa por quadrante (1.13)"},
       "orcamento_tris": {"max_peca": 6000},
       "estilos": ["todos"], "modos": ["cenario"]
     },

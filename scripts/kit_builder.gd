@@ -321,47 +321,110 @@ func _build_ribbon(schema: Dictionary, class_via: String, params: Dictionary, cu
 
 
 func _build_junction(schema: Dictionary, params: Dictionary) -> Node3D:
+	# Cruzamento em CRUZ (nao disco/rotatoria): asfalto = uniao das faixas dos
+	# bracos (poligono em + triangulado do centro); calcadas = pecas de canto
+	# geometricas entre bracos vizinhos. Pinturas (faixa de pedestre etc.) sao
+	# camada separada (decal sinalizacao), nunca geometria da peca.
 	var root := Node3D.new()
 	root.name = "rua_juncao"
-	var arms: Array = params.get("arm_classes", ["Avenida"]) as Array
-	var radius: float = float(params.get("radius_m", 0.0))
-	var calc_w: float = float(params.get("calcada_m", 3.0))
 	var z: float = float(params.get("z", 0.0))
-	if radius <= 0.0:
-		radius = 0.0
-		for a: Variant in arms:
-			var prof: Dictionary = _catalog.get("perfis_classe", {}) as Dictionary
-			var entry: Dictionary = prof.get(str(a), {}) as Dictionary
-			radius = maxf(radius, float(entry.get("total_m", 12.5)) * 0.5 - calc_w)
+	var dz_sidewalk: float = float(params.get("calcada_dz", 0.15))
+	var arms_in: Array = params.get("arms", []) as Array
+	var perfis: Dictionary = _catalog.get("perfis_classe", {}) as Dictionary
+	var arm_data: Array = []
+	var radius: float = float(params.get("raio_m", 0.0))
+	if arms_in.is_empty():
+		var classesfb: Array = params.get("arm_classes", ["Rua"]) as Array
+		var cif: int = 0
+		for dv: Vector2 in [Vector2(0.0, -1.0), Vector2(1.0, 0.0), Vector2(0.0, 1.0), Vector2(-1.0, 0.0)]:
+			arms_in.append({"dir": [dv.x, dv.y], "class_via": str(classesfb[cif % classesfb.size()])})
+			cif += 1
+	for av: Variant in arms_in:
+		var ad: Dictionary = av as Dictionary
+		var dirv: Variant = ad.get("dir", [0.0, 1.0])
+		var u: Vector2
+		if dirv is Vector2:
+			u = (dirv as Vector2).normalized()
+		else:
+			var da: Array = dirv as Array
+			u = Vector2(float(da[0]), float(da[1])).normalized()
+		var cls: String = str(ad.get("class_via", "Rua"))
+		var prof: Dictionary = perfis.get(cls, {}) as Dictionary
+		var total_half: float = float(prof.get("total_m", 12.5)) * 0.5
+		var side_w: float = 0.0
+		for bv: Variant in prof.get("bandas_meia_secao", []) as Array:
+			var bd: Dictionary = bv as Dictionary
+			if str(bd.get("banda", "")) == "calcada":
+				side_w = float(bd.get("largura_m", 0.0))
+		radius = maxf(radius, total_half)
+		arm_data.append({"u": u, "a": total_half - side_w})
+	arm_data.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return atan2((x.get("u") as Vector2).x, (x.get("u") as Vector2).y) < atan2((y.get("u") as Vector2).x, (y.get("u") as Vector2).y))
+	var tools: Dictionary = {}
 	var tile_a: float = _tile_m("mat_asfalto")
 	var tile_c: float = _tile_m("mat_calcada")
-	var tools: Dictionary = {}
-	var segs: int = 48
+	var pts: Array[Vector2] = []
+	for adv: Variant in arm_data:
+		var ad2: Dictionary = adv as Dictionary
+		var u2: Vector2 = ad2.get("u") as Vector2
+		var p2 := Vector2(-u2.y, u2.x)
+		var a2: float = float(ad2.get("a", 0.0))
+		pts.append(u2 * radius + p2 * a2)
+		pts.append(u2 * radius - p2 * a2)
+	for i: int in range(arm_data.size()):
+		var ai: Dictionary = arm_data[i] as Dictionary
+		var aj: Dictionary = arm_data[(i + 1) % arm_data.size()] as Dictionary
+		var ui: Vector2 = ai.get("u") as Vector2
+		var uj: Vector2 = aj.get("u") as Vector2
+		var pi2 := Vector2(-ui.y, ui.x)
+		var pj2 := Vector2(-uj.y, uj.x)
+		if pi2.dot(uj) < 0.0:
+			pi2 = -pi2
+		if pj2.dot(ui) < 0.0:
+			pj2 = -pj2
+		pts.append(pi2 * float(ai.get("a", 0.0)) + pj2 * float(aj.get("a", 0.0)))
+	pts.sort_custom(func(x: Vector2, y: Vector2) -> bool: return atan2(x.x, x.y) < atan2(y.x, y.y))
 	var st_a: SurfaceTool = _tool_for(tools, "mat_asfalto")
-	var st_c: SurfaceTool = _tool_for(tools, "mat_calcada")
-	for i: int in range(segs):
-		var a0: float = TAU * float(i) / float(segs)
-		var a1: float = TAU * float(i + 1) / float(segs)
-		var p0 := Vector3(cos(a0) * radius, z, sin(a0) * radius)
-		var p1 := Vector3(cos(a1) * radius, z, sin(a1) * radius)
-		var o0 := Vector3(cos(a0) * (radius + calc_w), z, sin(a0) * (radius + calc_w))
-		var o1 := Vector3(cos(a1) * (radius + calc_w), z, sin(a1) * (radius + calc_w))
+	for k: int in range(pts.size()):
+		var p0: Vector2 = pts[k]
+		var p1: Vector2 = pts[(k + 1) % pts.size()]
 		st_a.set_uv(Vector2.ZERO)
-		st_a.add_vertex(Vector3(0.0, z, 0.0))
-		st_a.set_uv(Vector2(p1.x, p1.z) / tile_a)
-		st_a.add_vertex(p1)
-		st_a.set_uv(Vector2(p0.x, p0.z) / tile_a)
-		st_a.add_vertex(p0)
-		if calc_w > 0.01:
-			_quad(tools, "mat_calcada", p0, p1, o1, o0, 0.0, (calc_w) / tile_c, 0.0, 1.0)
+		st_a.add_vertex(Vector3(0.0, z + 0.06, 0.0))
+		st_a.set_uv(Vector2(p1.x, p1.y) / tile_a)
+		st_a.add_vertex(Vector3(p1.x, z + 0.06, p1.y))
+		st_a.set_uv(Vector2(p0.x, p0.y) / tile_a)
+		st_a.add_vertex(Vector3(p0.x, z + 0.06, p0.y))
 	var body := StaticBody3D.new()
 	body.name = "Colisao"
+	for k2: int in range(arm_data.size()):
+		var ai3: Dictionary = arm_data[k2] as Dictionary
+		var aj3: Dictionary = arm_data[(k2 + 1) % arm_data.size()] as Dictionary
+		var ui3: Vector2 = ai3.get("u") as Vector2
+		var uj3: Vector2 = aj3.get("u") as Vector2
+		var pi3 := Vector2(-ui3.y, ui3.x)
+		var pj3 := Vector2(-uj3.y, uj3.x)
+		if pi3.dot(uj3) < 0.0:
+			pi3 = -pi3
+		if pj3.dot(ui3) < 0.0:
+			pj3 = -pj3
+		var ai_h: float = float(ai3.get("a", 0.0))
+		var aj_h: float = float(aj3.get("a", 0.0))
+		var f_pt: Vector2 = pi3 * ai_h + pj3 * aj_h
+		var a_pt: Vector2 = ui3 * radius + pi3 * ai_h
+		var b_pt: Vector2 = ui3 * radius + uj3 * radius
+		var d_pt: Vector2 = uj3 * radius + pj3 * aj_h
+		var zy: float = z + dz_sidewalk
+		_quad(tools, "mat_calcada", Vector3(f_pt.x, zy, f_pt.y), Vector3(d_pt.x, zy, d_pt.y), Vector3(b_pt.x, zy, b_pt.y), Vector3(a_pt.x, zy, a_pt.y), f_pt.x / tile_c, d_pt.x / tile_c, f_pt.y / tile_c, a_pt.y / tile_c)
+		var cx: float = (minf(f_pt.x, b_pt.x) + maxf(f_pt.x, b_pt.x)) * 0.5
+		var cz2: float = (minf(f_pt.y, b_pt.y) + maxf(f_pt.y, b_pt.y)) * 0.5
+		var sx: float = absf(b_pt.x - f_pt.x)
+		var sz3: float = absf(b_pt.y - f_pt.y)
+		if sx > 0.05 and sz3 > 0.05:
+			_add_collision_box(body, Vector3(cx, zy - 0.15, cz2), Vector3(sx, 0.3, sz3), 0.0)
 	var shape := CollisionShape3D.new()
-	var cyl := CylinderShape3D.new()
-	cyl.radius = radius + calc_w
-	cyl.height = 0.3
-	shape.shape = cyl
-	shape.position = Vector3(0.0, z - 0.15, 0.0)
+	var box := BoxShape3D.new()
+	box.size = Vector3(radius * 2.0, 0.3, radius * 2.0)
+	shape.shape = box
+	shape.position = Vector3(0.0, z - 0.09, 0.0)
 	body.add_child(shape)
 	_commit_tools(tools, root, body)
 	return root

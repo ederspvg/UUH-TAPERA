@@ -195,11 +195,13 @@ func _ready() -> void:
 	if built_pieces < 20:
 		fail.append("pecas de rua insuficientes")
 
-	# cruzamento
-	var jh: float = float((plan.get("node_heights", {}) as Dictionary).get("M1", 2.6))
-	var junc: Node3D = builder.call("build_piece", "rua_juncao", "", {"arm_classes": ["Rua", "Rua", "Rua", "Rua"], "z": jh, "calcada_m": 0.0}) as Node3D
-	junc.position = Vector3(JUNCTION.x, 0.0, JUNCTION.z)
-	add_child(junc)
+	# cruzamentos do plano (braços reais derivados pelo settlement)
+	for jv: Variant in plan.get("junctions", []):
+		var jd: Dictionary = jv as Dictionary
+		var jc2: Vector3 = jd.get("center", Vector3.ZERO) as Vector3
+		var junc: Node3D = builder.call("build_piece", "rua_juncao", "", {"arms": jd.get("arms", []), "z": float(jd.get("height", 0.0)), "raio_m": float(jd.get("radius", 6.25))}) as Node3D
+		junc.position = Vector3(jc2.x, 0.0, jc2.z)
+		add_child(junc)
 
 	# muros do plano (menos o trecho da escada na face SE)
 	var built_walls: int = 0
