@@ -65,21 +65,23 @@
 
 ## Rerun do zero — relevo novo (ordem UPD-330/334/335, antes da Fase 2)
 
+> **DOMÍNIO URBANO (regra do Mestre, 2026-12-28): a cidade ocupa SOMENTE os quadrantes Noroeste e Sudoeste** — metade oeste do mapa (`x ∈ [0,2500] m`, `y ∈ [0,5000] m`). A metade leste (`x > 2500`) é serra/mata/água **para sempre**: zero lote, zero rua, zero POI urbano; pontes só dentro do oeste (travessia de rio/lago com urbano dos dois lados **no oeste**). Todo run (enxame, pintura, plataformas) declara esse domínio no comando e no stats — run full-map é erro de escopo, não resultado. O campo R2 atual foi gerado no mapa inteiro por erro meu ([UPD-335]): vale só como evidência de mecânica/determinismo; **antes da pintura, refazer o enxame restrito ao oeste** (POIs/agentes só no domínio; feromônio no leste = 0 por construção).
+
 > O canônico atual segue intacto até o candidato do rerun ser comparado e promovido (processo UPD-298). Determinismo é regra permanente: seed fixa, checkpoint por ciclo, saída canonicalizada, stats legível por máquina; utilitário compartilhado mexido ⇒ teste de import da cadeia (`gen_tapera_world`, `gen_swarm_avenues`, citygen).
 
 - [x] `R0` Relevo da grade 40×40 do Mestre — `tools/gen_terrain_grid.py` (bacias L em tigela deformada, rios por fluxo no DEM preenchido, `_agua.npy`/`_umidade.npy`); aprovado pelo Mestre ([UPD-330..334])
 - [x] `R1` Hidrografia por fluxo (feita com o relevo) — rios ~79 km de eixo, máscara por vazão ([UPD-333])
-- [x] `R2` Formigas c/ feromônio de travessia no DEM novo — `tools/gen_swarm_rerun.py` (água por largura como custo; campo em `data/swarm_rerun/`; determinismo por hash) ([UPD-335]). **Extração de avenidas por percentil (p90 ≈ 58,8 km), não limiar absoluto — calibração final na pintura**
-- [ ] `R3` **Pintura raster a 1 m (5000×5000) + mapa em camadas** — superfície absoluta (água/via/lote/parque) + subterrâneo (galeria de córrego <10 m canalizado sob rua/parque linear, túneis/redes); consome o campo R2 com extração por percentil + máscara de domínio urbano. **← PRÓXIMO EXATO**
+- [x] `R2` Formigas c/ feromônio de travessia no DEM novo — **refeito restrito ao domínio oeste** (`--x-max 2500`: POIs/spawns/cone/máscara só NW+SW, leste = 0,0 exato conferido no array; destinos 48,8%; determinismo por hash) ([UPD-336], corrige o run full-map do [UPD-335]). Extração de avenidas por percentil (p80 ≈ 69,5 km no campo restrito), não limiar absoluto — calibração final na pintura R3
+- [ ] `R3` **Pintura raster a 1 m (5000×5000) + mapa em camadas** — superfície absoluta (água/via/lote/parque) + subterrâneo (galeria de córrego <10 m canalizado sob rua/parque linear, túneis/redes); consome o campo R2 (restrito ao oeste) com extração por percentil + máscara de domínio urbano; **leste pinta só serra/mata/água**
 - [ ] `R4` Plataformas por lote/face no dado (regra UPD-328, já no canônico atual — portar ao candidato)
 - [ ] `R5` Nomeação (bairros → ruas → numeração de lotes, determinística + IA opcional)
 - [ ] `R6` Tipos por lote (estágio 6), religação de POIs 100% (sem trava de lugar), validador independente e promoção comparada
 
 ## Fase 2 — Produção por tiles (sobre a Fase 1R)
-- [ ] `2.1` Grade oficial de tiles 250 × 250 m sobre o mapa 5 × 5 km (400 tiles): pacote de dados por tile (fatia do canônico + DEM + tabela global face→altura de plataforma), contexto de borda de 1 peça e IDs estáveis de ruas/lotes/faces
+- [ ] `2.1` Grade oficial de tiles 250 × 250 m sobre o mapa 5 × 5 km (400 tiles no mapa; **urbanos só os 200 do oeste** — leste é terreno/serra sem população): pacote de dados por tile (fatia do canônico + DEM + tabela global face→altura de plataforma), contexto de borda de 1 peça e IDs estáveis de ruas/lotes/faces
 - [ ] `2.2` `tile_populator.gd` retomável por tile (cache de mesh em disco, log por tile), conectado pelas bordas ao grafo global — altura de plataforma e z de borda de rua vêm da função global, nunca de estado local do tile
 - [ ] `2.3` Benchmark de tempo/tile da 1R.6 repetido por região (só escalar se aceitável nesta máquina)
-- [ ] `2.4` Popular o quadrante sudoeste tile a tile (100 tiles), validando cada um nos portões da Fase 0 + foto de aceite por tile
+- [ ] `2.4` Popular os quadrantes NW+SW tile a tile (200 tiles urbanos), validando cada um nos portões da Fase 0 + foto de aceite por tile
 - [ ] `2.5` Streaming por tile (raio próximo montado em detalhe; distante só terreno/plataformas ou descarregado), padrão CityStreamer
 
 ## Fase 3 — Expansão
@@ -97,3 +99,5 @@
 - **Peça paramétrica resolve o próprio assentamento** (z0/z1, rampa, raio): proibido drapear malha sobre a grade bruta do campo 1.3 (degrau de 1,43 m medido em junção) — a grade é dado de entrada pra calcular alturas de plataforma/braço, não superfície de assentamento.
 - **Um gerador só** (`kit_builder.gd`): a mesma função monta a peça isolada de preview e a peça no tile; colisão nasce do mesmo segmento que gera a malha.
 - Biblioteca de schemas é a fonte da verdade das peças: peça fora do catálogo não entra em cena; variação nova = schema novo (ou parâmetro novo), nunca mesh única ad-hoc.
+- **Domínio urbano = só NW+SW (`x ≤ 2500 m`)** — leste é serra/mata/água permanente (regra do Mestre, 2026-12-28); todo run declara o domínio no comando/stats e nenhum run roda full-map por padrão.
+- **Ferramenta determinística, 1 comando, token-zero no loop** (regra do Mestre): seed fixa, entrada por parâmetros de arquivo, checkpoint por ciclo/etapa, `stats.json` legível por máquina; o agente gasta token só nos portões (stats + preview), nunca rerodando por tentativa e erro.

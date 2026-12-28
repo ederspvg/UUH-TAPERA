@@ -60,6 +60,8 @@ def main():
     ap.add_argument("--targets", type=int, default=15)
     ap.add_argument("--decay", type=float, default=0.775)
     ap.add_argument("--thr-abs", type=float, default=0.7)
+    ap.add_argument("--x-max", type=float, default=2500.0,
+                    help="dominio urbano: so quadrantes NW+SW (x<=x-max); leste zerado por construcao [UPD-336]")
     args = ap.parse_args()
     t_inicio = time.time()
     rng = random.Random(args.seed)
@@ -107,7 +109,7 @@ def main():
         tries = 0
         while len(pts) < count and tries < count * 300:
             tries += 1
-            u = rng_p.uniform(30, size_m - 30); v = rng_p.uniform(30, size_m - 30)
+            u = rng_p.uniform(30, args.x_max - 30); v = rng_p.uniform(30, size_m - 30)
             ix, iy = int(u // CELL), int(v // CELL)
             if not (0 <= ix < W and 0 <= iy < Hh):
                 continue
@@ -143,16 +145,17 @@ def main():
         cycle_steps = 0; alc = teto = atrib = nao_atrib = 0
         t_ciclo = time.time()
         for _ag in range(args.agents):
-            edge_pois = [p for p in pois if p[0] <= 200 or p[0] >= size_m - 200
+            edge_pois = [p for p in pois if p[0] <= 200 or p[0] >= args.x_max - 200
                          or p[1] <= 200 or p[1] >= size_m - 200]
             spawn = (edge_pois[rng.randrange(len(edge_pois))] if edge_pois
                      else pois[rng.randrange(len(pois))])
-            dom_x = abs(spawn[0] - size_m / 2) >= abs(spawn[1] - size_m / 2)
+            _cx_dom = args.x_max / 2.0; _cy_dom = size_m / 2.0
+            dom_x = abs(spawn[0] - _cx_dom) >= abs(spawn[1] - _cy_dom)
 
-            def opp(p, _sx=spawn[0], _sy=spawn[1], _dx=dom_x):
+            def opp(p, _sx=spawn[0], _sy=spawn[1], _dx=dom_x, _cx=_cx_dom, _cy=_cy_dom):
                 if _dx:
-                    return p[0] >= size_m / 2 if _sx < size_m / 2 else p[0] < size_m / 2
-                return p[1] >= size_m / 2 if _sy < size_m / 2 else p[1] < size_m / 2
+                    return p[0] >= _cx if _sx < _cx else p[0] < _cx
+                return p[1] >= _cy if _sy < _cy else p[1] < _cy
 
             pool_t = [p for p in pois if opp(p) and math.hypot(p[0] - spawn[0], p[1] - spawn[1]) >= 1500.0]
             if len(pool_t) < args.targets:
@@ -239,7 +242,7 @@ def main():
                         for k in range(1, 6):
                             xx = px + ch * CELL * k; yy = py + sh * CELL * k
                             ix = int(xx // CELL); iy = int(yy // CELL)
-                            if not (0 <= ix < W and 0 <= iy < Hh):
+                            if not (0 <= ix < W and 0 <= iy < Hh) or xx >= args.x_max:
                                 c += 1000.0; break
                             c += costL[iy][ix]
                             pv = pher[iy][ix]
@@ -261,8 +264,10 @@ def main():
                 else:
                     teto += 1
         total_alc += alc; total_atrib += atrib; total_teto += teto
-        np.save(os.path.join(args.out, f"pheromone_cycle{cycle}.npy"),
-                np.asarray(pher, dtype=np.float32))
+        _arr_cp = np.asarray(pher, dtype=np.float32)
+        _arr_cp[:, int(args.x_max // CELL):] = 0.0  # leste zerado por construcao (UPD-336)
+        pher = _arr_cp.tolist()
+        np.save(os.path.join(args.out, f"pheromone_cycle{cycle}.npy"), _arr_cp)
         pct = 100.0 * alc / atrib if atrib else 0.0
         print(f"[SWARM2] ciclo {cycle}: POIs={len(pois)} passos={cycle_steps} "
               f"destinos {alc}/{atrib} ({pct:.1f}%) teto={teto} nao_atrib={nao_atrib} "
@@ -272,6 +277,7 @@ def main():
                              "nao_atribuidos": nao_atrib})
 
     pher_np = np.asarray(pher, dtype=np.float32)
+    pher_np[:, int(args.x_max // CELL):] = 0.0
     np.save(os.path.join(args.out, "pheromone.npy"), pher_np)
 
     # ---- extracao de avenidas (blur + limiar absoluto + varredura de limiares)
@@ -280,6 +286,7 @@ def main():
 
     def extrair(thr):
         mask = (field >= thr) & ~wide_water
+        mask[:, int(args.x_max // CELL):] = False
         lab, nn = ndimage.label(mask, structure=np.ones((3, 3), dtype=int))
         if nn:
             sizes = np.bincount(lab.ravel()); sizes[0] = 0
@@ -362,6 +369,8 @@ def main():
         "seed": args.seed, "ciclos": args.cycles, "agentes": args.agents,
         "pois_alvo": args.pois, "alvos_por_agente": args.targets, "decay": args.decay,
         "grade": [W, Hh], "celula_m": CELL,
+        "dominio": {"x_max_m": args.x_max, "quadrantes": ["NW", "SW"],
+                    "leste": "zerado por construcao (mascara pre-checkpoint + cone + extracao)"},
         "convencao_arrays": "linha 0 = NORTE (como os .npy de entrada); avenues.json em metros canonicos (x leste, y norte do sul)",
         "agua_por_largura": {
             "canalizavel_le10m_celulas": int((water & (width_m <= CELL)).sum()), "custo": 4.0,
@@ -411,13 +420,14 @@ def main():
                 x0, y0 = ix * cell_px, iy * cell_px
                 dr.rectangle([x0, y0, x0 + cell_px + 1, y0 + cell_px + 1],
                              fill=(255, int(140 * a), int(40 * (1 - a)), int(200 * a)))
+    dr.line([(args.x_max * sc, 0), (args.x_max * sc, S)], fill=(255, 255, 255, 255), width=3)
     for e in edges:
         pts_e = e[0]
         dr.line([(u * sc, v * sc) for u, v in pts_e], fill=(255, 45, 45, 255), width=2)
     for (pu, pv) in last_pois:
         dr.ellipse([pu * sc - 3, pv * sc - 3, pu * sc + 3, pv * sc + 3], fill=(255, 255, 255, 255))
     dr.rectangle([0, 0, S, 34], fill=(10, 12, 14))
-    dr.text((12, 9), f"RERUN PASSO 2 — avenidas {res['km']:.1f} km (vermelho) | feromonio thr={thr} | agua azul (claro=<10m canalizavel) | POIs brancos",
+    dr.text((12, 9), f"RERUN PASSO 2 RESTRITO AO OESTE — avenidas {res['km']:.1f} km (vermelho) | feromonio thr={thr} | agua azul | linha branca = limite x={args.x_max:.0f}m (leste zerado) | POIs brancos",
             fill=(235, 225, 200))
     odir_ev = os.path.join(ROOT, "evidencias", "swarm_rerun")
     os.makedirs(odir_ev, exist_ok=True)

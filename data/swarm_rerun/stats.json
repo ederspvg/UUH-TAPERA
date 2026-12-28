@@ -3,7 +3,7 @@
  "seed": 20261228,
  "ciclos": 5,
  "agentes": 60,
- "pois_alvo": 720,
+ "pois_alvo": 480,
  "alvos_por_agente": 15,
  "decay": 0.775,
  "grade": [
@@ -11,6 +11,14 @@
   500
  ],
  "celula_m": 10.0,
+ "dominio": {
+  "x_max_m": 2500.0,
+  "quadrantes": [
+   "NW",
+   "SW"
+  ],
+  "leste": "zerado por construcao (mascara pre-checkpoint + cone + extracao)"
+ },
  "convencao_arrays": "linha 0 = NORTE (como os .npy de entrada); avenues.json em metros canonicos (x leste, y norte do sul)",
  "agua_por_largura": {
   "canalizavel_le10m_celulas": 12351,
@@ -22,103 +30,103 @@
   "nota": "largura=(2*EDT-1)*10m; 1 celula de raster = canalizavel (regra UPD-334 a 1m e passo 3)"
  },
  "destinos": {
-  "alcancados": 2099,
+  "alcancados": 2343,
   "atribuidos": 4800,
-  "teto": 2701,
-  "pct_alcancados": 43.7
+  "teto": 2457,
+  "pct_alcancados": 48.8
  },
  "ciclos_detalhe": [
   {
    "ciclo": 0,
-   "pois": 720,
-   "passos": 1597163,
-   "alcancados": 386,
+   "pois": 480,
+   "passos": 1450723,
+   "alcancados": 425,
    "atribuidos": 960,
-   "teto": 574,
+   "teto": 535,
    "nao_atribuidos": 0
   },
   {
    "ciclo": 1,
-   "pois": 720,
-   "passos": 1555527,
-   "alcancados": 424,
+   "pois": 480,
+   "passos": 1308360,
+   "alcancados": 495,
    "atribuidos": 960,
-   "teto": 536,
+   "teto": 465,
    "nao_atribuidos": 0
   },
   {
    "ciclo": 2,
-   "pois": 720,
-   "passos": 1462657,
-   "alcancados": 471,
+   "pois": 480,
+   "passos": 1395702,
+   "alcancados": 469,
    "atribuidos": 960,
-   "teto": 489,
+   "teto": 491,
    "nao_atribuidos": 0
   },
   {
    "ciclo": 3,
-   "pois": 720,
-   "passos": 1519763,
-   "alcancados": 422,
+   "pois": 480,
+   "passos": 1321402,
+   "alcancados": 497,
    "atribuidos": 960,
-   "teto": 538,
+   "teto": 463,
    "nao_atribuidos": 0
   },
   {
    "ciclo": 4,
-   "pois": 720,
-   "passos": 1585846,
-   "alcancados": 396,
+   "pois": 480,
+   "passos": 1395153,
+   "alcancados": 457,
    "atribuidos": 960,
-   "teto": 564,
+   "teto": 503,
    "nao_atribuidos": 0
   }
  ],
- "feromonio_max": 3065.68,
+ "feromonio_max": 7531.43,
  "limiar_primario": 0.7,
  "extracao_primaria": {
-  "km": 235.04,
-  "segmentos": 2947,
-  "componentes": 20,
-  "maior_componente_km": 111.82,
-  "share_maior_pct": 47.57
+  "km": 165.14,
+  "segmentos": 1946,
+  "componentes": 16,
+  "maior_componente_km": 87.38,
+  "share_maior_pct": 52.91
  },
  "varredura_limiares": {
   "0.4": {
-   "km": 302.08,
-   "segmentos": 3662,
-   "componentes": 20,
-   "maior_componente_km": 152.88,
-   "share_maior_pct": 50.61
+   "km": 187.61,
+   "segmentos": 2226,
+   "componentes": 16,
+   "maior_componente_km": 88.0,
+   "share_maior_pct": 46.9
   },
   "0.7": {
-   "km": 235.04,
-   "segmentos": 2947,
-   "componentes": 20,
-   "maior_componente_km": 111.82,
-   "share_maior_pct": 47.57
+   "km": 165.14,
+   "segmentos": 1946,
+   "componentes": 16,
+   "maior_componente_km": 87.38,
+   "share_maior_pct": 52.91
   },
   "1.0": {
-   "km": 193.1,
-   "segmentos": 2334,
-   "componentes": 36,
-   "maior_componente_km": 95.5,
-   "share_maior_pct": 49.45
+   "km": 142.9,
+   "segmentos": 1706,
+   "componentes": 14,
+   "maior_componente_km": 80.07,
+   "share_maior_pct": 56.03
   },
   "1.5": {
-   "km": 151.96,
-   "segmentos": 1776,
-   "componentes": 36,
-   "maior_componente_km": 78.64,
-   "share_maior_pct": 51.75
+   "km": 122.16,
+   "segmentos": 1375,
+   "componentes": 11,
+   "maior_componente_km": 71.7,
+   "share_maior_pct": 58.69
   },
   "2.0": {
-   "km": 126.54,
-   "segmentos": 1470,
-   "componentes": 42,
-   "maior_componente_km": 67.09,
-   "share_maior_pct": 53.02
+   "km": 101.17,
+   "segmentos": 1113,
+   "componentes": 14,
+   "maior_componente_km": 60.91,
+   "share_maior_pct": 60.2
   }
  },
- "tempo_total_s": 848.6
+ "tempo_total_s": 746.4
 }
