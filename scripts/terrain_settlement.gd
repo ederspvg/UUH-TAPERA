@@ -530,8 +530,17 @@ func _build_level_pads(data: Dictionary, faces: Array, edges: Array, node_pos: D
 			if node_pos.has(ea) and node_pos.has(eb) and _segments_cross_2d(node_pos[ea] as Vector3, node_pos[eb] as Vector3, wa, wb):
 				bed_ref = minf(bed_ref, minf(float(node_heights.get(ea, 0.0)), float(node_heights.get(eb, 0.0))))
 		if bed_ref > 1e8:
+			# sem aresta cruzando (lago de parque, trecho entre pontes): leito
+			# na cota do no mais proximo do meio do segmento — nunca a minima
+			# global, que cavaria garganta no morro (UPD-326).
+			var mid_w: Vector3 = (wa + wb) * 0.5
+			var best_nd: float = 1e9
 			for nk: Variant in node_heights.keys():
-				bed_ref = minf(bed_ref, float(node_heights[nk]))
+				var np3: Vector3 = node_pos.get(str(nk), Vector3.ZERO) as Vector3
+				var nd3: float = Vector2(np3.x - mid_w.x, np3.z - mid_w.z).length()
+				if nd3 < best_nd:
+					best_nd = nd3
+					bed_ref = float(node_heights[nk])
 		pads.append({"kind": "water", "a": wa, "b": wb, "half_width": water_half, "height": bed_ref + bed_dz})
 	# plataforma do distrito (bairro/terraço inteiro numa cota so), com o
 	# retangulo EXPANDIDO p/ cobrir as saidas terminais ate a transicao.
