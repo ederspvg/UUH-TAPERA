@@ -182,9 +182,9 @@ func _ready() -> void:
 		var p: Dictionary = pv as Dictionary
 		if bool(p.get("bridge", false)):
 			continue
-		var c: Vector3 = p.get("center", Vector3.ZERO) as Vector3
-		if Vector2(c.x - JUNCTION.x, c.z - JUNCTION.z).length() < 6.3:
+		if bool(p.get("junction_skip", false)):
 			continue
+		var c: Vector3 = p.get("center", Vector3.ZERO) as Vector3
 		var piece: Node3D = builder.call("build_piece", "rua_reta", str(p.get("class_via", "Rua")), {"length_m": float(p.get("length_m", 4.0)), "z0": float(p.get("z0", 0.0)), "z1": float(p.get("z1", 0.0)), "uv_offset_m": float(p.get("uv_offset_m", 0.0)), "cap_start_m": float(p.get("cap_start_m", 0.35)), "cap_end_m": float(p.get("cap_end_m", 0.35))}) as Node3D
 		piece.position = Vector3(c.x, 0.0, c.z)
 		piece.rotation.y = float(p.get("yaw", 0.0))

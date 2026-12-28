@@ -92,18 +92,22 @@ func compute_settlement(data: Dictionary, opts: Dictionary = {}) -> Dictionary:
 				var s1: float = t1 * edge_len if rnode == a_id else (1.0 - t1) * edge_len
 				c0.y = maxf(c0.y, deck_y - s0 * max_grade)
 				c1.y = maxf(c1.y, deck_y - s1 * max_grade)
-			# achata os bracos no cruzamento: dentro da zona do no, a altura da
-			# peca mistura para a altura do no (disco plano encontra os bracos).
+			# achata os bracos no cruzamento: platô unico disco+bracos na altura
+			# do no ate o raio do disco (flat_r), misturando ao perfil so
+			# DEPOIS da borda do disco (transicao de 4 m) — sem degrau visivel.
+			var junction_skip: bool = false
 			for jn2: Variant in junction_clearance.keys():
 				var jnode: String = str(jn2)
 				if jnode != a_id and jnode != b_id:
 					continue
 				var jh2: float = float(node_heights.get(jnode, 0.0))
-				var jclr: float = float(junction_clearance[jn2])
+				var flat_r: float = float(junction_clearance[jn2]) - 0.75
 				var sj0: float = t0 * edge_len if jnode == a_id else (1.0 - t0) * edge_len
 				var sj1: float = t1 * edge_len if jnode == a_id else (1.0 - t1) * edge_len
-				c0.y = lerpf(jh2, c0.y, _smooth01(sj0 / jclr))
-				c1.y = lerpf(jh2, c1.y, _smooth01(sj1 / jclr))
+				if minf(sj0, sj1) < flat_r:
+					junction_skip = true
+				c0.y = jh2 if sj0 <= flat_r else lerpf(jh2, c0.y, _smooth01((sj0 - flat_r) / 4.0))
+				c1.y = jh2 if sj1 <= flat_r else lerpf(jh2, c1.y, _smooth01((sj1 - flat_r) / 4.0))
 			var near_junction: bool = false
 			for jn: Variant in junction_clearance.keys():
 				var clr: float = float(junction_clearance[jn])
@@ -119,6 +123,7 @@ func compute_settlement(data: Dictionary, opts: Dictionary = {}) -> Dictionary:
 				"edge_id": str(edge.get("id", "")), "index": i, "class_via": str(edge.get("class_via", "Rua")),
 				"a_id": a_id, "b_id": b_id, "uv_offset_m": t0 * edge_len,
 				"cap_start_m": 0.35 if i == 0 else 0.0, "cap_end_m": 0.35 if i == n_pieces - 1 else 0.0,
+				"junction_skip": junction_skip,
 				"center": mid, "yaw": yaw, "length_m": plen, "z0": c0.y, "z1": c1.y,
 				"bridge": is_bridge,
 			})
@@ -296,6 +301,12 @@ func _build_level_pads(data: Dictionary, faces: Array, edges: Array, node_pos: D
 			for nk: Variant in node_heights.keys():
 				bed_ref = minf(bed_ref, float(node_heights[nk]))
 		pads.append({"kind": "water", "a": wa, "b": wb, "half_width": water_half, "height": bed_ref + bed_dz})
+	# cruzamento como platô unico (disco + bocas dos bracos + quinas):
+	# vence empate contra corredor/face dentro do raio + 2 m.
+	for jn3: Variant in junction_clearance.keys():
+		var jid: String = str(jn3)
+		if node_pos.has(jid):
+			pads.append({"kind": "junction", "center": node_pos[jid], "radius": float(junction_clearance[jn3]) + 2.0, "height": float(node_heights.get(jid, 0.0)) + float(opts.get("pad_junction_dz", -0.35))})
 	for fv: Variant in faces:
 		var face: Dictionary = fv as Dictionary
 		var fid: String = str(face.get("id", ""))
@@ -317,10 +328,6 @@ func _build_level_pads(data: Dictionary, faces: Array, edges: Array, node_pos: D
 		var hw2: float = float(STREET_HALF_WIDTH.get(str(edge2.get("class_via", "Rua")), 6.25)) + 1.5
 		pads.append({"kind": "street", "a": node_pos[ea2], "b": node_pos[eb2], "half_width": hw2,
 			"ha": float(node_heights.get(ea2, 0.0)), "hb": float(node_heights.get(eb2, 0.0))})
-	for jn3: Variant in junction_clearance.keys():
-		var jid: String = str(jn3)
-		if node_pos.has(jid):
-			pads.append({"kind": "junction", "center": node_pos[jid], "radius": float(junction_clearance[jn3]), "height": float(node_heights.get(jid, 0.0)) + float(opts.get("pad_junction_dz", -0.35))})
 	return pads
 
 
