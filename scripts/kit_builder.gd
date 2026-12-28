@@ -159,6 +159,14 @@ func _profile_full(class_via: String, platform_dz: float) -> Dictionary:
 		seg_mats.append(str((bands[i] as Dictionary).get("material_id", "")))
 	for i: int in range(bands.size()):
 		seg_mats.append(str((bands[i] as Dictionary).get("material_id", "")))
+	# saias laterais: a peca tem corpo ate enterrar no terreno/vizinho
+	# (sem saia, bordas sobre vizinho mais baixo abrem fresta de grama)
+	var edge_l: Vector2 = points[0]
+	var edge_r: Vector2 = points[points.size() - 1]
+	points.insert(0, Vector2(edge_l.x, edge_l.y - 1.2))
+	points.append(Vector2(edge_r.x, edge_r.y - 1.2))
+	seg_mats.insert(0, "mat_terra_saia")
+	seg_mats.append("mat_terra_saia")
 	return {"points": points, "seg_mats": seg_mats}
 
 
@@ -279,12 +287,12 @@ func _build_ribbon(schema: Dictionary, class_via: String, params: Dictionary, cu
 	# tampas das extremidades (fechamento abaixo do eixo; peca interna de
 	# cadeia recebe cap_start/cap_end = 0 do plano e nao emenda costura)
 	var cap_ends: Array[int] = []
-	if float(params.get("cap_start_m", 0.35)) > 0.01:
+	if float(params.get("cap_start_m", 1.2)) > 0.01:
 		cap_ends.append(0)
-	if float(params.get("cap_end_m", 0.35)) > 0.01:
+	if float(params.get("cap_end_m", 1.2)) > 0.01:
 		cap_ends.append(nseg)
 	for end_i: int in cap_ends:
-		var cap_d: float = float(params.get("cap_start_m", 0.35)) if end_i == 0 else float(params.get("cap_end_m", 0.35))
+		var cap_d: float = float(params.get("cap_start_m", 1.2)) if end_i == 0 else float(params.get("cap_end_m", 1.2))
 		var cap_pts: Array[Vector3] = []
 		for k: int in range(points.size()):
 			var pv: Vector2 = points[k] as Vector2
@@ -314,6 +322,8 @@ func _build_ribbon(schema: Dictionary, class_via: String, params: Dictionary, cu
 		for k: int in range(points.size() - 1):
 			var pa: Vector2 = points[k] as Vector2
 			var pb: Vector2 = points[k + 1] as Vector2
+			if absf(pb.x - pa.x) < 0.01:
+				continue # saia lateral: sem caixa propria
 			var center: Vector3 = mid_spine + spine_right[i0] * ((pa.x + pb.x) * 0.5) + Vector3(0.0, (pa.y + pb.y) * 0.5 - 0.15, 0.0)
 			_add_collision_box(body, center, Vector3(absf(pb.x - pa.x), 0.3, seg_len), yaw)
 	_commit_tools(tools, root, body)
@@ -393,6 +403,8 @@ func _build_junction(schema: Dictionary, params: Dictionary) -> Node3D:
 		st_a.add_vertex(Vector3(p1.x, z + 0.06, p1.y))
 		st_a.set_uv(Vector2(p0.x, p0.y) / tile_a)
 		st_a.add_vertex(Vector3(p0.x, z + 0.06, p0.y))
+		# saia do perimetro da cruz (corpo ate enterrar no terreno/vizinho)
+		_quad(tools, "mat_concreto_estrutural", Vector3(p0.x, z + 0.06, p0.y), Vector3(p1.x, z + 0.06, p1.y), Vector3(p1.x, z - 0.85, p1.y), Vector3(p0.x, z - 0.85, p0.y), 0.0, 0.0, 0.0, 0.0)
 	var body := StaticBody3D.new()
 	body.name = "Colisao"
 	for k2: int in range(arm_data.size()):
@@ -414,6 +426,9 @@ func _build_junction(schema: Dictionary, params: Dictionary) -> Node3D:
 		var d_pt: Vector2 = uj3 * radius + pj3 * aj_h
 		var zy: float = z + dz_sidewalk
 		_quad(tools, "mat_calcada", Vector3(f_pt.x, zy, f_pt.y), Vector3(d_pt.x, zy, d_pt.y), Vector3(b_pt.x, zy, b_pt.y), Vector3(a_pt.x, zy, a_pt.y), f_pt.x / tile_c, d_pt.x / tile_c, f_pt.y / tile_c, a_pt.y / tile_c)
+		# saias externas do canto de calcada (a_pt-b_pt e b_pt-d_pt)
+		_quad(tools, "mat_concreto_estrutural", Vector3(a_pt.x, zy, a_pt.y), Vector3(b_pt.x, zy, b_pt.y), Vector3(b_pt.x, z - 0.85, b_pt.y), Vector3(a_pt.x, z - 0.85, a_pt.y), 0.0, 0.0, 0.0, 0.0)
+		_quad(tools, "mat_concreto_estrutural", Vector3(b_pt.x, zy, b_pt.y), Vector3(d_pt.x, zy, d_pt.y), Vector3(d_pt.x, z - 0.85, d_pt.y), Vector3(b_pt.x, z - 0.85, b_pt.y), 0.0, 0.0, 0.0, 0.0)
 		var cx: float = (minf(f_pt.x, b_pt.x) + maxf(f_pt.x, b_pt.x)) * 0.5
 		var cz2: float = (minf(f_pt.y, b_pt.y) + maxf(f_pt.y, b_pt.y)) * 0.5
 		var sx: float = absf(b_pt.x - f_pt.x)
