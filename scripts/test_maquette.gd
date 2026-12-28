@@ -18,9 +18,9 @@ const SE_H := 3.4
 func _data() -> Dictionary:
 	return {
 		"faces": [
-			{"id": "NW", "samples_y": [4.3, 4.1, 4.5, 4.4]},
-			{"id": "NE", "samples_y": [4.7, 4.9, 4.6]},
-			{"id": "SW", "samples_y": [1.2, 1.4, 1.3, 2.9]},
+			{"id": "NW", "samples_y": [3.4, 3.2, 3.6, 3.5]},
+			{"id": "NE", "samples_y": [3.6, 3.8, 3.5]},
+			{"id": "SW", "samples_y": [2.0, 1.9, 2.1, 2.0]},
 			{"id": "SE", "samples_y": [3.4, 3.3, 3.5, 3.4]},
 		],
 		"nodes": {
@@ -161,7 +161,7 @@ func _ready() -> void:
 		var c: Vector3 = p.get("center", Vector3.ZERO) as Vector3
 		if Vector2(c.x - JUNCTION.x, c.z - JUNCTION.z).length() < 6.3:
 			continue
-		var piece: Node3D = builder.call("build_piece", "rua_reta", str(p.get("class_via", "Rua")), {"length_m": float(p.get("length_m", 4.0)), "z0": float(p.get("z0", 0.0)), "z1": float(p.get("z1", 0.0))}) as Node3D
+		var piece: Node3D = builder.call("build_piece", "rua_reta", str(p.get("class_via", "Rua")), {"length_m": float(p.get("length_m", 4.0)), "z0": float(p.get("z0", 0.0)), "z1": float(p.get("z1", 0.0)), "uv_offset_m": float(p.get("uv_offset_m", 0.0))}) as Node3D
 		piece.position = Vector3(c.x, 0.0, c.z)
 		piece.rotation.y = float(p.get("yaw", 0.0))
 		piece.name = "rua_" + str(p.get("edge_id", "")) + "_" + str(p.get("index", 0))
@@ -231,9 +231,9 @@ func _ready() -> void:
 
 	# miolos verdes das quadras
 	var greens: Array = [
-		[Vector3(-20.75, 4.34, -20.0), Vector3(11.0, 0.08, 7.0)],
-		[Vector3(20.75, 4.74, -20.0), Vector3(11.0, 0.08, 7.0)],
-		[Vector3(-15.5, 1.34, 17.0), Vector3(10.0, 0.08, 6.0)],
+		[Vector3(-20.75, 3.49, -20.0), Vector3(11.0, 0.08, 7.0)],
+		[Vector3(20.75, 3.64, -20.0), Vector3(11.0, 0.08, 7.0)],
+		[Vector3(-15.5, 2.04, 17.0), Vector3(10.0, 0.08, 6.0)],
 		[Vector3(20.75, 3.44, 18.0), Vector3(11.0, 0.08, 5.0)],
 	]
 	for g: Array in greens:
@@ -241,14 +241,14 @@ func _ready() -> void:
 
 	# massas de predios (estudo — 1R.5 substitui)
 	var masses: Array = [
-		[Vector3(-28.0, 4.3, -27.0), Vector3(11.0, 5.0, 7.0), Color(0.92, 0.90, 0.84), Color(0.48, 0.30, 0.20)],
-		[Vector3(-13.5, 4.3, -25.0), Vector3(7.0, 7.5, 9.0), Color(0.85, 0.82, 0.76), Color(0.35, 0.37, 0.40)],
-		[Vector3(-26.0, 4.3, -12.5), Vector3(13.0, 4.0, 5.5), Color(0.90, 0.86, 0.78), Color(0.48, 0.30, 0.20)],
-		[Vector3(27.0, 4.7, -27.0), Vector3(10.0, 6.0, 8.0), Color(0.92, 0.90, 0.84), Color(0.38, 0.40, 0.43)],
-		[Vector3(14.0, 4.7, -24.0), Vector3(8.0, 5.0, 12.0), Color(0.88, 0.84, 0.78), Color(0.48, 0.30, 0.20)],
-		[Vector3(28.0, 4.7, -12.5), Vector3(9.0, 4.5, 6.0), Color(0.92, 0.90, 0.84), Color(0.48, 0.30, 0.20)],
-		[Vector3(-27.0, 1.3, 20.0), Vector3(11.0, 4.5, 6.0), Color(0.90, 0.86, 0.78), Color(0.48, 0.30, 0.20)],
-		[Vector3(-27.0, 1.3, 10.0), Vector3(8.0, 3.5, 8.0), Color(0.85, 0.82, 0.76), Color(0.35, 0.37, 0.40)],
+		[Vector3(-28.0, 3.45, -27.0), Vector3(11.0, 5.0, 7.0), Color(0.92, 0.90, 0.84), Color(0.48, 0.30, 0.20)],
+		[Vector3(-13.5, 3.45, -25.0), Vector3(7.0, 7.5, 9.0), Color(0.85, 0.82, 0.76), Color(0.35, 0.37, 0.40)],
+		[Vector3(-26.0, 3.45, -12.5), Vector3(13.0, 4.0, 5.5), Color(0.90, 0.86, 0.78), Color(0.48, 0.30, 0.20)],
+		[Vector3(27.0, 3.6, -27.0), Vector3(10.0, 6.0, 8.0), Color(0.92, 0.90, 0.84), Color(0.38, 0.40, 0.43)],
+		[Vector3(14.0, 3.6, -24.0), Vector3(8.0, 5.0, 12.0), Color(0.88, 0.84, 0.78), Color(0.48, 0.30, 0.20)],
+		[Vector3(28.0, 3.6, -12.5), Vector3(9.0, 4.5, 6.0), Color(0.92, 0.90, 0.84), Color(0.48, 0.30, 0.20)],
+		[Vector3(-27.0, 2.0, 20.0), Vector3(11.0, 4.5, 6.0), Color(0.90, 0.86, 0.78), Color(0.48, 0.30, 0.20)],
+		[Vector3(-27.0, 2.0, 10.0), Vector3(8.0, 3.5, 8.0), Color(0.85, 0.82, 0.76), Color(0.35, 0.37, 0.40)],
 		[Vector3(28.0, 3.4, 20.0), Vector3(10.0, 5.5, 7.0), Color(0.92, 0.90, 0.84), Color(0.48, 0.30, 0.20)],
 		[Vector3(15.0, 3.4, 18.0), Vector3(7.0, 4.0, 5.0), Color(0.88, 0.84, 0.78), Color(0.35, 0.37, 0.40)],
 	]
@@ -263,16 +263,16 @@ func _ready() -> void:
 	for tx: float in [-44.0, -32.0, -20.0, -10.0, 12.0, 24.0, 36.0, 46.0]:
 		_tree(self, Vector3(tx, 0.0, -7.4))
 		_tree(self, Vector3(tx + 4.0, 0.0, 26.2))
-	_tree(self, Vector3(-18.0, 4.3, -20.0))
-	_tree(self, Vector3(23.0, 4.7, -20.0))
-	_tree(self, Vector3(-19.0, 1.3, 14.0))
+	_tree(self, Vector3(-18.0, 3.45, -20.0))
+	_tree(self, Vector3(23.0, 3.6, -20.0))
+	_tree(self, Vector3(-19.0, 2.0, 14.0))
 	_tree(self, Vector3(19.0, 3.4, 18.0))
 
 	# rotulos grandes (legiveis em 1920 px; fora do modo detalhe)
 	if not OS.get_cmdline_user_args().has("--closeup"):
-		_label(self, "QUADRA NW", Vector3(-20.75, 13.5, -20.25))
-		_label(self, "QUADRA NE", Vector3(20.75, 14.0, -20.25))
-		_label(self, "QUADRA SW", Vector3(-20.75, 8.5, 14.25))
+		_label(self, "QUADRA NW", Vector3(-20.75, 11.5, -20.25))
+		_label(self, "QUADRA NE", Vector3(20.75, 12.0, -20.25))
+		_label(self, "QUADRA SW", Vector3(-20.75, 8.0, 14.25))
 		_label(self, "QUADRA SE ALTA", Vector3(20.75, 11.5, 18.0))
 		_label(self, "CRUZAMENTO", Vector3(-5.0, 10.0, -7.0))
 		_label(self, "PONTE", Vector3(0.0, 7.0, 32.0))

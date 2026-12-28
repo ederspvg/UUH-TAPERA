@@ -79,7 +79,7 @@ func _ready() -> void:
 		var p: Dictionary = pv as Dictionary
 		if str(p.get("edge_id", "")) == "E3":
 			continue # aresta da ponte: montada como ponte_simples abaixo
-		var piece: Node3D = builder.call("build_piece", "rua_reta", str(p.get("class_via", "Rua")), {"length_m": float(p.get("length_m", 4.0)), "z0": float(p.get("z0", 0.0)), "z1": float(p.get("z1", 0.0))}) as Node3D
+		var piece: Node3D = builder.call("build_piece", "rua_reta", str(p.get("class_via", "Rua")), {"length_m": float(p.get("length_m", 4.0)), "z0": float(p.get("z0", 0.0)), "z1": float(p.get("z1", 0.0)), "uv_offset_m": float(p.get("uv_offset_m", 0.0))}) as Node3D
 		var c: Vector3 = p.get("center", Vector3.ZERO) as Vector3
 		piece.position = Vector3(c.x, 0.0, c.z)
 		piece.rotation.y = float(p.get("yaw", 0.0))

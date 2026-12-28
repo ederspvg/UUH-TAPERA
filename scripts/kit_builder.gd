@@ -223,6 +223,7 @@ func _build_ribbon(schema: Dictionary, class_via: String, params: Dictionary, cu
 	var seg_mats: Array = prof["seg_mats"] as Array
 	var z0: float = float(params.get("z0", 0.0))
 	var z1: float = float(params.get("z1", z0))
+	var uv_off: float = float(params.get("uv_offset_m", 0.0))
 	var length: float = float(params.get("length_m", 4.0))
 	var angle_deg: float = float(params.get("angle_deg", 60.0))
 	var radius: float = float(params.get("radius_m", 15.0))
@@ -272,7 +273,7 @@ func _build_ribbon(schema: Dictionary, class_via: String, params: Dictionary, cu
 			var b3: Vector3 = spine_pos[i] + spine_right[i] * ptb.x + Vector3(0.0, ptb.y, 0.0)
 			var c3: Vector3 = spine_pos[i + 1] + spine_right[i + 1] * ptb.x + Vector3(0.0, ptb.y, 0.0)
 			var d3: Vector3 = spine_pos[i + 1] + spine_right[i + 1] * pta.x + Vector3(0.0, pta.y, 0.0)
-			_quad(tools, mat_id, a3, b3, c3, d3, cumlen[i] / tile, cumlen[i + 1] / tile, cumw[k] / tile, cumw[k + 1] / tile)
+			_quad(tools, mat_id, a3, b3, c3, d3, (uv_off + cumlen[i]) / tile, (uv_off + cumlen[i + 1]) / tile, cumw[k] / tile, cumw[k + 1] / tile)
 	# tampas das extremidades (fechamento ate -0,35 abaixo do eixo)
 	for end_i: int in [0, nseg]:
 		var cap_pts: Array[Vector3] = []
