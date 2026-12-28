@@ -408,34 +408,40 @@ def _repair(segs, malha, rect, ctx, ox, oy, size, margin, odir):
         _allp = []
         for _g in _lns:
             _allp.extend([(float(x), float(y)) for x, y in _g.coords])
-        _par = list(range(len(_allp)))
-
-        def _fnd(i):
-            while _par[i] != i:
-                _par[i] = _par[_par[i]]
-                i = _par[i]
-            return i
-
-        _grd = {}
-        for _i, (_x, _y) in enumerate(_allp):
-            _key = (int(_x // _tol), int(_y // _tol))
+        # clustering GULOSO PELO CENTRO (UPD-282: o transitivo por union-find
+        # encadeava pontos a <tol em sequência e colapsava junções inteiras
+        # num ponto só — leque visto no preview v7)
+        _centers = []
+        _grid2 = {}
+        _assign = {}
+        for _p in _allp:
+            if _p in _assign:
+                continue
+            _found = None
+            _gx, _gy = int(_p[0] // _tol), int(_p[1] // _tol)
             for _dj in (-1, 0, 1):
                 for _di in (-1, 0, 1):
-                    for _j in _grd.get((_key[0] + _di, _key[1] + _dj), []):
-                        if math.hypot(_allp[_j][0] - _x, _allp[_j][1] - _y) <= _tol:
-                            _ri, _rj = _fnd(_i), _fnd(_j)
-                            if _ri != _rj:
-                                _par[_rj] = _ri
-            _grd.setdefault(_key, []).append(_i)
-        _clu = {}
-        for _i, _p in enumerate(_allp):
-            _clu.setdefault(_fnd(_i), []).append(_p)
-        _smap = {}
-        for _membros in _clu.values():
-            _c = (sum(p[0] for p in _membros) / len(_membros),
-                  sum(p[1] for p in _membros) / len(_membros))
-            for _p in _membros:
-                _smap[_p] = _c
+                    for _ci in _grid2.get((_gx + _di, _gy + _dj), []):
+                        _c = _centers[_ci]
+                        if math.hypot(_p[0] - _c[0], _p[1] - _c[1]) <= _tol:
+                            _found = _ci
+                            break
+                    if _found is not None:
+                        break
+                if _found is not None:
+                    break
+            if _found is None:
+                _found = len(_centers)
+                _centers.append([_p[0], _p[1], 1])
+                _grid2.setdefault((_gx, _gy), []).append(_found)
+            else:
+                _c = _centers[_found]
+                _c[2] += 1
+                _c[0] += (_p[0] - _c[0]) / _c[2]
+                _c[1] += (_p[1] - _c[1]) / _c[2]
+            _assign[_p] = _found
+        _smap = {_p: (_centers[_ci][0], _centers[_ci][1])
+                 for _p, _ci in _assign.items()}
         _out = []
         for _g in _lns:
             _coords = []
@@ -446,6 +452,35 @@ def _repair(segs, malha, rect, ctx, ox, oy, size, margin, odir):
                     _coords.append(_s)
             if len(_coords) >= 2:
                 _nl = LineString(_coords)
+                if _nl.length > 0.5:
+                    _out.append(_nl)
+        return _out
+
+    def _extend_ends(_lns, _tol=3.5):
+        # ponta solta a <=tol de outra linha encosta nela (juncao em T),
+        # sem mover vertices internos nem encadear clusters (UPD-282)
+        from shapely.ops import nearest_points as _np2
+        from shapely.geometry import Point as _Pt3
+        _counts = Counter()
+        for _g in _lns:
+            _cs = list(_g.coords)
+            _counts[(round(_cs[0][0]), round(_cs[0][1]))] += 1
+            _counts[(round(_cs[-1][0]), round(_cs[-1][1]))] += 1
+        _out = []
+        for _idx, _g in enumerate(_lns):
+            _others = [_h for _j, _h in enumerate(_lns) if _j != _idx]
+            _ou = unary_union(_others) if _others else Polygon()
+            _cs = [(float(x), float(y)) for x, y in _g.coords]
+            for _side in (0, -1):
+                _e = _cs[_side]
+                if _counts[(round(_e[0]), round(_e[1]))] > 1 or _ou.is_empty:
+                    continue
+                _snap = _np2(_Pt3(_e), _ou)[1]
+                _d = math.hypot(_snap.x - _e[0], _snap.y - _e[1])
+                if 0.05 < _d <= _tol:
+                    _cs[_side] = (float(_snap.x), float(_snap.y))
+            if len(_cs) >= 2:
+                _nl = LineString(_cs)
                 if _nl.length > 0.5:
                     _out.append(_nl)
         return _out
@@ -510,6 +545,56 @@ def _repair(segs, malha, rect, ctx, ox, oy, size, margin, odir):
         return _out
 
     _derived = _chaikin_smooth(_snap_lines(_dsegs, 1.5))
+
+    # UPD-282: fecho dos aneis faltantes (circulos do Mestre no preview v6) —
+    # costura de buffer 9 m SOMENTE onde a rede derivada nao tem linha a
+    # <=4 m do ponto medio da costura; onde ja existe rua, nada entra.
+    _net_u2 = unary_union(_derived) if _derived else Polygon()
+    _seam_comps2 = list(_comps) + [ctx.buffer(45.0).difference(ctx.buffer(20.0))]
+    _extra = []
+    for _i in range(len(_seam_comps2)):
+        for _j in range(_i + 1, len(_seam_comps2)):
+            _ca, _cb = _seam_comps2[_i], _seam_comps2[_j]
+            if _ca.distance(_cb) > 22.0:
+                continue
+            _inter = _ca.buffer(9.0).intersection(_cb.buffer(9.0))
+            _parts = [g for g in (list(_inter.geoms) if hasattr(_inter, "geoms") else [_inter])
+                      if g.geom_type == "Polygon" and g.area > 20.0]
+            if not _parts:
+                continue
+            _lp = max(_parts, key=lambda g: g.area)
+            _hull = list(_lp.convex_hull.exterior.coords)[:-1]
+            if len(_hull) < 3:
+                continue
+            _diam, _pa, _pb = -1.0, None, None
+            for _a in range(len(_hull)):
+                for _b in range(_a + 1, len(_hull)):
+                    _dd = math.hypot(_hull[_a][0] - _hull[_b][0],
+                                     _hull[_a][1] - _hull[_b][1])
+                    if _dd > _diam:
+                        _diam, _pa, _pb = _dd, _hull[_a], _hull[_b]
+            if _diam < 6.0:
+                continue
+            _ux, _uy = (_pb[0] - _pa[0]) / _diam, (_pb[1] - _pa[1]) / _diam
+            _projs = [((p[0] - _pa[0]) * _ux + (p[1] - _pa[1]) * _uy, p) for p in _hull]
+            _mn = min(p[0] for p in _projs)
+            _mx = max(p[0] for p in _projs)
+            _lo = [p[1] for p in _projs if p[0] < _mn + 2.0]
+            _hi = [p[1] for p in _projs if p[0] > _mx - 2.0]
+            _ea = (sum(p[0] for p in _lo) / len(_lo), sum(p[1] for p in _lo) / len(_lo))
+            _eb = (sum(p[0] for p in _hi) / len(_hi), sum(p[1] for p in _hi) / len(_hi))
+            from shapely.geometry import Point as _Pt2
+            _mid2 = _Pt2((_ea[0] + _eb[0]) / 2, (_ea[1] + _eb[1]) / 2)
+            if not _net_u2.is_empty and _net_u2.distance(_mid2) <= 4.0:
+                continue
+            _seam2 = LineString([_ea, _eb]).difference(lots_u)
+            for _h in (list(_seam2.geoms) if hasattr(_seam2, "geoms") else [_seam2]):
+                if _h.geom_type == "LineString" and _h.length > 2.0:
+                    _extra.append(_h)
+    if _extra:
+        _derived = _extend_ends(_snap_lines(
+            _clip_lines(_derived + _extra, _barrier=Polygon()), 2.0), 3.5)
+        print(f"  [v7-costura] fechos_adicionados={len(_extra)}")
     print(f"  [v5] componentes={len(_comps)} pontos={len(_pts)} "
           f"ridges_aproveitados={len(_raw)} segmentos_derivados={len(_derived)}")
     # diagnostico por etapa/preview cru (UPD-280): onde a rede derivada se perde
@@ -642,7 +727,7 @@ def _repair(segs, malha, rect, ctx, ox, oy, size, margin, odir):
     connectors = []
     _failed_dead = set()
     lines_cur = list(clipped)
-    for _iter in range(80):
+    for _iter in range(140):
         uni_now = unary_union(lines_cur)
         noded_now = [g for g in (list(uni_now.geoms) if hasattr(uni_now, "geoms") else [uni_now])
                      if g.geom_type == "LineString"]
@@ -754,10 +839,17 @@ def _repair(segs, malha, rect, ctx, ox, oy, size, margin, odir):
     for (x, y) in dead_f:
         px, py = XY(x, y)
         dr.ellipse([px - 5, py - 5, px + 5, py + 5], fill=(220, 30, 30))
+    # legenda desenhada no print (UPD-282: o Mestre nao tinha como saber o
+    # que cada cor significava — falha de apresentacao do CG999)
+    dr.rectangle([8, S - 92, 580, S - 8], fill=(255, 255, 255), outline=(120, 120, 120))
+    dr.text((16, S - 84), "AZUL = rua derivada (rede)", fill=(60, 60, 200))
+    dr.text((16, S - 64), "VERDE = face de quarteirao fechada", fill=(30, 160, 60))
+    dr.text((16, S - 44), "LARANJA = espaco indefinido classificado", fill=(230, 120, 20))
+    dr.text((16, S - 24), "CINZA = lotes do canonico", fill=(120, 125, 115))
     img.save(os.path.join(odir, "preview_repaired.png"))
 
     rep = {
-        "metodo_v6": "UPD-281: Voronoi dos perimetros (amostragem 2 m; rejeita ridge com >50% dentro da massa; sem clip/poda/simplify/costura) + snap 1,5 m + Chaikin por cadeia + fecho A*; canonico so classifica indefinidos",
+        "metodo_v6": "UPD-282: v6 (Voronoi 2m sem clip/poda/simplify) + costuras de buffer 9m so onde falta linha (fecho de aneis circulados pelo Mestre) + snap + Chaikin + fecho A*; preview com legenda",
         "segmentos_derivados_voronoi": len(_derived),
         "segmentos_apos_clip": len(clipped),
         "conectores_roteados": len(connectors),
