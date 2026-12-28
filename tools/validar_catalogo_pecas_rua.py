@@ -83,7 +83,7 @@ def main() -> int:
     for s in schemas:
         sid = s.get("id", "?")
         geo = s.get("geometria", {})
-        if geo.get("tipo") not in ("perfil_extrudado", "referencia_catalogo"):
+        if geo.get("tipo") not in ("perfil_extrudado", "referencia_catalogo", "composicao_modular"):
             err(f"{sid}: geometria.tipo invalido: {geo.get('tipo')!r}")
         if geo.get("tipo") == "perfil_extrudado" and s.get("familia") == "rua":
             if not str(geo.get("perfil_ref", "")).startswith("perfis_classe."):

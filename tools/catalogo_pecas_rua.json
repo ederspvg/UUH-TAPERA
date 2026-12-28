@@ -91,9 +91,25 @@
       "estilos": ["todos"], "modos": ["cenario"]
     },
     {
-      "id": "ponte_simples", "nome": "Ponte sobre agua/depressao (deck + pilares + encontros)", "familia": "ponte",
-      "geometria": {"tipo": "perfil_extrudado", "perfil_ref": "perfis_classe.<classe_via> (deck)", "subpecas_parametricas": ["pilar", "encontro"]},
-      "parametros": {"vao_max_m": 80.0, "elevacao_deck_margem_m": 0.6, "pilares": "tercos do vao", "base_pilar_enterrada_m": 1.5, "classes_via": ["Avenida", "Rua", "Travessa"], "apoio": "pilares pareados com sapata e travessa sob o deck (nunca muros cheios de encontro)", "guarda_corpo": {"altura_m": 1.1, "montantes_cada_m": 2.0, "calcadas_laterais_m": 1.8}, "nota": "regra provada na 1.6 (travessia <=80 m com urbano dos dois lados); forma reprovada pelo Mestre em 2026-12-28 (muros) e refeita por pilares+guarda-corpo no exemplo dele"},
+      "id": "ponte_vao", "nome": "Modulo de vao de ponte (lego de 8 m: deck + calcadas + guarda-corpo)", "familia": "ponte",
+      "geometria": {"tipo": "perfil_extrudado", "perfil_ref": "perfis_classe.<classe_via> (deck)", "modulo_m": 8.0, "nota": "peca unica fundida por material: viga-caixao + pista + calcadas elevadas + guarda-corpo (montantes fundidos na mesma malha, sem cilindros colados)"},
+      "parametros": {"comprimento_m": {"min": 8.0, "max": 8.0, "padrao": 8.0}, "guarda_corpo": {"altura_m": 1.1, "montantes_cada_m": 4.0, "calcadas_laterais_m": 1.8}, "classes_via": ["Avenida", "Rua", "Travessa"]},
+      "colisao": {"regra": "convcol_tabuleiro", "detalhe": "topo do tabuleiro e das calcadas transitavel; guarda-corpo sem caixa propria (leitura visual)"},
+      "orcamento_tris": {"max_peca": 2000},
+      "estilos": ["todos"], "modos": ["cenario"]
+    },
+    {
+      "id": "ponte_apoio", "nome": "Apoio de ponte em U invertido (pilares unidos no topo + sapata)", "familia": "ponte",
+      "geometria": {"tipo": "perfil_extrudado", "perfil_ref": "perfis_classe.<classe_via> (largura)", "profundidade_m": 1.4, "nota": "uma peca so: poligono em U (pernas conicas + travessa) extrusado, sobre sapata larga de pedra; nunca muros cheios nem pares de cilindros colados"},
+      "parametros": {"altura_apoio_m": {"min": 3.0, "max": 30.0, "padrao": 6.5}, "base_enterrada_m": 1.5, "classes_via": ["Avenida", "Rua", "Travessa"]},
+      "colisao": {"regra": "convcol_pernas", "detalhe": "caixa por perna do U (-convcolonly); sapata sem caixa propria"},
+      "orcamento_tris": {"max_peca": 1500},
+      "estilos": ["todos"], "modos": ["cenario"]
+    },
+    {
+      "id": "ponte_simples", "nome": "Ponte comum montada (vaos de 8 m + apoios em U)", "familia": "ponte",
+      "geometria": {"tipo": "composicao_modular", "modulos": ["ponte_vao", "ponte_apoio"], "nota": "atalho de montagem: N vaos de 8 m encadeados + apoios nos tercos e recuados 2 m das extremidades; travessia <=80 m com urbano dos dois lados (regra 1.6), deck na maior margem +0,6 m"},
+      "parametros": {"vao_max_m": 80.0, "elevacao_deck_margem_m": 0.6, "classes_via": ["Avenida", "Rua", "Travessa"]},
       "colisao": {"regra": "convcol_tabuleiro_pilares", "detalhe": "topo do tabuleiro + calcadas laterais transitaveis; pilares pareados como primitivas -convcolonly (skill blender-env-toolkit §3)"},
       "orcamento_tris": {"max_peca": 12000},
       "estilos": ["todos"], "modos": ["cenario"]

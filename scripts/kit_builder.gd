@@ -47,6 +47,10 @@ func build_piece(schema_id: String, class_via: String = "", params: Dictionary =
 			return _build_corner(schema, params)
 		"ponte_simples":
 			return _build_bridge(schema, class_via, params)
+		"ponte_vao":
+			return _build_bridge_module(schema, class_via, params)
+		"ponte_apoio":
+			return _build_pier(schema, class_via, params)
 		"muro_arrimo":
 			return _build_wall(schema, params)
 		"plataforma_quadra":
@@ -428,10 +432,155 @@ func _add_box_basis(tools: Dictionary, mat_id: String, center: Vector3, size: Ve
 			st.add_vertex(cs[int(quad[vi])])
 
 
+func _bridge_deck_segment(tools: Dictionary, width: float, zc: float, seg_len: float, deck_y: float) -> void:
+	# Um modulo de vao (lego): viga-caixao + pista + calcadas + guarda-corpo
+	# fundido numa malha so por material (montantes so nas extremidades e no
+	# meio do modulo — o ritmo visual de cerca vem das travessas continuas).
+	var walk_w: float = 1.8
+	_add_box(tools, "mat_concreto_estrutural", Vector3(0.0, deck_y - 0.35, zc), Vector3(width, 0.7, seg_len))
+	_add_box(tools, "mat_tabuleiro", Vector3(0.0, deck_y + 0.09, zc), Vector3(width - walk_w * 2.0, 0.18, seg_len))
+	for side: float in [-1.0, 1.0]:
+		_add_box(tools, "mat_calcada", Vector3(side * (width * 0.5 - walk_w * 0.5), deck_y + 0.15, zc), Vector3(walk_w, 0.3, seg_len))
+		var gx: float = side * (width * 0.5 - 0.15)
+		_add_box(tools, "mat_aco_ponte", Vector3(gx, deck_y + 0.85, zc), Vector3(0.14, 0.14, seg_len))
+		_add_box(tools, "mat_aco_ponte", Vector3(gx, deck_y + 0.62, zc), Vector3(0.08, 0.08, seg_len))
+		for pz_off: float in [-seg_len * 0.5 + 0.3, 0.0, seg_len * 0.5 - 0.3]:
+			_add_box(tools, "mat_aco_ponte", Vector3(gx, deck_y + 0.85, zc + pz_off), Vector3(0.09, 1.1, 0.09))
+
+
+func _pier_U(tools: Dictionary, width: float, zc: float, deck_y: float) -> float:
+	# Apoio como peca unica: poligono em U invertido (pernas levemente conicas
+	# unidas pela travessa) extrusado, sobre sapata larga de pedra.
+	var col_x: float = width * 0.5 - 1.4
+	var beam_top: float = deck_y - 0.7
+	var beam_bot: float = beam_top - 0.8
+	var base_y: float = -0.5
+	_add_box(tools, "mat_pedra_sapata", Vector3(0.0, -1.0, zc), Vector3(col_x * 2.0 + 1.8, 1.0, 2.4))
+	var pts: Array[Vector2] = [
+		Vector2(-(col_x + 0.55), base_y), Vector2(-(col_x + 0.45), beam_bot),
+		Vector2(-(col_x + 0.45), beam_top), Vector2(col_x + 0.45, beam_top),
+		Vector2(col_x + 0.45, beam_bot), Vector2(col_x + 0.55, base_y),
+		Vector2(col_x - 0.55, base_y), Vector2(col_x - 0.45, beam_bot - 0.15),
+		Vector2(-(col_x - 0.45), beam_bot - 0.15), Vector2(-(col_x - 0.55), base_y),
+	]
+	_extrude_polygon(tools, "mat_concreto_estrutural", pts, zc - 0.7, zc + 0.7)
+	return col_x
+
+
+func _extrude_polygon(tools: Dictionary, mat_id: String, pts: Array, z0: float, z1: float) -> void:
+	var tile: float = _tile_m(mat_id)
+	var n: int = pts.size()
+	for i: int in range(n):
+		var a: Vector2 = pts[i] as Vector2
+		var b: Vector2 = pts[(i + 1) % n] as Vector2
+		var edge_len: float = a.distance_to(b)
+		_quad(tools, mat_id, Vector3(a.x, a.y, z0), Vector3(b.x, b.y, z0), Vector3(b.x, b.y, z1), Vector3(a.x, a.y, z1), 0.0, edge_len / tile, 0.0, (z1 - z0) / tile)
+	var tris: Array = _triangulate(pts)
+	var st: SurfaceTool = _tool_for(tools, mat_id)
+	for t: Array in tris:
+		for flip: int in range(2):
+			var zz: float = z1 if flip == 0 else z0
+			var order: Array = t if flip == 0 else [t[0], t[2], t[1]]
+			for vi: int in order:
+				var p: Vector2 = pts[int(vi)] as Vector2
+				st.set_uv(Vector2(p.x, p.y) / tile)
+				st.add_vertex(Vector3(p.x, p.y, zz))
+
+
+func _triangulate(pts: Array) -> Array:
+	var n: int = pts.size()
+	var idx: Array[int] = []
+	for i: int in range(n):
+		idx.append(i)
+	var area: float = 0.0
+	for i: int in range(n):
+		var a: Vector2 = pts[i] as Vector2
+		var b: Vector2 = pts[(i + 1) % n] as Vector2
+		area += a.x * b.y - b.x * a.y
+	if area < 0.0:
+		idx.reverse()
+	var tris: Array = []
+	var guard: int = 0
+	while idx.size() > 3 and guard < 300:
+		guard += 1
+		var found: bool = false
+		for ii: int in range(idx.size()):
+			var i0: int = idx[ii]
+			var i1: int = idx[(ii + 1) % idx.size()]
+			var i2: int = idx[(ii + 2) % idx.size()]
+			var a: Vector2 = pts[i0] as Vector2
+			var b: Vector2 = pts[i1] as Vector2
+			var c: Vector2 = pts[i2] as Vector2
+			if (b - a).cross(c - a) <= 0.0:
+				continue
+			var inside: bool = false
+			for jj: int in idx:
+				if jj == i0 or jj == i1 or jj == i2:
+					continue
+				if _point_in_tri(pts[jj] as Vector2, a, b, c):
+					inside = true
+					break
+			if inside:
+				continue
+			tris.append([i0, i1, i2])
+			idx.remove_at((ii + 1) % idx.size())
+			found = true
+			break
+		if not found:
+			break
+	if idx.size() == 3:
+		tris.append([idx[0], idx[1], idx[2]])
+	return tris
+
+
+func _point_in_tri(p: Vector2, a: Vector2, b: Vector2, c: Vector2) -> bool:
+	var c1: float = (b - a).cross(p - a)
+	var c2: float = (c - b).cross(p - b)
+	var c3: float = (a - c).cross(p - c)
+	return c1 > 0.000001 and c2 > 0.000001 and c3 > 0.000001
+
+
+func _build_bridge_module(schema: Dictionary, class_via: String, params: Dictionary) -> Node3D:
+	var root := Node3D.new()
+	root.name = "ponte_vao"
+	if class_via.is_empty():
+		class_via = "Rua"
+	var perfis: Dictionary = _catalog.get("perfis_classe", {}) as Dictionary
+	var width: float = float((perfis.get(class_via, {}) as Dictionary).get("total_m", 12.5))
+	var length: float = float(params.get("length_m", 8.0))
+	var deck_y: float = float(params.get("altura_deck_m", 5.0))
+	var tools: Dictionary = {}
+	_bridge_deck_segment(tools, width, 0.0, length, deck_y)
+	var body := StaticBody3D.new()
+	body.name = "Colisao"
+	_add_collision_box(body, Vector3(0.0, deck_y - 0.35, 0.0), Vector3(width, 0.7, length), 0.0)
+	_commit_tools(tools, root, body)
+	return root
+
+
+func _build_pier(schema: Dictionary, class_via: String, params: Dictionary) -> Node3D:
+	var root := Node3D.new()
+	root.name = "ponte_apoio"
+	if class_via.is_empty():
+		class_via = "Rua"
+	var perfis: Dictionary = _catalog.get("perfis_classe", {}) as Dictionary
+	var width: float = float((perfis.get(class_via, {}) as Dictionary).get("total_m", 12.5))
+	var deck_y: float = float(params.get("altura_deck_m", 5.0))
+	var tools: Dictionary = {}
+	var col_x: float = _pier_U(tools, width, 0.0, deck_y)
+	var body := StaticBody3D.new()
+	body.name = "Colisao"
+	var beam_bot: float = deck_y - 1.5
+	for side: float in [-1.0, 1.0]:
+		_add_collision_box(body, Vector3(side * col_x, (beam_bot - 0.5) * 0.5 + 0.25, 0.0), Vector3(1.1, beam_bot + 0.5, 1.4), 0.0)
+	_commit_tools(tools, root, body)
+	return root
+
+
 func _build_bridge(schema: Dictionary, class_via: String, params: Dictionary) -> Node3D:
-	# Forma do exemplo do Mestre (2026-12-28): viga-caixao sob o deck, calcadas
-	# laterais elevadas com guarda-corpo de montantes, pilares pareados com
-	# sapata larga e travessa sob o tabuleiro — nunca muros cheios de apoio.
+	# Composicao lego: N modulos de vao de 8 m encadeados + apoios em U nos
+	# tercos e recuados 2 m das extremidades (deck em balanco alem do ultimo
+	# apoio, sem muros de encontro).
 	var root := Node3D.new()
 	root.name = "ponte_simples"
 	if class_via.is_empty():
@@ -440,49 +589,22 @@ func _build_bridge(schema: Dictionary, class_via: String, params: Dictionary) ->
 	var width: float = float((perfis.get(class_via, {}) as Dictionary).get("total_m", 12.5))
 	var length: float = float(params.get("length_m", 32.0))
 	var deck_y: float = float(params.get("altura_deck_m", 5.0))
-	var walk_w: float = 1.8
-	var deck_bottom: float = deck_y - 0.7
+	var mods: int = maxi(1, int(round(length / 8.0)))
+	var seg_len: float = length / float(mods)
 	var tools: Dictionary = {}
-	# tabuleiro: viga-caixao + pista asfaltica central + calcadas laterais
-	_add_box(tools, "mat_concreto_estrutural", Vector3(0.0, deck_bottom + 0.35, 0.0), Vector3(width, 0.7, length))
-	_add_box(tools, "mat_tabuleiro", Vector3(0.0, deck_y + 0.09, 0.0), Vector3(width - walk_w * 2.0, 0.18, length))
-	for side: float in [-1.0, 1.0]:
-		_add_box(tools, "mat_calcada", Vector3(side * (width * 0.5 - walk_w * 0.5), deck_y + 0.15, 0.0), Vector3(walk_w, 0.3, length))
-		# guarda-corpo: montantes a cada 2 m + travessa superior e intermediaria
-		var gx: float = side * (width * 0.5 - 0.15)
-		_add_box(tools, "mat_aco_ponte", Vector3(gx, deck_y + 0.3 + 0.55, 0.0), Vector3(0.14, 0.14, length))
-		_add_box(tools, "mat_aco_ponte", Vector3(gx, deck_y + 0.3 + 0.32, 0.0), Vector3(0.08, 0.08, length))
-		var post_z: float = -length * 0.5 + 0.3
-		while post_z <= length * 0.5:
-			_add_box(tools, "mat_aco_ponte", Vector3(gx, deck_y + 0.3 + 0.55, post_z), Vector3(0.09, 1.1, 0.09))
-			post_z += 2.0
-	# pilares pareados com sapata e travessa (tercos do vao + apoios nas extremidades)
+	for m: int in range(mods):
+		_bridge_deck_segment(tools, width, -length * 0.5 + seg_len * (float(m) + 0.5), seg_len, deck_y)
 	var pier_zs: Array[float] = [-length * 0.5 + 2.0, -length / 6.0, length / 6.0, length * 0.5 - 2.0]
-	var col_x: float = width * 0.5 - 1.4
-	var base_y: float = -1.5
-	var col_top: float = deck_bottom - 0.8
-	var col_h: float = col_top + 0.5
+	var col_x: float = 0.0
 	for pz: float in pier_zs:
-		_add_box(tools, "mat_pedra_sapata", Vector3(0.0, -1.0, pz), Vector3(col_x * 2.0 + 1.8, 1.0, 2.4))
-		_add_box(tools, "mat_concreto_estrutural", Vector3(0.0, col_top + 0.4, pz), Vector3(width - 1.2, 0.8, 1.1))
-		for side2: float in [-1.0, 1.0]:
-			_add_box(tools, "mat_concreto_estrutural", Vector3(side2 * col_x, (col_top - 0.5) * 0.5 + 0.25, pz), Vector3(0.95, col_h, 0.95))
-		# trelica entre as pernas: montante central + X por painel (3 paineis)
-		_add_box(tools, "mat_aco_ponte", Vector3(0.0, (col_top - 0.5) * 0.5 + 0.25, pz), Vector3(0.18, col_h, 0.18))
-		var span: float = col_x * 2.0
-		var panel_h: float = col_h / 3.0
-		var brace_len: float = sqrt(span * span + panel_h * panel_h) * 0.92
-		var brace_ang: float = atan2(panel_h, span)
-		for pidx: int in range(3):
-			var cy: float = -0.5 + panel_h * (float(pidx) + 0.5)
-			_add_box_basis(tools, "mat_aco_ponte", Vector3(0.0, cy, pz), Vector3(brace_len, 0.14, 0.14), Basis(Vector3(0.0, 0.0, 1.0), brace_ang))
-			_add_box_basis(tools, "mat_aco_ponte", Vector3(0.0, cy, pz), Vector3(brace_len, 0.14, 0.14), Basis(Vector3(0.0, 0.0, 1.0), -brace_ang))
+		col_x = _pier_U(tools, width, pz, deck_y)
 	var body := StaticBody3D.new()
 	body.name = "Colisao"
-	_add_collision_box(body, Vector3(0.0, deck_bottom + 0.35, 0.0), Vector3(width, 0.7, length), 0.0)
-	for pz3: float in pier_zs:
-		for side3: float in [-1.0, 1.0]:
-			_add_collision_box(body, Vector3(side3 * col_x, (col_top - 0.5) * 0.5 + 0.25, pz3), Vector3(0.95, col_h, 0.95), 0.0)
+	_add_collision_box(body, Vector3(0.0, deck_y - 0.35, 0.0), Vector3(width, 0.7, length), 0.0)
+	var beam_bot: float = deck_y - 1.5
+	for pz2: float in pier_zs:
+		for side: float in [-1.0, 1.0]:
+			_add_collision_box(body, Vector3(side * col_x, (beam_bot - 0.5) * 0.5 + 0.25, pz2), Vector3(1.1, beam_bot + 0.5, 1.4), 0.0)
 	_commit_tools(tools, root, body)
 	return root
 
