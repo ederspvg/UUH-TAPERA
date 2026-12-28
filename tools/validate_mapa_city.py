@@ -59,6 +59,40 @@ def measure(name, m):
     print(f"[{name}] sobreposicoes={overlaps} rua_no_miolo_m={miolo:.1f} "
           f"pontas_grau1={len(dead)} lotes_sem_frente12m={sem_frente}")
     print(f"[{name}] tipos(parque/mata)={ {k: v for k, v in tipos.items() if k in ('parque', 'zona_de_mata')} }")
+    # UPD-298: ponte x rua, contagem de rodoviaria (sem trava de lugar) e
+    # altitude exportada (metros x faixa normalizada antiga).
+    alts = [float(l["altitude_m"]) for l in m["lotes"] if l.get("altitude_m") is not None]
+    bridges = [LineString([(float(x), float(y)) for x, y in b]) for b in m.get("pontes", [])
+               if len(b) >= 2]
+    pontes_sem_rua = sum(1 for b in bridges
+                         if not segs or min(s.distance(b) for s in segs) > 1.0)
+    water_parts = []
+    corpos = m.get("corpos_agua") or {}
+    for g in corpos.get("lagos", []):
+        if len(g) >= 3:
+            water_parts.append(Polygon(g).buffer(0))
+    for g in corpos.get("cursos", []):
+        if len(g) >= 2:
+            water_parts.append(LineString([(float(x), float(y)) for x, y in g]).buffer(3.0))
+    travessias = 0
+    travessias_sem_ponte = 0
+    if water_parts:
+        water_u = unary_union(water_parts)
+        for s in segs:
+            inter = s.intersection(water_u)
+            for g in (list(inter.geoms) if hasattr(inter, "geoms") else [inter]):
+                if g.geom_type == "LineString" and g.length > 3.0:
+                    travessias += 1
+                    mid = g.interpolate(g.length / 2)
+                    if not bridges or min(mid.distance(b) for b in bridges) > 1.0:
+                        travessias_sem_ponte += 1
+    print(f"[{name}] pontes={len(bridges)} pontes_sem_rua={pontes_sem_rua} "
+          f"travessias={travessias} travessias_sem_ponte={travessias_sem_ponte} "
+          f"rodoviaria={tipos.get('rodoviaria', 0)} "
+          f"altitude_m=({min(alts):.1f}..{max(alts):.1f})" if alts else
+          f"[{name}] pontes={len(bridges)} pontes_sem_rua={pontes_sem_rua} "
+          f"travessias={travessias} travessias_sem_ponte={travessias_sem_ponte} "
+          f"rodoviaria={tipos.get('rodoviaria', 0)} altitude_m=ausente")
 
 
 if __name__ == "__main__":

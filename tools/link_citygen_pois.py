@@ -159,14 +159,10 @@ def main():
             if melhor_score is None or score < melhor_score:
                 melhor_score = score
                 melhor = lt
+        # UPD-298 (ordem do Mestre): SEM regra de sitio — nenhum POI e travado
+        # a lugar nenhum (a antiga regra da rodoviaria foi removida); quem nao
+        # casar na tolerancia segue p/ busca ampliada por tipo compativel.
         _regra_site = regra
-        if melhor is None and "RODOVIARIA" in txt:
-            # UPD-292: sitio canonico manda — maior lote a <=600 m do ponto do POI
-            _cands_site = [lt for lt in lots
-                           if math.hypot(lt["cx"] - pt[0], lt["cy"] - pt[1]) <= args.tolerancia]
-            if _cands_site:
-                melhor = max(_cands_site, key=lambda _lt: _lt["area"])
-                _regra_site = "sitio_canonico_maior_lote"
         if melhor is None:
             _pendentes.append((poi, pt, aceitos, regra, txt))
             continue

@@ -54,8 +54,9 @@ import zlib
 import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage
+from shapely import set_precision
 from shapely.geometry import LineString, Point, Polygon
-from shapely.ops import unary_union
+from shapely.ops import triangulate, unary_union
 
 CELL = 10.0
 WORLD_M = 5000.0
@@ -447,6 +448,143 @@ def _as_polys(g):
     for part in getattr(g, "geoms", []):
         out.extend(_as_polys(part))
     return out
+
+
+def _split_holes(poly):
+    """Divide um poligono com furos em pecas simples sem furos (extracao por
+    triangulacao + fusao gulosa de vizinhos). A exportacao do citygen grava
+    um anel por lote: furo exportado cheio virava lote sobreposto (UPD-298)."""
+    if not poly.interiors:
+        return [poly]
+    pieces = []
+    for tri in triangulate(poly):
+        for part in _as_polys(tri.intersection(poly)):
+            if part.area > 1e-9 and not part.interiors:
+                pieces.append(part)
+    if not pieces:
+        return []
+    pieces.sort(key=lambda p: -p.area)
+    merged = []
+    for piece in pieces:
+        touched = [i for i, m in enumerate(merged) if m.distance(piece) <= 1e-7]
+        placed = False
+        if touched:
+            cand = piece
+            for i in touched:
+                cand = cand.union(merged[i])
+            if cand.geom_type == "Polygon" and cand.is_valid and not cand.interiors:
+                for i in sorted(touched, reverse=True):
+                    del merged[i]
+                merged.append(cand)
+                placed = True
+        if not placed:
+            merged.append(piece)
+    total = sum(p.area for p in merged)
+    if abs(total - poly.area) > 0.001 * max(poly.area, 1.0):
+        return pieces
+    return merged
+
+
+def _simple_polys(g, min_area=0.05):
+    """Geometria -> lista de poligonos simples validos em grade de 1 mm
+    (precisao de exportacao), sem furos e sem multipoligonos."""
+    if g is None or g.is_empty:
+        return []
+    base = g if g.is_valid else g.buffer(0)
+    out = []
+    for part in _as_polys(base):
+        if part.area < min_area:
+            continue
+        precise = set_precision(part, 0.001, mode="valid_output")
+        for q in _as_polys(precise):
+            if q.area >= min_area:
+                out.extend(_split_holes(q))
+    return [p for p in out if p.is_valid and p.area >= min_area and not p.interiors]
+
+
+def _sanitize_lots(entries, flags=None):
+    """Particao limpa dos lotes na fonte (UPD-298): prioridade a ancora e aos
+    lotes construidos sobre parques/mata; cada lote entra subtraindo a uniao
+    ja aceita (grade espacial), sai valido/sem furo/sem sobreposicao e com os
+    pads recortados p/ dentro do fragmento. Retorna (novos, flags, stats)."""
+    n = len(entries)
+    flags = list(flags) if flags is not None else [False] * n
+    if len(flags) < n:
+        flags += [False] * (n - len(flags))
+
+    def _prio(i):
+        if flags[i]:
+            return (0, i)
+        uso = entries[i][1]
+        if uso not in ("parque", "zona_mata"):
+            return (1, i)
+        return (2, i) if uso == "zona_mata" else (3, i)
+
+    accepted = []
+    grid = {}
+    cell = 50.0
+
+    def _grid_add(idx, poly):
+        minx, miny, maxx, maxy = poly.bounds
+        for cx in range(int(math.floor(minx / cell)), int(math.floor(maxx / cell)) + 1):
+            for cy in range(int(math.floor(miny / cell)), int(math.floor(maxy / cell)) + 1):
+                grid.setdefault((cx, cy), []).append(idx)
+
+    def _overlapping(poly):
+        minx, miny, maxx, maxy = poly.bounds
+        seen = set()
+        for cx in range(int(math.floor(minx / cell)), int(math.floor(maxx / cell)) + 1):
+            for cy in range(int(math.floor(miny / cell)), int(math.floor(maxy / cell)) + 1):
+                seen.update(grid.get((cx, cy), ()))
+        return sorted(i for i in seen
+                      if poly.intersects(accepted[i]) and poly.intersection(accepted[i]).area > 0.01)
+
+    by_orig = [[] for _ in range(n)]
+    clipped = 0
+    for oi in sorted(range(n), key=_prio):
+        poly, uso, pads = entries[oi]
+        pieces = []
+        for piece0 in _simple_polys(poly):
+            cur = [piece0]
+            for _pass in range(2):  # 2a passada mata o residuo do arredondamento
+                nxt = []
+                for frag in cur:
+                    diff = frag
+                    hits = _overlapping(diff) if accepted else []
+                    for ai in hits:
+                        if diff.intersection(accepted[ai]).area > 0.01:
+                            diff = diff.difference(accepted[ai])
+                    if diff.area < frag.area - 0.01 and hits:
+                        clipped += 1
+                    nxt.extend(_simple_polys(diff))
+                cur = nxt
+                if not hits:
+                    break
+            pieces.extend(cur)
+        pad_map = [[] for _ in pieces]
+        for pad in (pads or []):
+            for pi, frag in enumerate(pieces):
+                inter = pad.intersection(frag)
+                if inter.area >= 0.05:
+                    pad_map[pi].extend(_simple_polys(inter))
+        flagged = None
+        if flags[oi] and pieces:
+            flagged = max(range(len(pieces)), key=lambda pi: pieces[pi].area)
+        for pi, frag in enumerate(pieces):
+            ent = (frag, uso, pad_map[pi])
+            by_orig[oi].append((ent, bool(flags[oi] and pi == flagged)))
+            _grid_add(len(accepted), frag)
+            accepted.append(frag)
+    novos = []
+    novas_flags = []
+    for lst in by_orig:
+        for ent, fl in lst:
+            novos.append(ent)
+            novas_flags.append(fl)
+    stats = {"entrada": n, "saida": len(novos), "recortados": clipped,
+             "fragmentados": sum(1 for lst in by_orig if len(lst) > 1),
+             "descartados": sum(1 for lst in by_orig if not lst)}
+    return novos, novas_flags, stats
 
 
 def thin_zhang_suen(img):
@@ -1713,6 +1851,14 @@ def main():
         # existir fora da malha de lotes (era invisivel no mapa-city)
         for _pk283 in parks_m2:
             lots_m2.append((_pk283, "parque", []))
+        # UPD-298 (ordem do Mestre): NENHUM POI/tipo e travado a lugar nenhum.
+        # A rodoviaria (e qualquer tipo) nasce so do merito do lote no estagio
+        # 6, em qualquer ponto da cidade nova.
+        _lot_flags_g = [False] * len(lots_m2)
+        # UPD-298: particao limpa antes do fecho de vazios (sem lote invalido,
+        # sem furo exportado cheio, sem sobreposicao parque x construido).
+        lots_m2, _lot_flags_g, _san1_g = _sanitize_lots(lots_m2, _lot_flags_g)
+        print(f"[CITYGEN][5b-saneamento1] {_san1_g}", flush=True)
         _tree_b = _STRTreeM2(blocks_m2) if blocks_m2 else None
         rings_m2 = []
         # UPD-145 (critica do Mestre): SEM anel individual por raycast e SEM
@@ -2173,6 +2319,7 @@ def main():
                         for _mp_v in _mparts_v[1:]:
                             if _mp_v.area >= 80:
                                 lots_m2.append((_mp_v, lots_m2[_best_v][1], []))
+                                _lot_flags_g.append(False)
                             else:
                                 _street_extra_v.append(_mp_v.buffer(0.05))
                                 _resid_stats_v["franja_viario"] += 1
@@ -2180,13 +2327,16 @@ def main():
                     continue
                 if _smean_v >= 12.0 or _smax_v >= 30.0:
                     lots_m2.append((_part_v, "zona_mata", []))
+                    _lot_flags_g.append(False)
                     _resid_stats_v["mata"] += 1
                 elif (not corridor_union.is_empty and _part_v.distance(corridor_union) < 45) \
                         or _part_v.area >= 8000:
                     lots_m2.append((_part_v, "especial", _pads_for_lot(_part_v)))
+                    _lot_flags_g.append(False)
                     _resid_stats_v["especial"] += 1
                 else:
                     lots_m2.append((_part_v, "parque", []))
+                    _lot_flags_g.append(False)
                     _resid_stats_v["parque"] += 1
         _resid_final_v = _residual_v()
         _resid_stats_v["area_restante_m2"] = round(float(_resid_final_v.area), 1)
@@ -2208,6 +2358,12 @@ def main():
         _resid_stats_v["componentes_restantes"] = len(_rparts_v)
         print(f"[CITYGEN][5b-vazios] {_resid_stats_v} lotes={len(lots_m2)}", flush=True)
         print(f"[CITYGEN][5b-residuo] top={_diag_v}", flush=True)
+        # UPD-298: saneamento final da particao (absorcoes do 5b podem recriar
+        # furo/invalido) + residuo recalculado sobre a particao que vai ao mapa.
+        lots_m2, _lot_flags_g, _san2_g = _sanitize_lots(lots_m2, _lot_flags_g)
+        _resid_stats_v["area_restante_m2"] = round(float(_residual_v().area), 1)
+        print(f"[CITYGEN][5b-saneamento2] {_san2_g} residuo={_resid_stats_v['area_restante_m2']}m2 "
+              f"ancoras={sum(_lot_flags_g)}", flush=True)
 
         # ESTAGIO 6 — tipo_lote: funcao de cada lote com cotas debitaveis derivadas
         # de Santos (fator 0,20 = area urbanizada Tapera/Santos); cota e TETO.
@@ -2270,7 +2426,9 @@ def main():
                                                           float(_grad_y_g[_iy_a6, _ix_a6])) / 0.15) * 0.3)),
             }
             _lot_attrs_g.append({"area": float(_poly_a6.area), "cen": _cen_a6, "comp": _comp_a6,
-                                 "alt": float(_hn[_iy_a6, _ix_a6]), "testada": _testada_a6})
+                                 # UPD-298: altitude EM METROS do campo Hc (era o
+                                 # _hn normalizado 0-255 — bug pre-existente)
+                                 "alt": float(Hc[_iy_a6, _ix_a6]), "testada": _testada_a6})
         _tipos_lote_g = [None] * len(lots_m2)
         for _iz6, _lt6 in enumerate(lots_m2):
             if _lt6[1] == "zona_mata":
@@ -2733,6 +2891,42 @@ def main():
                 _final_walks_v.append((_tipo_w, [(float(_x_w), float(_y_w)) for _x_w, _y_w in _pts_w]))
         print(f"[CITYGEN][7-ruas-finais] vias={len(_final_walks_v)} segmentos={len(_fsegs_v)} "
               f"pontas_justificadas={_dead_just_v} fontes={len(_src_lines_v)}", flush=True)
+        # UPD-298 (ordem do Mestre): PONTE x RUA reconciliadas na FONTE — a
+        # lista exportada nasce das travessias da REDE FINAL sobre a agua
+        # (<=80 m e urbano a <=30 m das duas margens), nao do enxame preliminar
+        # (28 pontes do UPD-285 sem rua embaixo; travessia fora da regra vira
+        # violacao que reprova no estagio 8).
+        _final_bridges_v = []
+        _bridge_violations_v = []
+        if not water_union.is_empty:
+            for _tipo_b8, _pts_b8 in _final_walks_v:
+                _ln_b8 = LineString([(float(_x_b8), float(_y_b8)) for _x_b8, _y_b8 in _pts_b8])
+                if _ln_b8.length < 1:
+                    continue
+                _inter_b8 = _ln_b8.intersection(water_union)
+                _comps_b8 = []
+                for _g_b8 in (list(_inter_b8.geoms) if hasattr(_inter_b8, "geoms") else [_inter_b8]):
+                    if _g_b8.geom_type == "LineString" and _g_b8.length > 3.0:
+                        _comps_b8.append(_g_b8)
+                for _comp_b8 in _comps_b8:
+                    # UPD-298b: urbano = ponta DA TRAVESSIA (margem) a <=30 m de
+                    # lote — medir 5 m alem empurrava a Av. Amazonia p/ 30,7 m
+                    # com a margem a 26,6 m (falso positivo de criterio).
+                    _pa_b8 = Point(_comp_b8.coords[0])
+                    _pb_b8 = Point(_comp_b8.coords[-1])
+                    _urb_b8 = (not _lots_u_v.is_empty and _pa_b8.distance(_lots_u_v) <= 30.0
+                               and _pb_b8.distance(_lots_u_v) <= 30.0)
+                    _rec_b8 = [[round(float(_x_b8), 2), round(float(_y_b8), 2)]
+                               for _x_b8, _y_b8 in _comp_b8.coords]
+                    if _comp_b8.length <= 80.0 and _urb_b8:
+                        _final_bridges_v.append(_rec_b8)
+                    else:
+                        _bridge_violations_v.append(
+                            {"via": _tipo_b8, "comprimento_m": round(float(_comp_b8.length), 1),
+                             "urbano_duas_margens": bool(_urb_b8), "trecho": _rec_b8})
+        print(f"[CITYGEN][7-pontes] finais={len(_final_bridges_v)} "
+              f"violacoes={len(_bridge_violations_v)} (preliminares do enxame={len(_bridges_m2)})",
+              flush=True)
 
         _street_groups7 = []
         def _reg_street7(_tipo7, _pts7):
@@ -3095,7 +3289,7 @@ def main():
                            "bairros": len(_nomes_bairro_usados7),
                            "parques": len(parks_m2), "contorno_km": round(_km_contour, 1),
                            "conectores": len(_connectors), "conectores_km": round(_km_conn, 1),
-                           "pontes": len(_bridges_m2), "nomeacao_fontes": dict(_fontes_nome7),
+                           "pontes": len(_final_bridges_v), "nomeacao_fontes": dict(_fontes_nome7),
                            "mapa_city": "mapa-city.json",
                            "vazios_5b": _resid_stats_v, "vias_finais": len(_final_walks_v),
                            "pontas_justificadas": _dead_just_v,
@@ -3179,8 +3373,8 @@ def main():
             json.dump([{"uso": _u3, "tipo_lote": _tipos_lote_g[_i3],
                         "bairro": _lot_nomeacao_g7[_i3]["bairro"], "rua": _lot_nomeacao_g7[_i3]["rua"],
                         "numero": _lot_nomeacao_g7[_i3]["numero"], "altitude_m": round(_lot_attrs_g[_i3]["alt"], 1),
-                        "poligono": [[round(float(x), 1), round(float(y), 1)] for x, y in _p3.exterior.coords[:-1]],
-                        "predios": [[[round(float(x), 1), round(float(y), 1)] for x, y in _pd3.exterior.coords[:-1]] for _pd3 in _pd3s]}
+                        "poligono": [[round(float(x), 3), round(float(y), 3)] for x, y in _p3.exterior.coords[:-1]],
+                        "predios": [[[round(float(x), 3), round(float(y), 3)] for x, y in _pd3.exterior.coords[:-1]] for _pd3 in _pd3s]}
                        for _i3, (_p3, _u3, _pd3s) in enumerate(lots_m2)], _fp2, ensure_ascii=False)
         # ESTAGIO 8 (UPD-162) — mapa-city.json: mapa completo da cidade gerada
         # (lotes com geometria/area/numero/rua/bairro/tipo + indices de vias).
@@ -3210,17 +3404,56 @@ def main():
         _rect8 = _box_m2(ox, oy, ox + W * CELL, oy + Hh * CELL)
         _dead8 = [_k8 for _k8, _dv8 in _deg8.items()
                   if _dv8 == 1 and _rect8.buffer(-6).contains(Point(_k8))]
+        # UPD-298: portoes de EXPORTACAO (ordem do Mestre) — geometria que vai
+        # p/ o arquivo (anel a 3 casas) valida/sem furo/sem sobreposicao, trava
+        # da rodoviaria, altitude em metros do Hc e ponte x rua reconciliada.
+        _exp8 = []; _invalid8 = 0; _furos8 = 0
+        for _poly8, _u8, _pd8 in lots_m2:
+            _ep8 = Polygon([[round(float(_x8), 3), round(float(_y8), 3)]
+                            for _x8, _y8 in _poly8.exterior.coords[:-1]])
+            if not _ep8.is_valid:
+                _invalid8 += 1
+                _ep8 = _ep8.buffer(0)
+            _furos8 += len(_poly8.interiors)
+            _exp8.append(_ep8)
+        _overlap8 = 0
+        _tree8 = _STRTreeM2(_exp8) if _exp8 else None
+        if _tree8 is not None:
+            for _i8o, _p8o in enumerate(_exp8):
+                for _j8o in _tree8.query(_p8o):
+                    if int(_j8o) > _i8o and _p8o.intersection(_exp8[int(_j8o)]).area > 1.0:
+                        _overlap8 += 1
+        _alt8 = [float(_a8["alt"]) for _a8 in _lot_attrs_g]
+        _alt_ok8 = bool(_alt8) and min(_alt8) >= float(Hc.min()) - 0.01 and \
+            max(_alt8) <= float(Hc.max()) + 0.01
+        _rod_n8 = sum(1 for _t8 in _tipos_lote_g if _t8 == "rodoviaria")
+        # UPD-298: sem trava de lugar — no mapa inteiro so se exige que o tipo
+        # exista uma vez (cota do estagio 6), onde o merito apontar.
+        _rod_ok8 = (_rod_n8 == 1) if args.crop == "full" else True
         _stats_lim8 = {"modo": "validacao-sem-cirurgia", "rua_no_miolo_m": round(_miolo8, 2),
+                       "lotes_invalidos_export": _invalid8, "furos_na_fonte": _furos8,
+                       "sobreposicoes_export": _overlap8, "rodoviaria_unica": bool(_rod_ok8),
+                       "altitude_em_metros": bool(_alt_ok8),
+                       "pontes_finais": len(_final_bridges_v),
+                       "pontes_violacoes": len(_bridge_violations_v),
                        "pontas_internas": len(_dead8),
                        "pontas_justificadas": _dead_just_v,
                        "vazio_residual_m2": _resid_stats_v["area_restante_m2"]}
         print(f"[stage8] validacao: {_stats_lim8}", flush=True)
-        if _miolo8 > 50.0 or _resid_stats_v["area_restante_m2"] > 1000.0 \
+        if _invalid8 or _furos8 or _overlap8 or not _rod_ok8 or not _alt_ok8 \
+                or _bridge_violations_v or _miolo8 > 50.0 \
+                or _resid_stats_v["area_restante_m2"] > 1000.0 \
                 or len(_dead8) > _dead_just_v:
-            raise SystemExit(f"[VALIDACAO] geracao REPROVADA: miolo={_miolo8:.1f}m "
+            raise SystemExit(f"[VALIDACAO] geracao REPROVADA: invalidos={_invalid8} "
+                             f"furos={_furos8} sobreposicoes={_overlap8} "
+                             f"rodoviaria_ok={_rod_ok8} altitude_ok={_alt_ok8} "
+                             f"pontes_violacoes={len(_bridge_violations_v)} "
+                             f"miolo={_miolo8:.1f}m "
                              f"vazio={_resid_stats_v['area_restante_m2']}m2 "
                              f"pontas={len(_dead8)} justificadas={_dead_just_v} — "
                              f"corrigir o ALGORITMO, nunca remendar o desenho")
+        stats["marco2"]["pontes"] = len(_final_bridges_v)
+        stats["marco2"]["validacao8"] = _stats_lim8
         _bairros_idx8 = {}
         for _nm8 in _lot_nomeacao_g7:
             _bairros_idx8[_nm8["bairro"]] = _bairros_idx8.get(_nm8["bairro"], 0) + 1
@@ -3233,7 +3466,7 @@ def main():
             "bairros": [{"nome": _n8, "lotes": _c8} for _n8, _c8 in sorted(_bairros_idx8.items())],
             "ruas": [{"nome": _v8["nome"], "trechos": _v8["trechos"],
                       "comprimento_m": round(_v8["comprimento_m"], 1)} for _v8 in _ruas_clean8],
-            "pontes": [[[round(float(x), 1), round(float(y), 1)] for x, y in _pb8] for _pb8 in _bridges_m2],
+            "pontes": _final_bridges_v,  # UPD-298: derivadas da rede final
             # UPD-284 (ideia do Mestre): corpos de agua DENTRO da malha — um
             # unico arquivo canonico carrega terreno/lotes/ruas/agua; consumidor
             # nao depende de hydro.json lateral (gitignored).
@@ -3259,15 +3492,15 @@ def main():
                 "area_m2": round(float(_poly8.area), 1),
                 "centroide": [round(float(_poly8.centroid.x), 1), round(float(_poly8.centroid.y), 1)],
                 "altitude_m": round(float(_lot_attrs_g[_i8]["alt"]), 1),
-                "poligono": [[round(float(x), 1), round(float(y), 1)] for x, y in _poly8.exterior.coords[:-1]],
-                "predios": [[[round(float(x), 1), round(float(y), 1)] for x, y in _pd8.exterior.coords[:-1]]
+                "poligono": [[round(float(x), 3), round(float(y), 3)] for x, y in _poly8.exterior.coords[:-1]],
+                "predios": [[[round(float(x), 3), round(float(y), 3)] for x, y in _pd8.exterior.coords[:-1]]
                             for _pd8 in (_pads8 or [])]})
         _mapa_path8 = os.path.join(out_dir, "mapa-city.json")
         with open(_mapa_path8, "w", encoding="utf-8") as _fp8:
             json.dump(_mapa_city8, _fp8, ensure_ascii=False)
         print(f"[CITYGEN][8-mapa] mapa-city.json: {len(_mapa_city8['lotes'])} lotes, "
               f"{len(_mapa_city8['bairros'])} bairros, {len(_mapa_city8['ruas'])} vias, "
-              f"pontes {len(_bridges_m2)}", flush=True)
+              f"pontes {len(_final_bridges_v)}", flush=True)
         if getattr(args, "atualizar_canonico", False) and args.map and os.path.exists(args.map):
             with open(args.map, encoding="utf-8") as _fpc8:
                 _canon8 = json.load(_fpc8)
