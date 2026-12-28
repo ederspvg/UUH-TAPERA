@@ -113,8 +113,56 @@ def shoelace(pts):
     return abs(s) / 2
 
 
+TILE_RECT = None  # (minx, miny, maxx, maxy) canonico, definido no main (UPD-300)
+
+
+def _clip_rect(pts):
+    """Sutherland–Hodgman contra o retangulo do tile (nada flutua fora dele)."""
+    if TILE_RECT is None:
+        return pts
+    minx, miny, maxx, maxy = TILE_RECT
+
+    def clip_edge(poly, inside, intersect):
+        if not poly:
+            return poly
+        out = []
+        prev = poly[-1]
+        prev_in = inside(prev)
+        for cur in poly:
+            cur_in = inside(cur)
+            if cur_in:
+                if not prev_in:
+                    out.append(intersect(prev, cur))
+                out.append(cur)
+            elif prev_in:
+                out.append(intersect(prev, cur))
+            prev, prev_in = cur, cur_in
+        return out
+
+    def ix(c):
+        def f(a, b):
+            t = (c - a[0]) / (b[0] - a[0]) if b[0] != a[0] else 0.0
+            return (c, a[1] + t * (b[1] - a[1]))
+        return f
+
+    def iy(c):
+        def f(a, b):
+            t = (c - a[1]) / (b[1] - a[1]) if b[1] != a[1] else 0.0
+            return (a[0] + t * (b[0] - a[0]), c)
+        return f
+
+    pts = clip_edge(pts, lambda p: p[0] >= minx, ix(minx))
+    pts = clip_edge(pts, lambda p: p[0] <= maxx, ix(maxx))
+    pts = clip_edge(pts, lambda p: p[1] >= miny, iy(miny))
+    pts = clip_edge(pts, lambda p: p[1] <= maxy, iy(maxy))
+    return pts
+
+
 def poly_face(m, pts2d, z):
-    pts = ccw([(float(p[0]), float(p[1])) for p in pts2d])
+    pts = _clip_rect([(float(p[0]), float(p[1])) for p in pts2d])
+    if len(pts) < 3:
+        return
+    pts = ccw(pts)
     tris = earclip(pts)
     area_tri = 0.0
     for t in tris:
@@ -205,6 +253,9 @@ def main():
                      + (grid[iy + 1, ix] * (1 - tx) + grid[iy + 1, ix + 1] * tx) * ty)
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
+    global TILE_RECT
+    TILE_RECT = (ox, oy, ox + float(n), oy + float(n))  # UPD-300: clip de borda
+    _minx, _miny, _maxx, _maxy = TILE_RECT
 
     # terreno 2 m da grade 1.3
     mat("terreno")
@@ -222,7 +273,18 @@ def main():
             tri("terreno", tv[(i0, j0)], tv[(i1, j0)], tv[(i1, j1)])
             tri("terreno", tv[(i0, j0)], tv[(i1, j1)], tv[(i0, j1)])
 
-    # bandas 1.4 (strip externo/interno)
+    # juncoes 1.5 (discos primeiro: bandas NAO desenham dentro do disco —
+    # a peca propria cobre, sem faixa dupla/coplanar, UPD-300)
+    dj = json.load(open(os.path.join(ROOT, "temp_assets", "novo_level_juncoes",
+                                     "tile_1450_4100", "juncoes_tile.json"), encoding="utf-8"))
+    _discs = [(float(j["centro"][0]), float(j["centro"][1]), float(j["raio_m"]))
+              for j in dj["juncoes"]]
+
+    def _em_juncao(cxq, cyq):
+        return any((cxq - dx) ** 2 + (cyq - dy) ** 2 < (rr * 0.98) ** 2
+                   for dx, dy, rr in _discs)
+
+    # bandas 1.4 (strip externo/interno), clipadas ao retangulo do tile
     dr = json.load(open(os.path.join(ROOT, "temp_assets", "novo_level_ruas",
                                      "tile_1450_4100", "ruas_tile.json"), encoding="utf-8"))
     for r in dr["ruas"]:
@@ -231,11 +293,16 @@ def main():
             pts = bd["pts"]; half = len(pts) // 2
             outer, inner = pts[:half], pts[half:][::-1]
             for k in range(min(len(outer), len(inner)) - 1):
+                _qs = [outer[k], outer[k + 1], inner[k + 1], inner[k]]
+                _cxq = sum(float(q[0]) for q in _qs) / 4
+                _cyq = sum(float(q[1]) for q in _qs) / 4
+                if not (_minx <= _cxq <= _maxx and _miny <= _cyq <= _maxy):
+                    continue
+                if _em_juncao(_cxq, _cyq):
+                    continue
                 quad_up(m, outer[k], outer[k + 1], inner[k + 1], inner[k])
 
     # juncoes 1.5
-    dj = json.load(open(os.path.join(ROOT, "temp_assets", "novo_level_juncoes",
-                                     "tile_1450_4100", "juncoes_tile.json"), encoding="utf-8"))
     for j in dj["juncoes"]:
         z = float(j["z_no_m"]) + 0.01
         for poly in j.get("asfalto", []):
@@ -255,6 +322,8 @@ def main():
         for p0, p1 in zip(ring, ring[1:] + ring[:1]):
             if math.hypot(p1[0] - p0[0], p1[1] - p0[1]) < 0.6:
                 continue
+            if not (_minx <= (p0[0] + p1[0]) / 2 <= _maxx and _miny <= (p0[1] + p1[1]) / 2 <= _maxy):
+                continue  # UPD-300: parede fora do tile nao flutua no vazio
             b0 = (p0[0], p0[1], grid_h(p0[0], p0[1]) - 0.3)
             b1 = (p1[0], p1[1], grid_h(p1[0], p1[1]) - 0.3)
             t0 = (p0[0], p0[1], zb_c + alt)
@@ -266,6 +335,8 @@ def main():
         mat("muro")
         h = float(c["muro_altura_m"])
         for q0, q1 in c["muro_segs"]:
+            if not (_minx <= (q0[0] + q1[0]) / 2 <= _maxx and _miny <= (q0[1] + q1[1]) / 2 <= _maxy):
+                continue
             quad_out("muro",
                      (q0[0], q0[1], grid_h(q0[0], q0[1]) - 0.2),
                      (q1[0], q1[1], grid_h(q1[0], q1[1]) - 0.2),
@@ -277,11 +348,16 @@ def main():
                      (q0[0], q0[1], grid_h(q0[0], q0[1]) + h),
                      (q1[0], q1[1], grid_h(q1[0], q1[1]) + h))
 
-    # spots 1.8
-    ds = json.load(open(os.path.join(ROOT, "temp_assets", "novo_level_spots",
-                                     "tile_1450_4100", "spots_tile.json"), encoding="utf-8"))
-    for s in ds["spots"]:
+    # spots 1.8 (filtrados no prep: solido sobre asfalto/fora do tile fora, UPD-300)
+    _bd_spots = dc.get("spots")
+    if _bd_spots is None:
+        ds = json.load(open(os.path.join(ROOT, "temp_assets", "novo_level_spots",
+                                         "tile_1450_4100", "spots_tile.json"), encoding="utf-8"))
+        _bd_spots = ds["spots"]
+    for s in _bd_spots:
         tipo = s["tipo"]; x, y, z = float(s["xy"][0]), float(s["xy"][1]), float(s["z"])
+        if not (_minx <= x <= _maxx and _miny <= y <= _maxy):
+            continue
         yaw = math.radians(float(s.get("yaw_deg", 0.0)))
         if tipo == "poste_luz":
             add_cyl("poste_metal", x, y, z - 0.2, 6.0, 0.07)

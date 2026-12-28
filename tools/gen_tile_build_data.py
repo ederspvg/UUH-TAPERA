@@ -8,7 +8,7 @@ Uso: python tools/gen_tile_build_data.py [--origin 1450 4100]
 """
 import argparse, json, math, os
 import numpy as np
-from shapely.geometry import Polygon, LineString
+from shapely.geometry import Polygon, LineString, Point
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PE = {"casa": 2.8, "casa_abandonada": 2.8, "predio_residencial": 2.8,
@@ -83,12 +83,29 @@ def main():
             "z_base_m": round(zb, 3), "ring": ring,
             "muro_altura_m": c["muro_altura_m"], "muro_segs": muros,
         })
+    # UPD-300: spots solidos sobre o asfalto (ou fora do tile) NAO entram no
+    # pack — planter/arvore/poste na pista era o defeito circulado pelo Mestre.
+    # Bueiro fica (grade flush na sarjeta por regra). Filtro na fonte (prep).
+    _ds = json.load(open(os.path.join(ROOT, "temp_assets", "novo_level_spots",
+                                      "tile_1450_4100", "spots_tile.json"), encoding="utf-8"))
+    _spots_ok = []
+    _spots_fora = []
+    for _s in _ds["spots"]:
+        _x, _y = float(_s["xy"][0]), float(_s["xy"][1])
+        if not (ox <= _x <= ox + float(n) and oy <= _y <= oy + float(n)):
+            _spots_fora.append({"tipo": _s["tipo"], "motivo": "fora do tile"})
+            continue
+        if _s["tipo"] != "bueiro" and any(g.contains(Point(_x, _y)) for g in asf):
+            _spots_fora.append({"tipo": _s["tipo"], "motivo": "sobre asfalto"})
+            continue
+        _spots_ok.append(_s)
     odir = a.out or os.path.join(ROOT, "temp_assets", "novo_level_tile", f"tile_{int(ox)}_{int(oy)}")
     os.makedirs(odir, exist_ok=True)
-    json.dump({"construcoes": out_cons},
+    json.dump({"construcoes": out_cons, "spots": _spots_ok, "spots_filtrados": _spots_fora},
               open(os.path.join(odir, "build_data.json"), "w", encoding="utf-8"),
               ensure_ascii=False)
-    print(f"build_data: {len(out_cons)} construcoes -> {odir}/build_data.json")
+    print(f"build_data: {len(out_cons)} construcoes, spots {len(_spots_ok)} ok / "
+          f"{len(_spots_fora)} filtrados -> {odir}/build_data.json")
 
 
 if __name__ == "__main__":
