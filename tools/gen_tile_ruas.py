@@ -143,8 +143,21 @@ def main():
             for part in parts:
                 if part.length < 3:
                     continue
-                # amostras a cada 2 m com normal
-                steps = max(2, int(part.length // 2.0))
+                # UPD-305: Chaikin 1 passada no eixo — o grafo e segmentado
+                # (trechos retos a cada ~45 m) e a faixa saia quebrada/torta
+                # e o offset se dobrava a cada vertice; curva suave nao dobra.
+                _pts_c = list(part.coords)
+                if len(_pts_c) >= 3:
+                    _out_c = [_pts_c[0]]
+                    for _a_c, _b_c in zip(_pts_c, _pts_c[1:]):
+                        _out_c.append((_a_c[0] * 0.75 + _b_c[0] * 0.25,
+                                       _a_c[1] * 0.75 + _b_c[1] * 0.25))
+                        _out_c.append((_a_c[0] * 0.25 + _b_c[0] * 0.75,
+                                       _a_c[1] * 0.25 + _b_c[1] * 0.75))
+                    _out_c.append(_pts_c[-1])
+                    part = LineString(_out_c)
+                # amostras a cada 1,5 m com normal
+                steps = max(2, int(part.length // 1.5))
                 samples = []
                 for k in range(steps + 1):
                     t = k / steps
