@@ -125,7 +125,10 @@ def main():
     sem_lote = []
     _pendentes = []  # UPD-293: (poi, pt, aceitos, regra, txt) p/ busca em estagios
 
+    _tomados = set()  # UPD-328: um POI por lote (cafe+mercearia no mesmo endereco era este furo)
+
     def _vincular(poi, melhor, regra_nome, pt):
+        _tomados.add(melhor["id"])
         poi["endereco_vinculado"] = {
             "lote_indice": melhor["idx"],
             "lote_id": melhor["id"],
@@ -148,12 +151,14 @@ def main():
         melhor = None
         melhor_score = None
         for lt in lots:
+            if lt["id"] in _tomados:
+                continue
             if aceitos is not None and lt["tipo_lote"] not in aceitos:
                 continue
             d = math.hypot(lt["cx"] - pt[0], lt["cy"] - pt[1])
             if d > args.tolerancia:
                 continue
-            score = d - min(lt["area"], 20000.0) / 100.0
+            score = d - min(lt["area"], 2000.0) / 100.0
             if ("CASARAO" in txt or "MORRO" in txt) and lt["bairro"] == "Morro Velho":
                 score -= 300.0
             if melhor_score is None or score < melhor_score:
@@ -175,12 +180,16 @@ def main():
     def _buscar(pt, aceitos, txt, tol):
         melhor = None; melhor_score = None
         for lt in lots:
+            if lt["id"] in _tomados:
+                continue
+            if lt["tipo_lote"] == "zona_de_mata":
+                continue
             if aceitos is not None and lt["tipo_lote"] not in aceitos:
                 continue
             d = math.hypot(lt["cx"] - pt[0], lt["cy"] - pt[1])
             if tol is not None and d > tol:
                 continue
-            score = d - min(lt["area"], 20000.0) / 100.0
+            score = d - min(lt["area"], 2000.0) / 100.0
             if ("CASARAO" in txt or "MORRO" in txt) and lt["bairro"] == "Morro Velho":
                 score -= 300.0
             if melhor_score is None or score < melhor_score:

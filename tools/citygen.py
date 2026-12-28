@@ -2307,8 +2307,31 @@ def main():
                     # (diagnostico NW: miolo 0-1,3 m a 8-15 m do lote) — fundir
                     # desconexa e descartar pedaco <80 m2 renascia o residuo.
                     if _part_v.distance(lots_m2[_best_v][0]) > 0.5:
-                        _street_extra_v.append(_part_v.buffer(0.05))
+                        # UPD-328: franja entre lote e corredor NAO descarta —
+                        # fatia pelas testadas dos vizinhos (buffer 12) e funde
+                        # em quem encosta (o descarte deixava o vao sem dono
+                        # que o mapa HTML desenhava como faixa de mata).
+                        _fatias_v = 0
+                        _claimed_v = Polygon()
+                        _cands_v = [int(_ti_v) for _ti_v in _tree_v.query(_part_v.buffer(12)) if int(_ti_v) < _n_lots0_v] if _tree_v is not None else []
+                        _cands_v.sort(key=lambda _ti_v: -_part_v.boundary.intersection(lots_m2[_ti_v][0].buffer(12).boundary).length)
+                        for _ci_v in _cands_v:
+                            _piece_v = _part_v.intersection(lots_m2[_ci_v][0].buffer(12)).difference(_claimed_v)
+                            if _piece_v.is_empty or _piece_v.area < 0.5:
+                                continue
+                            _claimed_v = _claimed_v.union(_piece_v)
+                            _merged2_v = lots_m2[_ci_v][0].union(_piece_v)
+                            if not _merged2_v.is_valid:
+                                _merged2_v = _merged2_v.buffer(0)
+                            _mp2_v = sorted(_as_polys(_merged2_v), key=lambda _q_v: -_q_v.area)
+                            if _mp2_v:
+                                lots_m2[_ci_v] = (_mp2_v[0], lots_m2[_ci_v][1], lots_m2[_ci_v][2])
+                                _fatias_v += 1
+                        _rest_v = _part_v.difference(_claimed_v if _fatias_v else Polygon())
+                        if not _rest_v.is_empty and _rest_v.area >= 0.5:
+                            _street_extra_v.append(_rest_v.buffer(0.05))
                         _resid_stats_v["franja_viario"] += 1
+                        _resid_stats_v["absorvidos"] += 1
                         continue
                     _merged_v = lots_m2[_best_v][0].union(_part_v)
                     if not _merged_v.is_valid:
@@ -2317,7 +2340,7 @@ def main():
                     if _mparts_v:
                         lots_m2[_best_v] = (_mparts_v[0], lots_m2[_best_v][1], lots_m2[_best_v][2])
                         for _mp_v in _mparts_v[1:]:
-                            if _mp_v.area >= 80:
+                            if _mp_v.area >= 700:  # UPD-328: <700 nao vira lote fantasma (era o "103" ilha)
                                 lots_m2.append((_mp_v, lots_m2[_best_v][1], []))
                                 _lot_flags_g.append(False)
                             else:

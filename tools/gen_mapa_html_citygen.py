@@ -106,6 +106,32 @@ def main():
         "pontes": [_ints(p) for p in mapa.get("pontes", [])],
         "bairros": mapa.get("bairros", []),
     }
+    # UPD-328: plataformas por lote (paralelo a dados["lotes"]) + corredores de
+    # rua na largura real da seção (a linha fina deixava o relevo vazar como
+    # faixa verde entre a rua e a testada do lote).
+    dados["plataformas"] = [[l.get("plataforma_cota_m"), l.get("plataforma_desnivel_m"),
+                             l.get("quadra_ref_m")] for l in lots]
+    from shapely.geometry import LineString as _LS
+    from shapely.ops import unary_union as _uu
+
+    def _half_rua(nome):
+        return 15.0 if str(nome).startswith("Avenida") else (7.0 if str(nome).startswith("Travessa") else 8.0)
+
+    _corr = []
+    for _r in dados["ruas"]:
+        _polys = [_LS(_ln).buffer(_half_rua(_r["nome"])) for _ln in _r["linhas"] if len(_ln) >= 2]
+        if not _polys:
+            continue
+        _u = _uu(_polys).simplify(1.5, preserve_topology=True)
+        _rings = []
+        for _pg in (list(_u.geoms) if hasattr(_u, "geoms") else [_u]):
+            if _pg.is_empty:
+                continue
+            _rings.append([_ints(list(_pg.exterior.coords)[:-1])] +
+                          [_ints(list(_h.coords)[:-1]) for _h in _pg.interiors])
+        if _rings:
+            _corr.append({"nome": _r["nome"], "polys": _rings})
+    dados["corredores"] = _corr
 
     # POIs realocados (economia + locais) com endereco
     pois = []
@@ -402,11 +428,11 @@ addEventListener('resize',resize);
 function X(x){ return (x-view.cx)*view.s + W/2; }
 function Y(y){ return (y-view.cy)*view.s + H/2; }
 function visivel(x0,y0,x1,y1){ const m=200; return X(x1)>-m && X(x0)<W+m && Y(y1)>-m && Y(y0)<H+m; }
-let BASE={bg:'#ece7da',lotAlpha:0.85,street:'#ffffff',label:'#263238',relevoAlpha:0.35};
+let BASE={bg:'#ece7da',lotAlpha:0.85,street:'#ffffff',label:'#263238',relevoAlpha:0.35,corridor:'#ffffff'};
 function aplicarBase(){ const v=document.getElementById('base-style').value;
-  if(v==='google') BASE={bg:'#ece7da',lotAlpha:0.85,street:'#ffffff',label:'#263238',relevoAlpha:0.35};
-  else if(v==='relevo') BASE={bg:'#20301f',lotAlpha:0.18,street:'#ffffff',label:'#ffffff',relevoAlpha:1.0};
-  else BASE={bg:'#101418',lotAlpha:0.55,street:'#d9c9a3',label:'#ffffff',relevoAlpha:0.85}; }
+  if(v==='google') BASE={bg:'#ece7da',lotAlpha:0.85,street:'#ffffff',label:'#263238',relevoAlpha:0.35,corridor:'#ffffff'};
+  else if(v==='relevo') BASE={bg:'#20301f',lotAlpha:0.18,street:'#ffffff',label:'#ffffff',relevoAlpha:1.0,corridor:'#ddd6c2'};
+  else BASE={bg:'#101418',lotAlpha:0.55,street:'#d9c9a3',label:'#ffffff',relevoAlpha:0.85,corridor:'#8f8672'}; }
 const L=id=>document.getElementById(id).checked;
 const relevoImg=new Image(); if(RELEVO) relevoImg.src=RELEVO;
 let destaque=null;
@@ -451,6 +477,12 @@ function desenhar(){
   ctx.lineJoin='round'; ctx.lineCap='round';
   if(L('L-relevo') && relevoImg.src && relevoImg.complete){ ctx.save(); ctx.globalAlpha=BASE.relevoAlpha;
     ctx.drawImage(relevoImg, X(0),Y(0),5000*view.s,5000*view.s); ctx.restore(); }
+  // corredores de rua (seção inteira: pista + calçada — sem vazar relevo na testada)
+  if(L('L-ruas') && DATA.corredores){ ctx.fillStyle=BASE.corridor; ctx.globalAlpha=0.92;
+    for(const c of DATA.corredores) for(const poly of c.polys){ ctx.beginPath();
+      poly.forEach(ring=>{ ring.forEach((p,i)=> i?ctx.lineTo(X(p[0]),Y(p[1])):ctx.moveTo(X(p[0]),Y(p[1]))); ctx.closePath(); });
+      ctx.fill('evenodd'); }
+    ctx.globalAlpha=1; }
   // lotes
   const s=view.s;
   if(L('L-malha')||L('L-abandonados')){
@@ -591,7 +623,7 @@ function desenhar(){
       ctx.fillStyle='#fff3cf'; ctx.fillText(r.nome,0,0); ctx.restore(); } }
   if(L('L-numeros') && view.s>=1.6){
     ctx.font='10px system-ui'; ctx.fillStyle='#ffe9b0';
-    for(const lt of DATA.lotes){ const px=X(lt[6][0]), py=Y(lt[6][1]); if(px<-20||py<-20||px>W+20||py>H+20) continue;
+    for(const lt of DATA.lotes){ if(!lt[1]) continue; const px=X(lt[6][0]), py=Y(lt[6][1]); if(px<-20||py<-20||px>W+20||py>H+20) continue;
       ctx.fillText(lt[1],px-6,py+3); } }
   if(destaque){ ctx.strokeStyle='#ff5470'; ctx.lineWidth=2.5; ctx.beginPath();
     ctx.arc(X(destaque[0]),Y(destaque[1]),16,0,7); ctx.stroke(); }
@@ -630,8 +662,9 @@ function clicar(e){
   // POIs primeiro
   for(const p of DATA.pois){ if(Math.hypot(wx-p.x,wy-p.y)<90/view.s+20){
     mostrarInfo(`<b>${p.nome}</b><br>${p.endereco}<br>lote ${p.lote||'-'} · x ${p.x} m · y ${p.y} m`); destaque=[p.x,p.y]; desenhar(); return; } }
-  for(const lt of DATA.lotes){ if(pointInPoly(wx,wy,lt[8])){
-    mostrarInfo(`<b>Lote ${lt[0]} — nº ${lt[1]}</b><br>Tipo: ${lt[4]}<br>Área: ${lt[5]} m² · Altitude: ${lt[7]} m<br>Rua: ${lt[3]}<br>Bairro: ${lt[2]}`);
+  for(let li=0; li<DATA.lotes.length; li++){ const lt=DATA.lotes[li]; if(pointInPoly(wx,wy,lt[8])){
+    const pf=(DATA.plataformas||[])[li];
+    mostrarInfo(`<b>Lote ${lt[0]} — nº ${lt[1]}</b><br>Tipo: ${lt[4]}<br>Área: ${lt[5]} m² · Altitude: ${lt[7]} m<br>Rua: ${lt[3]}<br>Bairro: ${lt[2]}` + (pf && pf[0]!=null ? `<br>Plataforma: cota ${pf[0]} m · desnível ${pf[1]} m (quadra ref ${pf[2]} m)` : ''));
     destaque=lt[6]; desenhar(); return; } }
   document.getElementById('info').style.display='none'; }
 // niveis de subsolo no select
