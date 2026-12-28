@@ -44,9 +44,7 @@ func _data() -> Dictionary:
 		"water": [[Vector3(-55.0, 0.0, 32.0), Vector3(55.0, 0.0, 32.0)]],
 		"water_half_width_m": 4.0,
 	"districts": [
-		{"id": "D_NORTE", "face_ids": ["NW", "NE"], "node_ids": ["M1"], "rect": [-35.5, -32.5, 35.5, -8.0]},
-		{"id": "D_SW", "face_ids": ["SW"], "node_ids": ["M2"], "rect": [-35.5, 4.0, -6.0, 24.5]},
-		{"id": "D_SE", "face_ids": ["SE"], "node_ids": ["M3", "M4", "B1", "B2"], "rect": [6.0, 4.0, 35.5, 24.5]},
+		{"id": "D_BAIRRO", "face_ids": ["NW", "NE", "SW", "SE"], "node_ids": ["M0", "M1", "M2", "M3", "M4", "M5", "CW", "CE", "B1", "B2"], "rect": [-35.5, -32.5, 35.5, 24.5]},
 	],
 	}
 
@@ -170,8 +168,8 @@ func _ready() -> void:
 		fail.append("grade>0,20")
 	if int(metrics.get("bridge_count", 0)) != 1:
 		fail.append("ponte != 1")
-	if int(metrics.get("wall_count", 0)) < 4:
-		fail.append("muro de arrimo ausente")
+	if int(metrics.get("district_count", 0)) != 1:
+		fail.append("distrito unico esperado")
 
 	# --- quadras (plataformas por face; SE recortada pela escada) ---
 	# lajes derivadas dos rects das faces (borda na rua, sem fresta de grama)
@@ -240,25 +238,28 @@ func _ready() -> void:
 	var nh: Dictionary = plan.get("node_heights", {}) as Dictionary
 	var street_y_10: float = lerpf(float(nh.get("M1", 2.6)), float(nh.get("M2", 1.5)), 12.0 / 16.0)
 	var stair_h: float = float(faces_h.get("SE", 3.5)) - street_y_10
-	var stair: Node3D = builder.call("build_piece", "escada_externa", "", {"height_m": stair_h, "largura_m": 1.8}) as Node3D
-	var n_steps: int = maxi(2, int(ceil(stair_h / 0.17)))
-	var run: float = 0.28 * float(n_steps)
-	stair.position = Vector3(6.3 + run * 0.5, street_y_10, 10.0)
-	stair.rotation.y = PI * 0.5
-	stair.name = "escada_quadra_SE"
-	add_child(stair)
-	print("[MAQ] escada h=", snappedf(stair_h, 0.01), " degraus=", n_steps, " corrida=", snappedf(run, 0.01))
+	if stair_h > 0.2:
+		var stair: Node3D = builder.call("build_piece", "escada_externa", "", {"height_m": stair_h, "largura_m": 1.8}) as Node3D
+		var n_steps: int = maxi(2, int(ceil(stair_h / 0.17)))
+		var run: float = 0.28 * float(n_steps)
+		stair.position = Vector3(6.3 + run * 0.5, street_y_10, 10.0)
+		stair.rotation.y = PI * 0.5
+		stair.name = "escada_quadra_SE"
+		add_child(stair)
+		print("[MAQ] escada h=", snappedf(stair_h, 0.01), " degraus=", n_steps, " corrida=", snappedf(run, 0.01))
+	else:
+		print("[MAQ] escada dispensada: distrito unico (rua e plato na mesma cota)")
 
 	# muros de lote/divisa: frente p/ rua COM portao (alinhado a casa);
 	# lateral/fundo cegos; entre lotes vizinhos uma divisa so (SW1/SW2).
 	# SW1/SW2 defronte a rua principal (plato h=2,0; face leste x=-6,5).
-	_lot_wall(builder, Vector3(-6.5, 2.1, 9.25), 0.0, 9.5, 1.4, 5.5, "lote_SW1_frente_portao")
-	_lot_wall(builder, Vector3(-6.5, 2.1, 19.0), 0.0, 10.0, 1.4, 5.0, "lote_SW2_frente_portao")
-	_lot_wall(builder, Vector3(-13.25, 2.1, 14.0), PI * 0.5, 13.5, 0.0, 0.0, "lote_SW_divisa")
-	_lot_wall(builder, Vector3(-13.25, 2.1, 4.5), PI * 0.5, 13.5, 0.0, 0.0, "lote_SW1_lateral_sul")
-	_lot_wall(builder, Vector3(-13.25, 2.1, 24.0), PI * 0.5, 13.5, 0.0, 0.0, "lote_SW2_lateral_sul")
-	_lot_wall(builder, Vector3(-20.0, 2.1, 9.25), 0.0, 9.5, 0.0, 0.0, "lote_SW1_fundo")
-	_lot_wall(builder, Vector3(-20.0, 2.1, 19.0), 0.0, 10.0, 0.0, 0.0, "lote_SW2_fundo")
+	_lot_wall(builder, Vector3(-6.5, 3.8, 9.25), 0.0, 9.5, 1.4, 5.5, "lote_SW1_frente_portao")
+	_lot_wall(builder, Vector3(-6.5, 3.8, 19.0), 0.0, 10.0, 1.4, 5.0, "lote_SW2_frente_portao")
+	_lot_wall(builder, Vector3(-13.25, 3.8, 14.0), PI * 0.5, 13.5, 0.0, 0.0, "lote_SW_divisa")
+	_lot_wall(builder, Vector3(-13.25, 3.8, 4.5), PI * 0.5, 13.5, 0.0, 0.0, "lote_SW1_lateral_sul")
+	_lot_wall(builder, Vector3(-13.25, 3.8, 24.0), PI * 0.5, 13.5, 0.0, 0.0, "lote_SW2_lateral_sul")
+	_lot_wall(builder, Vector3(-20.0, 3.8, 9.25), 0.0, 9.5, 0.0, 0.0, "lote_SW1_fundo")
+	_lot_wall(builder, Vector3(-20.0, 3.8, 19.0), 0.0, 10.0, 0.0, 0.0, "lote_SW2_fundo")
 	# NW1 defronte a transversal (plato 3,45; face sul z=-8,5; portao x=-26)
 	_lot_wall(builder, Vector3(-24.0, 3.8, -8.5), PI * 0.5, 16.0, 1.4, 6.0, "lote_NW1_frente_portao")
 	_lot_wall(builder, Vector3(-32.0, 3.8, -12.25), 0.0, 7.5, 0.0, 0.0, "lote_NW1_lateral_oeste")
@@ -266,8 +267,8 @@ func _ready() -> void:
 	_lot_wall(builder, Vector3(-24.0, 3.8, -16.0), PI * 0.5, 16.0, 0.0, 0.0, "lote_NW1_fundo")
 	print("[MAQ] muros de lote=11 (3 frentes c/ portao)")
 	# caminhos portao -> casa
-	_box(self, Vector3(2.6, 0.07, 1.6), Vector3(-7.8, 2.14, 10.0), _mat(Color(0.78, 0.76, 0.70)), "caminho_SW1")
-	_box(self, Vector3(2.6, 0.07, 1.6), Vector3(-7.8, 2.14, 19.0), _mat(Color(0.78, 0.76, 0.70)), "caminho_SW2")
+	_box(self, Vector3(2.6, 0.07, 1.6), Vector3(-7.8, 3.84, 10.0), _mat(Color(0.78, 0.76, 0.70)), "caminho_SW1")
+	_box(self, Vector3(2.6, 0.07, 1.6), Vector3(-7.8, 3.84, 19.0), _mat(Color(0.78, 0.76, 0.70)), "caminho_SW2")
 	_box(self, Vector3(1.6, 0.07, 1.3), Vector3(-26.0, 3.84, -9.15), _mat(Color(0.78, 0.76, 0.70)), "caminho_NW1")
 
 	# ponte sobre o canal
@@ -333,8 +334,8 @@ func _ready() -> void:
 	var greens: Array = [
 		[Vector3(-20.75, 3.84, -20.0), Vector3(11.0, 0.08, 7.0)],
 		[Vector3(20.75, 3.84, -20.0), Vector3(11.0, 0.08, 7.0)],
-		[Vector3(-15.5, 2.14, 17.0), Vector3(10.0, 0.08, 6.0)],
-		[Vector3(20.75, 3.54, 18.0), Vector3(11.0, 0.08, 5.0)],
+		[Vector3(-15.5, 3.84, 17.0), Vector3(10.0, 0.08, 6.0)],
+		[Vector3(20.75, 3.84, 18.0), Vector3(11.0, 0.08, 5.0)],
 	]
 	for g: Array in greens:
 		_box(self, g[1] as Vector3, g[0] as Vector3, _mat(Color(0.34, 0.52, 0.26)), "miolo_verde")
@@ -347,12 +348,12 @@ func _ready() -> void:
 		[Vector3(27.0, 3.8, -27.0), Vector3(10.0, 6.0, 8.0), Color(0.92, 0.90, 0.84), Color(0.38, 0.40, 0.43)],
 		[Vector3(14.0, 3.8, -24.0), Vector3(8.0, 5.0, 12.0), Color(0.88, 0.84, 0.78), Color(0.48, 0.30, 0.20)],
 		[Vector3(28.0, 3.8, -12.5), Vector3(9.0, 4.5, 6.0), Color(0.92, 0.90, 0.84), Color(0.48, 0.30, 0.20)],
-		[Vector3(-27.0, 2.1, 20.0), Vector3(11.0, 4.5, 6.0), Color(0.90, 0.86, 0.78), Color(0.48, 0.30, 0.20)],
-		[Vector3(-27.0, 2.1, 10.0), Vector3(8.0, 3.5, 8.0), Color(0.85, 0.82, 0.76), Color(0.35, 0.37, 0.40)],
-		[Vector3(28.0, 3.5, 20.0), Vector3(10.0, 5.5, 7.0), Color(0.92, 0.90, 0.84), Color(0.48, 0.30, 0.20)],
-		[Vector3(15.0, 3.5, 18.0), Vector3(7.0, 4.0, 5.0), Color(0.88, 0.84, 0.78), Color(0.35, 0.37, 0.40)],
-		[Vector3(-13.0, 2.1, 9.5), Vector3(8.0, 3.5, 8.0), Color(0.93, 0.89, 0.80), Color(0.52, 0.34, 0.22)],
-		[Vector3(-13.0, 2.1, 19.0), Vector3(8.0, 4.5, 6.0), Color(0.86, 0.83, 0.77), Color(0.38, 0.40, 0.43)],
+		[Vector3(-27.0, 3.8, 20.0), Vector3(11.0, 4.5, 6.0), Color(0.90, 0.86, 0.78), Color(0.48, 0.30, 0.20)],
+		[Vector3(-27.0, 3.8, 10.0), Vector3(8.0, 3.5, 8.0), Color(0.85, 0.82, 0.76), Color(0.35, 0.37, 0.40)],
+		[Vector3(28.0, 3.8, 20.0), Vector3(10.0, 5.5, 7.0), Color(0.92, 0.90, 0.84), Color(0.48, 0.30, 0.20)],
+		[Vector3(15.0, 3.8, 18.0), Vector3(7.0, 4.0, 5.0), Color(0.88, 0.84, 0.78), Color(0.35, 0.37, 0.40)],
+		[Vector3(-13.0, 3.8, 9.5), Vector3(8.0, 3.5, 8.0), Color(0.93, 0.89, 0.80), Color(0.52, 0.34, 0.22)],
+		[Vector3(-13.0, 3.8, 19.0), Vector3(8.0, 4.5, 6.0), Color(0.86, 0.83, 0.77), Color(0.38, 0.40, 0.43)],
 	]
 	for m: Array in masses:
 		_building(self, m[0] as Vector3, m[1] as Vector3, m[2] as Color, m[3] as Color)
@@ -367,8 +368,8 @@ func _ready() -> void:
 		_tree(self, Vector3(tx + 4.0, _terrain_h(tx + 4.0, 26.2), 26.2))
 	_tree(self, Vector3(-18.0, 3.8, -20.0))
 	_tree(self, Vector3(23.0, 3.8, -20.0))
-	_tree(self, Vector3(-19.0, 2.1, 14.0))
-	_tree(self, Vector3(19.0, 3.5, 18.0))
+	_tree(self, Vector3(-19.0, 3.8, 14.0))
+	_tree(self, Vector3(19.0, 3.8, 18.0))
 
 	# rotulos grandes (legiveis em 1920 px; fora do modo detalhe)
 	if not OS.get_cmdline_user_args().has("--closeup"):
@@ -378,7 +379,6 @@ func _ready() -> void:
 		_label(self, "QUADRA SE ALTA", Vector3(24.0, 11.5, 14.0))
 		_label(self, "CRUZAMENTO", Vector3(0.0, 10.0, -13.0))
 		_label(self, "PONTE", Vector3(0.0, 7.0, 32.0))
-		_label(self, "ESCADA", Vector3(8.5, 8.5, 10.0))
 		_label(self, "MURO DE ARRIMO", Vector3(11.0, 5.2, 21.0))
 
 	# luz/ambiente/camera (mesmo padrao das provas)

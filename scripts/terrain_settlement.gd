@@ -102,11 +102,46 @@ func compute_settlement(data: Dictionary, opts: Dictionary = {}) -> Dictionary:
 		var edge_grade_est: float = absf(hb - ha) / maxf(edge_len, 0.001)
 		if is_bridge or ramp_nodes.has(a_id) or ramp_nodes.has(b_id) or junction_clearance.has(a_id) or junction_clearance.has(b_id) or edge_grade_est > 0.03:
 			eff_piece = minf(piece_m, 1.0)
-		var n_pieces: int = maxi(1, int(ceil(edge_len / eff_piece)))
+		var n_steps: int = maxi(1, int(ceil(edge_len / eff_piece)))
+		# quebras de peca nas fronteiras do design: borda do plato de juncao
+		# (flat_r) e intersecao da rampa de ponte com o perfil-base — peca
+		# nunca atravessa a fronteira (peca straddling descartada deixava
+		# VAO entre juncao e braco: juncao e perfil nao se encontravam).
+		var breaks: Array[float] = []
+		for bi: int in range(n_steps + 1):
+			breaks.append(edge_len * float(bi) / float(n_steps))
+		if junction_clearance.has(a_id):
+			breaks.append(float(junction_clearance[a_id]) - 0.75)
+		if junction_clearance.has(b_id):
+			breaks.append(edge_len - (float(junction_clearance[b_id]) - 0.75))
+		for rzv2: Variant in ramp_zones:
+			var rz2: Dictionary = rzv2 as Dictionary
+			var rn2: String = str(rz2.get("node_id", ""))
+			if rn2 != a_id and rn2 != b_id:
+				continue
+			var hn2: float = ha if rn2 == a_id else hb
+			var hf2: float = hb if rn2 == a_id else ha
+			var dn2: float = max_grade - (hn2 - hf2) / maxf(edge_len, 0.001)
+			if dn2 > 0.001:
+				var si2: float = (float(rz2.get("deck_y", 0.0)) - hn2) / dn2
+				if si2 > 0.0 and si2 < edge_len:
+					breaks.append(si2 if rn2 == a_id else edge_len - si2)
+		breaks.sort()
+		var clean_breaks: Array[float] = []
+		for bv2: float in breaks:
+			if bv2 < -0.001 or bv2 > edge_len + 0.001:
+				continue
+			var cv2: float = clampf(bv2, 0.0, edge_len)
+			if clean_breaks.is_empty() or cv2 - clean_breaks[clean_breaks.size() - 1] > 0.01:
+				clean_breaks.append(cv2)
+		if clean_breaks.size() < 2:
+			clean_breaks = [0.0, edge_len]
+		breaks = clean_breaks
+		var n_pieces: int = breaks.size() - 1
 		var half_w: float = float(STREET_HALF_WIDTH.get(str(edge.get("class_via", "Rua")), 6.25))
 		for i: int in range(n_pieces):
-			var t0: float = float(i) / float(n_pieces)
-			var t1: float = float(i + 1) / float(n_pieces)
+			var t0: float = breaks[i] / edge_len
+			var t1: float = breaks[i + 1] / edge_len
 			var c0: Vector3 = Vector3(lerpf(pa.x, pb.x, t0), lerpf(ha, hb, t0), lerpf(pa.z, pb.z, t0))
 			var c1: Vector3 = Vector3(lerpf(pa.x, pb.x, t1), lerpf(ha, hb, t1), lerpf(pa.z, pb.z, t1))
 			# rampa de aproximacao da ponte: perto da margem, a peca sobe ao deck
@@ -142,7 +177,7 @@ func compute_settlement(data: Dictionary, opts: Dictionary = {}) -> Dictionary:
 				var flat_r: float = float(junction_clearance[jn2]) - 0.75
 				var sj0: float = t0 * edge_len if jnode == a_id else (1.0 - t0) * edge_len
 				var sj1: float = t1 * edge_len if jnode == a_id else (1.0 - t1) * edge_len
-				if minf(sj0, sj1) < flat_r:
+				if (sj0 + sj1) * 0.5 < flat_r:
 					junction_skip = true
 				# perfil limitado por construcao: plano ate flat_r, depois
 				# desce na grade maxima ate alcancar o perfil-base (nunca
