@@ -1,23 +1,521 @@
 {
- "preset": "tapera",
- "bioma": "mata_atlantica",
- "bioma_params": {
-  "descricao": "Umida, floresta densa protege encostas; vales umidos e estreitos",
-  "precipitacao_mm": 1800,
-  "evapotranspiracao_mm": 900,
-  "resistencia_erosao": 0.85,
-  "escoamento": 0.45
- },
- "quadrantes": 30,
- "semente": 20261229,
- "erosao_ciclos": 12,
+ "fonte": "grade 20x20 CSV do Mestre (mapa-relevo-legenda.csv)",
+ "semente": 7,
  "tamanho_m": 5000.0,
  "celula_m": 10.0,
  "grade": [
   500,
   500
  ],
- "min_m": 16.2,
- "max_m": 219.5,
- "tempo_total_s": 42.6
+ "min_m": 11.6,
+ "max_m": 209.3,
+ "lagos": [
+  {
+   "celulas": 10,
+   "area_m2": 1000,
+   "toca_L": false,
+   "nivel_m": 49.7
+  },
+  {
+   "celulas": 24,
+   "area_m2": 2400,
+   "toca_L": false,
+   "nivel_m": 165.3
+  },
+  {
+   "celulas": 14,
+   "area_m2": 1400,
+   "toca_L": false,
+   "nivel_m": 106.4
+  },
+  {
+   "celulas": 6,
+   "area_m2": 600,
+   "toca_L": false,
+   "nivel_m": 141.5
+  },
+  {
+   "celulas": 15067,
+   "area_m2": 1506700,
+   "toca_L": true,
+   "nivel_m": 59.4
+  },
+  {
+   "celulas": 16,
+   "area_m2": 1600,
+   "toca_L": false,
+   "nivel_m": 90.1
+  },
+  {
+   "celulas": 186,
+   "area_m2": 18600,
+   "toca_L": false,
+   "nivel_m": 108.0
+  },
+  {
+   "celulas": 574,
+   "area_m2": 57400,
+   "toca_L": false,
+   "nivel_m": 108.0
+  },
+  {
+   "celulas": 92,
+   "area_m2": 9200,
+   "toca_L": false,
+   "nivel_m": 129.6
+  },
+  {
+   "celulas": 375,
+   "area_m2": 37500,
+   "toca_L": false,
+   "nivel_m": 69.2
+  },
+  {
+   "celulas": 75,
+   "area_m2": 7500,
+   "toca_L": false,
+   "nivel_m": 106.9
+  },
+  {
+   "celulas": 15,
+   "area_m2": 1500,
+   "toca_L": false,
+   "nivel_m": 134.6
+  },
+  {
+   "celulas": 202,
+   "area_m2": 20200,
+   "toca_L": false,
+   "nivel_m": 97.5
+  },
+  {
+   "celulas": 79,
+   "area_m2": 7900,
+   "toca_L": false,
+   "nivel_m": 147.4
+  },
+  {
+   "celulas": 310,
+   "area_m2": 31000,
+   "toca_L": false,
+   "nivel_m": 126.7
+  },
+  {
+   "celulas": 109,
+   "area_m2": 10900,
+   "toca_L": false,
+   "nivel_m": 158.0
+  },
+  {
+   "celulas": 97,
+   "area_m2": 9700,
+   "toca_L": false,
+   "nivel_m": 63.1
+  },
+  {
+   "celulas": 227,
+   "area_m2": 22700,
+   "toca_L": false,
+   "nivel_m": 79.5
+  },
+  {
+   "celulas": 374,
+   "area_m2": 37400,
+   "toca_L": false,
+   "nivel_m": 140.6
+  },
+  {
+   "celulas": 41,
+   "area_m2": 4100,
+   "toca_L": false,
+   "nivel_m": 147.9
+  },
+  {
+   "celulas": 85,
+   "area_m2": 8500,
+   "toca_L": false,
+   "nivel_m": 99.6
+  },
+  {
+   "celulas": 113,
+   "area_m2": 11300,
+   "toca_L": false,
+   "nivel_m": 144.3
+  },
+  {
+   "celulas": 15,
+   "area_m2": 1500,
+   "toca_L": false,
+   "nivel_m": 172.1
+  },
+  {
+   "celulas": 20,
+   "area_m2": 2000,
+   "toca_L": false,
+   "nivel_m": 156.8
+  },
+  {
+   "celulas": 1,
+   "area_m2": 100,
+   "toca_L": false,
+   "nivel_m": 62.5
+  },
+  {
+   "celulas": 37,
+   "area_m2": 3700,
+   "toca_L": false,
+   "nivel_m": 62.5
+  },
+  {
+   "celulas": 258,
+   "area_m2": 25800,
+   "toca_L": false,
+   "nivel_m": 63.4
+  },
+  {
+   "celulas": 54,
+   "area_m2": 5400,
+   "toca_L": false,
+   "nivel_m": 134.8
+  },
+  {
+   "celulas": 23,
+   "area_m2": 2300,
+   "toca_L": false,
+   "nivel_m": 80.5
+  },
+  {
+   "celulas": 50,
+   "area_m2": 5000,
+   "toca_L": false,
+   "nivel_m": 138.2
+  },
+  {
+   "celulas": 82,
+   "area_m2": 8200,
+   "toca_L": false,
+   "nivel_m": 64.1
+  },
+  {
+   "celulas": 271,
+   "area_m2": 27100,
+   "toca_L": false,
+   "nivel_m": 133.8
+  },
+  {
+   "celulas": 313,
+   "area_m2": 31300,
+   "toca_L": false,
+   "nivel_m": 83.4
+  },
+  {
+   "celulas": 286,
+   "area_m2": 28600,
+   "toca_L": false,
+   "nivel_m": 75.3
+  },
+  {
+   "celulas": 437,
+   "area_m2": 43700,
+   "toca_L": false,
+   "nivel_m": 66.4
+  },
+  {
+   "celulas": 130,
+   "area_m2": 13000,
+   "toca_L": false,
+   "nivel_m": 128.4
+  },
+  {
+   "celulas": 77,
+   "area_m2": 7700,
+   "toca_L": false,
+   "nivel_m": 78.1
+  },
+  {
+   "celulas": 380,
+   "area_m2": 38000,
+   "toca_L": false,
+   "nivel_m": 59.4
+  },
+  {
+   "celulas": 151,
+   "area_m2": 15100,
+   "toca_L": false,
+   "nivel_m": 86.4
+  },
+  {
+   "celulas": 252,
+   "area_m2": 25200,
+   "toca_L": false,
+   "nivel_m": 66.4
+  },
+  {
+   "celulas": 12,
+   "area_m2": 1200,
+   "toca_L": false,
+   "nivel_m": 104.4
+  },
+  {
+   "celulas": 4,
+   "area_m2": 400,
+   "toca_L": false,
+   "nivel_m": 92.4
+  },
+  {
+   "celulas": 50,
+   "area_m2": 5000,
+   "toca_L": false,
+   "nivel_m": 66.4
+  },
+  {
+   "celulas": 5,
+   "area_m2": 500,
+   "toca_L": false,
+   "nivel_m": 92.0
+  },
+  {
+   "celulas": 148,
+   "area_m2": 14800,
+   "toca_L": false,
+   "nivel_m": 66.4
+  },
+  {
+   "celulas": 13,
+   "area_m2": 1300,
+   "toca_L": false,
+   "nivel_m": 76.7
+  },
+  {
+   "celulas": 7411,
+   "area_m2": 741100,
+   "toca_L": true,
+   "nivel_m": 58.9
+  },
+  {
+   "celulas": 7,
+   "area_m2": 700,
+   "toca_L": false,
+   "nivel_m": 57.8
+  },
+  {
+   "celulas": 32,
+   "area_m2": 3200,
+   "toca_L": false,
+   "nivel_m": 57.8
+  },
+  {
+   "celulas": 81,
+   "area_m2": 8100,
+   "toca_L": false,
+   "nivel_m": 70.8
+  },
+  {
+   "celulas": 82,
+   "area_m2": 8200,
+   "toca_L": false,
+   "nivel_m": 65.3
+  },
+  {
+   "celulas": 31,
+   "area_m2": 3100,
+   "toca_L": false,
+   "nivel_m": 68.9
+  },
+  {
+   "celulas": 55,
+   "area_m2": 5500,
+   "toca_L": false,
+   "nivel_m": 69.2
+  },
+  {
+   "celulas": 4,
+   "area_m2": 400,
+   "toca_L": false,
+   "nivel_m": 123.8
+  },
+  {
+   "celulas": 161,
+   "area_m2": 16100,
+   "toca_L": false,
+   "nivel_m": 112.7
+  },
+  {
+   "celulas": 24,
+   "area_m2": 2400,
+   "toca_L": false,
+   "nivel_m": 93.5
+  },
+  {
+   "celulas": 2,
+   "area_m2": 200,
+   "toca_L": false,
+   "nivel_m": 127.3
+  },
+  {
+   "celulas": 1,
+   "area_m2": 100,
+   "toca_L": false,
+   "nivel_m": 127.3
+  },
+  {
+   "celulas": 272,
+   "area_m2": 27200,
+   "toca_L": false,
+   "nivel_m": 134.2
+  },
+  {
+   "celulas": 108,
+   "area_m2": 10800,
+   "toca_L": false,
+   "nivel_m": 120.9
+  },
+  {
+   "celulas": 164,
+   "area_m2": 16400,
+   "toca_L": false,
+   "nivel_m": 61.5
+  },
+  {
+   "celulas": 57,
+   "area_m2": 5700,
+   "toca_L": false,
+   "nivel_m": 106.0
+  },
+  {
+   "celulas": 12,
+   "area_m2": 1200,
+   "toca_L": false,
+   "nivel_m": 69.4
+  },
+  {
+   "celulas": 83,
+   "area_m2": 8300,
+   "toca_L": false,
+   "nivel_m": 69.4
+  },
+  {
+   "celulas": 37,
+   "area_m2": 3700,
+   "toca_L": false,
+   "nivel_m": 81.0
+  },
+  {
+   "celulas": 45,
+   "area_m2": 4500,
+   "toca_L": false,
+   "nivel_m": 88.0
+  },
+  {
+   "celulas": 3041,
+   "area_m2": 304100,
+   "toca_L": true,
+   "nivel_m": 47.7
+  },
+  {
+   "celulas": 8,
+   "area_m2": 800,
+   "toca_L": false,
+   "nivel_m": 102.5
+  },
+  {
+   "celulas": 101,
+   "area_m2": 10100,
+   "toca_L": false,
+   "nivel_m": 63.7
+  },
+  {
+   "celulas": 155,
+   "area_m2": 15500,
+   "toca_L": false,
+   "nivel_m": 47.7
+  },
+  {
+   "celulas": 357,
+   "area_m2": 35700,
+   "toca_L": false,
+   "nivel_m": 119.8
+  },
+  {
+   "celulas": 482,
+   "area_m2": 48200,
+   "toca_L": false,
+   "nivel_m": 133.8
+  },
+  {
+   "celulas": 79,
+   "area_m2": 7900,
+   "toca_L": false,
+   "nivel_m": 89.9
+  },
+  {
+   "celulas": 103,
+   "area_m2": 10300,
+   "toca_L": false,
+   "nivel_m": 66.6
+  },
+  {
+   "celulas": 2,
+   "area_m2": 200,
+   "toca_L": false,
+   "nivel_m": 122.1
+  },
+  {
+   "celulas": 5,
+   "area_m2": 500,
+   "toca_L": false,
+   "nivel_m": 84.0
+  },
+  {
+   "celulas": 1,
+   "area_m2": 100,
+   "toca_L": false,
+   "nivel_m": 47.7
+  },
+  {
+   "celulas": 247,
+   "area_m2": 24700,
+   "toca_L": false,
+   "nivel_m": 100.5
+  },
+  {
+   "celulas": 4,
+   "area_m2": 400,
+   "toca_L": false,
+   "nivel_m": 135.2
+  },
+  {
+   "celulas": 195,
+   "area_m2": 19500,
+   "toca_L": false,
+   "nivel_m": 147.6
+  },
+  {
+   "celulas": 8,
+   "area_m2": 800,
+   "toca_L": false,
+   "nivel_m": 47.7
+  },
+  {
+   "celulas": 13,
+   "area_m2": 1300,
+   "toca_L": false,
+   "nivel_m": 154.0
+  },
+  {
+   "celulas": 1,
+   "area_m2": 100,
+   "toca_L": false,
+   "nivel_m": 47.7
+  },
+  {
+   "celulas": 1,
+   "area_m2": 100,
+   "toca_L": false,
+   "nivel_m": 47.7
+  }
+ ],
+ "rios_celulas": 882,
+ "nascentes_celulas": 75744,
+ "tempo_total_s": 9.6
 }

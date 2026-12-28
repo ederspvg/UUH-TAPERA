@@ -1,0 +1,367 @@
+#!/usr/bin/env python3
+"""tools/gen_terrain_grid.py — relevo a partir da grade 20x20 de códigos (UPD-330).
+
+Substitui o preset por quadrantes do gen_terrain.py: cada célula de 250 m do
+CSV do Mestre declara um perfil (M montanhoso, O ondulado, A abismos com
+depressões, P planalto, L lago/bacia funda). Perfis interpolados entre
+centros de célula (sem penhasco nas divisas). Nascentes só em células M
+(várias por maciço); o fluxo D8 (8 vizinhos — a água corre na diagonal)
+escava rios das nascentes pelos A até as bacias L; lagos = depressões
+preenchidas (priority-flood) que tocam células L, com nível por bacia.
+
+Saidas (mesmo formato do gen_terrain.py): <saida>_altura.npy/.png,
+<saida>_umidade.npy/.png, <saida>_agua.npy (máscara de água derivada),
+<saida>_meta.json. Previews em evidencias/relevo_grid/ via --preview.
+"""
+import argparse
+import csv
+import heapq
+import json
+import math
+import os
+import random
+import time
+
+import numpy as np
+from PIL import Image
+from scipy import ndimage
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+# código -> (base_m, amplitude_m)
+PERFIS = {
+    "M": (168.0, 34.0),
+    "O": (62.0, 11.0),
+    "A": (30.0, 16.0),
+    "P": (42.0, 2.5),
+    "L": (16.0, 1.5),
+}
+
+
+def ler_grade(path):
+    with open(path, encoding="latin-1", newline="") as fp:
+        rows = list(csv.reader(fp, delimiter=";"))
+    grid = []
+    for r in rows[1:]:
+        if not r or not r[0].strip().isdigit():
+            continue
+        cells = [c.strip() for c in r[1:21]]
+        if len(cells) == 20 and all(len(c) == 1 for c in cells):
+            grid.append(cells)
+    if len(grid) != 20:
+        raise SystemExit(f"[GRID] grade deve ser 20x20, veio {len(grid)} linhas")
+    return grid
+
+
+def _zoom_to(arr, shape):
+    zy = shape[0] / arr.shape[0]
+    zx = shape[1] / arr.shape[1]
+    out = ndimage.zoom(arr.astype(np.float64), (zy, zx), order=3)
+    res = np.zeros(shape)
+    h = min(shape[0], out.shape[0])
+    w = min(shape[1], out.shape[1])
+    res[:h, :w] = out[:h, :w]
+    if h < shape[0]:
+        res[h:, :] = res[h - 1:h, :]
+    if w < shape[1]:
+        res[:, w:] = res[:, w - 1:w]
+    return res
+
+
+def _flow_acc(H, source_mask=None):
+    """D8 (8 vizinhos) com semente só nas nascentes quando source_mask given."""
+    nh, nw = H.shape
+    order = np.argsort(H.ravel())[::-1]
+    if source_mask is None:
+        acc = np.ones(H.size)
+    else:
+        acc = source_mask.ravel().astype(float)
+    down = np.full(H.size, -1, dtype=np.int32)
+    nbrs = ((-1, -1), (-1, 0), (-1, 1), (0, -1), (0, 1), (1, -1), (1, 0), (1, 1))
+    for flat in order:
+        y = int(flat // nw)
+        x = int(flat % nw)
+        cur = H[y, x]
+        best = -1
+        besth = cur - 1e-6
+        for dy, dx in nbrs:
+            ny, nx = y + dy, x + dx
+            if 0 <= nx < nw and 0 <= ny < nh and H[ny, nx] < besth:
+                besth = H[ny, nx]
+                best = ny * nw + nx
+        down[flat] = best
+        if best >= 0:
+            acc[best] += acc[flat]
+    return acc.reshape(H.shape)
+
+
+def _priority_flood(H):
+    """Preenche depressões (Wang & Liu com epsilon): retorna DEM preenchido."""
+    nh, nw = H.shape
+    filled = H.copy()
+    closed = np.zeros(H.shape, dtype=bool)
+    heap = []
+    eps = 1e-4
+    for x in range(nw):
+        for y in (0, nh - 1):
+            heapq.heappush(heap, (H[y, x], y, x))
+            closed[y, x] = True
+    for y in range(nh):
+        for x in (0, nw - 1):
+            if not closed[y, x]:
+                heapq.heappush(heap, (H[y, x], y, x))
+                closed[y, x] = True
+    nbrs = ((-1, -1), (-1, 0), (-1, 1), (0, -1), (0, 1), (1, -1), (1, 0), (1, 1))
+    while heap:
+        h, y, x = heapq.heappop(heap)
+        for dy, dx in nbrs:
+            ny, nx = y + dy, x + dx
+            if 0 <= nx < nw and 0 <= ny < nh and not closed[ny, nx]:
+                closed[ny, nx] = True
+                nhgt = max(H[ny, nx], h + eps)
+                filled[ny, nx] = nhgt
+                heapq.heappush(heap, (nhgt, ny, nx))
+    return filled
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--csv", default=r"C:\Users\eder.silva\Downloads\mapa-relevo-legenda.csv")
+    ap.add_argument("--saida", default=os.path.join(ROOT, "data", "terrain_tapera"))
+    ap.add_argument("--tamanho", type=float, default=5000.0)
+    ap.add_argument("--celula", type=float, default=10.0)
+    ap.add_argument("--semente", type=int, default=7)
+    ap.add_argument("--preview", action="store_true", help="grava PNGs de auditoria em evidencias/relevo_grid/")
+    args = ap.parse_args()
+    t0 = time.time()
+    grid = ler_grade(args.csv)
+    G = 20
+    n = int(round(args.tamanho / args.celula))
+    rng = random.Random(args.semente * 7919 + 13)
+    print(f"[GRID] grade {G}x{G} celula DEM {args.celula}m ({n}x{n}) kg", flush=True)
+
+    bases = np.array([[PERFIS[c][0] for c in row] for row in grid], dtype=float)
+    amps = np.array([[PERFIS[c][1] for c in row] for row in grid], dtype=float)
+    base_up = _zoom_to(ndimage.gaussian_filter(bases, 0.8, mode="nearest"), (n, n))
+    amp_up = _zoom_to(ndimage.gaussian_filter(amps, 0.8, mode="nearest"), (n, n))
+    code_up = ndimage.zoom(np.array([[PERFIS[c][0] for c in row] for row in grid]), (n / G, n / G), order=0)[:n, :n]
+    mask_code = {}
+    for code in PERFIS:
+        sel = np.array([[c == code for c in row] for row in grid], dtype=float)
+        mask_code[code] = _zoom_to(sel, (n, n)) > 0.5
+
+    rs = np.random.RandomState(args.semente % (2 ** 31))
+    noise = np.zeros((n, n))
+    for sigma, wgt in ((6, 0.50), (14, 0.35), (35, 0.25), (80, 0.18)):
+        nz = ndimage.gaussian_filter(rs.rand(n, n), sigma)
+        nz = (nz - nz.mean()) / (nz.std() or 1.0)
+        noise += wgt * nz
+    noise /= (noise.std() or 1.0)
+    H = base_up + amp_up * noise
+
+    # A: depressões extras (vales profundos) — ruído negativo de média frequência
+    dip = ndimage.gaussian_filter(rs.rand(n, n), 9)
+    dip = (dip - dip.mean()) / (dip.std() or 1.0)
+    dip_field = np.clip(-dip, 0.0, None) * 13.0 * mask_code["A"]
+    H = H - dip_field
+
+    # L: bacias fundas e planas — achata cada cluster na cota do seu ponto mais baixo vizinho - 4 m
+    from collections import deque
+    seen = np.zeros((G, G), dtype=bool)
+    lake_clusters = []
+    for i in range(G):
+        for j in range(G):
+            if grid[i][j] == "L" and not seen[i, j]:
+                q = deque([(i, j)])
+                seen[i, j] = True
+                cells = []
+                while q:
+                    x, y = q.popleft()
+                    cells.append((x, y))
+                    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1)):
+                        nx, ny = x + dx, y + dy
+                        if 0 <= nx < G and 0 <= ny < G and not seen[nx, ny] and grid[nx][ny] == "L":
+                            seen[nx, ny] = True
+                            q.append((nx, ny))
+                lake_clusters.append(cells)
+    cell_px = n // G
+    _shore = ndimage.gaussian_filter(rs.rand(n, n), 3)
+    _shore = (_shore - _shore.min()) / max(1e-9, _shore.max() - _shore.min())
+    lake_bottoms = []
+    for cells in lake_clusters:
+        mask_c = np.zeros((n, n), dtype=bool)
+        for (ci, cj) in cells:
+            mask_c[ci * cell_px:(ci + 1) * cell_px, cj * cell_px:(cj + 1) * cell_px] = True
+        ring = ndimage.binary_dilation(mask_c, iterations=3) & ~mask_c
+        bottom = float(np.percentile(H[ring], 10)) - 5.0 if ring.any() else 16.0
+        dist_out = ndimage.distance_transform_edt(~mask_c) * args.celula
+        wgt = np.clip(1.0 - dist_out / 120.0, 0.0, 1.0)
+        H = H * (1 - wgt) + (bottom + _shore * 1.6) * wgt
+        lake_bottoms.append(bottom)
+        print(f"[GRID] lago cluster {cells}: fundo {bottom:.1f} m", flush=True)
+    # entalhes de saida: de cada bacia L, desce pelo vizinho mais baixo (8-conn)
+    # ate a borda e rebaixa o caminho em perfil monotono — o lago sangra por
+    # ali em vez de represar a bacia inteira (UPD-330).
+    Hs0 = ndimage.gaussian_filter(H, 6.0)
+    for ci_l, cells in enumerate(lake_clusters):
+        mask_c = np.zeros((n, n), dtype=bool)
+        for (ci, cj) in cells:
+            mask_c[ci * cell_px:(ci + 1) * cell_px, cj * cell_px:(cj + 1) * cell_px] = True
+        ring = ndimage.binary_dilation(mask_c, iterations=2) & ~mask_c
+        if not ring.any():
+            continue
+        # Dijkstra ate a borda: custo ~ elevacao^2 -> sai pelo passo mais baixo do rim
+        _dist = {}
+        _par = {}
+        _heap = []
+        _ys, _xs = np.where(ring)
+        for _yy, _xx in zip(_ys, _xs):
+            _dist[(int(_yy), int(_xx))] = 0.0
+            heapq.heappush(_heap, (0.0, int(_yy), int(_xx)))
+        _goal = None
+        while _heap:
+            _c, _y, _x = heapq.heappop(_heap)
+            if _c > _dist.get((_y, _x), 1e18):
+                continue
+            if _y <= 1 or _x <= 1 or _y >= n - 2 or _x >= n - 2:
+                _goal = (_y, _x)
+                break
+            for _dy in (-1, 0, 1):
+                for _dx in (-1, 0, 1):
+                    if _dx == 0 and _dy == 0:
+                        continue
+                    _ny, _nx = _y + _dy, _x + _dx
+                    if not (0 <= _ny < n and 0 <= _nx < n):
+                        continue
+                    _w = 1.0 + (max(float(Hs0[_ny, _nx]), 0.0) / 40.0) ** 2
+                    _nc = _c + _w
+                    if _nc < _dist.get((_ny, _nx), 1e18):
+                        _dist[(_ny, _nx)] = _nc
+                        _par[(_ny, _nx)] = (_y, _x)
+                        heapq.heappush(_heap, (_nc, _ny, _nx))
+        if _goal is None:
+            continue
+        path = [_goal]
+        while path[-1] in _par:
+            path.append(_par[path[-1]])
+        path.reverse()
+        if len(path) < 3:
+            continue
+        e0 = lake_bottoms[ci_l] + 2.5
+        e1 = lake_bottoms[ci_l] + 0.5
+        delta = np.zeros((n, n))
+        for pi, (py, px) in enumerate(path):
+            tgt = e0 + (e1 - e0) * (pi / max(len(path) - 1, 1))
+            delta[py, px] = max(0.0, H[py, px] - tgt)
+        H = H - ndimage.gaussian_filter(ndimage.maximum_filter(delta, size=5), 1.0)
+        print(f"[GRID] entalhe lago {ci_l}: caminho {len(path)} celulas -> borda", flush=True)
+    # P plano de verdade: mistura com versão suavizada dentro das células P
+    _wp = ndimage.gaussian_filter(mask_code["P"].astype(float), 2.0) * 0.7
+    H = H * (1 - _wp) + ndimage.gaussian_filter(H, 3.0) * _wp
+    H = ndimage.gaussian_filter(H, 1.2)
+    if H.min() < 12.0:
+        H += 12.0 - float(H.min())
+    H = np.where(H > 190.0, 190.0 + (H - 190.0) * 0.25, H)
+    print(f"[GRID] base+perfis ok faixa={H.min():.0f}..{H.max():.0f} m ({time.time()-t0:.0f}s)", flush=True)
+
+    # nascentes: chuva só em células M (áreas de nascente em todos os maciços)
+    spring_mask = mask_code["M"]
+    print(f"[GRID] celulas-nascente (chuva em M): {int(spring_mask.sum())}", flush=True)
+    for cyc in range(3):
+        acc = _flow_acc(ndimage.gaussian_filter(H, 2.0), spring_mask)
+        carve = np.minimum(0.9 * np.log10(np.maximum(acc - 20.0, 0.0) / 20.0 + 1.0), 3.5)
+        carve = ndimage.gaussian_filter(carve, 1.0)
+        H = H - carve * 0.55
+        H = 0.92 * H + 0.08 * ndimage.gaussian_filter(H, 0.8)
+        print(f"[GRID] escavação ciclo {cyc}: acc_max={acc.max():.0f} ({time.time()-t0:.0f}s)", flush=True)
+    acc_f = _flow_acc(ndimage.gaussian_filter(H, 2.0), spring_mask)
+
+    # lagos: depressões preenchidas perto dos L (bacia com entalhe sangra;
+    # longe de L só poço fundo grande nos A conta como lagoa)
+    filled = _priority_flood(H)
+    depth = filled - H
+    _near_l = ndimage.binary_dilation(mask_code["L"], iterations=35)
+    lake_mask = (depth > 0.8) & (_near_l | (depth > 3.0))
+    lab, nlab = ndimage.label(lake_mask)
+    keep = np.zeros_like(lake_mask)
+    lake_info = []
+    for li in range(1, nlab + 1):
+        comp = lab == li
+        area_m2 = float(comp.sum() * args.celula * args.celula)
+        toca_l = bool((comp & mask_code["L"]).any())
+        if toca_l or area_m2 <= 60000:
+            keep |= comp
+            lake_info.append({"celulas": int(comp.sum()), "area_m2": round(area_m2), "toca_L": toca_l,
+                              "nivel_m": round(float(filled[comp].max()), 1)})
+    stream_mask = (acc_f > 300) & ~keep
+    water_mask = keep | stream_mask
+    print(f"[GRID] lagos mantidos={len(lake_info)} areas={[x['area_m2'] for x in lake_info]} rios_cel={int(stream_mask.sum())}", flush=True)
+
+    gy, gx = np.gradient(H, args.celula)
+    decl = np.hypot(gx, gy)
+    dist_water = ndimage.distance_transform_edt(~water_mask) * args.celula
+    alt_n = (H - H.min()) / max(1e-9, H.max() - H.min())
+    umidade = np.clip(0.55 + alt_n * 0.20 + np.maximum(0.0, 1.0 - dist_water / 1500.0) * 0.35
+                      - np.minimum(decl / 0.45, 1.0) * 0.15, 0.0, 1.0).astype(np.float32)
+
+    # auditoria: borda (anel de 250 m) vs miolo P; fluxo atingindo L
+    rim = np.zeros((n, n), dtype=bool)
+    b = int(round(250.0 / args.celula))
+    rim[:b, :] = rim[-b:, :] = rim[:, :b] = rim[:, -b:] = True
+    def _slope_stats(mask, nome):
+        if mask.sum() == 0:
+            print(f"[GRID-AUDIT] {nome}: vazio")
+            return
+        s = decl[mask] * 100.0
+        print(f"[GRID-AUDIT] {nome}: declive% medio={s.mean():.1f} p90={np.percentile(s, 90):.1f}")
+    _slope_stats(rim & ~water_mask, "borda 250m")
+    _slope_stats(mask_code["P"], "celulas P")
+    _slope_stats(mask_code["M"], "celulas M")
+    acc_l = float(acc_f[mask_code["L"]].max()) if mask_code["L"].any() else 0.0
+    print(f"[GRID-AUDIT] acc maximo nas celulas L: {acc_l:.0f} (nascentes drenando p/ lagos)")
+
+    os.makedirs(os.path.dirname(os.path.abspath(args.saida)), exist_ok=True)
+    np.save(args.saida + "_altura.npy", H.astype(np.float32))
+    np.save(args.saida + "_umidade.npy", umidade)
+    np.save(args.saida + "_agua.npy", water_mask.astype(np.uint8))
+    lo, hi = float(H.min()), float(H.max())
+    Image.fromarray(((H - lo) / max(1e-9, hi - lo) * 65535).astype(np.uint16)).save(args.saida + "_altura16.png")
+    Image.fromarray((umidade * 255).astype(np.uint8)).save(args.saida + "_umidade.png")
+    meta = {"fonte": "grade 20x20 CSV do Mestre (mapa-relevo-legenda.csv)", "semente": args.semente,
+            "tamanho_m": args.tamanho, "celula_m": args.celula, "grade": [n, n],
+            "min_m": round(lo, 1), "max_m": round(hi, 1), "lagos": lake_info,
+            "rios_celulas": int(stream_mask.sum()), "nascentes_celulas": int(spring_mask.sum()),
+            "tempo_total_s": round(time.time() - t0, 1)}
+    with open(args.saida + "_meta.json", "w", encoding="utf-8") as fp:
+        json.dump(meta, fp, ensure_ascii=False, indent=1)
+    print(f"[GRID] fim em {time.time()-t0:.0f}s altura={lo:.0f}..{hi:.0f} m saida={args.saida}", flush=True)
+
+    if args.preview:
+        outdir = os.path.join(ROOT, "evidencias", "relevo_grid")
+        os.makedirs(outdir, exist_ok=True)
+        def _shade(Hh):
+            gy2, gx2 = np.gradient(Hh, args.celula)
+            sh = np.clip(0.55 + (-gx2 * 0.7 - gy2 * 0.7) * 2.2, 0.2, 1.05)
+            hn = np.clip((Hh - Hh.min()) / max(1e-9, Hh.max() - Hh.min()), 0, 1)
+            stops = [(0.0, (46, 107, 52)), (0.3, (122, 169, 92)), (0.55, (194, 178, 128)),
+                     (0.78, (154, 107, 79)), (1.0, (245, 240, 230))]
+            rgb = np.zeros(Hh.shape + (3,), dtype=np.float32)
+            for ci in range(3):
+                rgb[..., ci] = np.interp(hn, [s[0] for s in stops], [s[1][ci] for s in stops])
+            return np.clip(rgb * sh[..., None], 0, 255).astype(np.uint8)
+        im = Image.fromarray(_shade(H)).resize((1000, 1000))
+        dr_im = Image.fromarray(_shade(H)).resize((1000, 1000))
+        import PIL.ImageDraw as _IDD
+        _dr = _IDD.Draw(dr_im, "RGBA")
+        _wm = np.array(Image.fromarray((water_mask * 255).astype(np.uint8)).resize((1000, 1000), Image.NEAREST))
+        _ys, _xs = np.where(_wm > 0)
+        for _yy, _xx in zip(_ys[::7], _xs[::7]):
+            _dr.point((_xx, _yy), fill=(60, 140, 220, 255))
+        dr_im.save(os.path.join(outdir, "relevo_grid_hillshade.png"))
+        sl = np.clip(decl * 100 / 60.0, 0, 1)
+        Image.fromarray((sl * 255).astype(np.uint8)).resize((1000, 1000)).save(os.path.join(outdir, "relevo_grid_declive.png"))
+        print("[GRID] previews em", outdir, flush=True)
+
+
+if __name__ == "__main__":
+    main()
