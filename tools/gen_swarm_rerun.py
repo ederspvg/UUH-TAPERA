@@ -50,7 +50,7 @@ CELL = 10.0
 OFFSETS_DEG = (-70, -52, -35, -17, 0, 17, 35, 52, 70)
 
 
-def gen_obstacles(rng, count, domain_cells, wide_mask, x_max, size_m, escala=1.32):
+def gen_obstacles(rng, count, domain_cells, wide_mask, x_max, size_m, escala=1.122):
     """Obstaculos virtuais sorteados SOBRE o dominio (port fiel do
     gen_obstacles do citygen, UPD-160: tamanhos x0,85, area min 8700),
     em coords internas (u=leste, v=linha do array a partir do norte).
@@ -120,7 +120,9 @@ def main():
     ap.add_argument("--x-max", type=float, default=2500.0,
                     help="dominio urbano: so quadrantes NW+SW (x<=x-max); leste zerado por construcao [UPD-336]")
     ap.add_argument("--obstacles", type=int, default=96,
-                    help="obstaculos virtuais semeados sobre o dominio (0 desliga); tamanho x1,2 [UPD-338]")
+                    help="obstaculos virtuais semeados sobre o dominio (0 desliga); tamanho x1,122 [UPD-341]")
+    ap.add_argument("--leg-max-passos", type=int, default=1200,
+                    help="teto de passos por perna de agente (era 2400; -50% por ordem do Mestre) [UPD-341]")
     args = ap.parse_args()
     t_inicio = time.time()
     rng = random.Random(args.seed)
@@ -301,7 +303,7 @@ def main():
                 rota.extend(reversed(rev))
                 wp = rota.popleft() if rota else (tx, ty)
                 best_d = math.hypot(wp[0] - px, wp[1] - py); stagn = 0; leg = 0
-                while math.hypot(tx - px, ty - py) > 40 and leg < 2400:
+                while math.hypot(tx - px, ty - py) > 40 and leg < args.leg_max_passos:
                     if math.hypot(wp[0] - px, wp[1] - py) <= 40:
                         wp = rota.popleft() if rota else (tx, ty)
                         best_d = math.hypot(wp[0] - px, wp[1] - py); stagn = 0
@@ -455,6 +457,9 @@ def main():
             "largura_m": round(float(w_e), 1) if w_e else 0.0})
     with open(os.path.join(args.out, "avenues.json"), "w", encoding="utf-8") as fp:
         json.dump(avenues_out, fp, ensure_ascii=False)
+    with open(os.path.join(args.out, "last_pois.json"), "w", encoding="utf-8") as fp:
+        json.dump([[round(float(u), 1), round(float(size_m - v), 1)] for (u, v) in last_pois],
+                  fp, ensure_ascii=False)
 
     _pois_obs = sum(1 for (pu, pv) in last_pois
                     if obs_mask[min(Hh - 1, int(pv // CELL)), min(W - 1, int(pu // CELL))])
@@ -472,6 +477,7 @@ def main():
                        "penalidade": "30 dentro, gradiente ate 40 m da borda; excluidos da extracao"},
         "agua_bloqueada": {"celulas_gt25m": int(water_block.sum()), "regra": "cruzamento so com margem-a-margem <=25 m (bloqueio duro; feromonio de ponte so no cruzavel estreito)"},
         "pois_violacoes_ultimo_ciclo": {"dentro_obstaculo": int(_pois_obs), "em_agua": int(_pois_agua)},
+        "leg_max_passos": args.leg_max_passos, "obstaculo_escala": 1.122,
         "convencao_arrays": "linha 0 = NORTE (como os .npy de entrada); avenues.json em metros canonicos (x leste, y norte do sul)",
         "agua_por_largura": {
             "canalizavel_le10m_celulas": int((water & (width_m <= CELL)).sum()), "custo": 4.0,
@@ -513,14 +519,8 @@ def main():
                 dr.rectangle([x0, y0, x0 + cell_px + 1, y0 + cell_px + 1],
                              fill=(70, 130, 200, 150) if width_m[iy, ix] >= 10 else (110, 190, 255, 120))
     thr = args.thr_abs
-    for iy in range(Hh):
-        for ix in range(W):
-            pv = field[iy, ix]
-            if pv > thr * 0.35:
-                a = min(1.0, pv / max(thr, 1e-6))
-                x0, y0 = ix * cell_px, iy * cell_px
-                dr.rectangle([x0, y0, x0 + cell_px + 1, y0 + cell_px + 1],
-                             fill=(255, int(140 * a), int(40 * (1 - a)), int(200 * a)))
+    # UPD-341: preview SEM o calor do feromonio (ordem do Mestre) — so rotas,
+    # formas de proibicao, agua e terreno de contexto.
     dr.line([(args.x_max * sc, 0), (args.x_max * sc, S)], fill=(255, 255, 255, 255), width=3)
     for _ob in obstacles:
         dr.polygon([(x * sc, y * sc) for x, y in _ob.exterior.coords],
@@ -531,7 +531,7 @@ def main():
     for (pu, pv) in last_pois:
         dr.ellipse([pu * sc - 3, pv * sc - 3, pu * sc + 3, pv * sc + 3], fill=(255, 255, 255, 255))
     dr.rectangle([0, 0, S, 34], fill=(10, 12, 14))
-    dr.text((12, 9), f"RERUN PASSO 2 RESTRITO AO OESTE — avenidas {res['km']:.1f} km (vermelho) | feromonio thr={thr} | agua azul | linha branca = limite x={args.x_max:.0f}m (leste zerado) | POIs brancos",
+    dr.text((12, 9), f"RERUN PASSO 2 RESTRITO AO OESTE — avenidas {res['km']:.1f} km (vermelho) | zonas proibidas (magenta) | agua azul | linha branca = limite x={args.x_max:.0f}m (leste zerado) | POIs brancos",
             fill=(235, 225, 200))
     odir_ev = os.path.join(ROOT, "evidencias", "swarm_rerun")
     os.makedirs(odir_ev, exist_ok=True)
