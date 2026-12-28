@@ -20,6 +20,7 @@ func _ready() -> void:
 		["ponte_simples", "Rua", {"length_m": 24.0, "altura_deck_m": 5.0}, Vector3(0.0, 0.0, 12.0), PI * 0.5, 8.0],
 		["muro_arrimo", "", {"length_m": 10.0, "height_m": 1.8}, Vector3(20.0, 0.0, 12.0), PI * 0.5, 3.4],
 		["plataforma_quadra", "", {"size_m": [14.0, 10.0], "height_m": 1.2}, Vector3(-20.0, 0.0, 12.0), 0.0, 3.0],
+		["escada_externa", "", {"height_m": 2.4, "largura_m": 1.6}, Vector3(19.0, 0.0, 14.0), -PI * 0.5, 4.2],
 	]
 	for entry: Array in placed:
 		var piece: Node3D = builder.call("build_piece", entry[0], entry[1], entry[2]) as Node3D
@@ -33,15 +34,6 @@ func _ready() -> void:
 		var shapes: int = _shape_count(piece)
 		print("[KIT] ", entry[0], " tris=", tris, " colisao_shapes=", shapes)
 		_add_label(piece, str(entry[0]) + "\n" + str(tris) + " tris", float(entry[5]))
-
-	var note := Label3D.new()
-	note.text = "escada_externa\n(referencia GF1b — 1R.5)"
-	note.font_size = 96
-	note.pixel_size = 0.01
-	note.modulate = Color(0.85, 0.85, 0.9)
-	note.position = Vector3(20.0, 2.2, 18.0)
-	note.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	add_child(note)
 
 	var ground := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
@@ -77,9 +69,9 @@ func _ready() -> void:
 
 	var cam: Camera3D = Camera3D.new()
 	cam.fov = 45.0
-	cam.position = Vector3(28.0, 25.0, 34.0)
+	cam.position = Vector3(30.0, 26.0, 36.0)
 	add_child(cam)
-	cam.look_at(Vector3(0.0, 0.0, 0.0), Vector3.UP)
+	cam.look_at(Vector3(0.0, 0.0, 1.0), Vector3.UP)
 	cam.make_current()
 
 	if OS.get_cmdline_user_args().has("--autocapture"):

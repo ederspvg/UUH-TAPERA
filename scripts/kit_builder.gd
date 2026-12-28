@@ -52,8 +52,7 @@ func build_piece(schema_id: String, class_via: String = "", params: Dictionary =
 		"plataforma_quadra":
 			return _build_platform(schema, params)
 		"escada_externa":
-			push_warning("[KitBuilder] escada_externa e referencia ao GF1b (1R.5) — nao montada aqui.")
-			return null
+			return _build_stairs(schema, params)
 		_:
 			push_error("[KitBuilder] schema sem construtor nesta etapa: " + schema_id)
 			return null
@@ -387,7 +386,11 @@ func _build_corner(schema: Dictionary, params: Dictionary) -> Node3D:
 
 
 func _add_box(tools: Dictionary, mat_id: String, center: Vector3, size: Vector3, yaw: float = 0.0) -> void:
-	var xf := Transform3D(Basis(Vector3.UP, yaw), center)
+	_add_box_basis(tools, mat_id, center, size, Basis(Vector3.UP, yaw))
+
+
+func _add_box_basis(tools: Dictionary, mat_id: String, center: Vector3, size: Vector3, basis: Basis) -> void:
+	var xf := Transform3D(basis, center)
 	var cs: Array[Vector3] = []
 	for sx: float in [-0.5, 0.5]:
 		for sy: float in [-0.5, 0.5]:
@@ -426,6 +429,9 @@ func _add_box(tools: Dictionary, mat_id: String, center: Vector3, size: Vector3,
 
 
 func _build_bridge(schema: Dictionary, class_via: String, params: Dictionary) -> Node3D:
+	# Forma do exemplo do Mestre (2026-12-28): viga-caixao sob o deck, calcadas
+	# laterais elevadas com guarda-corpo de montantes, pilares pareados com
+	# sapata larga e travessa sob o tabuleiro — nunca muros cheios de apoio.
 	var root := Node3D.new()
 	root.name = "ponte_simples"
 	if class_via.is_empty():
@@ -434,21 +440,83 @@ func _build_bridge(schema: Dictionary, class_via: String, params: Dictionary) ->
 	var width: float = float((perfis.get(class_via, {}) as Dictionary).get("total_m", 12.5))
 	var length: float = float(params.get("length_m", 32.0))
 	var deck_y: float = float(params.get("altura_deck_m", 5.0))
+	var walk_w: float = 1.8
+	var deck_bottom: float = deck_y - 0.7
 	var tools: Dictionary = {}
-	_add_box(tools, "mat_concreto_estrutural", Vector3(0.0, deck_y - 0.3, 0.0), Vector3(width, 0.6, length))
-	_add_box(tools, "mat_tabuleiro", Vector3(0.0, deck_y + 0.09, 0.0), Vector3(width - 1.2, 0.18, length))
-	_add_box(tools, "mat_aco_ponte", Vector3(-width * 0.5 + 0.2, deck_y + 0.55, 0.0), Vector3(0.3, 0.5, length))
-	_add_box(tools, "mat_aco_ponte", Vector3(width * 0.5 - 0.2, deck_y + 0.55, 0.0), Vector3(0.3, 0.5, length))
-	for pz: float in [-length / 6.0, length / 6.0]:
-		var top_y: float = deck_y - 0.6
-		_add_box(tools, "mat_pedra_sapata", Vector3(0.0, (top_y - 1.5) * 0.5, pz), Vector3(width * 0.35, top_y + 1.5, 1.2))
-	for ez: float in [-1.0, 1.0]:
-		_add_box(tools, "mat_pedra_sapata", Vector3(0.0, deck_y * 0.5 - 0.5, ez * (length * 0.5 - 1.0)), Vector3(width, deck_y + 1.0, 2.0))
+	# tabuleiro: viga-caixao + pista asfaltica central + calcadas laterais
+	_add_box(tools, "mat_concreto_estrutural", Vector3(0.0, deck_bottom + 0.35, 0.0), Vector3(width, 0.7, length))
+	_add_box(tools, "mat_tabuleiro", Vector3(0.0, deck_y + 0.09, 0.0), Vector3(width - walk_w * 2.0, 0.18, length))
+	for side: float in [-1.0, 1.0]:
+		_add_box(tools, "mat_calcada", Vector3(side * (width * 0.5 - walk_w * 0.5), deck_y + 0.15, 0.0), Vector3(walk_w, 0.3, length))
+		# guarda-corpo: montantes a cada 2 m + travessa superior e intermediaria
+		var gx: float = side * (width * 0.5 - 0.15)
+		_add_box(tools, "mat_aco_ponte", Vector3(gx, deck_y + 0.3 + 0.55, 0.0), Vector3(0.14, 0.14, length))
+		_add_box(tools, "mat_aco_ponte", Vector3(gx, deck_y + 0.3 + 0.32, 0.0), Vector3(0.08, 0.08, length))
+		var post_z: float = -length * 0.5 + 0.3
+		while post_z <= length * 0.5:
+			_add_box(tools, "mat_aco_ponte", Vector3(gx, deck_y + 0.3 + 0.55, post_z), Vector3(0.09, 1.1, 0.09))
+			post_z += 2.0
+	# pilares pareados com sapata e travessa (tercos do vao + apoios nas extremidades)
+	var pier_zs: Array[float] = [-length * 0.5 + 2.0, -length / 6.0, length / 6.0, length * 0.5 - 2.0]
+	var col_x: float = width * 0.5 - 1.4
+	var base_y: float = -1.5
+	var col_top: float = deck_bottom - 0.8
+	var col_h: float = col_top + 0.5
+	for pz: float in pier_zs:
+		_add_box(tools, "mat_pedra_sapata", Vector3(0.0, -1.0, pz), Vector3(col_x * 2.0 + 1.8, 1.0, 2.4))
+		_add_box(tools, "mat_concreto_estrutural", Vector3(0.0, col_top + 0.4, pz), Vector3(width - 1.2, 0.8, 1.1))
+		for side2: float in [-1.0, 1.0]:
+			_add_box(tools, "mat_concreto_estrutural", Vector3(side2 * col_x, (col_top - 0.5) * 0.5 + 0.25, pz), Vector3(0.95, col_h, 0.95))
+		# trelica entre as pernas: montante central + X por painel (3 paineis)
+		_add_box(tools, "mat_aco_ponte", Vector3(0.0, (col_top - 0.5) * 0.5 + 0.25, pz), Vector3(0.18, col_h, 0.18))
+		var span: float = col_x * 2.0
+		var panel_h: float = col_h / 3.0
+		var brace_len: float = sqrt(span * span + panel_h * panel_h) * 0.92
+		var brace_ang: float = atan2(panel_h, span)
+		for pidx: int in range(3):
+			var cy: float = -0.5 + panel_h * (float(pidx) + 0.5)
+			_add_box_basis(tools, "mat_aco_ponte", Vector3(0.0, cy, pz), Vector3(brace_len, 0.14, 0.14), Basis(Vector3(0.0, 0.0, 1.0), brace_ang))
+			_add_box_basis(tools, "mat_aco_ponte", Vector3(0.0, cy, pz), Vector3(brace_len, 0.14, 0.14), Basis(Vector3(0.0, 0.0, 1.0), -brace_ang))
 	var body := StaticBody3D.new()
 	body.name = "Colisao"
-	_add_collision_box(body, Vector3(0.0, deck_y - 0.3, 0.0), Vector3(width, 0.6, length), 0.0)
-	for pz2: float in [-length / 6.0, length / 6.0]:
-		_add_collision_box(body, Vector3(0.0, (deck_y - 0.6 - 1.5) * 0.5, pz2), Vector3(width * 0.35, deck_y + 0.9, 1.2), 0.0)
+	_add_collision_box(body, Vector3(0.0, deck_bottom + 0.35, 0.0), Vector3(width, 0.7, length), 0.0)
+	for pz3: float in pier_zs:
+		for side3: float in [-1.0, 1.0]:
+			_add_collision_box(body, Vector3(side3 * col_x, (col_top - 0.5) * 0.5 + 0.25, pz3), Vector3(0.95, col_h, 0.95), 0.0)
+	_commit_tools(tools, root, body)
+	return root
+
+
+func _build_stairs(schema: Dictionary, params: Dictionary) -> Node3D:
+	# Degraus solidos (perfil de escada extrusado em caixas por degrau) com
+	# espelho de calcada no topo de cada piso e longarinas laterais inclinadas.
+	var root := Node3D.new()
+	root.name = "escada_externa"
+	var height: float = float(params.get("height_m", 2.4))
+	var width: float = float(params.get("largura_m", 1.6))
+	var tread: float = float(params.get("piso_m", 0.28))
+	var n: int = maxi(2, int(ceil(height / float(params.get("espelho_m", 0.17)))))
+	var riser: float = height / float(n)
+	var run: float = tread * float(n)
+	var tools: Dictionary = {}
+	for i: int in range(n):
+		var top_y: float = float(i + 1) * riser
+		var cz: float = -run * 0.5 + tread * (float(i) + 0.5)
+		_add_box(tools, "mat_concreto_estrutural", Vector3(0.0, (top_y - 0.3) * 0.5, cz), Vector3(width, top_y + 0.3, tread))
+		_add_box(tools, "mat_calcada", Vector3(0.0, top_y + 0.025, cz), Vector3(width, 0.05, tread))
+	var pitch: float = atan2(height, run)
+	var hyp: float = sqrt(run * run + height * height)
+	for side: float in [-1.0, 1.0]:
+		_add_box_basis(tools, "mat_aco_ponte", Vector3(side * (width * 0.5 + 0.06), height * 0.5 - 0.12, 0.0), Vector3(0.12, 0.3, hyp), Basis(Vector3.RIGHT, -pitch))
+	var body := StaticBody3D.new()
+	body.name = "Colisao"
+	var shape := CollisionShape3D.new()
+	var ramp := BoxShape3D.new()
+	ramp.size = Vector3(width, 0.3, hyp)
+	shape.shape = ramp
+	shape.position = Vector3(0.0, height * 0.5 - 0.15, 0.0)
+	shape.rotation.x = -pitch
+	body.add_child(shape)
 	_commit_tools(tools, root, body)
 	return root
 

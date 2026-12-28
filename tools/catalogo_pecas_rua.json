@@ -93,8 +93,8 @@
     {
       "id": "ponte_simples", "nome": "Ponte sobre agua/depressao (deck + pilares + encontros)", "familia": "ponte",
       "geometria": {"tipo": "perfil_extrudado", "perfil_ref": "perfis_classe.<classe_via> (deck)", "subpecas_parametricas": ["pilar", "encontro"]},
-      "parametros": {"vao_max_m": 80.0, "elevacao_deck_margem_m": 0.6, "pilares": "tercos do vao", "base_pilar_enterrada_m": 1.5, "classes_via": ["Avenida", "Rua", "Travessa"], "nota": "regra provada na 1.6 (travessia <=80 m com urbano dos dois lados)"},
-      "colisao": {"regra": "convcol_tabuleiro_pilares", "detalhe": "topo do tabuleiro transitavel; pilares/encontros como primitivas -convcolonly (skill blender-env-toolkit §3)"},
+      "parametros": {"vao_max_m": 80.0, "elevacao_deck_margem_m": 0.6, "pilares": "tercos do vao", "base_pilar_enterrada_m": 1.5, "classes_via": ["Avenida", "Rua", "Travessa"], "apoio": "pilares pareados com sapata e travessa sob o deck (nunca muros cheios de encontro)", "guarda_corpo": {"altura_m": 1.1, "montantes_cada_m": 2.0, "calcadas_laterais_m": 1.8}, "nota": "regra provada na 1.6 (travessia <=80 m com urbano dos dois lados); forma reprovada pelo Mestre em 2026-12-28 (muros) e refeita por pilares+guarda-corpo no exemplo dele"},
+      "colisao": {"regra": "convcol_tabuleiro_pilares", "detalhe": "topo do tabuleiro + calcadas laterais transitaveis; pilares pareados como primitivas -convcolonly (skill blender-env-toolkit §3)"},
       "orcamento_tris": {"max_peca": 12000},
       "estilos": ["todos"], "modos": ["cenario"]
     },
@@ -117,7 +117,7 @@
     {
       "id": "escada_externa", "nome": "Escada externa (referencia ao catalogo GF1b)", "familia": "escada",
       "geometria": {"tipo": "referencia_catalogo", "catalogo": "tools/catalogo_pecas.json", "camada": "circulacao", "ids": ["circ_escada_reta", "circ_escada_l", "circ_escadaria_externa", "circ_rampa_acesso"]},
-      "parametros": {"nota": "componentes de circulacao ja catalogados na GF1b; o kit_builder os resolve pelo catalogo irmao (1R.5)"},
+      "parametros": {"nota": "componentes de circulacao ja catalogados na GF1b; o kit_builder monta os degraus (perfil GF1b) desde ja; resolucao completa pelo catalogo irmao na 1R.5"},
       "colisao": {"regra": "degraus_do_schema_referenciado"},
       "orcamento_tris": {"max_peca": 4000},
       "estilos": ["todos"], "modos": ["cenario", "heroi"]
