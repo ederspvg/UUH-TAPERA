@@ -1,0 +1,486 @@
+extends RefCounted
+## Kit Builder UUH (1R.2, UPD-310) — gerador deterministico de pecas modulares.
+## Consome tools/catalogo_pecas_rua.json (1R.1) e monta cada peca como Node3D:
+## MeshInstance3D unico multi-superficie (uma superficie por material da peca)
+## + StaticBody3D de colisao gerada do mesmo segmento que gera a malha.
+## Convencoes locais: origem no centro da peca no nivel do eixo (y=0 no eixo da
+## rua), comprimento ao longo de +Z, largura em X, altura em Y (Godot nativo).
+## Geometria por perfil extrudado (nunca drape sobre grade bruta): a peca
+## resolve o proprio assentamento por z0->z1 com inclinacao limitada.
+## Escada e por referencia ao catalogo GF1b (1R.5) e nao e montada aqui.
+
+const CATALOG_PATH := "res://tools/catalogo_pecas_rua.json"
+const TEXTURE_ROOT := "res://assets/textures"
+
+var _catalog: Dictionary = {}
+var _schemas: Dictionary = {}
+var _materials: Dictionary = {}
+var _texture_by_name: Dictionary = {}
+
+
+func _init(catalog_path: String = CATALOG_PATH) -> void:
+	_load_catalog(catalog_path)
+	_index_textures()
+
+
+func has_schema(schema_id: String) -> bool:
+	return _schemas.has(schema_id)
+
+
+func schema_ids() -> Array:
+	return _schemas.keys()
+
+
+func build_piece(schema_id: String, class_via: String = "", params: Dictionary = {}) -> Node3D:
+	if not _schemas.has(schema_id):
+		push_error("[KitBuilder] schema nao catalogado: " + schema_id)
+		return null
+	var schema: Dictionary = _schemas[schema_id] as Dictionary
+	match schema_id:
+		"rua_reta":
+			return _build_ribbon(schema, class_via, params, false)
+		"rua_curva":
+			return _build_ribbon(schema, class_via, params, true)
+		"rua_juncao":
+			return _build_junction(schema, params)
+		"rua_canto":
+			return _build_corner(schema, params)
+		"ponte_simples":
+			return _build_bridge(schema, class_via, params)
+		"muro_arrimo":
+			return _build_wall(schema, params)
+		"plataforma_quadra":
+			return _build_platform(schema, params)
+		"escada_externa":
+			push_warning("[KitBuilder] escada_externa e referencia ao GF1b (1R.5) — nao montada aqui.")
+			return null
+		_:
+			push_error("[KitBuilder] schema sem construtor nesta etapa: " + schema_id)
+			return null
+
+
+# --- catalogo e materiais ---------------------------------------------------
+
+func _load_catalog(path: String) -> void:
+	var text: String = FileAccess.get_file_as_string(path)
+	if text.is_empty():
+		push_error("[KitBuilder] catalogo nao encontrado: " + path)
+		return
+	var parsed: Variant = JSON.parse_string(text)
+	if not (parsed is Dictionary):
+		push_error("[KitBuilder] catalogo invalido (JSON nao e objeto): " + path)
+		return
+	_catalog = parsed as Dictionary
+	for s: Variant in _catalog.get("schemas", []):
+		var sd: Dictionary = s as Dictionary
+		_schemas[sd.get("id", "")] = sd
+
+
+func _index_textures() -> void:
+	var stack: Array[String] = [TEXTURE_ROOT]
+	while not stack.is_empty():
+		var dir_path: String = stack.pop_back()
+		var dir: DirAccess = DirAccess.open(dir_path)
+		if dir == null:
+			continue
+		dir.list_dir_begin()
+		var entry: String = dir.get_next()
+		while entry != "":
+			var full: String = dir_path.path_join(entry)
+			if dir.current_is_dir():
+				stack.append(full)
+			elif not _texture_by_name.has(entry):
+				_texture_by_name[entry] = full
+			entry = dir.get_next()
+		dir.list_dir_end()
+
+
+func _material_for(mat_id: String) -> Material:
+	if _materials.has(mat_id):
+		return _materials[mat_id] as Material
+	var mats: Dictionary = _catalog.get("materiais", {}) as Dictionary
+	var entry: Dictionary = mats.get(mat_id, {}) as Dictionary
+	var mat := StandardMaterial3D.new()
+	var fname: String = str(entry.get("arquivo_textura", ""))
+	if fname != "" and _texture_by_name.has(fname):
+		mat.albedo_texture = load(_texture_by_name[fname]) as Texture2D
+	else:
+		push_warning("[KitBuilder] textura nao resolvida para " + mat_id + ": " + fname)
+	mat.texture_repeat = 1 # TEXTURE_REPEAT_ENABLED (enum sem tipo exposto no GDScript 4.8)
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.roughness = float(entry.get("roughness", 0.9))
+	mat.metallic = float(entry.get("metalness", 0.0))
+	_materials[mat_id] = mat
+	return mat
+
+
+func _tile_m(mat_id: String) -> float:
+	var mats: Dictionary = _catalog.get("materiais", {}) as Dictionary
+	var entry: Dictionary = mats.get(mat_id, {}) as Dictionary
+	return maxf(float(entry.get("tile_m", 1.6)), 0.01)
+
+
+# --- perfil e malha ----------------------------------------------------------
+
+func _profile_full(class_via: String, platform_dz: float) -> Dictionary:
+	var perfis: Dictionary = _catalog.get("perfis_classe", {}) as Dictionary
+	var prof: Dictionary = perfis.get(class_via, {}) as Dictionary
+	var bands: Array = prof.get("bandas_meia_secao", []) as Array
+	var half_pts: Array[Vector2] = [Vector2.ZERO]
+	var cum: float = 0.0
+	for i: int in range(bands.size()):
+		var band: Dictionary = bands[i] as Dictionary
+		cum += float(band.get("largura_m", 0.0))
+		var dz: Variant = band.get("dz_m", 0.0)
+		var end_dz: float = platform_dz
+		if i == 0 and str(band.get("banda", "")) == "asfalto":
+			end_dz = 0.0
+		elif dz is float or dz is int:
+			end_dz = float(dz)
+		half_pts.append(Vector2(cum, end_dz))
+	if bands.size() > 0:
+		var first_dz: Variant = (bands[0] as Dictionary).get("dz_m", 0.0)
+		if first_dz is float or first_dz is int:
+			half_pts[0] = Vector2(0.0, float(first_dz))
+		else:
+			half_pts[0] = Vector2(0.0, platform_dz)
+	var points: Array[Vector2] = []
+	for i: int in range(half_pts.size() - 1, 0, -1):
+		points.append(Vector2(-half_pts[i].x, half_pts[i].y))
+	for p: Vector2 in half_pts:
+		points.append(p)
+	var seg_mats: Array[String] = []
+	for i: int in range(bands.size() - 1, -1, -1):
+		seg_mats.append(str((bands[i] as Dictionary).get("material_id", "")))
+	for i: int in range(bands.size()):
+		seg_mats.append(str((bands[i] as Dictionary).get("material_id", "")))
+	return {"points": points, "seg_mats": seg_mats}
+
+
+func _tool_for(tools: Dictionary, mat_id: String) -> SurfaceTool:
+	if not tools.has(mat_id):
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		tools[mat_id] = st
+	return tools[mat_id] as SurfaceTool
+
+
+func _quad(tools: Dictionary, mat_id: String, a: Vector3, b: Vector3, c: Vector3, d: Vector3, u0: float, u1: float, v0: float, v1: float) -> void:
+	var st: SurfaceTool = _tool_for(tools, mat_id)
+	# a=start/left b=start/right c=end/right d=end/left — normal para cima
+	st.set_uv(Vector2(u0, v0))
+	st.add_vertex(a)
+	st.set_uv(Vector2(u1, v1))
+	st.add_vertex(c)
+	st.set_uv(Vector2(u1, v0))
+	st.add_vertex(b)
+	st.set_uv(Vector2(u0, v0))
+	st.add_vertex(a)
+	st.set_uv(Vector2(u0, v1))
+	st.add_vertex(d)
+	st.set_uv(Vector2(u1, v1))
+	st.add_vertex(c)
+
+
+func _commit_tools(tools: Dictionary, root: Node3D, body: Node3D) -> MeshInstance3D:
+	var mesh := ArrayMesh.new()
+	var order: Array = tools.keys()
+	for mat_id: String in order:
+		var st: SurfaceTool = tools[mat_id] as SurfaceTool
+		st.generate_normals()
+		st.commit(mesh)
+	for s: int in range(mesh.get_surface_count()):
+		mesh.surface_set_material(s, _material_for(str(order[s])))
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.name = "Malha"
+	root.add_child(mi)
+	root.add_child(body)
+	return mi
+
+
+func _add_collision_box(body: StaticBody3D, center: Vector3, size: Vector3, yaw_rad: float) -> void:
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = size
+	shape.shape = box
+	shape.position = center
+	shape.rotation.y = yaw_rad
+	body.add_child(shape)
+
+
+func _build_ribbon(schema: Dictionary, class_via: String, params: Dictionary, curve: bool) -> Node3D:
+	var root := Node3D.new()
+	root.name = str(schema.get("id", "rua")) + "_" + class_via
+	if class_via.is_empty():
+		class_via = "Rua"
+	var platform_dz: float = float(params.get("platform_dz", 0.15))
+	var prof: Dictionary = _profile_full(class_via, platform_dz)
+	var points: Array = prof["points"] as Array
+	var seg_mats: Array = prof["seg_mats"] as Array
+	var z0: float = float(params.get("z0", 0.0))
+	var z1: float = float(params.get("z1", z0))
+	var length: float = float(params.get("length_m", 4.0))
+	var angle_deg: float = float(params.get("angle_deg", 60.0))
+	var radius: float = float(params.get("radius_m", 15.0))
+	var spine_pos: Array[Vector3] = []
+	var spine_right: Array[Vector3] = []
+	var spine_tan: Array[Vector3] = []
+	var cumlen: Array[float] = []
+	var nseg: int = 1
+	if curve:
+		var ang: float = deg_to_rad(angle_deg)
+		var arc_len: float = radius * ang
+		nseg = maxi(2, int(round(arc_len / 2.0)))
+		var mid := Vector3(radius * (1.0 - cos(ang * 0.5)), 0.0, radius * sin(ang * 0.5))
+		var acc: float = 0.0
+		var prev := Vector3.ZERO
+		for i: int in range(nseg + 1):
+			var a: float = ang * float(i) / float(nseg)
+			var p := Vector3(radius * (1.0 - cos(a)), lerpf(z0, z1, float(i) / float(nseg)), radius * sin(a)) - mid
+			p.y = lerpf(z0, z1, float(i) / float(nseg))
+			spine_pos.append(p)
+			spine_tan.append(Vector3(sin(a), 0.0, cos(a)))
+			spine_right.append(Vector3(cos(a), 0.0, -sin(a)))
+			if i > 0:
+				acc += p.distance_to(prev)
+			cumlen.append(acc)
+			prev = p
+	else:
+		nseg = maxi(1, int(round(length / 2.0)))
+		for i: int in range(nseg + 1):
+			var t: float = float(i) / float(nseg)
+			spine_pos.append(Vector3(0.0, lerpf(z0, z1, t), lerpf(-length * 0.5, length * 0.5, t)))
+			spine_tan.append(Vector3(0.0, 0.0, 1.0))
+			spine_right.append(Vector3(1.0, 0.0, 0.0))
+			cumlen.append(length * t)
+	# largura acumulada (uv v) a partir da borda esquerda do perfil
+	var cumw: Array[float] = [0.0]
+	for k: int in range(points.size() - 1):
+		cumw.append(cumw[k] + absf((points[k + 1] as Vector2).x - (points[k] as Vector2).x))
+	var tools: Dictionary = {}
+	for i: int in range(nseg):
+		for k: int in range(points.size() - 1):
+			var mat_id: String = str(seg_mats[k])
+			var tile: float = _tile_m(mat_id)
+			var pta: Vector2 = points[k] as Vector2
+			var ptb: Vector2 = points[k + 1] as Vector2
+			var a3: Vector3 = spine_pos[i] + spine_right[i] * pta.x + Vector3(0.0, pta.y, 0.0)
+			var b3: Vector3 = spine_pos[i] + spine_right[i] * ptb.x + Vector3(0.0, ptb.y, 0.0)
+			var c3: Vector3 = spine_pos[i + 1] + spine_right[i + 1] * ptb.x + Vector3(0.0, ptb.y, 0.0)
+			var d3: Vector3 = spine_pos[i + 1] + spine_right[i + 1] * pta.x + Vector3(0.0, pta.y, 0.0)
+			_quad(tools, mat_id, a3, b3, c3, d3, cumlen[i] / tile, cumlen[i + 1] / tile, cumw[k] / tile, cumw[k + 1] / tile)
+	# tampas das extremidades (fechamento ate -0,35 abaixo do eixo)
+	for end_i: int in [0, nseg]:
+		var cap_pts: Array[Vector3] = []
+		for k: int in range(points.size()):
+			var pv: Vector2 = points[k] as Vector2
+			cap_pts.append(spine_pos[end_i] + spine_right[end_i] * pv.x + Vector3(0.0, pv.y, 0.0))
+		var first3: Vector3 = cap_pts[0]
+		var last3: Vector3 = cap_pts[cap_pts.size() - 1] + Vector3(0.0, -0.35, 0.0)
+		cap_pts.append(last3)
+		cap_pts.append(first3 + Vector3(0.0, -0.35, 0.0))
+		for j: int in range(1, cap_pts.size() - 1):
+			var mat_id2: String = str(seg_mats[mini(j - 1, seg_mats.size() - 1)]) if j - 1 < seg_mats.size() else "mat_terra_saia"
+			var st: SurfaceTool = _tool_for(tools, mat_id2)
+			st.set_uv(Vector2.ZERO)
+			st.add_vertex(cap_pts[0])
+			st.set_uv(Vector2(1.0, 0.0))
+			st.add_vertex(cap_pts[j])
+			st.set_uv(Vector2(1.0, 1.0))
+			st.add_vertex(cap_pts[j + 1])
+	var body := StaticBody3D.new()
+	body.name = "Colisao"
+	var coll_segs: int = nseg if curve or not is_equal_approx(z0, z1) else 1
+	for ci: int in range(coll_segs):
+		var i0: int = int(round(float(ci) * float(nseg) / float(coll_segs)))
+		var i1: int = int(round(float(ci + 1) * float(nseg) / float(coll_segs)))
+		var mid_spine: Vector3 = (spine_pos[i0] + spine_pos[i1]) * 0.5
+		var seg_len: float = cumlen[i1] - cumlen[i0]
+		var yaw: float = atan2(spine_tan[i0].x, spine_tan[i0].z)
+		for k: int in range(points.size() - 1):
+			var pa: Vector2 = points[k] as Vector2
+			var pb: Vector2 = points[k + 1] as Vector2
+			var center: Vector3 = mid_spine + spine_right[i0] * ((pa.x + pb.x) * 0.5) + Vector3(0.0, (pa.y + pb.y) * 0.5 - 0.15, 0.0)
+			_add_collision_box(body, center, Vector3(absf(pb.x - pa.x), 0.3, seg_len), yaw)
+	_commit_tools(tools, root, body)
+	return root
+
+
+func _build_junction(schema: Dictionary, params: Dictionary) -> Node3D:
+	var root := Node3D.new()
+	root.name = "rua_juncao"
+	var arms: Array = params.get("arm_classes", ["Avenida"]) as Array
+	var radius: float = float(params.get("radius_m", 0.0))
+	var calc_w: float = float(params.get("calcada_m", 3.0))
+	var z: float = float(params.get("z", 0.0))
+	if radius <= 0.0:
+		radius = 0.0
+		for a: Variant in arms:
+			var prof: Dictionary = _catalog.get("perfis_classe", {}) as Dictionary
+			var entry: Dictionary = prof.get(str(a), {}) as Dictionary
+			radius = maxf(radius, float(entry.get("total_m", 12.5)) * 0.5 - calc_w)
+	var tile_a: float = _tile_m("mat_asfalto")
+	var tile_c: float = _tile_m("mat_calcada")
+	var tools: Dictionary = {}
+	var segs: int = 48
+	var st_a: SurfaceTool = _tool_for(tools, "mat_asfalto")
+	var st_c: SurfaceTool = _tool_for(tools, "mat_calcada")
+	for i: int in range(segs):
+		var a0: float = TAU * float(i) / float(segs)
+		var a1: float = TAU * float(i + 1) / float(segs)
+		var p0 := Vector3(cos(a0) * radius, z, sin(a0) * radius)
+		var p1 := Vector3(cos(a1) * radius, z, sin(a1) * radius)
+		var o0 := Vector3(cos(a0) * (radius + calc_w), z, sin(a0) * (radius + calc_w))
+		var o1 := Vector3(cos(a1) * (radius + calc_w), z, sin(a1) * (radius + calc_w))
+		st_a.set_uv(Vector2.ZERO)
+		st_a.add_vertex(Vector3(0.0, z, 0.0))
+		st_a.set_uv(Vector2(p1.x, p1.z) / tile_a)
+		st_a.add_vertex(p1)
+		st_a.set_uv(Vector2(p0.x, p0.z) / tile_a)
+		st_a.add_vertex(p0)
+		_quad(tools, "mat_calcada", p0, p1, o1, o0, 0.0, (calc_w) / tile_c, 0.0, 1.0)
+	var body := StaticBody3D.new()
+	body.name = "Colisao"
+	var shape := CollisionShape3D.new()
+	var cyl := CylinderShape3D.new()
+	cyl.radius = radius + calc_w
+	cyl.height = 0.3
+	shape.shape = cyl
+	shape.position = Vector3(0.0, z - 0.15, 0.0)
+	body.add_child(shape)
+	_commit_tools(tools, root, body)
+	return root
+
+
+func _build_corner(schema: Dictionary, params: Dictionary) -> Node3D:
+	var root := Node3D.new()
+	root.name = "rua_canto"
+	var r_in: float = float(params.get("radius_m", 7.85))
+	var width: float = float(params.get("largura_m", 3.25))
+	var a0: float = deg_to_rad(float(params.get("angle0_deg", 0.0)))
+	var a1: float = deg_to_rad(float(params.get("angle1_deg", 90.0)))
+	var z: float = float(params.get("z", 0.15))
+	var guida_w: float = 0.25
+	var tile_c: float = _tile_m("mat_calcada")
+	var tools: Dictionary = {}
+	var segs: int = 12
+	for i: int in range(segs):
+		var t0: float = a0 + (a1 - a0) * float(i) / float(segs)
+		var t1: float = a0 + (a1 - a0) * float(i + 1) / float(segs)
+		var gi0 := Vector3(cos(t0) * r_in, z, sin(t0) * r_in)
+		var gi1 := Vector3(cos(t1) * r_in, z, sin(t1) * r_in)
+		var go0 := Vector3(cos(t0) * (r_in + guida_w), z, sin(t0) * (r_in + guida_w))
+		var go1 := Vector3(cos(t1) * (r_in + guida_w), z, sin(t1) * (r_in + guida_w))
+		var co0 := Vector3(cos(t0) * (r_in + width), z, sin(t0) * (r_in + width))
+		var co1 := Vector3(cos(t1) * (r_in + width), z, sin(t1) * (r_in + width))
+		_quad(tools, "mat_guia", gi0, gi1, go1, go0, 0.0, 1.0, 0.0, guida_w / tile_c)
+		_quad(tools, "mat_calcada", go0, go1, co1, co0, 0.0, 1.0, 0.0, (width - guida_w) / tile_c)
+	var body := StaticBody3D.new()
+	body.name = "Colisao"
+	for i: int in range(4):
+		var tm: float = a0 + (a1 - a0) * (float(i) + 0.5) / 4.0
+		var rm: float = r_in + width * 0.5
+		_add_collision_box(body, Vector3(cos(tm) * rm, z - 0.15, sin(tm) * rm), Vector3(width, 0.3, (a1 - a0) * rm / 4.0), -tm)
+	_commit_tools(tools, root, body)
+	return root
+
+
+func _add_box(tools: Dictionary, mat_id: String, center: Vector3, size: Vector3, yaw: float = 0.0) -> void:
+	var xf := Transform3D(Basis(Vector3.UP, yaw), center)
+	var cs: Array[Vector3] = []
+	for sx: float in [-0.5, 0.5]:
+		for sy: float in [-0.5, 0.5]:
+			for sz: float in [-0.5, 0.5]:
+				cs.append(xf * Vector3(sx * size.x, sy * size.y, sz * size.z))
+	# ordem dos cantos: idx = (x>0)*4? construcao por loops x(-,+),y(-,+),z(-,+) ->
+	# 0:(-,-,-) 1:(-,-,+) 2:(-,+,-) 3:(-,+,+) 4:(+,-,-) 5:(+,-,+) 6:(+,+,-) 7:(+,+,+)
+	var st: SurfaceTool = _tool_for(tools, mat_id)
+	var tile: float = _tile_m(mat_id)
+	var faces: Array = [
+		[2, 3, 7, 6], [0, 4, 5, 1], [1, 5, 7, 3],
+		[0, 2, 6, 4], [4, 6, 7, 5], [1, 3, 2, 0],
+	]
+	var face_uv: Array = [
+		[Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)],
+		[Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)],
+		[Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)],
+		[Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)],
+		[Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)],
+		[Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)],
+	]
+	var scales: Array = [
+		Vector2(size.x, size.z), Vector2(size.x, size.z),
+		Vector2(size.x, size.y), Vector2(size.x, size.y),
+		Vector2(size.z, size.y), Vector2(size.z, size.y),
+	]
+	for f: int in range(faces.size()):
+		var quad: Array = faces[f] as Array
+		var uvs: Array = face_uv[f] as Array
+		var sc: Vector2 = scales[f] as Vector2
+		var ids: Array = [0, 1, 2, 0, 2, 3]
+		for vi: int in ids:
+			var uv: Vector2 = (uvs[vi] as Vector2)
+			st.set_uv(Vector2(uv.x * sc.x / tile, uv.y * sc.y / tile))
+			st.add_vertex(cs[int(quad[vi])])
+
+
+func _build_bridge(schema: Dictionary, class_via: String, params: Dictionary) -> Node3D:
+	var root := Node3D.new()
+	root.name = "ponte_simples"
+	if class_via.is_empty():
+		class_via = "Rua"
+	var perfis: Dictionary = _catalog.get("perfis_classe", {}) as Dictionary
+	var width: float = float((perfis.get(class_via, {}) as Dictionary).get("total_m", 12.5))
+	var length: float = float(params.get("length_m", 32.0))
+	var deck_y: float = float(params.get("altura_deck_m", 5.0))
+	var tools: Dictionary = {}
+	_add_box(tools, "mat_concreto_estrutural", Vector3(0.0, deck_y - 0.3, 0.0), Vector3(width, 0.6, length))
+	_add_box(tools, "mat_tabuleiro", Vector3(0.0, deck_y + 0.09, 0.0), Vector3(width - 1.2, 0.18, length))
+	_add_box(tools, "mat_aco_ponte", Vector3(-width * 0.5 + 0.2, deck_y + 0.55, 0.0), Vector3(0.3, 0.5, length))
+	_add_box(tools, "mat_aco_ponte", Vector3(width * 0.5 - 0.2, deck_y + 0.55, 0.0), Vector3(0.3, 0.5, length))
+	for pz: float in [-length / 6.0, length / 6.0]:
+		var top_y: float = deck_y - 0.6
+		_add_box(tools, "mat_pedra_sapata", Vector3(0.0, (top_y - 1.5) * 0.5, pz), Vector3(width * 0.35, top_y + 1.5, 1.2))
+	for ez: float in [-1.0, 1.0]:
+		_add_box(tools, "mat_pedra_sapata", Vector3(0.0, deck_y * 0.5 - 0.5, ez * (length * 0.5 - 1.0)), Vector3(width, deck_y + 1.0, 2.0))
+	var body := StaticBody3D.new()
+	body.name = "Colisao"
+	_add_collision_box(body, Vector3(0.0, deck_y - 0.3, 0.0), Vector3(width, 0.6, length), 0.0)
+	for pz2: float in [-length / 6.0, length / 6.0]:
+		_add_collision_box(body, Vector3(0.0, (deck_y - 0.6 - 1.5) * 0.5, pz2), Vector3(width * 0.35, deck_y + 0.9, 1.2), 0.0)
+	_commit_tools(tools, root, body)
+	return root
+
+
+func _build_wall(schema: Dictionary, params: Dictionary) -> Node3D:
+	var root := Node3D.new()
+	root.name = "muro_arrimo"
+	var length: float = float(params.get("length_m", 10.0))
+	var height: float = float(params.get("height_m", 1.2))
+	var z0: float = float(params.get("z0", 0.0))
+	var tools: Dictionary = {}
+	_add_box(tools, "mat_concreto_estrutural", Vector3(0.0, z0 + height * 0.5, 0.0), Vector3(0.45, height, length))
+	_add_box(tools, "mat_concreto_estrutural", Vector3(0.0, z0 + height + 0.075, 0.0), Vector3(0.75, 0.15, length))
+	var body := StaticBody3D.new()
+	body.name = "Colisao"
+	_add_collision_box(body, Vector3(0.0, z0 + height * 0.5, 0.0), Vector3(0.45, height, length), 0.0)
+	_commit_tools(tools, root, body)
+	return root
+
+
+func _build_platform(schema: Dictionary, params: Dictionary) -> Node3D:
+	var root := Node3D.new()
+	root.name = "plataforma_quadra"
+	var size_m: Array = params.get("size_m", [14.0, 10.0]) as Array
+	var w: float = float(size_m[0]) if size_m.size() > 0 else 14.0
+	var d: float = float(size_m[1]) if size_m.size() > 1 else 10.0
+	var height: float = float(params.get("height_m", 1.2))
+	var tools: Dictionary = {}
+	_add_box(tools, "mat_calcada", Vector3(0.0, height - 0.15, 0.0), Vector3(w, 0.3, d))
+	_add_box(tools, "mat_terra_saia", Vector3(0.0, (height - 0.3 - 0.5) * 0.5, 0.0), Vector3(w - 0.12, height - 0.3 + 0.5, d - 0.12))
+	var body := StaticBody3D.new()
+	body.name = "Colisao"
+	_add_collision_box(body, Vector3(0.0, height - 0.15, 0.0), Vector3(w, 0.3, d), 0.0)
+	_commit_tools(tools, root, body)
+	return root
