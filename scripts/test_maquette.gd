@@ -44,9 +44,9 @@ func _data() -> Dictionary:
 		"water": [[Vector3(-55.0, 0.0, 32.0), Vector3(55.0, 0.0, 32.0)]],
 		"water_half_width_m": 4.0,
 	"districts": [
-		{"id": "D_NORTE", "face_ids": ["NW", "NE"], "node_ids": ["M0", "M1", "CW", "CE"], "rect": [-35.5, -32.5, 35.5, -8.0]},
+		{"id": "D_NORTE", "face_ids": ["NW", "NE"], "node_ids": ["M1"], "rect": [-35.5, -32.5, 35.5, -8.0]},
 		{"id": "D_SW", "face_ids": ["SW"], "node_ids": ["M2"], "rect": [-35.5, 4.0, -6.0, 24.5]},
-		{"id": "D_SE", "face_ids": ["SE"], "node_ids": ["M3", "M4", "M5", "B1", "B2"], "rect": [6.0, 4.0, 35.5, 24.5]},
+		{"id": "D_SE", "face_ids": ["SE"], "node_ids": ["M3", "M4", "B1", "B2"], "rect": [6.0, 4.0, 35.5, 24.5]},
 	],
 	}
 
@@ -174,14 +174,17 @@ func _ready() -> void:
 		fail.append("muro de arrimo ausente")
 
 	# --- quadras (plataformas por face; SE recortada pela escada) ---
+	# lajes derivadas dos rects das faces (borda na rua, sem fresta de grama)
 	var slabs: Array = [
 		# id, centro, tamanho[x,z]
-		["NW", Vector3(-20.75, 0.0, -20.25), [28.5, 23.5]],
-		["NE", Vector3(20.75, 0.0, -20.25), [28.5, 23.5]],
-		["SW", Vector3(-20.75, 0.0, 14.25), [28.5, 19.5]],
-		["SE_norte", Vector3(20.75, 0.0, 6.25), [28.5, 3.5]],
-		["SE_sul", Vector3(20.75, 0.0, 18.0), [28.5, 12.0]],
+		["NW", Vector3(-20.75, 0.0, -20.25), [29.5, 24.5]],
+		["NE", Vector3(20.75, 0.0, -20.25), [29.5, 24.5]],
+		["SW", Vector3(-20.75, 0.0, 14.25), [29.5, 20.5]],
+		["SE_oeste", Vector3(7.5, 0.0, 14.25), [3.0, 20.5]],
+		["SE_norte", Vector3(22.25, 0.0, 6.0), [26.5, 4.0]],
 		["SE_patamar", Vector3(12.0, 0.0, 10.0), [6.0, 4.0]],
+		["SE_meio", Vector3(25.25, 0.0, 16.25), [20.5, 16.5]],
+		["SE_sudoeste", Vector3(12.0, 0.0, 18.25), [6.0, 12.5]],
 	]
 	for s: Array in slabs:
 		var fid: String = str(s[0])

@@ -51,6 +51,16 @@ func compute_settlement(data: Dictionary, opts: Dictionary = {}) -> Dictionary:
 		for nid2: Variant in dd.get("node_ids", []):
 			if not pinned.has(str(nid2)):
 				pinned[str(nid2)] = float(dd.get("height", 0.0))
+	# nos terminais (grau 1) ficam livres: a rua amarra no terreno em rampa
+	# em vez de morrer seca presa na cota do distrito.
+	var degree_all: Dictionary = {}
+	for ev0: Variant in edges:
+		var e0: Dictionary = ev0 as Dictionary
+		for nid0: String in [str(e0.get("a", "")), str(e0.get("b", ""))]:
+			degree_all[nid0] = int(degree_all.get(nid0, 0)) + 1
+	for nid9: Variant in pinned.keys():
+		if int(degree_all.get(str(nid9), 0)) < 2:
+			pinned.erase(str(nid9))
 	var node_heights: Dictionary = _smooth_node_heights(node_pos, edges, max_grade, pinned)
 	var bridges: Array = _find_bridges(edges, node_pos, node_heights, water)
 	var junction_clearance: Dictionary = _junction_clearances(edges)
@@ -86,10 +96,11 @@ func compute_settlement(data: Dictionary, opts: Dictionary = {}) -> Dictionary:
 		var dirn: Vector2 = dir2 / edge_len
 		var yaw: float = atan2(dirn.x, dirn.y)
 		var is_bridge: bool = bridge_edges.has(str(edge.get("id", "")))
-		# perto das margens a rampa e curta: pecas finas (1 m) p/ a grade medida
-		# nao estourar por amostragem grosseira do perfil em laje unica.
+		# perto das margens e em rampas/juncoes: pecas finas (1 m) — seccoes
+		# coplanares na mesma rampa nao criam linha de sombra entre juntas.
 		var eff_piece: float = piece_m
-		if is_bridge or ramp_nodes.has(a_id) or ramp_nodes.has(b_id):
+		var edge_grade_est: float = absf(hb - ha) / maxf(edge_len, 0.001)
+		if is_bridge or ramp_nodes.has(a_id) or ramp_nodes.has(b_id) or junction_clearance.has(a_id) or junction_clearance.has(b_id) or edge_grade_est > 0.03:
 			eff_piece = minf(piece_m, 1.0)
 		var n_pieces: int = maxi(1, int(ceil(edge_len / eff_piece)))
 		var half_w: float = float(STREET_HALF_WIDTH.get(str(edge.get("class_via", "Rua")), 6.25))
