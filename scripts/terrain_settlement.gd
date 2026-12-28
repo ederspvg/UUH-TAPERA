@@ -11,7 +11,13 @@ extends RefCounted
 ##   4. muro de arrimo onde |altura da face - altura da rua| > limiar
 ##      (altura minima do schema muro_arrimo no catalogo);
 ##   5. ponte onde a aresta cruza agua, com urbano dos dois lados, <= 80 m
-##      (regra 1.6; deck = maior margem + 0,6 m; comprimento em modulos de 8 m).
+##      (regra 1.6; deck = maior margem + 0,6 m; comprimento em modulos de 8 m);
+##   6. PLATAFORMAS DE NIVELAMENTO (pads) p/ o terreno: corredor de rua no
+##      perfil suavizado, DISCO ACHATADO no cruzamento (altura do no), plato
+##      de face e leito de canal — nivelar e funcao do assentamento, o DEM e
+##      so dado de entrada (ground_height_at); pecas dentro da zona do no
+##      tambem sao misturadas para a altura do no (braco encontra o disco
+##      plano sem degrau).
 ## Entrada (dicionario): faces [{id, samples_y}], nodes {id: Vector3} ou
 ## [{id, pos}], edges [{id, a, b, class_via, face_left, face_right,
 ## urban_a, urban_b}], water [[Vector3, Vector3], ...] (segmentos).
@@ -86,6 +92,18 @@ func compute_settlement(data: Dictionary, opts: Dictionary = {}) -> Dictionary:
 				var s1: float = t1 * edge_len if rnode == a_id else (1.0 - t1) * edge_len
 				c0.y = maxf(c0.y, deck_y - s0 * max_grade)
 				c1.y = maxf(c1.y, deck_y - s1 * max_grade)
+			# achata os bracos no cruzamento: dentro da zona do no, a altura da
+			# peca mistura para a altura do no (disco plano encontra os bracos).
+			for jn2: Variant in junction_clearance.keys():
+				var jnode: String = str(jn2)
+				if jnode != a_id and jnode != b_id:
+					continue
+				var jh2: float = float(node_heights.get(jnode, 0.0))
+				var jclr: float = float(junction_clearance[jn2])
+				var sj0: float = t0 * edge_len if jnode == a_id else (1.0 - t0) * edge_len
+				var sj1: float = t1 * edge_len if jnode == a_id else (1.0 - t1) * edge_len
+				c0.y = lerpf(jh2, c0.y, _smooth01(sj0 / jclr))
+				c1.y = lerpf(jh2, c1.y, _smooth01(sj1 / jclr))
 			var near_junction: bool = false
 			for jn: Variant in junction_clearance.keys():
 				var clr: float = float(junction_clearance[jn])
@@ -168,12 +186,14 @@ func compute_settlement(data: Dictionary, opts: Dictionary = {}) -> Dictionary:
 				walls_over_schema += 1
 			run_start = run_end
 	walls = grouped_walls
+	var pads: Array = _build_level_pads(data, faces, edges, node_pos, node_heights, face_heights, junction_clearance, bridge_edges, opts)
 	return {
 		"face_heights": face_heights,
 		"node_heights": node_heights,
 		"pieces": pieces,
 		"walls": walls,
 		"bridges": bridges,
+		"level_pads": pads,
 		"metrics": {
 			"max_grade": max_grade_seen,
 			"grade_ok": max_grade_seen <= max_grade + 0.0001,
@@ -249,6 +269,150 @@ func _junction_clearances(edges: Array) -> Dictionary:
 		if int(degree[nid2]) >= 3:
 			out[str(nid2)] = float(clearance[nid2])
 	return out
+
+
+# --- 6. plataformas de nivelamento (terreno) ------------------------------------
+
+func _build_level_pads(data: Dictionary, faces: Array, edges: Array, node_pos: Dictionary, node_heights: Dictionary, face_heights: Dictionary, junction_clearance: Dictionary, bridge_edges: Dictionary, opts: Dictionary) -> Array:
+	# Pads do terreno: agua primeiro (vence empate sob a ponte), faces,
+	# corredores de rua (fora arestas-ponte) e discos de cruzamento.
+	var pads: Array = []
+	var bed_dz: float = float(opts.get("water_bed_dz", -1.8))
+	var water_half: float = float(data.get("water_half_width_m", opts.get("water_half_width_m", 4.0)))
+	for wv: Variant in data.get("water", []) as Array:
+		var seg: Array = wv as Array
+		if seg.size() < 2:
+			continue
+		var wa: Vector3 = _vec(seg[0])
+		var wb: Vector3 = _vec(seg[1])
+		var bed_ref: float = 1e9
+		for ev: Variant in edges:
+			var edge: Dictionary = ev as Dictionary
+			var ea: String = str(edge.get("a", ""))
+			var eb: String = str(edge.get("b", ""))
+			if node_pos.has(ea) and node_pos.has(eb) and _segments_cross_2d(node_pos[ea] as Vector3, node_pos[eb] as Vector3, wa, wb):
+				bed_ref = minf(bed_ref, minf(float(node_heights.get(ea, 0.0)), float(node_heights.get(eb, 0.0))))
+		if bed_ref > 1e8:
+			for nk: Variant in node_heights.keys():
+				bed_ref = minf(bed_ref, float(node_heights[nk]))
+		pads.append({"kind": "water", "a": wa, "b": wb, "half_width": water_half, "height": bed_ref + bed_dz})
+	for fv: Variant in faces:
+		var face: Dictionary = fv as Dictionary
+		var fid: String = str(face.get("id", ""))
+		if not face_heights.has(fid):
+			continue
+		var face_target: float = float(face_heights[fid]) + float(opts.get("pad_face_dz", -1.0))
+		if face.has("rect"):
+			pads.append({"kind": "rect", "rect": face.get("rect"), "height": face_target})
+		elif face.has("poly"):
+			pads.append({"kind": "poly", "points": face.get("poly"), "height": face_target})
+	for ev2: Variant in edges:
+		var edge2: Dictionary = ev2 as Dictionary
+		if bridge_edges.has(str(edge2.get("id", ""))):
+			continue
+		var ea2: String = str(edge2.get("a", ""))
+		var eb2: String = str(edge2.get("b", ""))
+		if not node_pos.has(ea2) or not node_pos.has(eb2):
+			continue
+		var hw2: float = float(STREET_HALF_WIDTH.get(str(edge2.get("class_via", "Rua")), 6.25)) + 1.5
+		pads.append({"kind": "street", "a": node_pos[ea2], "b": node_pos[eb2], "half_width": hw2,
+			"ha": float(node_heights.get(ea2, 0.0)), "hb": float(node_heights.get(eb2, 0.0))})
+	for jn3: Variant in junction_clearance.keys():
+		var jid: String = str(jn3)
+		if node_pos.has(jid):
+			pads.append({"kind": "junction", "center": node_pos[jid], "radius": float(junction_clearance[jn3]), "height": float(node_heights.get(jid, 0.0)) + float(opts.get("pad_junction_dz", -0.35))})
+	return pads
+
+
+func ground_height_at(plan: Dictionary, x: float, z: float, base_h: float, opts: Dictionary = {}) -> float:
+	# Altura do terreno APOS nivelamento: pad mais proximo vence; nucleo
+	# achatado (<=0,8 m do pad) no alvo, transicao suave ate o DEM/base.
+	var pads: Array = plan.get("level_pads", []) as Array
+	if pads.is_empty():
+		return base_h
+	var trans: float = float(opts.get("pad_transition_m", 6.0))
+	var inner: float = float(opts.get("pad_inner_m", 0.8))
+	var pad_dz: float = float(opts.get("pad_dz", -0.22))
+	var best_d: float = 1e9
+	var best_t: float = base_h
+	for pv: Variant in pads:
+		var pad: Dictionary = pv as Dictionary
+		var d: float = 1e9
+		var target: float = base_h
+		match str(pad.get("kind", "")):
+			"rect":
+				var r: Array = pad.get("rect", []) as Array
+				if r.size() >= 4:
+					d = _rect_dist2d(x, z, float(r[0]), float(r[1]), float(r[2]), float(r[3]))
+					target = float(pad.get("height", 0.0))
+			"poly":
+				var pts: Array = pad.get("points", []) as Array
+				d = _poly_dist2d(pts, x, z)
+				target = float(pad.get("height", 0.0))
+			"street":
+				var sa: Vector3 = pad.get("a", Vector3.ZERO) as Vector3
+				var sb: Vector3 = pad.get("b", Vector3.ZERO) as Vector3
+				var res: Array = _seg_dist2d(sa, sb, x, z)
+				d = maxf(0.0, float(res[0]) - float(pad.get("half_width", 0.0)))
+				target = lerpf(float(pad.get("ha", 0.0)), float(pad.get("hb", 0.0)), float(res[1])) + pad_dz
+			"junction":
+				var jc: Vector3 = pad.get("center", Vector3.ZERO) as Vector3
+				d = maxf(0.0, Vector2(x - jc.x, z - jc.z).length() - float(pad.get("radius", 0.0)))
+				target = float(pad.get("height", 0.0))
+			"water":
+				var wa2: Vector3 = pad.get("a", Vector3.ZERO) as Vector3
+				var wb2: Vector3 = pad.get("b", Vector3.ZERO) as Vector3
+				var res2: Array = _seg_dist2d(wa2, wb2, x, z)
+				d = maxf(0.0, float(res2[0]) - float(pad.get("half_width", 0.0)))
+				target = float(pad.get("height", 0.0))
+		if d < best_d:
+			best_d = d
+			best_t = target
+	if best_d <= inner:
+		return best_t
+	return lerpf(best_t, base_h, _smooth01((best_d - inner) / trans))
+
+
+func _smooth01(t: float) -> float:
+	var c: float = clampf(t, 0.0, 1.0)
+	return c * c * (3.0 - 2.0 * c)
+
+
+func _rect_dist2d(x: float, z: float, x0: float, z0: float, x1: float, z1: float) -> float:
+	var dx: float = maxf(maxf(x0 - x, x - x1), 0.0)
+	var dz: float = maxf(maxf(z0 - z, z - z1), 0.0)
+	return sqrt(dx * dx + dz * dz)
+
+
+func _seg_dist2d(a: Vector3, b: Vector3, x: float, z: float) -> Array:
+	var ab := Vector2(b.x - a.x, b.z - a.z)
+	var ap := Vector2(x - a.x, z - a.z)
+	var len2: float = ab.length_squared()
+	var t: float = clampf(ap.dot(ab) / len2, 0.0, 1.0) if len2 > 0.000001 else 0.0
+	var closest := Vector2(a.x, a.z) + ab * t
+	return [Vector2(x - closest.x, z - closest.y).length(), t]
+
+
+func _poly_dist2d(pts: Array, x: float, z: float) -> float:
+	if pts.is_empty():
+		return 1e9
+	var inside: bool = false
+	var mind: float = 1e9
+	var n: int = pts.size()
+	for i: int in range(n):
+		var p0: Array = pts[i] as Array
+		var p1: Array = pts[(i + 1) % n] as Array
+		var ax: float = float(p0[0])
+		var az: float = float(p0[1])
+		var bx: float = float(p1[0])
+		var bz: float = float(p1[1])
+		var res: Array = _seg_dist2d(Vector3(ax, 0.0, az), Vector3(bx, 0.0, bz), x, z)
+		mind = minf(mind, float(res[0]))
+		if (az > z) != (bz > z):
+			var xint: float = ax + (z - az) * (bx - ax) / (bz - az)
+			if x < xint:
+				inside = not inside
+	return 0.0 if inside else mind
 
 
 # --- 5. pontes onde cruza agua --------------------------------------------------

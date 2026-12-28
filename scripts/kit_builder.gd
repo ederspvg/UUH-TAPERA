@@ -609,9 +609,17 @@ func _build_bridge(schema: Dictionary, class_via: String, params: Dictionary) ->
 	var col_x: float = 0.0
 	for pz: float in pier_zs:
 		col_x = _pier_U(tools, width, pz, deck_y)
+	# encontros (asas de concreto) nas duas extremidades do deck
+	for end_sign: float in [-1.0, 1.0]:
+		for side_ab: float in [-1.0, 1.0]:
+			var ab_c := Vector3(side_ab * (width * 0.5 + 0.2), deck_y - 0.85, end_sign * (length * 0.5 - 0.6))
+			_add_box_basis(tools, "mat_concreto_estrutural", ab_c, Vector3(1.1, 1.7, 3.2), Basis(Vector3.UP, end_sign * side_ab * 0.5))
 	var body := StaticBody3D.new()
 	body.name = "Colisao"
 	_add_collision_box(body, Vector3(0.0, deck_y - 0.35, 0.0), Vector3(width, 0.7, length), 0.0)
+	for end_sign2: float in [-1.0, 1.0]:
+		for side_ab2: float in [-1.0, 1.0]:
+			_add_collision_box(body, Vector3(side_ab2 * (width * 0.5 + 0.2), deck_y - 0.85, end_sign2 * (length * 0.5 - 0.6)), Vector3(1.1, 1.7, 3.2), end_sign2 * side_ab2 * 0.5)
 	var beam_bot: float = deck_y - 1.5
 	for pz2: float in pier_zs:
 		for side: float in [-1.0, 1.0]:

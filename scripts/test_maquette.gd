@@ -18,10 +18,10 @@ const SE_H := 3.4
 func _data() -> Dictionary:
 	return {
 		"faces": [
-			{"id": "NW", "samples_y": [3.4, 3.2, 3.6, 3.5]},
-			{"id": "NE", "samples_y": [3.6, 3.8, 3.5]},
-			{"id": "SW", "samples_y": [2.0, 1.9, 2.1, 2.0]},
-			{"id": "SE", "samples_y": [3.4, 3.3, 3.5, 3.4]},
+			{"id": "NW", "samples_y": [3.4, 3.2, 3.6, 3.5], "rect": [-35.5, -32.5, -6.0, -8.0]},
+			{"id": "NE", "samples_y": [3.6, 3.8, 3.5], "rect": [6.0, -32.5, 35.5, -8.0]},
+			{"id": "SW", "samples_y": [2.0, 1.9, 2.1, 2.0], "rect": [-35.5, 4.0, -6.0, 24.5]},
+			{"id": "SE", "samples_y": [3.4, 3.3, 3.5, 3.4], "rect": [6.0, 4.0, 35.5, 24.5]},
 		],
 		"nodes": {
 			"M0": Vector3(0.0, 4.4, -32.0),
@@ -43,6 +43,7 @@ func _data() -> Dictionary:
 			{"id": "CL", "a": "M1", "b": "CE", "class_via": "Rua", "face_left": "NE", "face_right": "SE", "urban_a": true, "urban_b": true},
 		],
 		"water": [[Vector3(-55.0, 0.0, 32.0), Vector3(55.0, 0.0, 32.0)]],
+		"water_half_width_m": 4.0,
 	}
 
 
@@ -112,59 +113,17 @@ func _label(parent: Node, text: String, pos: Vector3) -> void:
 	parent.add_child(label)
 
 
-func _rect_dist(x: float, z: float, x0: float, x1: float, z0: float, z1: float) -> float:
-	var dx: float = maxf(maxf(x0 - x, x - x1), 0.0)
-	var dz: float = maxf(maxf(z0 - z, z - z1), 0.0)
-	return sqrt(dx * dx + dz * dz)
-
-
-func _smooth01(t: float) -> float:
-	var c: float = clampf(t, 0.0, 1.0)
-	return c * c * (3.0 - 2.0 * c)
-
-
-func _main_y(z: float) -> float:
-	var pts: Array = [[-34.0, 4.5], [-32.0, 4.4], [-2.0, 2.6], [20.0, 1.5], [27.0, 1.7], [36.0, 1.7], [38.0, 0.7], [48.0, 0.7]]
-	for i: int in range(pts.size() - 1):
-		var a: Array = pts[i] as Array
-		var b: Array = pts[i + 1] as Array
-		if z >= float(a[0]) and z <= float(b[0]):
-			return lerpf(float(a[1]), float(b[1]), (z - float(a[0])) / (float(b[0]) - float(a[0])))
-	return 0.7
-
-
-func _cross_y(x: float) -> float:
-	return lerpf(2.2, 3.0, clampf((x + 38.0) / 76.0, 0.0, 1.0))
+var _plan: Dictionary = {}
+var _settle: RefCounted = null
 
 
 func _terrain_h(x: float, z: float) -> float:
-	# terreno de verdade (mini): ondulacao irregular achatada sob ruas,
-	# platôs e canal — mesmo principio do campo 1.3 (plato/DEM como dado).
+	# DEM de estudo (senos) achatado pelos pads do settlement — o nivelamento
+	# e do gerador; aqui entra so a altura-base como DADO (como o DEM real).
 	var base: float = 0.25 + 0.85 * sin(x * 0.11 + 0.7) * cos(z * 0.13 - 0.4) + 0.55 * sin(x * 0.021 + 1.7) * sin(z * 0.033 + 0.5) + 0.18 * sin(x * 0.85 + z * 0.6)
-	var dc: float = _rect_dist(x, z, -62.0, 62.0, 28.0, 36.0)
-	if dc < 3.5:
-		return lerpf(-1.3, 0.45, _smooth01(dc / 3.5))
-	var cands: Array = [
-		[_rect_dist(x, z, -7.0, 7.0, -34.0, 48.0), _main_y(z) - 0.22],
-		[_rect_dist(x, z, -40.0, 40.0, -9.0, 5.0), _cross_y(x) - 0.22],
-		[_rect_dist(x, z, -35.5, -6.0, -32.5, -8.0), 2.45],
-		[_rect_dist(x, z, 6.0, 35.5, -32.5, -8.0), 2.6],
-		[_rect_dist(x, z, -35.5, -6.0, 4.0, 24.5), 1.0],
-		[_rect_dist(x, z, 6.0, 35.5, 4.0, 24.5), 2.4],
-	]
-	var best_d: float = 1e9
-	var best_t: float = base
-	for c: Variant in cands:
-		var ca: Array = c as Array
-		if float(ca[0]) < best_d:
-			best_d = float(ca[0])
-			best_t = float(ca[1])
-	if best_d < 1.2:
-		return best_t
-	if best_d < 9.0:
-		return lerpf(best_t, base, _smooth01((best_d - 1.2) / 7.8))
-	return base
-
+	if _plan.is_empty() or _settle == null:
+		return base
+	return float(_settle.call("ground_height_at", _plan, x, z, base))
 
 func _lot_wall(builder: RefCounted, pos: Vector3, yaw: float, length: float, gate_w: float, gate_from: float, wall_name: String) -> Node3D:
 	var piece: Node3D = builder.call("build_piece", "muro_lote", "", {"length_m": length, "height_m": 1.8, "portao_largura_m": gate_w, "portao_desde_m": gate_from}) as Node3D
@@ -186,6 +145,8 @@ func _ready() -> void:
 	var settle: RefCounted = settle_script.new() as RefCounted
 	var builder: RefCounted = builder_script.new() as RefCounted
 	var plan: Dictionary = settle.call("compute_settlement", _data()) as Dictionary
+	_settle = settle
+	_plan = plan
 	var metrics: Dictionary = plan.get("metrics", {}) as Dictionary
 	var faces_h: Dictionary = plan.get("face_heights", {}) as Dictionary
 	print("[MAQ] faces=", faces_h)
@@ -298,11 +259,7 @@ func _ready() -> void:
 		bridge.name = "ponte_canal"
 		add_child(bridge)
 
-	# encontros de ponte (asas de concreto nas duas margens)
-	for ez: float in [27.5, 36.5]:
-		for sx: float in [-1.0, 1.0]:
-			var wing := _box(self, Vector3(1.5, 1.7, 3.2), Vector3(sx * 6.1, 0.95, ez), _mat(Color(0.66, 0.64, 0.58)), "encontro_ponte")
-			wing.rotation.y = sx * 0.5
+	# (encontros/asas vem da peca ponte_simples do builder — UPD-318)
 
 	# canal + margens
 	_box(self, Vector3(112.0, 0.5, 8.0), Vector3(0.0, 0.1, 32.0), _mat(Color(0.16, 0.42, 0.62), 0.25), "canal")
