@@ -298,13 +298,15 @@ def main():
     spring_mask = mask_code["M"]
     print(f"[GRID] celulas-nascente (chuva em M): {int(spring_mask.sum())}", flush=True)
     for cyc in range(3):
-        acc = _flow_acc(ndimage.gaussian_filter(H, 2.0), spring_mask)
-        carve = np.minimum(0.9 * np.log10(np.maximum(acc - 20.0, 0.0) / 20.0 + 1.0), 3.5)
+        # roteia no DEM PREENCHIDO: caminho contínuo até lago/sangria, sem
+        # morrer em poço de ruído (era o rio picotado — UPD-333)
+        acc = _flow_acc(_priority_flood(ndimage.gaussian_filter(H, 2.0)), spring_mask)
+        carve = np.minimum(1.1 * np.log10(np.maximum(acc - 10.0, 0.0) / 10.0 + 1.0), 4.5)
         carve = ndimage.gaussian_filter(carve, 1.0)
-        H = H - carve * 0.55
+        H = H - carve * 0.7
         H = 0.92 * H + 0.08 * ndimage.gaussian_filter(H, 0.8)
         print(f"[GRID] escavação ciclo {cyc}: acc_max={acc.max():.0f} ({time.time()-t0:.0f}s)", flush=True)
-    acc_f = _flow_acc(ndimage.gaussian_filter(H, 2.0), spring_mask)
+    acc_f = _flow_acc(_priority_flood(ndimage.gaussian_filter(H, 2.0)), spring_mask)
 
     # lagos: depressões preenchidas perto dos L (bacia com entalhe sangra;
     # longe de L só poço fundo grande nos A conta como lagoa)
@@ -323,9 +325,15 @@ def main():
             keep |= comp
             lake_info.append({"celulas": int(comp.sum()), "area_m2": round(area_m2), "toca_L": toca_l,
                               "nivel_m": round(float(filled[comp].max()), 1)})
-    stream_mask = (acc_f > 300) & ~keep
+    # rios por classe de vazão: núcleo acc>60 (10 m), >300 dilata 1, >1000 dilata 2
+    _core = acc_f > 60
+    stream_mask = _core.copy()
+    stream_mask |= ndimage.binary_dilation(acc_f > 300, iterations=1)
+    stream_mask |= ndimage.binary_dilation(acc_f > 1000, iterations=2)
+    stream_mask &= ~keep
     water_mask = keep | stream_mask
-    print(f"[GRID] lagos mantidos={len(lake_info)} areas={[x['area_m2'] for x in lake_info]} rios_cel={int(stream_mask.sum())}", flush=True)
+    print(f"[GRID] lagos mantidos={len(lake_info)} areas={[x['area_m2'] for x in lake_info]} "
+          f"rios_cel={int(_core.sum())} (~{int(_core.sum()) * args.celula / 1000:.0f} km de eixo)", flush=True)
 
     gy, gx = np.gradient(H, args.celula)
     decl = np.hypot(gx, gy)
@@ -361,7 +369,8 @@ def main():
             "grade_codigo": [GY, GX],
             "tamanho_m": args.tamanho, "celula_m": args.celula, "grade": [n, n],
             "min_m": round(lo, 1), "max_m": round(hi, 1), "lagos": lake_info,
-            "rios_celulas": int(stream_mask.sum()), "nascentes_celulas": int(spring_mask.sum()),
+            "rios_celulas": int(stream_mask.sum()), "rios_eixo_km": round(float(_core.sum()) * args.celula / 1000.0, 1),
+            "nascentes_celulas": int(spring_mask.sum()),
             "tempo_total_s": round(time.time() - t0, 1)}
     with open(args.saida + "_meta.json", "w", encoding="utf-8") as fp:
         json.dump(meta, fp, ensure_ascii=False, indent=1)
