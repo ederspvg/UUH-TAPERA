@@ -51,16 +51,10 @@ func compute_settlement(data: Dictionary, opts: Dictionary = {}) -> Dictionary:
 		for nid2: Variant in dd.get("node_ids", []):
 			if not pinned.has(str(nid2)):
 				pinned[str(nid2)] = float(dd.get("height", 0.0))
-	# nos terminais (grau 1) ficam livres: a rua amarra no terreno em rampa
-	# em vez de morrer seca presa na cota do distrito.
-	var degree_all: Dictionary = {}
-	for ev0: Variant in edges:
-		var e0: Dictionary = ev0 as Dictionary
-		for nid0: String in [str(e0.get("a", "")), str(e0.get("b", ""))]:
-			degree_all[nid0] = int(degree_all.get(nid0, 0)) + 1
-	for nid9: Variant in pinned.keys():
-		if int(degree_all.get(str(nid9), 0)) < 2:
-			pinned.erase(str(nid9))
+	# nos terminais DENTRO do distrito ficam presos na cota (a rua sai do
+	# bairro sobre a plataforma; o pad expandido em _build_level_pads cobre
+	# a saida ate a transicao do terreno — soltar o terminal abria trincheira
+	# de grama entre passeio e plato na fronteira, UPD-325).
 	var node_heights: Dictionary = _smooth_node_heights(node_pos, edges, max_grade, pinned)
 	var bridges: Array = _find_bridges(edges, node_pos, node_heights, water)
 	var junction_clearance: Dictionary = _junction_clearances(edges)
@@ -539,11 +533,16 @@ func _build_level_pads(data: Dictionary, faces: Array, edges: Array, node_pos: D
 			for nk: Variant in node_heights.keys():
 				bed_ref = minf(bed_ref, float(node_heights[nk]))
 		pads.append({"kind": "water", "a": wa, "b": wb, "half_width": water_half, "height": bed_ref + bed_dz})
-	# plataforma do distrito (bairro/terraço inteiro numa cota so)
+	# plataforma do distrito (bairro/terraço inteiro numa cota so), com o
+	# retangulo EXPANDIDO p/ cobrir as saidas terminais ate a transicao.
+	var dex: float = float(opts.get("district_pad_expand_m", 8.0))
 	for dv2: Variant in districts:
 		var dd2: Dictionary = dv2 as Dictionary
 		if dd2.has("rect"):
-			pads.append({"kind": "rect", "rect": dd2.get("rect"), "height": float(dd2.get("height", 0.0)) + float(opts.get("pad_district_dz", -0.35))})
+			var rr2: Array = dd2.get("rect", []) as Array
+			if rr2.size() >= 4:
+				var er: Array = [float(rr2[0]) - dex, float(rr2[1]) - dex, float(rr2[2]) + dex, float(rr2[3]) + dex]
+				pads.append({"kind": "rect", "rect": er, "height": float(dd2.get("height", 0.0)) + float(opts.get("pad_district_dz", -0.35))})
 		elif dd2.has("poly"):
 			pads.append({"kind": "poly", "points": dd2.get("poly"), "height": float(dd2.get("height", 0.0)) + float(opts.get("pad_district_dz", -0.35))})
 	# cruzamento como platô unico (disco + bocas dos bracos + quinas):
