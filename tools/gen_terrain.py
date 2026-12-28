@@ -34,6 +34,39 @@ PERFIS = {
 }
 
 
+# UPD-335: fbm_2d/box_blur restaurados da versao pre-UPD-153 (97128ff4) — a
+# reescrita do relevo direcionado os removeu e quebrou a cadeia de imports
+# gen_roadmesh_v4 -> gen_tapera_world -> ferramentas do enxame. Restauracao
+# fiel: fbm semeado (default_rng) e deterministico por construcao.
+def fbm_2d(size: int, octaves: int = 6, base_res: int = 4, seed: int = 1986) -> np.ndarray:
+    rng = np.random.default_rng(seed)
+    acc = np.zeros((size, size), dtype=np.float32)
+    amp = 1.0
+    total = 0.0
+    for i in range(octaves):
+        res = min(size, base_res * (2 ** i))
+        grid = rng.random((res, res), dtype=np.float32)
+        up = np.asarray(
+            Image.fromarray((grid * 255.0).astype(np.uint8), mode="L").resize((size, size),
+                                                                               Image.Resampling.BICUBIC),
+            dtype=np.float32,
+        ) / 255.0
+        acc += up * amp
+        total += amp
+        amp *= 0.5
+    acc /= max(total, 1e-6)
+    return (acc - acc.min()) / max(acc.max() - acc.min(), 1e-6)
+
+
+def box_blur(h: np.ndarray, radius: int) -> np.ndarray:
+    """Blur de caixa por soma cumulativa (bordas replicadas)."""
+    pad = np.pad(h, radius, mode="edge")
+    c = np.pad(pad, ((1, 0), (1, 0)), mode="constant").cumsum(axis=0).cumsum(axis=1)
+    k = 2 * radius + 1
+    out = (c[k:, k:] - c[:-k, k:] - c[k:, :-k] + c[:-k, :-k]) / float(k * k)
+    return out[: h.shape[0], : h.shape[1]]
+
+
 def _preset_tapera(G, rng):
     types = [["ondulado"] * G for _ in range(G)]
     bases = np.full((G, G), 45.0)

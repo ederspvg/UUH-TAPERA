@@ -63,6 +63,18 @@
 - [ ] `1R.6` **Benchmark vs orçamentos** (0.3): tempo de população/tile, tris/tile ≤400 mil, nós ≤600/tile (MultiMesh por variante de peça), materiais ≤40, raio 3×3 ≤1,5M tris, FPS medido no raio. Só avança pra Fase 2 se fechar.
 - [ ] `1R.7` Aposentadorias formais registradas: bandas 1.4/prep/bake GLB do tile viram fallback histórico (não deletar); GF5 segue aposentado.
 
+## Rerun do zero — relevo novo (ordem UPD-330/334/335, antes da Fase 2)
+
+> O canônico atual segue intacto até o candidato do rerun ser comparado e promovido (processo UPD-298). Determinismo é regra permanente: seed fixa, checkpoint por ciclo, saída canonicalizada, stats legível por máquina; utilitário compartilhado mexido ⇒ teste de import da cadeia (`gen_tapera_world`, `gen_swarm_avenues`, citygen).
+
+- [x] `R0` Relevo da grade 40×40 do Mestre — `tools/gen_terrain_grid.py` (bacias L em tigela deformada, rios por fluxo no DEM preenchido, `_agua.npy`/`_umidade.npy`); aprovado pelo Mestre ([UPD-330..334])
+- [x] `R1` Hidrografia por fluxo (feita com o relevo) — rios ~79 km de eixo, máscara por vazão ([UPD-333])
+- [x] `R2` Formigas c/ feromônio de travessia no DEM novo — `tools/gen_swarm_rerun.py` (água por largura como custo; campo em `data/swarm_rerun/`; determinismo por hash) ([UPD-335]). **Extração de avenidas por percentil (p90 ≈ 58,8 km), não limiar absoluto — calibração final na pintura**
+- [ ] `R3` **Pintura raster a 1 m (5000×5000) + mapa em camadas** — superfície absoluta (água/via/lote/parque) + subterrâneo (galeria de córrego <10 m canalizado sob rua/parque linear, túneis/redes); consome o campo R2 com extração por percentil + máscara de domínio urbano. **← PRÓXIMO EXATO**
+- [ ] `R4` Plataformas por lote/face no dado (regra UPD-328, já no canônico atual — portar ao candidato)
+- [ ] `R5` Nomeação (bairros → ruas → numeração de lotes, determinística + IA opcional)
+- [ ] `R6` Tipos por lote (estágio 6), religação de POIs 100% (sem trava de lugar), validador independente e promoção comparada
+
 ## Fase 2 — Produção por tiles (sobre a Fase 1R)
 - [ ] `2.1` Grade oficial de tiles 250 × 250 m sobre o mapa 5 × 5 km (400 tiles): pacote de dados por tile (fatia do canônico + DEM + tabela global face→altura de plataforma), contexto de borda de 1 peça e IDs estáveis de ruas/lotes/faces
 - [ ] `2.2` `tile_populator.gd` retomável por tile (cache de mesh em disco, log por tile), conectado pelas bordas ao grafo global — altura de plataforma e z de borda de rua vêm da função global, nunca de estado local do tile

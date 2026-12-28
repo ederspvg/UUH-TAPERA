@@ -1,0 +1,124 @@
+{
+ "passo": "rerun 2 — formigas c/ feromonio de travessia (DEM novo 40x40)",
+ "seed": 20261228,
+ "ciclos": 5,
+ "agentes": 60,
+ "pois_alvo": 720,
+ "alvos_por_agente": 15,
+ "decay": 0.775,
+ "grade": [
+  500,
+  500
+ ],
+ "celula_m": 10.0,
+ "convencao_arrays": "linha 0 = NORTE (como os .npy de entrada); avenues.json em metros canonicos (x leste, y norte do sul)",
+ "agua_por_largura": {
+  "canalizavel_le10m_celulas": 12351,
+  "custo": 4.0,
+  "rio_10_40m_celulas": 10524,
+  "custo_rio": 25.0,
+  "larga_gt40m_celulas": 11883,
+  "custo_largo": 80.0,
+  "nota": "largura=(2*EDT-1)*10m; 1 celula de raster = canalizavel (regra UPD-334 a 1m e passo 3)"
+ },
+ "destinos": {
+  "alcancados": 2099,
+  "atribuidos": 4800,
+  "teto": 2701,
+  "pct_alcancados": 43.7
+ },
+ "ciclos_detalhe": [
+  {
+   "ciclo": 0,
+   "pois": 720,
+   "passos": 1597163,
+   "alcancados": 386,
+   "atribuidos": 960,
+   "teto": 574,
+   "nao_atribuidos": 0
+  },
+  {
+   "ciclo": 1,
+   "pois": 720,
+   "passos": 1555527,
+   "alcancados": 424,
+   "atribuidos": 960,
+   "teto": 536,
+   "nao_atribuidos": 0
+  },
+  {
+   "ciclo": 2,
+   "pois": 720,
+   "passos": 1462657,
+   "alcancados": 471,
+   "atribuidos": 960,
+   "teto": 489,
+   "nao_atribuidos": 0
+  },
+  {
+   "ciclo": 3,
+   "pois": 720,
+   "passos": 1519763,
+   "alcancados": 422,
+   "atribuidos": 960,
+   "teto": 538,
+   "nao_atribuidos": 0
+  },
+  {
+   "ciclo": 4,
+   "pois": 720,
+   "passos": 1585846,
+   "alcancados": 396,
+   "atribuidos": 960,
+   "teto": 564,
+   "nao_atribuidos": 0
+  }
+ ],
+ "feromonio_max": 3065.68,
+ "limiar_primario": 0.7,
+ "extracao_primaria": {
+  "km": 235.04,
+  "segmentos": 2947,
+  "componentes": 20,
+  "maior_componente_km": 111.82,
+  "share_maior_pct": 47.57
+ },
+ "varredura_limiares": {
+  "0.4": {
+   "km": 302.08,
+   "segmentos": 3662,
+   "componentes": 20,
+   "maior_componente_km": 152.88,
+   "share_maior_pct": 50.61
+  },
+  "0.7": {
+   "km": 235.04,
+   "segmentos": 2947,
+   "componentes": 20,
+   "maior_componente_km": 111.82,
+   "share_maior_pct": 47.57
+  },
+  "1.0": {
+   "km": 193.1,
+   "segmentos": 2334,
+   "componentes": 36,
+   "maior_componente_km": 95.5,
+   "share_maior_pct": 49.45
+  },
+  "1.5": {
+   "km": 151.96,
+   "segmentos": 1776,
+   "componentes": 36,
+   "maior_componente_km": 78.64,
+   "share_maior_pct": 51.75
+  },
+  "2.0": {
+   "km": 126.54,
+   "segmentos": 1470,
+   "componentes": 42,
+   "maior_componente_km": 67.09,
+   "share_maior_pct": 53.02
+  }
+ },
+ "tempo_total_s": 848.6
+}
