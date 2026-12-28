@@ -112,6 +112,69 @@ func _label(parent: Node, text: String, pos: Vector3) -> void:
 	parent.add_child(label)
 
 
+func _rect_dist(x: float, z: float, x0: float, x1: float, z0: float, z1: float) -> float:
+	var dx: float = maxf(maxf(x0 - x, x - x1), 0.0)
+	var dz: float = maxf(maxf(z0 - z, z - z1), 0.0)
+	return sqrt(dx * dx + dz * dz)
+
+
+func _smooth01(t: float) -> float:
+	var c: float = clampf(t, 0.0, 1.0)
+	return c * c * (3.0 - 2.0 * c)
+
+
+func _main_y(z: float) -> float:
+	var pts: Array = [[-34.0, 4.5], [-32.0, 4.4], [-2.0, 2.6], [20.0, 1.5], [27.0, 1.7], [37.0, 1.7], [48.0, 0.7]]
+	for i: int in range(pts.size() - 1):
+		var a: Array = pts[i] as Array
+		var b: Array = pts[i + 1] as Array
+		if z >= float(a[0]) and z <= float(b[0]):
+			return lerpf(float(a[1]), float(b[1]), (z - float(a[0])) / (float(b[0]) - float(a[0])))
+	return 0.7
+
+
+func _cross_y(x: float) -> float:
+	return lerpf(2.2, 3.0, clampf((x + 38.0) / 76.0, 0.0, 1.0))
+
+
+func _terrain_h(x: float, z: float) -> float:
+	# terreno de verdade (mini): ondulacao irregular achatada sob ruas,
+	# platôs e canal — mesmo principio do campo 1.3 (plato/DEM como dado).
+	var base: float = 0.25 + 0.85 * sin(x * 0.11 + 0.7) * cos(z * 0.13 - 0.4) + 0.55 * sin(x * 0.021 + 1.7) * sin(z * 0.033 + 0.5) + 0.18 * sin(x * 0.85 + z * 0.6)
+	var dc: float = _rect_dist(x, z, -62.0, 62.0, 28.0, 36.0)
+	if dc < 3.5:
+		return lerpf(-1.3, 0.45, _smooth01(dc / 3.5))
+	var cands: Array = [
+		[_rect_dist(x, z, -7.0, 7.0, -34.0, 48.0), _main_y(z) - 0.22],
+		[_rect_dist(x, z, -40.0, 40.0, -9.0, 5.0), _cross_y(x) - 0.22],
+		[_rect_dist(x, z, -35.5, -6.0, -32.5, -8.0), 2.45],
+		[_rect_dist(x, z, 6.0, 35.5, -32.5, -8.0), 2.6],
+		[_rect_dist(x, z, -35.5, -6.0, 4.0, 24.5), 1.0],
+		[_rect_dist(x, z, 6.0, 35.5, 4.0, 24.5), 2.4],
+	]
+	var best_d: float = 1e9
+	var best_t: float = base
+	for c: Variant in cands:
+		var ca: Array = c as Array
+		if float(ca[0]) < best_d:
+			best_d = float(ca[0])
+			best_t = float(ca[1])
+	if best_d < 1.2:
+		return best_t
+	if best_d < 9.0:
+		return lerpf(best_t, base, _smooth01((best_d - 1.2) / 7.8))
+	return base
+
+
+func _lot_wall(builder: RefCounted, pos: Vector3, yaw: float, length: float, gate_w: float, gate_from: float, wall_name: String) -> Node3D:
+	var piece: Node3D = builder.call("build_piece", "muro_lote", "", {"length_m": length, "height_m": 1.8, "portao_largura_m": gate_w, "portao_desde_m": gate_from}) as Node3D
+	piece.position = pos
+	piece.rotation.y = yaw
+	piece.name = wall_name
+	add_child(piece)
+	return piece
+
+
 func _ready() -> void:
 	var fail: Array[String] = []
 	var settle_script: GDScript = load(SettlementScript) as GDScript
@@ -161,7 +224,7 @@ func _ready() -> void:
 		var c: Vector3 = p.get("center", Vector3.ZERO) as Vector3
 		if Vector2(c.x - JUNCTION.x, c.z - JUNCTION.z).length() < 6.3:
 			continue
-		var piece: Node3D = builder.call("build_piece", "rua_reta", str(p.get("class_via", "Rua")), {"length_m": float(p.get("length_m", 4.0)), "z0": float(p.get("z0", 0.0)), "z1": float(p.get("z1", 0.0)), "uv_offset_m": float(p.get("uv_offset_m", 0.0))}) as Node3D
+		var piece: Node3D = builder.call("build_piece", "rua_reta", str(p.get("class_via", "Rua")), {"length_m": float(p.get("length_m", 4.0)), "z0": float(p.get("z0", 0.0)), "z1": float(p.get("z1", 0.0)), "uv_offset_m": float(p.get("uv_offset_m", 0.0)), "cap_start_m": float(p.get("cap_start_m", 0.35)), "cap_end_m": float(p.get("cap_end_m", 0.35))}) as Node3D
 		piece.position = Vector3(c.x, 0.0, c.z)
 		piece.rotation.y = float(p.get("yaw", 0.0))
 		piece.name = "rua_" + str(p.get("edge_id", "")) + "_" + str(p.get("index", 0))
@@ -204,6 +267,27 @@ func _ready() -> void:
 	add_child(stair)
 	print("[MAQ] escada h=", snappedf(stair_h, 0.01), " degraus=", n_steps, " corrida=", snappedf(run, 0.01))
 
+	# muros de lote/divisa: frente p/ rua COM portao (alinhado a casa);
+	# lateral/fundo cegos; entre lotes vizinhos uma divisa so (SW1/SW2).
+	# SW1/SW2 defronte a rua principal (plato h=2,0; face leste x=-6,5).
+	_lot_wall(builder, Vector3(-6.5, 2.0, 9.25), 0.0, 9.5, 1.4, 5.5, "lote_SW1_frente_portao")
+	_lot_wall(builder, Vector3(-6.5, 2.0, 19.0), 0.0, 10.0, 1.4, 5.0, "lote_SW2_frente_portao")
+	_lot_wall(builder, Vector3(-13.25, 2.0, 14.0), PI * 0.5, 13.5, 0.0, 0.0, "lote_SW_divisa")
+	_lot_wall(builder, Vector3(-13.25, 2.0, 4.5), PI * 0.5, 13.5, 0.0, 0.0, "lote_SW1_lateral_sul")
+	_lot_wall(builder, Vector3(-13.25, 2.0, 24.0), PI * 0.5, 13.5, 0.0, 0.0, "lote_SW2_lateral_sul")
+	_lot_wall(builder, Vector3(-20.0, 2.0, 9.25), 0.0, 9.5, 0.0, 0.0, "lote_SW1_fundo")
+	_lot_wall(builder, Vector3(-20.0, 2.0, 19.0), 0.0, 10.0, 0.0, 0.0, "lote_SW2_fundo")
+	# NW1 defronte a transversal (plato 3,45; face sul z=-8,5; portao x=-26)
+	_lot_wall(builder, Vector3(-24.0, 3.45, -8.5), PI * 0.5, 16.0, 1.4, 6.0, "lote_NW1_frente_portao")
+	_lot_wall(builder, Vector3(-32.0, 3.45, -12.25), 0.0, 7.5, 0.0, 0.0, "lote_NW1_lateral_oeste")
+	_lot_wall(builder, Vector3(-16.0, 3.45, -12.25), 0.0, 7.5, 0.0, 0.0, "lote_NW1_divisa_leste")
+	_lot_wall(builder, Vector3(-24.0, 3.45, -16.0), PI * 0.5, 16.0, 0.0, 0.0, "lote_NW1_fundo")
+	print("[MAQ] muros de lote=11 (3 frentes c/ portao)")
+	# caminhos portao -> casa
+	_box(self, Vector3(2.6, 0.07, 1.6), Vector3(-7.8, 2.04, 10.0), _mat(Color(0.78, 0.76, 0.70)), "caminho_SW1")
+	_box(self, Vector3(2.6, 0.07, 1.6), Vector3(-7.8, 2.04, 19.0), _mat(Color(0.78, 0.76, 0.70)), "caminho_SW2")
+	_box(self, Vector3(1.6, 0.07, 1.3), Vector3(-26.0, 3.49, -9.15), _mat(Color(0.78, 0.76, 0.70)), "caminho_NW1")
+
 	# ponte sobre o canal
 	for bv: Variant in plan.get("bridges", []):
 		var b: Dictionary = bv as Dictionary
@@ -219,15 +303,47 @@ func _ready() -> void:
 	for sz: float in [27.6, 36.4]:
 		_box(self, Vector3(112.0, 0.55, 0.7), Vector3(0.0, 0.28, sz), _mat(Color(0.62, 0.60, 0.55)), "margem_canal")
 
-	# chao de estudo
-	var ground := MeshInstance3D.new()
-	var plane := PlaneMesh.new()
-	plane.size = Vector2(130.0, 110.0)
-	ground.mesh = plane
-	ground.position = Vector3(0.0, -0.55, 4.0)
-	ground.material_override = _mat(Color(0.72, 0.68, 0.58))
-	ground.name = "chao_estudo"
-	add_child(ground)
+	# terreno irregular com grama (malha ~1,2 m, facetas de estudo)
+	var terr := MeshInstance3D.new()
+	terr.name = "terreno_grama"
+	var tst := SurfaceTool.new()
+	tst.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var tnx: int = 100
+	var tnz: int = 88
+	var tx0: float = -62.0
+	var tz0: float = -52.0
+	var tdx: float = 124.0 / float(tnx)
+	var tdz: float = 124.0 / float(tnz)
+	for j: int in range(tnz):
+		for i: int in range(tnx):
+			var quad_pts: Array[Vector3] = []
+			var quad_cols: Array[Color] = []
+			for corner: Array in [[0, 0], [1, 0], [0, 1], [1, 1]]:
+				var vx: float = tx0 + (float(i) + float(corner[0])) * tdx
+				var vz: float = tz0 + (float(j) + float(corner[1])) * tdz
+				var vy: float = _terrain_h(vx, vz)
+				quad_pts.append(Vector3(vx, vy, vz))
+				var shade: float = 0.82 + 0.22 * (0.5 + 0.5 * sin(vx * 0.23 + 1.0) * sin(vz * 0.19 - 0.6))
+				var gcol := Color(0.30 * shade, 0.48 * shade, 0.20 * shade)
+				if vy < -0.2:
+					gcol = gcol.lerp(Color(0.45, 0.38, 0.24), clampf((-vy - 0.2) / 0.8, 0.0, 1.0))
+				quad_cols.append(gcol)
+			var order: Array = [0, 2, 1, 1, 2, 3]
+			for oi: int in order:
+				tst.set_color(quad_cols[oi])
+				tst.set_uv(Vector2(quad_pts[oi].x, quad_pts[oi].z) * 0.25)
+				tst.add_vertex(quad_pts[oi])
+	tst.generate_normals()
+	terr.mesh = tst.commit()
+	terr.custom_aabb = AABB(Vector3(-62.0, -3.0, -52.0), Vector3(124.0, 9.0, 124.0))
+	print("[MAQ] terreno aabb=", terr.mesh.get_aabb())
+	var tmat := _mat(Color(0.62, 0.82, 0.52))
+	tmat.albedo_texture = load("res://assets/textures/grass_ground_albedo.png") as Texture2D
+	tmat.texture_repeat = 1
+	tmat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	tmat.roughness = 1.0
+	terr.material_override = tmat
+	add_child(terr)
 
 	# miolos verdes das quadras
 	var greens: Array = [
@@ -251,18 +367,20 @@ func _ready() -> void:
 		[Vector3(-27.0, 2.0, 10.0), Vector3(8.0, 3.5, 8.0), Color(0.85, 0.82, 0.76), Color(0.35, 0.37, 0.40)],
 		[Vector3(28.0, 3.4, 20.0), Vector3(10.0, 5.5, 7.0), Color(0.92, 0.90, 0.84), Color(0.48, 0.30, 0.20)],
 		[Vector3(15.0, 3.4, 18.0), Vector3(7.0, 4.0, 5.0), Color(0.88, 0.84, 0.78), Color(0.35, 0.37, 0.40)],
+		[Vector3(-13.0, 2.0, 9.5), Vector3(8.0, 3.5, 8.0), Color(0.93, 0.89, 0.80), Color(0.52, 0.34, 0.22)],
+		[Vector3(-13.0, 2.0, 19.0), Vector3(8.0, 4.5, 6.0), Color(0.86, 0.83, 0.77), Color(0.38, 0.40, 0.43)],
 	]
 	for m: Array in masses:
 		_building(self, m[0] as Vector3, m[1] as Vector3, m[2] as Color, m[3] as Color)
 
 	# arvores: calcadas e margens do canal
 	for tz: float in [-28.0, -16.0, 8.0, 18.0]:
-		_tree(self, Vector3(-7.2, 0.0, tz))
+		_tree(self, Vector3(-7.2, _terrain_h(-7.2, tz), tz))
 		if tz != 8.0:
-			_tree(self, Vector3(7.2, 0.0, tz + 5.0))
+			_tree(self, Vector3(7.2, _terrain_h(7.2, tz + 5.0), tz + 5.0))
 	for tx: float in [-44.0, -32.0, -20.0, -10.0, 12.0, 24.0, 36.0, 46.0]:
-		_tree(self, Vector3(tx, 0.0, -7.4))
-		_tree(self, Vector3(tx + 4.0, 0.0, 26.2))
+		_tree(self, Vector3(tx, _terrain_h(tx, -7.4), -7.4))
+		_tree(self, Vector3(tx + 4.0, _terrain_h(tx + 4.0, 26.2), 26.2))
 	_tree(self, Vector3(-18.0, 3.45, -20.0))
 	_tree(self, Vector3(23.0, 3.6, -20.0))
 	_tree(self, Vector3(-19.0, 2.0, 14.0))
@@ -308,9 +426,9 @@ func _ready() -> void:
 		add_child(cam)
 		cam.look_at(Vector3(8.0, 2.2, 10.0), Vector3.UP)
 	else:
-		cam.position = Vector3(-42.0, 30.0, 60.0)
+		cam.position = Vector3(-48.0, 36.0, 68.0)
 		add_child(cam)
-		cam.look_at(Vector3(3.0, 1.0, 3.0), Vector3.UP)
+		cam.look_at(Vector3(4.0, 0.0, 4.0), Vector3.UP)
 	cam.make_current()
 
 	if OS.get_cmdline_user_args().has("--autocapture"):

@@ -53,6 +53,8 @@ func build_piece(schema_id: String, class_via: String = "", params: Dictionary =
 			return _build_pier(schema, class_via, params)
 		"muro_arrimo":
 			return _build_wall(schema, params)
+		"muro_lote":
+			return _build_lot_wall(schema, params)
 		"plataforma_quadra":
 			return _build_platform(schema, params)
 		"escada_externa":
@@ -274,16 +276,23 @@ func _build_ribbon(schema: Dictionary, class_via: String, params: Dictionary, cu
 			var c3: Vector3 = spine_pos[i + 1] + spine_right[i + 1] * ptb.x + Vector3(0.0, ptb.y, 0.0)
 			var d3: Vector3 = spine_pos[i + 1] + spine_right[i + 1] * pta.x + Vector3(0.0, pta.y, 0.0)
 			_quad(tools, mat_id, a3, b3, c3, d3, (uv_off + cumlen[i]) / tile, (uv_off + cumlen[i + 1]) / tile, cumw[k] / tile, cumw[k + 1] / tile)
-	# tampas das extremidades (fechamento ate -0,35 abaixo do eixo)
-	for end_i: int in [0, nseg]:
+	# tampas das extremidades (fechamento abaixo do eixo; peca interna de
+	# cadeia recebe cap_start/cap_end = 0 do plano e nao emenda costura)
+	var cap_ends: Array[int] = []
+	if float(params.get("cap_start_m", 0.35)) > 0.01:
+		cap_ends.append(0)
+	if float(params.get("cap_end_m", 0.35)) > 0.01:
+		cap_ends.append(nseg)
+	for end_i: int in cap_ends:
+		var cap_d: float = float(params.get("cap_start_m", 0.35)) if end_i == 0 else float(params.get("cap_end_m", 0.35))
 		var cap_pts: Array[Vector3] = []
 		for k: int in range(points.size()):
 			var pv: Vector2 = points[k] as Vector2
 			cap_pts.append(spine_pos[end_i] + spine_right[end_i] * pv.x + Vector3(0.0, pv.y, 0.0))
 		var first3: Vector3 = cap_pts[0]
-		var last3: Vector3 = cap_pts[cap_pts.size() - 1] + Vector3(0.0, -0.35, 0.0)
+		var last3: Vector3 = cap_pts[cap_pts.size() - 1] + Vector3(0.0, -cap_d, 0.0)
 		cap_pts.append(last3)
-		cap_pts.append(first3 + Vector3(0.0, -0.35, 0.0))
+		cap_pts.append(first3 + Vector3(0.0, -cap_d, 0.0))
 		for j: int in range(1, cap_pts.size() - 1):
 			var mat_id2: String = str(seg_mats[mini(j - 1, seg_mats.size() - 1)]) if j - 1 < seg_mats.size() else "mat_terra_saia"
 			var st: SurfaceTool = _tool_for(tools, mat_id2)
@@ -656,6 +665,42 @@ func _build_wall(schema: Dictionary, params: Dictionary) -> Node3D:
 	var body := StaticBody3D.new()
 	body.name = "Colisao"
 	_add_collision_box(body, Vector3(0.0, z0 + height * 0.5, 0.0), Vector3(0.45, height, length), 0.0)
+	_commit_tools(tools, root, body)
+	return root
+
+
+func _build_lot_wall(schema: Dictionary, params: Dictionary) -> Node3D:
+	# Muro de divisa de lote (NAO e contencao): frente p/ rua com portao
+	# (gate_from_m = centro do portao a partir da extremidade -Z), lateral/
+	# fundo cegos. Origem no centro do segmento, base em y=0 (assenta no plato).
+	var root := Node3D.new()
+	root.name = "muro_lote"
+	var length: float = float(params.get("length_m", 10.0))
+	var height: float = float(params.get("height_m", 1.8))
+	var gate_w: float = float(params.get("portao_largura_m", 0.0))
+	var tools: Dictionary = {}
+	var body := StaticBody3D.new()
+	body.name = "Colisao"
+	var segs: Array = [[-length * 0.5, length * 0.5]]
+	var gate_c: float = 0.0
+	if gate_w > 0.01:
+		gate_c = -length * 0.5 + float(params.get("portao_desde_m", length * 0.5))
+		segs = [[-length * 0.5, gate_c - gate_w * 0.5], [gate_c + gate_w * 0.5, length * 0.5]]
+	for s: Array in segs:
+		var z0s: float = float(s[0])
+		var z1s: float = float(s[1])
+		var seg_len: float = z1s - z0s
+		if seg_len < 0.05:
+			continue
+		var zmid: float = (z0s + z1s) * 0.5
+		_add_box(tools, "mat_concreto_estrutural", Vector3(0.0, height * 0.5, zmid), Vector3(0.25, height, seg_len))
+		_add_box(tools, "mat_concreto_estrutural", Vector3(0.0, height + 0.06, zmid), Vector3(0.42, 0.12, seg_len))
+		_add_collision_box(body, Vector3(0.0, height * 0.5, zmid), Vector3(0.25, height, seg_len), 0.0)
+	if gate_w > 0.01:
+		for gs: float in [-1.0, 1.0]:
+			_add_box(tools, "mat_concreto_estrutural", Vector3(0.0, (height + 0.15) * 0.5, gate_c + gs * gate_w * 0.5), Vector3(0.34, height + 0.15, 0.3))
+		_add_box(tools, "mat_aco_ponte", Vector3(0.17, height * 0.42, gate_c), Vector3(0.07, height * 0.78, gate_w * 0.94))
+		_add_collision_box(body, Vector3(0.17, height * 0.42, gate_c), Vector3(0.07, height * 0.78, gate_w * 0.94), 0.0)
 	_commit_tools(tools, root, body)
 	return root
 

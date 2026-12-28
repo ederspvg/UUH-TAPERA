@@ -24,14 +24,14 @@
     ]
   },
   "materiais": {
-    "mat_asfalto": {"nome": "Asfalto urbano gasto", "arquivo_textura": "asphalt_cracked_albedo.png", "tile_m": 1.6, "roughness": 0.92, "metalness": 0.0},
-    "mat_tabuleiro": {"nome": "Asfalto de tabuleiro (ponte)", "arquivo_textura": "asphalt_worn_albedo.png", "tile_m": 1.6, "roughness": 0.9, "metalness": 0.0},
-    "mat_sarjeta": {"nome": "Concreto de sarjeta", "arquivo_textura": "mansao_board_concrete_albedo.png", "tile_m": 1.2, "roughness": 0.9, "metalness": 0.0},
-    "mat_guia": {"nome": "Concreto de meio-fio", "arquivo_textura": "sidewalk_slab_albedo.png", "tile_m": 1.6, "roughness": 0.9, "metalness": 0.0},
-    "mat_calcada": {"nome": "Calcada em placas de cimento", "arquivo_textura": "sidewalk_slab_albedo.png", "tile_m": 1.6, "roughness": 0.9, "metalness": 0.0},
-    "mat_concreto_estrutural": {"nome": "Concreto estrutural (muro/plataforma)", "arquivo_textura": "mansao_board_concrete_albedo.png", "tile_m": 1.6, "roughness": 0.9, "metalness": 0.0},
+    "mat_asfalto": {"nome": "Asfalto urbano gasto", "arquivo_textura": "asphalt_cracked_seamless_albedo.png", "tile_m": 3.2, "roughness": 0.92, "metalness": 0.0},
+    "mat_tabuleiro": {"nome": "Asfalto de tabuleiro (ponte)", "arquivo_textura": "asphalt_worn_seamless_albedo.png", "tile_m": 3.2, "roughness": 0.9, "metalness": 0.0},
+    "mat_sarjeta": {"nome": "Concreto de sarjeta", "arquivo_textura": "mansao_board_concrete_seamless_albedo.png", "tile_m": 2.4, "roughness": 0.9, "metalness": 0.0},
+    "mat_guia": {"nome": "Concreto de meio-fio", "arquivo_textura": "sidewalk_slab_seamless_albedo.png", "tile_m": 3.2, "roughness": 0.9, "metalness": 0.0},
+    "mat_calcada": {"nome": "Calcada em placas de cimento", "arquivo_textura": "sidewalk_slab_seamless_albedo.png", "tile_m": 3.2, "roughness": 0.9, "metalness": 0.0},
+    "mat_concreto_estrutural": {"nome": "Concreto estrutural (muro/plataforma)", "arquivo_textura": "mansao_board_concrete_seamless_albedo.png", "tile_m": 3.2, "roughness": 0.9, "metalness": 0.0},
     "mat_pedra_sapata": {"nome": "Pedra de sapata/encontro", "arquivo_textura": "mansao_basalt_albedo.png", "tile_m": 1.6, "roughness": 0.95, "metalness": 0.0},
-    "mat_terra_saia": {"nome": "Concreto aparente da saia (plataforma)", "arquivo_textura": "mansao_board_concrete_albedo.png", "tile_m": 1.6, "roughness": 0.95, "metalness": 0.0},
+    "mat_terra_saia": {"nome": "Concreto aparente da saia (plataforma)", "arquivo_textura": "mansao_board_concrete_seamless_albedo.png", "tile_m": 3.2, "roughness": 0.95, "metalness": 0.0},
     "mat_aco_ponte": {"nome": "Aco estrutural de ponte", "arquivo_textura": "rusted_iron_albedo.png", "tile_m": 1.2, "roughness": 0.55, "metalness": 0.7}
   },
   "perfis_classe": {
@@ -120,6 +120,14 @@
       "parametros": {"altura_m": {"min": 0.45, "max": 4.0, "padrao": 1.2}, "coroamento_m": 0.3, "sapata_largura_m": 0.6, "variantes": ["reto", "canto90"], "gatilho": "|dh| plataforma x rua > altura_min (1R.3)"},
       "colisao": {"regra": "caixa_unica_orientada_por_segmento"},
       "orcamento_tris": {"max_por_m": 400},
+      "estilos": ["todos"], "modos": ["cenario", "heroi"]
+    },
+    {
+      "id": "muro_lote", "nome": "Muro de lote/divisa (frente com portao; lateral/fundo cego)", "familia": "muro_lote",
+      "geometria": {"tipo": "perfil_extrudado", "secao": "prisma 0,25 m + coroamento; vaos de portao conforme parametros", "nota": "distincao brasileira: frente p/ rua tem portao alinhado a porta/caminhada da casa; laterais/fundo sao divisa quando nao geminada (parede com parede dispensa muro). NAO e muro de arrimo (contencao de plato) — esse continua muro_arrimo do settlement"},
+      "parametros": {"altura_m": {"min": 1.4, "max": 2.4, "padrao": 1.8}, "portao_largura_m": {"min": 0.0, "max": 3.6, "padrao": 1.4}, "portao_desde_m": "distancia do inicio do segmento ao centro do portao (frente); 0 = sem portao (lateral/fundo)", "espessura_m": 0.25, "uso": "frente: portao p/ rua; lateral/fundo: divisa cega entre lotes nao geminados"},
+      "colisao": {"regra": "caixas_por_segmento_e_portao", "detalhe": "caixa por trecho cego + caixa da folha do portao fechada; vaos sem caixa"},
+      "orcamento_tris": {"max_por_m": 300, "max_peca": 2400},
       "estilos": ["todos"], "modos": ["cenario", "heroi"]
     },
     {

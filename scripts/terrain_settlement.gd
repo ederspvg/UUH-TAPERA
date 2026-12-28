@@ -100,6 +100,7 @@ func compute_settlement(data: Dictionary, opts: Dictionary = {}) -> Dictionary:
 			pieces.append({
 				"edge_id": str(edge.get("id", "")), "index": i, "class_via": str(edge.get("class_via", "Rua")),
 				"a_id": a_id, "b_id": b_id, "uv_offset_m": t0 * edge_len,
+				"cap_start_m": 0.35 if i == 0 else 0.0, "cap_end_m": 0.35 if i == n_pieces - 1 else 0.0,
 				"center": mid, "yaw": yaw, "length_m": plen, "z0": c0.y, "z1": c1.y,
 				"bridge": is_bridge,
 			})
