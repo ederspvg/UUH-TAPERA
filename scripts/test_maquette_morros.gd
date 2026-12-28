@@ -144,7 +144,7 @@ func _data() -> Dictionary:
 				fr = "VL" + str(clampi(ri3 - 1, 0, 2))
 			if xi == 70 and ri3 == 0:
 				fl = "PQ1"
-			_add_edge(edges, "V%d" % eid, _nid(xi, za3), _nid(xi, zb3), "Avenida" if xi == -68 or xi == 70 else "Rua", fl, fr)
+			_add_edge(edges, "V%d" % eid, _nid(xi, za3), _nid(xi, zb3), "Rua" if xi == -68 or xi == 70 else "Travessa", fl, fr)
 			eid += 1
 	# marginais do vale (A oeste x=-10, B leste x=12)
 	for side: Array in [[-10, "WB", "VL"], [12, "VL", "EB"]]:
@@ -169,7 +169,7 @@ func _data() -> Dictionary:
 
 	# horizontais por fileira (cadeias oeste/vale/leste; A-B so nas pontes)
 	var chains: Dictionary = {
-		-52: [[-68, -44, -20, 12, 28, 52, 70, 86], "Avenida"],
+		-52: [[-68, -44, -20, 12, 28, 52, 70, 86], "Rua"],
 		-26: [[-68, -44, -20, -10], [12, 28, 52, 70]],
 		-2: [[-68, -44, -20, -10], [-10, 12], [12, 28, 52, 70]],
 		22: [[-68, -44, -20, -10], [-10, 12], [12, 28, 52, 70]],
@@ -179,7 +179,7 @@ func _data() -> Dictionary:
 	for gz3: Variant in chains.keys():
 		var zi3: int = int(gz3)
 		var spec: Array = chains[gz3] as Array
-		var cls3: String = "Avenida" if zi3 == -52 or zi3 == 46 else "Rua"
+		var cls3: String = "Travessa" if zi3 == -26 else "Rua"
 		var ri4: int = 0
 		for rj2: int in range(4):
 			if zi3 >= int((row_int[rj2] as Array)[0]) and zi3 <= int((row_int[rj2] as Array)[1]):
@@ -201,9 +201,9 @@ func _data() -> Dictionary:
 				_add_edge(edges, "H%d" % eid, _nid(xa, zi3), _nid(xb, zi3), cls3, fl3, fr3)
 				eid += 1
 	# saidas de canto (terminais fora do perimetro)
-	_add_edge(edges, "SX1", _nid(-68, -52), _nid(-84, -52), "Avenida", "", "")
-	_add_edge(edges, "SX2", _nid(-68, 46), _nid(-84, 46), "Avenida", "", "")
-	_add_edge(edges, "SX3", _nid(70, 46), _nid(86, 46), "Avenida", "", "")
+	_add_edge(edges, "SX1", _nid(-68, -52), _nid(-84, -52), "Rua", "", "")
+	_add_edge(edges, "SX2", _nid(-68, 46), _nid(-84, 46), "Rua", "", "")
+	_add_edge(edges, "SX3", _nid(70, 46), _nid(86, 46), "Rua", "", "")
 
 	var water: Array = []
 	for wi: int in range(STREAM_PTS.size() - 1):
@@ -229,7 +229,7 @@ func _data() -> Dictionary:
 		"nodes": nodes,
 		"edges": edges,
 		"water": water,
-		"water_half_width_m": 4.0,
+		"water_half_width_m": 6.0,
 		"slab_faces": slab_faces,
 		"districts": [
 			{"id": "D_NW_MORRO", "height_m": 8.4, "face_ids": ["W0_0", "W1_0", "WB_0", "W0_1", "W1_1", "WB_1"], "node_ids": nw_nodes},
@@ -302,14 +302,14 @@ func _prism(parent: Node, w: float, h: float, d: float, y0: float, mat: Material
 	parent.add_child(mi)
 
 
-func _house(parent: Node, pos: Vector3, yaw: float, w: float, wall_c: Color, roof_c: Color) -> void:
+func _house(parent: Node, pos: Vector3, yaw: float, w: float, depth: float, wall_c: Color, roof_c: Color) -> void:
 	var root := Node3D.new()
 	root.position = pos
 	root.rotation.y = yaw
 	parent.add_child(root)
 	var h: float = 3.1
-	_box(root, Vector3(w, h, 5.2), Vector3(0.0, h * 0.5, 0.0), _mat(wall_c), "casa")
-	_prism(root, w + 0.7, 1.5, 5.9, h, _mat(roof_c))
+	_box(root, Vector3(w, h, depth), Vector3(0.0, h * 0.5, 0.0), _mat(wall_c), "casa")
+	_prism(root, w + 0.7, 1.5, depth + 0.7, h, _mat(roof_c))
 
 
 func _building(parent: Node, pos: Vector3, size: Vector3, wall_c: Color, roof_c: Color) -> void:
@@ -367,7 +367,7 @@ func _terrain_h(x: float, z: float) -> float:
 	var base: float = _dem(x, z)
 	if _plan.is_empty() or _settle == null:
 		return base
-	return float(_settle.call("ground_height_at", _plan, x, z, base))
+	return float(_settle.call("ground_height_at", _plan, x, z, base, {"pad_transition_m": 16.0}))
 
 
 func _ready() -> void:
@@ -427,8 +427,8 @@ func _ready() -> void:
 		var cx: float = (float(r[0]) + float(r[2])) * 0.5
 		var cz: float = float(r[1]) + float(r[3]) - (float(r[1]) + float(r[3])) * 0.5
 		cz = (float(r[1]) + float(r[3])) * 0.5
-		var sw: float = maxf(float(r[2]) - float(r[0]) - 13.0, 3.0)
-		var sd: float = maxf(float(r[3]) - float(r[1]) - 13.0, 3.0)
+		var sw: float = maxf(float(r[2]) - float(r[0]) - 11.0, 3.0)
+		var sd: float = maxf(float(r[3]) - float(r[1]) - 11.0, 3.0)
 		var fh: float = float(faces_h.get(fid, 4.0))
 		var plat: Node3D = builder.call("build_piece", "plataforma_quadra", "", {"size_m": [sw, sd], "height_m": fh}) as Node3D
 		plat.position = Vector3(cx, 0.0, cz)
@@ -490,24 +490,49 @@ func _ready() -> void:
 		if r2.size() < 4 or not faces_h.has(fid2):
 			continue
 		var fh2: float = float(faces_h.get(fid2, 4.0))
-		var x0: float = float(r2[0]) + 7.5
-		var x1: float = float(r2[2]) - 7.5
-		var z0: float = float(r2[1]) + 7.5
-		var z1: float = float(r2[3]) - 7.5
-		# predio alto num canto da quadra
-		var bh: float = 5.5 + float(fidx % 3) * 1.5
-		_building(self, Vector3(x0 + 4.5, fh2, z0 + 3.5), Vector3(9.0, bh, 6.5), wall_cols[fidx % 4] as Color, roof_cols[fidx % 3] as Color)
-		n_buildings += 1
+		# limites DA LAJE (recuo 5,5 das rects): construcao nunca vaza dela
+		var x0: float = float(r2[0]) + 5.5
+		var x1: float = float(r2[2]) - 5.5
+		var z0: float = float(r2[1]) + 5.5
+		var z1: float = float(r2[3]) - 5.5
+		var slab_w: float = x1 - x0
+		var slab_d: float = z1 - z0
+		# slots sem sobreposicao (UPD-327): predio reserva o seu retangulo;
+		# casas so entram em slot livre, dentro da laje
+		var taken: Array = []
+		if slab_w >= 10.0 and slab_d >= 5.0:
+			var bw: float = minf(9.0, slab_w - 1.0)
+			var bd: float = minf(6.5, slab_d - 1.0)
+			var bh: float = 5.5 + float(fidx % 3) * 1.5
+			var bcx: float = x0 + 0.5 + bw * 0.5
+			var bcz: float = z0 + 0.5 + bd * 0.5
+			_building(self, Vector3(bcx, fh2, bcz), Vector3(bw, bh, bd), wall_cols[fidx % 4] as Color, roof_cols[fidx % 3] as Color)
+			n_buildings += 1
+			taken.append([bcx - bw * 0.5 - 1.0, bcz - bd * 0.5 - 1.0, bcx + bw * 0.5 + 1.0, bcz + bd * 0.5 + 1.0])
 		# fileira de casas na borda sul (frente p/ a rua de baixo)
-		var n_h: int = maxi(2, int((x1 - x0) / 8.0))
-		for hi: int in range(n_h):
-			var hx: float = lerpf(x0 + 3.5, x1 - 3.5, float(hi) / maxf(float(n_h - 1), 1.0)) if n_h > 1 else (x0 + x1) * 0.5
-			_house(self, Vector3(hx, fh2, z1 - 3.2), 0.0, 6.8, wall_cols[(fidx + hi) % 4] as Color, roof_cols[(fidx + hi) % 3] as Color)
+		var hw2: float = minf(6.8, maxf(slab_w - 0.8, 2.0))
+		var hz2: float = z1 - 2.5
+		var slot_xs: Array = []
+		var sx: float = x0 + hw2 * 0.5 + 0.4
+		while sx + hw2 * 0.5 <= x1 - 0.4:
+			slot_xs.append(sx)
+			sx += hw2 + 1.2
+		var hi: int = 0
+		for sxv: Variant in slot_xs:
+			var hx2: float = float(sxv)
+			var clash: bool = false
+			for tr: Variant in taken:
+				var ta: Array = tr as Array
+				if hx2 + hw2 * 0.5 > float(ta[0]) and hx2 - hw2 * 0.5 < float(ta[2]) and hz2 + 2.1 > float(ta[1]) and hz2 - 2.1 < float(ta[3]):
+					clash = true
+			if clash:
+				continue
+			_house(self, Vector3(hx2, fh2, hz2), 0.0, hw2, 4.2, wall_cols[(fidx + hi) % 4] as Color, roof_cols[(fidx + hi) % 3] as Color)
 			n_houses += 1
-		# miolo verde + arvores da quadra
-		_box(self, Vector3(maxf(x1 - x0 - 8.0, 2.0), 0.1, maxf(z1 - z0 - 9.0, 2.0)), Vector3((x0 + x1) * 0.5, fh2 + 0.06, (z0 + z1) * 0.5 - 2.0), _mat(Color(0.36, 0.52, 0.27)), "miolo_verde_" + fid2)
-		_tree(self, Vector3(x0 + 2.5, fh2, (z0 + z1) * 0.5), 0.9)
-		_tree(self, Vector3(x1 - 2.5, fh2, (z0 + z1) * 0.5 + 2.0), 1.05)
+			hi += 1
+		# arvores da quadra (sem caixa de miolo: a laje ja e o plato)
+		_tree(self, Vector3(x0 + 2.0, fh2, clampf((z0 + z1) * 0.5, z0 + 4.0, z1 - 4.0)), 0.9)
+		_tree(self, Vector3(x1 - 2.0, fh2, clampf((z0 + z1) * 0.5 + 4.0, z0 + 4.0, z1 - 4.0)), 1.05)
 		fidx += 1
 	print("[MAQM] casas=", n_houses, " predios=", n_buildings)
 
@@ -521,8 +546,8 @@ func _ready() -> void:
 		var pb2: Vector2 = STREAM_PTS[wi2 + 1] as Vector2
 		var mid2: Vector2 = (pa2 + pb2) * 0.5
 		var seg_len: float = pa2.distance_to(pb2)
-		var width: float = 10.0 if wi2 < 6 else (8.5 if wi2 >= 13 else 6.5)
-		var wy: float = _terrain_h(mid2.x, mid2.y) + 0.3
+		var width: float = 9.0 if wi2 < 6 else (7.5 if wi2 >= 13 else 6.0)
+		var wy: float = _terrain_h(mid2.x, mid2.y) + 0.25
 		var seg_box := _box(self, Vector3(width, 0.25, seg_len + 2.5), Vector3(mid2.x, wy, mid2.y), water_mat, "agua_%d" % wi2)
 		seg_box.rotation.y = atan2(pb2.x - pa2.x, pb2.y - pa2.y)
 
@@ -585,15 +610,15 @@ func _ready() -> void:
 
 	# rotulos (fora do closeup)
 	if not OS.get_cmdline_user_args().has("--closeup"):
-		_label(self, "MORRO NW", Vector3(-52.0, _terrain_h(-52.0, -42.0) + 6.0, -42.0), 0.032)
+		_label(self, "MORRO NW", Vector3(-76.0, _terrain_h(-76.0, -50.0) + 5.0, -50.0), 0.032)
 		_label(self, "PARQUE LAGO NE", Vector3(48.0, _terrain_h(48.0, -44.0) + 6.0, -44.0), 0.032)
 		_label(self, "VALE DO RIO", Vector3(-7.0, _terrain_h(-7.0, 16.0) + 6.0, 16.0), 0.032)
 		_label(self, "LAGO SUL", Vector3(8.0, _terrain_h(8.0, 44.0) + 5.0, 44.0), 0.03)
 		_label(self, "PONTE 1", Vector3(-16.0, _terrain_h(-16.0, -6.0) + 6.0, -6.0), 0.026)
 		_label(self, "PONTE 2", Vector3(-16.0, _terrain_h(-16.0, 18.0) + 6.0, 18.0), 0.026)
 		_label(self, "PONTE 3", Vector3(-16.0, _terrain_h(-16.0, 36.0) + 6.0, 36.0), 0.026)
-		_label(self, "DISTRITO SW PLANO", Vector3(-48.0, _terrain_h(-48.0, 30.0) + 8.0, 30.0), 0.032)
-		_label(self, "DISTRITO LESTE", Vector3(54.0, _terrain_h(54.0, 30.0) + 8.0, 30.0), 0.032)
+		_label(self, "DISTRITO SW PLANO", Vector3(-54.0, _terrain_h(-54.0, 38.0) + 9.0, 38.0), 0.032)
+		_label(self, "DISTRITO LESTE", Vector3(58.0, _terrain_h(58.0, 38.0) + 10.0, 38.0), 0.032)
 
 	# luz/ambiente/camera (mesmo padrao das provas; enquadramento amplo)
 	var sun: DirectionalLight3D = DirectionalLight3D.new()

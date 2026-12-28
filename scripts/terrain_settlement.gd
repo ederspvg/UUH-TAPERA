@@ -541,6 +541,18 @@ func _build_level_pads(data: Dictionary, faces: Array, edges: Array, node_pos: D
 				if nd3 < best_nd:
 					best_nd = nd3
 					bed_ref = float(node_heights[nk])
+		# teto do leito: nunca acima do piso da face que contem o meio do
+		# segmento (no de distrito alto sobre o vale faria a agua flutuar
+		# em folha sobre a margem — lago sul UPD-327).
+		var mid_w2: Vector3 = (wa + wb) * 0.5
+		for fv9: Variant in faces:
+			var fd9: Dictionary = fv9 as Dictionary
+			var fid9: String = str(fd9.get("id", ""))
+			if not fd9.has("rect") or not face_heights.has(fid9):
+				continue
+			var rr9: Array = fd9.get("rect", []) as Array
+			if rr9.size() >= 4 and mid_w2.x >= float(rr9[0]) and mid_w2.x <= float(rr9[2]) and mid_w2.z >= float(rr9[1]) and mid_w2.z <= float(rr9[3]):
+				bed_ref = minf(bed_ref, float(face_heights[fid9]) + 0.5)
 		pads.append({"kind": "water", "a": wa, "b": wb, "half_width": water_half, "height": bed_ref + bed_dz})
 	# plataforma do distrito (bairro/terraço inteiro numa cota so), com o
 	# retangulo EXPANDIDO p/ cobrir as saidas terminais ate a transicao.
