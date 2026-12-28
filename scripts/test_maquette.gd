@@ -12,7 +12,6 @@ extends Node3D
 const KitBuilderScript := "res://scripts/kit_builder.gd"
 const SettlementScript := "res://scripts/terrain_settlement.gd"
 const JUNCTION := Vector3(0.0, 0.0, -2.0)
-const SE_H := 3.4
 
 
 func _data() -> Dictionary:
@@ -26,7 +25,7 @@ func _data() -> Dictionary:
 		"nodes": {
 			"M0": Vector3(0.0, 4.4, -32.0),
 			"M1": Vector3(0.0, 2.6, -2.0),
-			"M2": Vector3(0.0, 1.5, 20.0),
+			"M2": Vector3(0.0, 1.5, 14.0),
 			"M3": Vector3(0.0, 1.1, 27.0),
 			"M4": Vector3(0.0, 0.7, 37.0),
 			"M5": Vector3(0.0, 0.7, 46.0),
@@ -44,6 +43,11 @@ func _data() -> Dictionary:
 		],
 		"water": [[Vector3(-55.0, 0.0, 32.0), Vector3(55.0, 0.0, 32.0)]],
 		"water_half_width_m": 4.0,
+	"districts": [
+		{"id": "D_NORTE", "face_ids": ["NW", "NE"], "node_ids": ["M0", "M1", "CW", "CE"], "rect": [-35.5, -32.5, 35.5, -8.0]},
+		{"id": "D_SW", "face_ids": ["SW"], "node_ids": ["M2"], "rect": [-35.5, 4.0, -6.0, 24.5]},
+		{"id": "D_SE", "face_ids": ["SE"], "node_ids": ["M3", "M4", "M5", "B1", "B2"], "rect": [6.0, 4.0, 35.5, 24.5]},
+	],
 	}
 
 
@@ -151,6 +155,17 @@ func _ready() -> void:
 	var faces_h: Dictionary = plan.get("face_heights", {}) as Dictionary
 	print("[MAQ] faces=", faces_h)
 	print("[MAQ] metrics=", metrics)
+	var worst_g: float = 0.0
+	var worst_txt: String = ""
+	for wpv: Variant in plan.get("pieces", []):
+		var wp: Dictionary = wpv as Dictionary
+		var wdy: float = absf(float(wp.get("z1", 0.0)) - float(wp.get("z0", 0.0)))
+		var wlen: float = float(wp.get("length_m", 0.0))
+		var wdx: float = sqrt(maxf(wlen * wlen - wdy * wdy, 0.0001))
+		if wdy / wdx > worst_g:
+			worst_g = wdy / wdx
+			worst_txt = str(wp.get("edge_id", "")) + "#" + str(wp.get("index", 0)) + " z0=" + str(snappedf(float(wp.get("z0", 0.0)), 0.01)) + " z1=" + str(snappedf(float(wp.get("z1", 0.0)), 0.01)) + " bridge=" + str(bool(wp.get("bridge", false))) + " jskip=" + str(bool(wp.get("junction_skip", false)))
+	print("[MAQ] pior peca grade=", snappedf(worst_g, 0.001), " ", worst_txt)
 	if not bool(metrics.get("grade_ok", false)):
 		fail.append("grade>0,20")
 	if int(metrics.get("bridge_count", 0)) != 1:
@@ -219,8 +234,9 @@ func _ready() -> void:
 	print("[MAQ] muros montados=", built_walls)
 
 	# escada: calcada da rua principal (z=10 -> y~2,0) ate o plato SE (3,4)
-	var street_y_10: float = lerpf(2.6, 1.5, 12.0 / 22.0)
-	var stair_h: float = SE_H - street_y_10
+	var nh: Dictionary = plan.get("node_heights", {}) as Dictionary
+	var street_y_10: float = lerpf(float(nh.get("M1", 2.6)), float(nh.get("M2", 1.5)), 12.0 / 16.0)
+	var stair_h: float = float(faces_h.get("SE", 3.5)) - street_y_10
 	var stair: Node3D = builder.call("build_piece", "escada_externa", "", {"height_m": stair_h, "largura_m": 1.8}) as Node3D
 	var n_steps: int = maxi(2, int(ceil(stair_h / 0.17)))
 	var run: float = 0.28 * float(n_steps)
@@ -233,23 +249,23 @@ func _ready() -> void:
 	# muros de lote/divisa: frente p/ rua COM portao (alinhado a casa);
 	# lateral/fundo cegos; entre lotes vizinhos uma divisa so (SW1/SW2).
 	# SW1/SW2 defronte a rua principal (plato h=2,0; face leste x=-6,5).
-	_lot_wall(builder, Vector3(-6.5, 2.0, 9.25), 0.0, 9.5, 1.4, 5.5, "lote_SW1_frente_portao")
-	_lot_wall(builder, Vector3(-6.5, 2.0, 19.0), 0.0, 10.0, 1.4, 5.0, "lote_SW2_frente_portao")
-	_lot_wall(builder, Vector3(-13.25, 2.0, 14.0), PI * 0.5, 13.5, 0.0, 0.0, "lote_SW_divisa")
-	_lot_wall(builder, Vector3(-13.25, 2.0, 4.5), PI * 0.5, 13.5, 0.0, 0.0, "lote_SW1_lateral_sul")
-	_lot_wall(builder, Vector3(-13.25, 2.0, 24.0), PI * 0.5, 13.5, 0.0, 0.0, "lote_SW2_lateral_sul")
-	_lot_wall(builder, Vector3(-20.0, 2.0, 9.25), 0.0, 9.5, 0.0, 0.0, "lote_SW1_fundo")
-	_lot_wall(builder, Vector3(-20.0, 2.0, 19.0), 0.0, 10.0, 0.0, 0.0, "lote_SW2_fundo")
+	_lot_wall(builder, Vector3(-6.5, 2.1, 9.25), 0.0, 9.5, 1.4, 5.5, "lote_SW1_frente_portao")
+	_lot_wall(builder, Vector3(-6.5, 2.1, 19.0), 0.0, 10.0, 1.4, 5.0, "lote_SW2_frente_portao")
+	_lot_wall(builder, Vector3(-13.25, 2.1, 14.0), PI * 0.5, 13.5, 0.0, 0.0, "lote_SW_divisa")
+	_lot_wall(builder, Vector3(-13.25, 2.1, 4.5), PI * 0.5, 13.5, 0.0, 0.0, "lote_SW1_lateral_sul")
+	_lot_wall(builder, Vector3(-13.25, 2.1, 24.0), PI * 0.5, 13.5, 0.0, 0.0, "lote_SW2_lateral_sul")
+	_lot_wall(builder, Vector3(-20.0, 2.1, 9.25), 0.0, 9.5, 0.0, 0.0, "lote_SW1_fundo")
+	_lot_wall(builder, Vector3(-20.0, 2.1, 19.0), 0.0, 10.0, 0.0, 0.0, "lote_SW2_fundo")
 	# NW1 defronte a transversal (plato 3,45; face sul z=-8,5; portao x=-26)
-	_lot_wall(builder, Vector3(-24.0, 3.45, -8.5), PI * 0.5, 16.0, 1.4, 6.0, "lote_NW1_frente_portao")
-	_lot_wall(builder, Vector3(-32.0, 3.45, -12.25), 0.0, 7.5, 0.0, 0.0, "lote_NW1_lateral_oeste")
-	_lot_wall(builder, Vector3(-16.0, 3.45, -12.25), 0.0, 7.5, 0.0, 0.0, "lote_NW1_divisa_leste")
-	_lot_wall(builder, Vector3(-24.0, 3.45, -16.0), PI * 0.5, 16.0, 0.0, 0.0, "lote_NW1_fundo")
+	_lot_wall(builder, Vector3(-24.0, 3.8, -8.5), PI * 0.5, 16.0, 1.4, 6.0, "lote_NW1_frente_portao")
+	_lot_wall(builder, Vector3(-32.0, 3.8, -12.25), 0.0, 7.5, 0.0, 0.0, "lote_NW1_lateral_oeste")
+	_lot_wall(builder, Vector3(-16.0, 3.8, -12.25), 0.0, 7.5, 0.0, 0.0, "lote_NW1_divisa_leste")
+	_lot_wall(builder, Vector3(-24.0, 3.8, -16.0), PI * 0.5, 16.0, 0.0, 0.0, "lote_NW1_fundo")
 	print("[MAQ] muros de lote=11 (3 frentes c/ portao)")
 	# caminhos portao -> casa
-	_box(self, Vector3(2.6, 0.07, 1.6), Vector3(-7.8, 2.04, 10.0), _mat(Color(0.78, 0.76, 0.70)), "caminho_SW1")
-	_box(self, Vector3(2.6, 0.07, 1.6), Vector3(-7.8, 2.04, 19.0), _mat(Color(0.78, 0.76, 0.70)), "caminho_SW2")
-	_box(self, Vector3(1.6, 0.07, 1.3), Vector3(-26.0, 3.49, -9.15), _mat(Color(0.78, 0.76, 0.70)), "caminho_NW1")
+	_box(self, Vector3(2.6, 0.07, 1.6), Vector3(-7.8, 2.14, 10.0), _mat(Color(0.78, 0.76, 0.70)), "caminho_SW1")
+	_box(self, Vector3(2.6, 0.07, 1.6), Vector3(-7.8, 2.14, 19.0), _mat(Color(0.78, 0.76, 0.70)), "caminho_SW2")
+	_box(self, Vector3(1.6, 0.07, 1.3), Vector3(-26.0, 3.84, -9.15), _mat(Color(0.78, 0.76, 0.70)), "caminho_NW1")
 
 	# ponte sobre o canal
 	for bv: Variant in plan.get("bridges", []):
@@ -312,28 +328,28 @@ func _ready() -> void:
 
 	# miolos verdes das quadras
 	var greens: Array = [
-		[Vector3(-20.75, 3.49, -20.0), Vector3(11.0, 0.08, 7.0)],
-		[Vector3(20.75, 3.64, -20.0), Vector3(11.0, 0.08, 7.0)],
-		[Vector3(-15.5, 2.04, 17.0), Vector3(10.0, 0.08, 6.0)],
-		[Vector3(20.75, 3.44, 18.0), Vector3(11.0, 0.08, 5.0)],
+		[Vector3(-20.75, 3.84, -20.0), Vector3(11.0, 0.08, 7.0)],
+		[Vector3(20.75, 3.84, -20.0), Vector3(11.0, 0.08, 7.0)],
+		[Vector3(-15.5, 2.14, 17.0), Vector3(10.0, 0.08, 6.0)],
+		[Vector3(20.75, 3.54, 18.0), Vector3(11.0, 0.08, 5.0)],
 	]
 	for g: Array in greens:
 		_box(self, g[1] as Vector3, g[0] as Vector3, _mat(Color(0.34, 0.52, 0.26)), "miolo_verde")
 
 	# massas de predios (estudo — 1R.5 substitui)
 	var masses: Array = [
-		[Vector3(-28.0, 3.45, -27.0), Vector3(11.0, 5.0, 7.0), Color(0.92, 0.90, 0.84), Color(0.48, 0.30, 0.20)],
-		[Vector3(-13.5, 3.45, -25.0), Vector3(7.0, 7.5, 9.0), Color(0.85, 0.82, 0.76), Color(0.35, 0.37, 0.40)],
-		[Vector3(-26.0, 3.45, -12.5), Vector3(13.0, 4.0, 5.5), Color(0.90, 0.86, 0.78), Color(0.48, 0.30, 0.20)],
-		[Vector3(27.0, 3.6, -27.0), Vector3(10.0, 6.0, 8.0), Color(0.92, 0.90, 0.84), Color(0.38, 0.40, 0.43)],
-		[Vector3(14.0, 3.6, -24.0), Vector3(8.0, 5.0, 12.0), Color(0.88, 0.84, 0.78), Color(0.48, 0.30, 0.20)],
-		[Vector3(28.0, 3.6, -12.5), Vector3(9.0, 4.5, 6.0), Color(0.92, 0.90, 0.84), Color(0.48, 0.30, 0.20)],
-		[Vector3(-27.0, 2.0, 20.0), Vector3(11.0, 4.5, 6.0), Color(0.90, 0.86, 0.78), Color(0.48, 0.30, 0.20)],
-		[Vector3(-27.0, 2.0, 10.0), Vector3(8.0, 3.5, 8.0), Color(0.85, 0.82, 0.76), Color(0.35, 0.37, 0.40)],
-		[Vector3(28.0, 3.4, 20.0), Vector3(10.0, 5.5, 7.0), Color(0.92, 0.90, 0.84), Color(0.48, 0.30, 0.20)],
-		[Vector3(15.0, 3.4, 18.0), Vector3(7.0, 4.0, 5.0), Color(0.88, 0.84, 0.78), Color(0.35, 0.37, 0.40)],
-		[Vector3(-13.0, 2.0, 9.5), Vector3(8.0, 3.5, 8.0), Color(0.93, 0.89, 0.80), Color(0.52, 0.34, 0.22)],
-		[Vector3(-13.0, 2.0, 19.0), Vector3(8.0, 4.5, 6.0), Color(0.86, 0.83, 0.77), Color(0.38, 0.40, 0.43)],
+		[Vector3(-28.0, 3.8, -27.0), Vector3(11.0, 5.0, 7.0), Color(0.92, 0.90, 0.84), Color(0.48, 0.30, 0.20)],
+		[Vector3(-13.5, 3.8, -25.0), Vector3(7.0, 7.5, 9.0), Color(0.85, 0.82, 0.76), Color(0.35, 0.37, 0.40)],
+		[Vector3(-26.0, 3.8, -12.5), Vector3(13.0, 4.0, 5.5), Color(0.90, 0.86, 0.78), Color(0.48, 0.30, 0.20)],
+		[Vector3(27.0, 3.8, -27.0), Vector3(10.0, 6.0, 8.0), Color(0.92, 0.90, 0.84), Color(0.38, 0.40, 0.43)],
+		[Vector3(14.0, 3.8, -24.0), Vector3(8.0, 5.0, 12.0), Color(0.88, 0.84, 0.78), Color(0.48, 0.30, 0.20)],
+		[Vector3(28.0, 3.8, -12.5), Vector3(9.0, 4.5, 6.0), Color(0.92, 0.90, 0.84), Color(0.48, 0.30, 0.20)],
+		[Vector3(-27.0, 2.1, 20.0), Vector3(11.0, 4.5, 6.0), Color(0.90, 0.86, 0.78), Color(0.48, 0.30, 0.20)],
+		[Vector3(-27.0, 2.1, 10.0), Vector3(8.0, 3.5, 8.0), Color(0.85, 0.82, 0.76), Color(0.35, 0.37, 0.40)],
+		[Vector3(28.0, 3.5, 20.0), Vector3(10.0, 5.5, 7.0), Color(0.92, 0.90, 0.84), Color(0.48, 0.30, 0.20)],
+		[Vector3(15.0, 3.5, 18.0), Vector3(7.0, 4.0, 5.0), Color(0.88, 0.84, 0.78), Color(0.35, 0.37, 0.40)],
+		[Vector3(-13.0, 2.1, 9.5), Vector3(8.0, 3.5, 8.0), Color(0.93, 0.89, 0.80), Color(0.52, 0.34, 0.22)],
+		[Vector3(-13.0, 2.1, 19.0), Vector3(8.0, 4.5, 6.0), Color(0.86, 0.83, 0.77), Color(0.38, 0.40, 0.43)],
 	]
 	for m: Array in masses:
 		_building(self, m[0] as Vector3, m[1] as Vector3, m[2] as Color, m[3] as Color)
@@ -346,10 +362,10 @@ func _ready() -> void:
 	for tx: float in [-44.0, -32.0, -20.0, -10.0, 12.0, 24.0, 36.0, 46.0]:
 		_tree(self, Vector3(tx, _terrain_h(tx, -7.4), -7.4))
 		_tree(self, Vector3(tx + 4.0, _terrain_h(tx + 4.0, 26.2), 26.2))
-	_tree(self, Vector3(-18.0, 3.45, -20.0))
-	_tree(self, Vector3(23.0, 3.6, -20.0))
-	_tree(self, Vector3(-19.0, 2.0, 14.0))
-	_tree(self, Vector3(19.0, 3.4, 18.0))
+	_tree(self, Vector3(-18.0, 3.8, -20.0))
+	_tree(self, Vector3(23.0, 3.8, -20.0))
+	_tree(self, Vector3(-19.0, 2.1, 14.0))
+	_tree(self, Vector3(19.0, 3.5, 18.0))
 
 	# rotulos grandes (legiveis em 1920 px; fora do modo detalhe)
 	if not OS.get_cmdline_user_args().has("--closeup"):

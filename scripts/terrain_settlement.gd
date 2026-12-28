@@ -42,7 +42,16 @@ func compute_settlement(data: Dictionary, opts: Dictionary = {}) -> Dictionary:
 	var water: Array = data.get("water", []) as Array
 	var node_pos: Dictionary = _normalize_nodes(data.get("nodes", {}) as Variant)
 	var face_heights: Dictionary = compute_face_heights(faces)
-	var node_heights: Dictionary = _smooth_node_heights(node_pos, edges, max_grade)
+	var districts: Array = _compute_districts(data, faces, node_pos, face_heights, opts)
+	var pinned: Dictionary = {}
+	for dv: Variant in districts:
+		var dd: Dictionary = dv as Dictionary
+		for fid2: Variant in dd.get("face_ids", []):
+			face_heights[str(fid2)] = float(dd.get("height", 0.0))
+		for nid2: Variant in dd.get("node_ids", []):
+			if not pinned.has(str(nid2)):
+				pinned[str(nid2)] = float(dd.get("height", 0.0))
+	var node_heights: Dictionary = _smooth_node_heights(node_pos, edges, max_grade, pinned)
 	var bridges: Array = _find_bridges(edges, node_pos, node_heights, water)
 	var junction_clearance: Dictionary = _junction_clearances(edges)
 	var ramp_zones: Array = []
@@ -51,8 +60,11 @@ func compute_settlement(data: Dictionary, opts: Dictionary = {}) -> Dictionary:
 		ramp_zones.append({"node_id": str(bd.get("a_id", "")), "deck_y": float(bd.get("deck_y", 0.0))})
 		ramp_zones.append({"node_id": str(bd.get("b_id", "")), "deck_y": float(bd.get("deck_y", 0.0))})
 	var bridge_edges: Dictionary = {}
+	var ramp_nodes: Dictionary = {}
 	for b: Variant in bridges:
 		bridge_edges[str((b as Dictionary).get("edge_id", ""))] = true
+		ramp_nodes[str((b as Dictionary).get("a_id", ""))] = true
+		ramp_nodes[str((b as Dictionary).get("b_id", ""))] = true
 	var pieces: Array = []
 	var walls: Array = []
 	var max_grade_seen: float = 0.0
@@ -74,7 +86,12 @@ func compute_settlement(data: Dictionary, opts: Dictionary = {}) -> Dictionary:
 		var dirn: Vector2 = dir2 / edge_len
 		var yaw: float = atan2(dirn.x, dirn.y)
 		var is_bridge: bool = bridge_edges.has(str(edge.get("id", "")))
-		var n_pieces: int = maxi(1, int(ceil(edge_len / piece_m)))
+		# perto das margens a rampa e curta: pecas finas (1 m) p/ a grade medida
+		# nao estourar por amostragem grosseira do perfil em laje unica.
+		var eff_piece: float = piece_m
+		if is_bridge or ramp_nodes.has(a_id) or ramp_nodes.has(b_id):
+			eff_piece = minf(piece_m, 1.0)
+		var n_pieces: int = maxi(1, int(ceil(edge_len / eff_piece)))
 		var half_w: float = float(STREET_HALF_WIDTH.get(str(edge.get("class_via", "Rua")), 6.25))
 		for i: int in range(n_pieces):
 			var t0: float = float(i) / float(n_pieces)
@@ -91,8 +108,17 @@ func compute_settlement(data: Dictionary, opts: Dictionary = {}) -> Dictionary:
 				var deck_y: float = float(rz.get("deck_y", 0.0))
 				var s0: float = t0 * edge_len if rnode == a_id else (1.0 - t0) * edge_len
 				var s1: float = t1 * edge_len if rnode == a_id else (1.0 - t1) * edge_len
-				c0.y = maxf(c0.y, deck_y - s0 * max_grade)
-				c1.y = maxf(c1.y, deck_y - s1 * max_grade)
+				# rampa so ate a intersecao com o perfil-base (continua nos dois
+				# nos; rampa estendida alem disso degrau no no vizinho)
+				var h_near: float = ha if rnode == a_id else hb
+				var h_far: float = hb if rnode == a_id else ha
+				var denom: float = max_grade - (h_near - h_far) / maxf(edge_len, 0.001)
+				var s_int: float = (deck_y - h_near) / denom if denom > 0.001 else 0.0
+				if s_int > 0.0:
+					if s0 < s_int:
+						c0.y = maxf(c0.y, deck_y - s0 * max_grade)
+					if s1 < s_int:
+						c1.y = maxf(c1.y, deck_y - s1 * max_grade)
 			# achata os bracos no cruzamento: platô unico disco+bracos na altura
 			# do no ate o raio do disco (flat_r), misturando ao perfil so
 			# DEPOIS da borda do disco (transicao de 4 m) — sem degrau visivel.
@@ -107,8 +133,11 @@ func compute_settlement(data: Dictionary, opts: Dictionary = {}) -> Dictionary:
 				var sj1: float = t1 * edge_len if jnode == a_id else (1.0 - t1) * edge_len
 				if minf(sj0, sj1) < flat_r:
 					junction_skip = true
-				c0.y = jh2 if sj0 <= flat_r else lerpf(jh2, c0.y, _smooth01((sj0 - flat_r) / 4.0))
-				c1.y = jh2 if sj1 <= flat_r else lerpf(jh2, c1.y, _smooth01((sj1 - flat_r) / 4.0))
+				# perfil limitado por construcao: plano ate flat_r, depois
+				# desce na grade maxima ate alcancar o perfil-base (nunca
+				# estoura a grade, qualquer que seja o relevo do braco).
+				c0.y = _junction_profile(c0.y, jh2, sj0, flat_r, max_grade)
+				c1.y = _junction_profile(c1.y, jh2, sj1, flat_r, max_grade)
 			var near_junction: bool = false
 			for jn: Variant in junction_clearance.keys():
 				var clr: float = float(junction_clearance[jn])
@@ -192,7 +221,7 @@ func compute_settlement(data: Dictionary, opts: Dictionary = {}) -> Dictionary:
 				walls_over_schema += 1
 			run_start = run_end
 	walls = grouped_walls
-	var pads: Array = _build_level_pads(data, faces, edges, node_pos, node_heights, face_heights, junction_clearance, bridge_edges, opts)
+	var pads: Array = _build_level_pads(data, faces, edges, node_pos, node_heights, face_heights, junction_clearance, bridge_edges, opts, districts)
 	var junctions: Array = []
 	for jn4: Variant in junction_clearance.keys():
 		var jid2: String = str(jn4)
@@ -226,6 +255,7 @@ func compute_settlement(data: Dictionary, opts: Dictionary = {}) -> Dictionary:
 		"bridges": bridges,
 		"level_pads": pads,
 		"junctions": junctions,
+		"districts": districts,
 		"metrics": {
 			"max_grade": max_grade_seen,
 			"grade_ok": max_grade_seen <= max_grade + 0.0001,
@@ -233,6 +263,7 @@ func compute_settlement(data: Dictionary, opts: Dictionary = {}) -> Dictionary:
 			"wall_count": walls.size(),
 			"walls_over_schema": walls_over_schema,
 			"bridge_count": bridges.size(),
+			"district_count": districts.size(),
 		},
 	}
 
@@ -256,12 +287,131 @@ func compute_face_heights(faces: Array) -> Dictionary:
 	return out
 
 
+# --- 1b. distritos de nivelamento (plataforma do bairro/terraço) ----------------
+## Distrito = conjunto de faces + nos sobre UMA plataforma de nivelamento
+## (kit de fundações do Conan: peças juntadas fazem o piso do bairro inteiro).
+## Altura do distrito = maior relevo amostrado/medido dentro do perímetro
+## (samples das faces; mediana como piso) — sobe-se a plataforma acima do
+## ponto mais alto e o resto acompanha: faces e nos do distrito são presos
+## nessa cota (ruas internas planas/alinhadas, cruzamento no mesmo plano),
+## e entre distritos a grade limitada desenha as rampas (degraus da colina).
+## Entrada: data.districts [{id, face_ids?, node_ids?, rect?|poly?,
+## height_m?, samples_y?}] — sem ids, fronteira por centroide/no dentro do
+## retângulo/polígono.
+
+func _compute_districts(data: Dictionary, faces: Array, node_pos: Dictionary, face_heights: Dictionary, opts: Dictionary) -> Array:
+	var out: Array = []
+	var defs: Array = data.get("districts", []) as Array
+	var face_by_id: Dictionary = {}
+	for fv: Variant in faces:
+		var fd: Dictionary = fv as Dictionary
+		face_by_id[str(fd.get("id", ""))] = fd
+	for dv: Variant in defs:
+		var dd: Dictionary = dv as Dictionary
+		var face_ids: Array = []
+		if dd.has("face_ids"):
+			for x: Variant in dd.get("face_ids", []) as Array:
+				face_ids.append(str(x))
+		else:
+			for fv2: Variant in faces:
+				var fd2: Dictionary = fv2 as Dictionary
+				var c2: Vector2 = _face_centroid2d(fd2)
+				if _inside_area(dd, c2.x, c2.y):
+					face_ids.append(str(fd2.get("id", "")))
+		var node_ids: Array = []
+		if dd.has("node_ids"):
+			for x2: Variant in dd.get("node_ids", []) as Array:
+				node_ids.append(str(x2))
+		else:
+			for nk: Variant in node_pos.keys():
+				var np: Vector3 = node_pos[nk] as Vector3
+				if _inside_area(dd, np.x, np.z):
+					node_ids.append(str(nk))
+		var cand: float = -1e9
+		if dd.has("height_m"):
+			cand = float(dd.get("height_m"))
+		else:
+			for sdv: Variant in dd.get("samples_y", []) as Array:
+				cand = maxf(cand, float(sdv))
+			for fid3: Variant in face_ids:
+				cand = maxf(cand, float(face_heights.get(str(fid3), -1e9)))
+				var fd3: Dictionary = face_by_id.get(str(fid3), {}) as Dictionary
+				for sdv2: Variant in fd3.get("samples_y", []) as Array:
+					cand = maxf(cand, float(sdv2))
+		if cand < -1e8:
+			cand = 0.0
+		var rect: Variant = dd.get("rect", null)
+		if rect == null:
+			rect = _union_face_rects(face_ids, face_by_id)
+		var rec: Dictionary = {"id": str(dd.get("id", "")), "height": cand, "face_ids": face_ids, "node_ids": node_ids}
+		if rect != null:
+			rec["rect"] = rect
+		elif dd.has("poly"):
+			rec["poly"] = dd.get("poly")
+		out.append(rec)
+	return out
+
+
+func _face_centroid2d(face: Dictionary) -> Vector2:
+	if face.has("rect"):
+		var r: Array = face.get("rect", []) as Array
+		if r.size() >= 4:
+			return Vector2((float(r[0]) + float(r[2])) * 0.5, (float(r[1]) + float(r[3])) * 0.5)
+	if face.has("poly"):
+		var pts: Array = face.get("poly", []) as Array
+		var acc := Vector2.ZERO
+		for pv: Variant in pts:
+			var pa: Array = pv as Array
+			if pa.size() >= 2:
+				acc += Vector2(float(pa[0]), float(pa[1]))
+		if not pts.is_empty():
+			return acc / float(pts.size())
+	if face.has("center"):
+		var cv: Variant = face.get("center")
+		var c3: Vector3 = _vec(cv)
+		return Vector2(c3.x, c3.z)
+	return Vector2.ZERO
+
+
+func _inside_area(area: Dictionary, x: float, z: float) -> bool:
+	if area.has("rect"):
+		var r: Array = area.get("rect", []) as Array
+		if r.size() >= 4:
+			return _rect_dist2d(x, z, float(r[0]), float(r[1]), float(r[2]), float(r[3])) <= 0.001
+	if area.has("poly"):
+		return _poly_dist2d(area.get("poly", []) as Array, x, z) <= 0.001
+	return false
+
+
+func _union_face_rects(face_ids: Array, face_by_id: Dictionary) -> Variant:
+	var x0: float = 1e9
+	var z0: float = 1e9
+	var x1: float = -1e9
+	var z1: float = -1e9
+	var found: bool = false
+	for fid4: Variant in face_ids:
+		var fd4: Dictionary = face_by_id.get(str(fid4), {}) as Dictionary
+		if not fd4.has("rect"):
+			continue
+		var r2: Array = fd4.get("rect", []) as Array
+		if r2.size() < 4:
+			continue
+		found = true
+		x0 = minf(x0, float(r2[0]))
+		z0 = minf(z0, float(r2[1]))
+		x1 = maxf(x1, float(r2[2]))
+		z1 = maxf(z1, float(r2[3]))
+	if not found:
+		return null
+	return [x0, z0, x1, z1]
+
+
 # --- 2. nos de rua com grade limitada ------------------------------------------
 
-func _smooth_node_heights(node_pos: Dictionary, edges: Array, max_grade: float) -> Dictionary:
+func _smooth_node_heights(node_pos: Dictionary, edges: Array, max_grade: float, pinned: Dictionary = {}) -> Dictionary:
 	var h: Dictionary = {}
 	for id: Variant in node_pos.keys():
-		h[id] = (node_pos[id] as Vector3).y
+		h[id] = float(pinned.get(str(id), (node_pos[id] as Vector3).y))
 	for _pass: int in range(200):
 		var changed: bool = false
 		for ev: Variant in edges:
@@ -276,13 +426,27 @@ func _smooth_node_heights(node_pos: Dictionary, edges: Array, max_grade: float) 
 			var limit: float = max_grade * dist
 			var dz: float = float(h[b_id]) - float(h[a_id])
 			if absf(dz) > limit:
-				var excess: float = (absf(dz) - limit) * 0.5 * signf(dz)
-				h[a_id] = float(h[a_id]) + excess
-				h[b_id] = float(h[b_id]) - excess
+				if pinned.has(a_id) and pinned.has(b_id):
+					continue # degrau entre distritos: rampa nas pecas, nos ficam
+				elif pinned.has(a_id):
+					h[b_id] = float(h[a_id]) + signf(dz) * limit
+				elif pinned.has(b_id):
+					h[a_id] = float(h[b_id]) - signf(dz) * limit
+				else:
+					var excess: float = (absf(dz) - limit) * 0.5 * signf(dz)
+					h[a_id] = float(h[a_id]) + excess
+					h[b_id] = float(h[b_id]) - excess
 				changed = true
 		if not changed:
 			break
 	return h
+
+
+func _junction_profile(base_y: float, node_h: float, s: float, flat_r: float, grade: float) -> float:
+	if s <= flat_r:
+		return node_h
+	var reach: float = (s - flat_r) * grade
+	return node_h + clampf(base_y - node_h, -reach, reach)
 
 
 func _junction_clearances(edges: Array) -> Dictionary:
@@ -305,9 +469,10 @@ func _junction_clearances(edges: Array) -> Dictionary:
 
 # --- 6. plataformas de nivelamento (terreno) ------------------------------------
 
-func _build_level_pads(data: Dictionary, faces: Array, edges: Array, node_pos: Dictionary, node_heights: Dictionary, face_heights: Dictionary, junction_clearance: Dictionary, bridge_edges: Dictionary, opts: Dictionary) -> Array:
-	# Pads do terreno: agua primeiro (vence empate sob a ponte), faces,
-	# corredores de rua (fora arestas-ponte) e discos de cruzamento.
+func _build_level_pads(data: Dictionary, faces: Array, edges: Array, node_pos: Dictionary, node_heights: Dictionary, face_heights: Dictionary, junction_clearance: Dictionary, bridge_edges: Dictionary, opts: Dictionary, districts: Array = []) -> Array:
+	# Pads do terreno (ordem = prioridade no empate): agua, DISTRITO (a
+	# plataforma do bairro cobre ruas+cruzamento+quarteirões de uma vez),
+	# cruzamentos, faces e corredores.
 	var pads: Array = []
 	var bed_dz: float = float(opts.get("water_bed_dz", -1.8))
 	var water_half: float = float(data.get("water_half_width_m", opts.get("water_half_width_m", 4.0)))
@@ -328,6 +493,13 @@ func _build_level_pads(data: Dictionary, faces: Array, edges: Array, node_pos: D
 			for nk: Variant in node_heights.keys():
 				bed_ref = minf(bed_ref, float(node_heights[nk]))
 		pads.append({"kind": "water", "a": wa, "b": wb, "half_width": water_half, "height": bed_ref + bed_dz})
+	# plataforma do distrito (bairro/terraço inteiro numa cota so)
+	for dv2: Variant in districts:
+		var dd2: Dictionary = dv2 as Dictionary
+		if dd2.has("rect"):
+			pads.append({"kind": "rect", "rect": dd2.get("rect"), "height": float(dd2.get("height", 0.0)) + float(opts.get("pad_district_dz", -0.35))})
+		elif dd2.has("poly"):
+			pads.append({"kind": "poly", "points": dd2.get("poly"), "height": float(dd2.get("height", 0.0)) + float(opts.get("pad_district_dz", -0.35))})
 	# cruzamento como platô unico (disco + bocas dos bracos + quinas):
 	# vence empate contra corredor/face dentro do raio + 2 m.
 	for jn3: Variant in junction_clearance.keys():
