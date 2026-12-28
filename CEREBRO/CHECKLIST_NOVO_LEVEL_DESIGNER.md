@@ -71,7 +71,7 @@
 
 - [x] `R0` Relevo da grade 40×40 do Mestre — `tools/gen_terrain_grid.py` (bacias L em tigela deformada, rios por fluxo no DEM preenchido, `_agua.npy`/`_umidade.npy`); aprovado pelo Mestre ([UPD-330..334])
 - [x] `R1` Hidrografia por fluxo (feita com o relevo) — rios ~79 km de eixo, máscara por vazão ([UPD-333])
-- [x] `R2` Formigas c/ feromônio de travessia no DEM novo — **refeito restrito ao domínio oeste** (`--x-max 2500`: POIs/spawns/cone/máscara só NW+SW, leste = 0,0 exato conferido no array; destinos 48,8%; determinismo por hash) ([UPD-336], corrige o run full-map do [UPD-335]). Extração de avenidas por percentil (p80 ≈ 69,5 km no campo restrito), não limiar absoluto — calibração final na pintura R3
+- [x] `R2` Formigas c/ feromônio de travessia no DEM novo — **refeito restrito ao domínio oeste** (`--x-max 2500`: POIs/spawns/cone/máscara só NW+SW, leste = 0,0 exato conferido no array; destinos 48,8%; determinismo por hash) ([UPD-336], corrige o run full-map do [UPD-335]). Extração de avenidas por percentil (p80 ≈ 61,9 km/26 comp no campo com obstáculos), não limiar absoluto — calibração final na pintura R3. **Obstáculos virtuais portados do citygen ([UPD-337]: 48/110,1 ha, destinos 48,8%→63,8%)**
 - [ ] `R3` **Pintura raster a 1 m (5000×5000) + mapa em camadas** — superfície absoluta (água/via/lote/parque) + subterrâneo (galeria de córrego <10 m canalizado sob rua/parque linear, túneis/redes); consome o campo R2 (restrito ao oeste) com extração por percentil + máscara de domínio urbano; **leste pinta só serra/mata/água**
 - [ ] `R4` Plataformas por lote/face no dado (regra UPD-328, já no canônico atual — portar ao candidato)
 - [ ] `R5` Nomeação (bairros → ruas → numeração de lotes, determinística + IA opcional)

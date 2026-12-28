@@ -34,6 +34,8 @@ import argparse, collections, heapq, json, math, os, random, sys, time
 import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage
+from shapely import contains_xy
+from shapely.geometry import Polygon
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -46,6 +48,61 @@ import gen_tapera_world as gw  # noqa: E402
 
 CELL = 10.0
 OFFSETS_DEG = (-70, -52, -35, -17, 0, 17, 35, 52, 70)
+
+
+def gen_obstacles(rng, count, domain_cells, wide_mask, x_max, size_m):
+    """Obstaculos virtuais sorteados SOBRE o dominio (port fiel do
+    gen_obstacles do citygen, UPD-160: tamanhos x0,85, area min 8700),
+    em coords internas (u=leste, v=linha do array a partir do norte).
+    Rejeita: fora do dominio, tocando agua larga, sobreposicao >25%."""
+    obs = []
+    if count <= 0 or not domain_cells:
+        return obs
+    tries = 0
+    while len(obs) < count and tries < count * 60:
+        tries += 1
+        cx_i, cy_i = domain_cells[rng.randrange(len(domain_cells))]
+        cx, cy = cx_i * CELL + 5, cy_i * CELL + 5
+        kind = rng.choice(["quad", "tri", "disk"])
+        ang0 = rng.uniform(0, math.pi)
+        pts = []
+        if kind == "disk":
+            r0 = rng.uniform(72, 119)
+            for k in range(14):
+                th = 2 * math.pi * k / 14
+                r = r0 * rng.uniform(0.75, 1.25)
+                pts.append((cx + r * math.cos(th), cy + r * math.sin(th)))
+        elif kind == "quad":
+            hw, hh = rng.uniform(68, 110), rng.uniform(68, 110)
+            for dx, dy in ((-hw, -hh), (hw, -hh), (hw, hh), (-hw, hh)):
+                jx, jy = dx * rng.uniform(0.8, 1.2), dy * rng.uniform(0.8, 1.2)
+                pts.append((cx + jx * math.cos(ang0) - jy * math.sin(ang0),
+                            cy + jx * math.sin(ang0) + jy * math.cos(ang0)))
+        else:
+            for k in range(3):
+                th = ang0 + 2 * math.pi * k / 3 + rng.uniform(-0.3, 0.3)
+                r = rng.uniform(93, 140)
+                pts.append((cx + r * math.cos(th), cy + r * math.sin(th)))
+        poly = Polygon(pts)
+        if not poly.is_valid or poly.area < 8700:
+            continue
+        minx, miny, maxx, maxy = poly.bounds
+        if minx < 0 or maxx > x_max or miny < 0 or maxy > size_m:
+            continue
+        # agua larga: amostra a grade de 20 m do bbox contra a mascara
+        xs_w = np.arange(minx, maxx, 20.0); ys_w = np.arange(miny, maxy, 20.0)
+        if len(xs_w) and len(ys_w):
+            XW, YW = np.meshgrid(xs_w, ys_w)
+            dentro = contains_xy(poly, XW, YW)
+            if dentro.any():
+                cix = np.clip((XW[dentro] // CELL).astype(int), 0, wide_mask.shape[1] - 1)
+                ciy = np.clip((YW[dentro] // CELL).astype(int), 0, wide_mask.shape[0] - 1)
+                if wide_mask[ciy, cix].any():
+                    continue
+        if any(poly.intersection(q).area > 0.25 * poly.area for q in obs):
+            continue
+        obs.append(poly)
+    return obs
 
 
 def main():
@@ -62,6 +119,8 @@ def main():
     ap.add_argument("--thr-abs", type=float, default=0.7)
     ap.add_argument("--x-max", type=float, default=2500.0,
                     help="dominio urbano: so quadrantes NW+SW (x<=x-max); leste zerado por construcao [UPD-336]")
+    ap.add_argument("--obstacles", type=int, default=48,
+                    help="obstaculos virtuais semeados sobre o dominio (padrao citygen; 0 desliga) [UPD-337]")
     args = ap.parse_args()
     t_inicio = time.time()
     rng = random.Random(args.seed)
@@ -101,6 +160,25 @@ def main():
     wideL = wide_water.tolist()
     pher = [[0.0] * W for _ in range(Hh)]
 
+    # obstaculos virtuais semeados sobre o dominio oeste (port do citygen:
+    # penalidade gradiente 30 ate 40 m da borda; exclusao na extracao)
+    _dom_mask = (np.arange(W)[None, :] * CELL < args.x_max) & (grade <= 0.28) & ~wide_water
+    _ys_dom, _xs_dom = np.nonzero(_dom_mask)
+    _domain_cells = list(zip(_xs_dom.tolist(), _ys_dom.tolist()))
+    obstacles = gen_obstacles(rng, args.obstacles, _domain_cells, wide_water,
+                              args.x_max, size_m)
+    _img_obs = Image.new("L", (W, Hh), 0)
+    _dr_obs = ImageDraw.Draw(_img_obs)
+    for _ob in obstacles:
+        _dr_obs.polygon([(x / CELL, y / CELL) for x, y in _ob.exterior.coords], fill=1)
+    obs_mask = np.asarray(_img_obs) > 0
+    _dist_obs = ndimage.distance_transform_edt(~obs_mask) * CELL
+    obs_pen = np.where(obs_mask, 30.0,
+                       np.where(_dist_obs < 40.0, 30.0 * (1.0 - _dist_obs / 40.0), 0.0))
+    obsPenL = obs_pen.tolist()
+    print(f"[SWARM2] obstaculos={len(obstacles)} area={sum(p.area for p in obstacles)/10000:.1f} ha "
+          f"(dominio={len(_domain_cells)} cel)", flush=True)
+
     def dominio_p(g):
         return 1.0 if g <= 0.10 else 0.7 if g <= 0.18 else 0.3 if g <= 0.28 else 0.05
 
@@ -117,7 +195,7 @@ def main():
                 continue
             # destino/spawn so em terreno suave (ponto urbano plausivel);
             # travessia de encosta e custo do caminho, nao do endpoint
-            if wide_water[iy, ix] or grade[iy, ix] > 0.25:
+            if wide_water[iy, ix] or obs_mask[iy, ix] or grade[iy, ix] > 0.25:
                 continue
             if any(math.hypot(u - pu, v - pv) < 120 for pu, pv in pts):
                 continue
@@ -244,7 +322,7 @@ def main():
                             ix = int(xx // CELL); iy = int(yy // CELL)
                             if not (0 <= ix < W and 0 <= iy < Hh) or xx >= args.x_max:
                                 c += 1000.0; break
-                            c += costL[iy][ix]
+                            c += costL[iy][ix] + obsPenL[iy][ix]
                             pv = pher[iy][ix]
                             c -= 4.0 * (pv / (pv + 4.0)) if pv > 0 else 0.0
                         c += 0.35 * math.hypot(wp[0] - (px + ch * CELL * 5), wp[1] - (py + sh * CELL * 5))
@@ -285,7 +363,7 @@ def main():
     dist_grid_full = None
 
     def extrair(thr):
-        mask = (field >= thr) & ~wide_water
+        mask = (field >= thr) & ~wide_water & ~obs_mask
         mask[:, int(args.x_max // CELL):] = False
         lab, nn = ndimage.label(mask, structure=np.ones((3, 3), dtype=int))
         if nn:
@@ -371,6 +449,9 @@ def main():
         "grade": [W, Hh], "celula_m": CELL,
         "dominio": {"x_max_m": args.x_max, "quadrantes": ["NW", "SW"],
                     "leste": "zerado por construcao (mascara pre-checkpoint + cone + extracao)"},
+        "obstaculos": {"n": len(obstacles),
+                       "area_ha": round(sum(p.area for p in obstacles) / 10000.0, 1),
+                       "penalidade": "30 dentro, gradiente ate 40 m da borda; excluidos da extracao"},
         "convencao_arrays": "linha 0 = NORTE (como os .npy de entrada); avenues.json em metros canonicos (x leste, y norte do sul)",
         "agua_por_largura": {
             "canalizavel_le10m_celulas": int((water & (width_m <= CELL)).sum()), "custo": 4.0,
@@ -421,6 +502,9 @@ def main():
                 dr.rectangle([x0, y0, x0 + cell_px + 1, y0 + cell_px + 1],
                              fill=(255, int(140 * a), int(40 * (1 - a)), int(200 * a)))
     dr.line([(args.x_max * sc, 0), (args.x_max * sc, S)], fill=(255, 255, 255, 255), width=3)
+    for _ob in obstacles:
+        dr.polygon([(x * sc, y * sc) for x, y in _ob.exterior.coords],
+                   outline=(255, 0, 255, 255), width=2)
     for e in edges:
         pts_e = e[0]
         dr.line([(u * sc, v * sc) for u, v in pts_e], fill=(255, 45, 45, 255), width=2)
