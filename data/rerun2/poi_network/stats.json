@@ -3,43 +3,41 @@
  "seed": 20261228,
  "ativo": true,
  "pois_comuns": {
-  "quantidade_tipos": 10,
-  "minimo": 10,
-  "maximo": 20,
-  "total_planejado": 168,
+  "quantidade_tipos": 9,
+  "minimo": 9,
+  "maximo": 16,
+  "total_planejado": 121,
   "planejado_por_classe": {
-   "planalto": 126,
-   "ondulado": 34,
-   "abismo": 8
+   "planalto": 91,
+   "ondulado": 24,
+   "abismo": 6
   },
   "planejado_por_tipo": {
-   "T01": 16,
-   "T02": 16,
-   "T03": 18,
-   "T04": 19,
-   "T05": 11,
-   "T06": 20,
-   "T07": 17,
-   "T08": 18,
-   "T09": 17,
-   "T10": 16
+   "T01": 15,
+   "T02": 15,
+   "T03": 10,
+   "T04": 16,
+   "T05": 16,
+   "T06": 15,
+   "T07": 11,
+   "T08": 11,
+   "T09": 12
   },
   "gerado_por_tipo": {
-   "T01": 16,
-   "T02": 16,
-   "T03": 18,
-   "T04": 19,
-   "T05": 11,
-   "T06": 20,
-   "T07": 17,
-   "T08": 18,
-   "T09": 17,
-   "T10": 16
+   "T01": 15,
+   "T02": 15,
+   "T03": 10,
+   "T04": 16,
+   "T05": 16,
+   "T06": 15,
+   "T07": 11,
+   "T08": 11,
+   "T09": 12
   },
   "gerado_por_classe": {
-   "planalto": 126,
-   "ondulado": 34,
-   "abismo": 8
+   "planalto": 91,
+   "ondulado": 24,
+   "abismo": 6
   },
   "falhas_por_tipo": {
    "T01": 0,
@@ -50,30 +48,29 @@
    "T06": 0,
    "T07": 0,
    "T08": 0,
-   "T09": 0,
-   "T10": 0
+   "T09": 0
   },
   "separacao_min_m": 120.0,
   "pool_celulas": {
-   "planalto": 30519,
-   "ondulado": 11748,
-   "abismo": 1017
+   "planalto": 30447,
+   "ondulado": 12043,
+   "abismo": 1038
   }
  },
  "pois_especiais": {
-  "candidatos_avaliados": 3360,
+  "candidatos_avaliados": 3388,
   "rejeicoes": {
-   "fora_mapa_urbano": 333,
-   "em_agua": 326,
-   "margem_ciliar": 1421,
+   "fora_mapa_urbano": 363,
+   "em_agua": 294,
+   "margem_ciliar": 1798,
    "fora_faixa_altimetrica": 0,
-   "duplicado_ou_proximo": 835
+   "duplicado_ou_proximo": 362
   },
   "janela_m": 500.0,
   "passo_m": 75.0,
-  "raio_max_semeadura_m": 250.0,
+  "raio_max_semeadura_m": 350.0,
   "tolerancia_alt_m": 100.0,
-  "gerados": 445
+  "gerados": 571
  },
  "celula_m": 10.0,
  "convencao": "coordenada canonica [x leste, y norte do sul] em metros",

@@ -35,7 +35,16 @@ default 500, faixa indicada 400–600 m) elevando as células `M` da borda para
 +230…+410 m. Lagos em tigela deformada por bacia; **nascentes só em terreno
 montanhoso** (altitude ≥ `--montanha-min-m`, default 130 m); fluxo D8 no DEM
 preenchido escava rios das nascentes até os lagos (3 ciclos), máscara de água
-por classe de vazão. Saídas: `<prefixo>_altura.npy`, `_agua.npy`,
+por classe de vazão.
+- **Força hidrográfica `--hidro-forca` (0–100):** resume a intensidade da
+  geração de rios/córregos/lagos. Cada valor seleciona um **esquema interno
+  pré-configurado e determinístico** (chuva por nascente, altitude mínima de
+  nascente, fator/teto de escavação, profundidade mínima de lago e limiares
+  de vazão dos rios), interpolado linearmente: **0 = deserto árido** (sem
+  nascentes, sem chuva, sem escavação, sem lagos/rios), **100 = dilúvio**
+  (chuva 1,5/nascente, nascentes desde 130 m, escavação máxima, limiares
+  baixos). Rodada atual: **40**.
+Saídas: `<prefixo>_altura.npy`, `_agua.npy`,
 `_umidade.npy`, `_meta.json` (com faixas medidas por código) + previews
 (hillshade, declive) via `--preview`.
 
@@ -63,8 +72,8 @@ A rede comum de pontos de referência, com regras próprias:
 - Sorteio ponderado por classe: **75% planalto, 20% ondulado, 5% abismo,
   0% montanhoso** (e 0 em zona proibida se ela estiver ativa). Fora da água e
   **dentro do mapa urbano** da etapa 2.
-- `--quantidade-tipos 10 --minimo 10 --maximo 20`: cada tipo neutro
-  `T01…T10` recebe uma quantidade aleatória entre mínimo e máximo.
+- `--quantidade-tipos 9 --minimo 9 --maximo 16`: cada tipo neutro
+  `T01…T09` recebe uma quantidade aleatória entre mínimo e máximo.
 - Atributos de cada POI: coordenada, tipo, classe de terreno, altitude,
   declive. Saídas: `pois_comuns.json`, `stats.json`, preview por tipo/classe.
 
@@ -73,9 +82,9 @@ Semear pontos especiais a partir da rede comum:
 - Para cada POI comum, altura média na janela `--janela-m` (default 500×500 m,
   imagem integral sobre o DEM) centrada nele — o mapa de altimetria média do
   entorno daquele POI.
-- Marca pontos a cada `--passo-m` (default **75 m**; histórico de calibração: 100 → 50 → 75 m) nas 8
+- Marca pontos a cada `--passo-m` (default **75 m**; histórico: 100 → 50 → 75 m) nas 8
   direções (N, NE, L, SE, S, SO, O, NO) a partir do POI comum, somente dentro
-  do **raio máximo de semeadura** `--especial-raio-max-m` (default 250 m,
+  do **raio máximo de semeadura** `--especial-raio-max-m` (default 350 m,
   distância euclidiana ao POI Comum de origem), aceitando só onde a altitude
   está na faixa **média do entorno ±100 m** (`--tolerancia-alt-m`).
 - **Nunca** em rio/córrego/lago nem na zona ciliar (lago 300 m, rio 30 m,
@@ -94,7 +103,7 @@ os ajustes abaixo na sua rodada):
   estreitas e bem menos nas largas; feromônio normal depositado mais nos
   caminhos planos e menos nos de muito desnível; evaporação mais rápida
   (`--decay`, valor registrado no stats).
-- `--min-destinos 10 --max-destinos 20` (quantidade sorteada por formiga),
+- `--min-destinos 6 --max-destinos 14` (quantidade sorteada por formiga),
   destinos em coordenadas distantes do nascimento, sorteados da rede comum.
 - Parâmetros próprios: quantidade de formigas, passos (teto por perna e total
   por formiga), **ciclos próprios** (`--cycles/--ciclos`, ajustável separado
@@ -141,11 +150,11 @@ Preview obrigatório por etapa antes de avançar.
 
 | Parâmetro | Valor |
 |---|---|
-| Relevo | último CSV do Mestre, anel de borda 500 m, nascentes ≥130 m |
+| Relevo | último CSV do Mestre, anel de borda 500 m, nascentes ≥130 m, **hidro-forca 40** (0=deserto … 100=dilúvio, esquema interno por valor) |
 | Mapa urbano | 10×10, Linha 2 Coluna 2 → Linha 9 Coluna 4 |
 | Zonas proibidas | `Ativo=False` |
-| POIs comuns | 10 tipos, mínimo 10, máximo 20 por tipo; 75/20/5/0 por classe |
-| POIs especiais | janela 500 m, passo 75 m, raio máximo de semeadura 250 m, tolerância ±100 m da média do entorno |
-| Formigas comuns | destinos 10–20, água máx. 50 m (parâmetro), decay mais rápido, ciclos próprios (5) |
+| POIs comuns | 9 tipos, mínimo 9, máximo 16 por tipo; 75/20/5/0 por classe |
+| POIs especiais | janela 500 m, passo 75 m, raio máximo de semeadura 350 m, tolerância ±100 m da média do entorno |
+| Formigas comuns | destinos 6–14, água máx. 50 m (parâmetro), decay mais rápido, ciclos próprios (5) |
 | Formigas especiais | 60 formigas, 60 destinos espalhados (farthest-point), passos ×2 das comuns, ciclos próprios (10), salto reto máximo 150 m |
 | Depois das especiais | tudo `Ativo=False` |

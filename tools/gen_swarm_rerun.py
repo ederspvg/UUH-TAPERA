@@ -130,8 +130,8 @@ def main():
     ap.add_argument("--pois-comuns", default="",
                     help="pois_comuns.json do FLUXO_RERUN2: se dado, as formigas consomem esta rede (sem gerar POI interno)")
     ap.add_argument("--targets", type=int, default=15, help="(legado) destinos fixos por formiga sem --pois-comuns")
-    ap.add_argument("--min-destinos", type=int, default=10)
-    ap.add_argument("--max-destinos", type=int, default=20)
+    ap.add_argument("--min-destinos", type=int, default=6)
+    ap.add_argument("--max-destinos", type=int, default=14)
     ap.add_argument("--destino-dist-min-m", type=float, default=1500.0,
                     help="distancia minima nascimento->destino na rede externa (com fallback registrado)")
     ap.add_argument("--salto-poi-max-m", type=float, default=450.0)

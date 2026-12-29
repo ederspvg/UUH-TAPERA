@@ -43,6 +43,27 @@ PERFIS = {
 }
 
 
+def esquema_hidro(forca):
+    """CityGenMapPlan: forca hidro 0..100 -> esquema interno deterministico.
+
+    0 = deserto arido (sem nascentes/chuva/escavacao/lagos/rios);
+    100 = diluvio (nascentes em todo montanhoso, chuva alta, limiares baixos).
+    Valores intermediarios interpolam linearmente os sub-parametros.
+    """
+    f = max(0.0, min(100.0, float(forca))) / 100.0
+    return {
+        "ativo": f > 0.0,
+        "chuva_unidades": 1.5 * f,
+        "nascente_min_m": float("inf") if f == 0 else 260.0 - 130.0 * f,
+        "carve_factor": 1.0 * f,
+        "carve_cap": 6.0 * f,
+        "lake_depth_min": float("inf") if f == 0 else 3.0 - 2.5 * f,
+        "stream_core": float("inf") if f == 0 else 300.0 - 260.0 * f,
+        "stream_dilate1": float("inf") if f == 0 else 900.0 - 750.0 * f,
+        "stream_dilate2": float("inf") if f == 0 else 3000.0 - 2500.0 * f,
+    }
+
+
 def ler_grade(path):
     with open(path, encoding="latin-1", newline="") as fp:
         rows = list(csv.reader(fp, delimiter=";"))
@@ -156,6 +177,8 @@ def main():
                     help="largura do anel de borda elevado (+230..410 m nas celulas M); 0 desliga o anel")
     ap.add_argument("--montanha-min-m", type=float, default=130.0,
                     help="altitude minima p/ nascentes (so terreno montanhoso recebe chuva)")
+    ap.add_argument("--hidro-forca", type=float, default=40.0,
+                    help="CityGenMapPlan 0..100: 0=deserto arido, 100=diluvio; cada valor usa um esquema interno pre-configurado (chuva/nascentes/escavacao/lagos/rios)")
     ap.add_argument("--preview", action="store_true", help="grava PNGs de auditoria em --preview-dir")
     ap.add_argument("--preview-dir", default=os.path.join(ROOT, "evidencias", "relevo_grid"))
     args = ap.parse_args()
@@ -318,26 +341,34 @@ def main():
     H = np.clip(H, -200.0, 410.0)  # datum FLUXO_RERUN2: extrema dos abismos/cristas
     print(f"[GRID] base+perfis ok faixa={H.min():.0f}..{H.max():.0f} m ({time.time()-t0:.0f}s)", flush=True)
 
-    # nascentes: chuva so em terreno montanhoso (altitude >= limiar)
-    spring_mask = H >= args.montanha_min_m
-    print(f"[GRID] celulas-nascente (alt>={args.montanha_min_m:.0f} m): {int(spring_mask.sum())}", flush=True)
+    # CityGenMapPlan: esquema hidro 0..100 (0=deserto, 100=diluvio)
+    _hid = esquema_hidro(args.hidro_forca)
+    _spring_min = max(args.montanha_min_m, _hid["nascente_min_m"]) if _hid["ativo"] else float("inf")
+    spring_mask = (H >= _spring_min) if _hid["ativo"] else np.zeros(H.shape, dtype=bool)
+    spring_src = spring_mask.astype(float) * _hid["chuva_unidades"]
+    print(f"[GRID] hidro-forca={args.hidro_forca:g} esquema={ {k: (round(v, 3) if isinstance(v, float) and v == v and abs(v) != float('inf') else v) for k, v in _hid.items()} } "
+          f"celulas-nascente={int(spring_mask.sum())}", flush=True)
     for cyc in range(3):
         # roteia no DEM PREENCHIDO: caminho contínuo até lago/sangria, sem
         # morrer em poço de ruído (era o rio picotado — UPD-333)
-        acc = _flow_acc(_priority_flood(ndimage.gaussian_filter(H, 2.0)), spring_mask)
-        carve = np.minimum(1.1 * np.log10(np.maximum(acc - 10.0, 0.0) / 10.0 + 1.0), 4.5)
+        acc = _flow_acc(_priority_flood(ndimage.gaussian_filter(H, 2.0)), spring_src)
+        if _hid["ativo"] and _hid["chuva_unidades"] > 0:
+            _u = 10.0 * _hid["chuva_unidades"]
+            carve = np.minimum(1.1 * np.log10(np.maximum(acc - _u, 0.0) / _u + 1.0), _hid["carve_cap"])
+        else:
+            carve = np.zeros_like(H)
         carve = ndimage.gaussian_filter(carve, 1.0)
-        H = H - carve * 0.7
+        H = H - carve * _hid["carve_factor"]
         H = 0.92 * H + 0.08 * ndimage.gaussian_filter(H, 0.8)
         print(f"[GRID] escavação ciclo {cyc}: acc_max={acc.max():.0f} ({time.time()-t0:.0f}s)", flush=True)
-    acc_f = _flow_acc(_priority_flood(ndimage.gaussian_filter(H, 2.0)), spring_mask)
+    acc_f = _flow_acc(_priority_flood(ndimage.gaussian_filter(H, 2.0)), spring_src)
 
     # lagos: depressões preenchidas perto dos L (bacia com entalhe sangra;
     # longe de L só poço fundo grande nos A conta como lagoa)
     filled = _priority_flood(H)
     depth = filled - H
     _near_l = ndimage.binary_dilation(mask_code["L"], iterations=35)
-    lake_mask = (depth > 0.8) & (_near_l | (depth > 3.0))
+    lake_mask = (depth > _hid["lake_depth_min"]) & (_near_l | (depth > _hid["lake_depth_min"] + 2.2)) if _hid["ativo"] else np.zeros(H.shape, dtype=bool)
     lab, nlab = ndimage.label(lake_mask)
     keep = np.zeros_like(lake_mask)
     lake_info = []
@@ -349,11 +380,12 @@ def main():
             keep |= comp
             lake_info.append({"celulas": int(comp.sum()), "area_m2": round(area_m2), "toca_L": toca_l,
                               "nivel_m": round(float(filled[comp].max()), 1)})
-    # rios por classe de vazão: núcleo acc>60 (10 m), >300 dilata 1, >1000 dilata 2
-    _core = acc_f > 60
+    # rios por classe de vazão do esquema hidro (nucleo + dilatacoes por vazao)
+    _core = acc_f > _hid["stream_core"] if _hid["ativo"] else np.zeros(H.shape, dtype=bool)
     stream_mask = _core.copy()
-    stream_mask |= ndimage.binary_dilation(acc_f > 300, iterations=1)
-    stream_mask |= ndimage.binary_dilation(acc_f > 1000, iterations=2)
+    if _hid["ativo"]:
+        stream_mask |= ndimage.binary_dilation(acc_f > _hid["stream_dilate1"], iterations=1)
+        stream_mask |= ndimage.binary_dilation(acc_f > _hid["stream_dilate2"], iterations=2)
     stream_mask &= ~keep
     water_mask = keep | stream_mask
     print(f"[GRID] lagos mantidos={len(lake_info)} areas={[x['area_m2'] for x in lake_info]} "
@@ -396,6 +428,9 @@ def main():
             "rios_celulas": int(stream_mask.sum()), "rios_eixo_km": round(float(_core.sum()) * args.celula / 1000.0, 1),
             "nascentes_celulas": int(spring_mask.sum()),
             "fluxo": {"anel_borda_m": args.anel_borda_m, "montanha_min_m": args.montanha_min_m,
+                      "hidro_forca": args.hidro_forca,
+                      "hidro_esquema": {k: (None if isinstance(v, float) and v == float("inf") else v)
+                                        for k, v in _hid.items()},
                       "perfis_base_amp": {k: list(v) for k, v in PERFIS.items()},
                       "faixa_por_codigo_m": {c: [round(float(np.percentile(H[mask_code[c]], q)), 1)
                                                  for q in (0, 50, 100)] if mask_code[c].any() else None

@@ -134,6 +134,7 @@
 | [UPD-354] | 2026-12-29 | Linhas das Formigas Especiais em dourado (eixo V/H/diagonal, via rede comum) | gen_swarm_special (novo) | 6523/9000 destinos; 3305 seg. especiais únicos; 0 >450 m; faixa oeste densa lê bloco (declarado) |
 | [UPD-355] | 2026-12-29 | Calibração CityGenMapPlan: passo 50 m, raio semeadura 250 m, salto 150 m | gen_poi_network/gen_swarm_special + FLUXO_RERUN2→CityGenMapPlan | Especiais 597 (raio real ≤250,0 m); destinos 5224/9000; maior salto 150,0 m; rede em costura sobre avenidas |
 | [UPD-356] | 2026-12-29 | CityGenMapPlan: ciclos próprios (comuns 5 × especiais 10), destinos especiais 60 espalhados, passo 75 m | gen_poi_network/gen_swarm_special/gen_swarm_rerun + doc | Especiais 445 (raio ≤220 m); destinos 18876/36000, espalhamento par-a-par média 140,9 m; maior salto 150,0 m |
+| [UPD-357] | 2026-12-29 | CityGenMapPlan: hidro-forca 40, comuns 121/destinos 6–14, especiais 571 (+28%) | gen_terrain_grid/gen_poi_network/gen_swarm_rerun + doc | Rios ~27 km (era ~70), água 13,68%; avenidas 76,5 km/1 comp. dominante; especiais 34984/36000 destinos |
 
 ### [UPD-001] Seção 0 Caso A não se confirmou — CEREBRO/ nunca foi commitado; bootstrap refeito como Caso B
 * **Data:** 2026-12-14 | **Tarefa:** Seção 0 (AMBIENTE-GAME-DEV.MD)
@@ -881,6 +882,15 @@
 * **Ajuste Aplicado (Arquivos):** `tools/gen_terrain_grid.py`: escavação e acumulação final roteadas no **DEM preenchido** (priority-flood — todo caminho desce contínuo até lago/sangria/borda); escavação (acc−10, teto 4,5 m, fator 0,7) em 3 ciclos sobre esses caminhos; máscara de rio por classe de vazão (núcleo acc>60; dilata 1 em >300; dilata 2 em >1000) gravada em `_agua.npy` e no preview como máscara cheia.
 * **Validação Pós-Ajuste:** acc máx nas células L: 1019 → **16649** (drenagem contínua de fato); eixo de rio ≈ **79 km** (7892 células-núcleo a 10 m, contra 790 cel./~8 km antes); água total 3,48 km² em rede conectada (maior componente 2,5 km² = rios ligando lagos/lagoas, esperado). Hillshade conferido: rede dendríticaNow das nascentes nos maciços M, pelos vales A, até os 5 lagos L e pelas sangrias ao rim. Resíduo declarado: trechos longos e retos em áreas planas (o preenchimento com épsilon gera escoamento em linha reta sobre plateau — a vetorização da pintura a 1 m suaviza na derivação dos polígonos de água).
 * **Impacto no Projeto Original / Regra Preventiva:** Rio é caminho de fluxo no DEM preenchido, nunca linha desenhada à mão — nascente só em M, caminho contínuo garantido pelo preenchimento. Próximo exato segue o passo 2 (formigas c/ feromônio de travessia — a rede de água vira custo/obstáculo ponderado, não parede) após conferência do Mestre. Push aguarda aprovação explícita do Mestre Éder.
+
+### [UPD-357] CityGenMapPlan: hidro-forca 40 (esquema 0–100), comuns/destinos comuns reduzidos, especiais +28%
+
+* **Data:** 2026-12-29 | **Tarefa:** ordem do Mestre para a próxima simulação (simplificar a malha das comuns)
+* **Hidrografia:** novo `--hidro-forca` 0–100 em `gen_terrain_grid.py` — cada valor seleciona um esquema interno determinístico (chuva/nascente-mínima/escavação/profundidade de lago/limiares de rio interpolados; 0=deserto sem água, 100=dilúvio), gravado no meta. Rodada com **40**: eixo de rio **~70 km → ~27 km**, água 16,9% → **13,68%** das células; lagos seguem pelas bacias do relevo.
+* **POIs comuns:** tipos 10→9, mín/máx 10/20→9/16 (parâmetros): **121 gerados** (antes 168); destinos das comuns 10–20→**6–14** (parâmetros). Avenidas extraídas thr0,7: **76,5 km** (≈75,1 antes — declarado: menos POIs alongaram as pernas e os destinos alcançados subiram para ~93%/ciclo; maior componente 98,9%).
+* **POIs Especiais +28%:** passo mantido 75 m, raio de semeadura 250→**350 m** (real máx. 311,1 m ≤350) e separação mínima de dedupe 50→25 m: **571 gerados** (445 → +28,3%, mira de +25% do Mestre).
+* **Formigas Especiais:** 34984/36000 destinos (**97,2%**, sem caminho 1016), maior salto **150,0 m** (checagem independente), espalhamento par-a-par média 118,6 m. Preview do mapa completo conferido.
+* **Documento:** CityGenMapPlan atualizado (etapa 1 com a hidro-forca/esquema, etapas 4/5/6 com os novos defaults, tabela da rodada).
 
 ### [UPD-356] CityGenMapPlan: ciclos próprios por formiga, destinos especiais dobrados e espalhados, passo especial 75 m
 

@@ -102,18 +102,18 @@ def main():
     ap.add_argument("--pois-comuns-ativo", action=argparse.BooleanOptionalAction, default=True)
     ap.add_argument("--pois-especiais-ativo", action=argparse.BooleanOptionalAction, default=True)
     ap.add_argument("--seed", type=int, default=20261228)
-    ap.add_argument("--quantidade-tipos", type=int, default=10)
-    ap.add_argument("--minimo", type=int, default=10)
-    ap.add_argument("--maximo", type=int, default=20)
+    ap.add_argument("--quantidade-tipos", type=int, default=9)
+    ap.add_argument("--minimo", type=int, default=9)
+    ap.add_argument("--maximo", type=int, default=16)
     ap.add_argument("--separacao-min-m", type=float, default=120.0)
     ap.add_argument("--tentativas-por-poi", type=int, default=2000)
     ap.add_argument("--janela-m", type=float, default=500.0)
     ap.add_argument("--passo-m", type=float, default=75.0,
-                    help="distancia entre POIs especiais semeados (calibracao CityGenMapPlan: 100 -> 50 -> 75 m)")
-    ap.add_argument("--especial-raio-max-m", type=float, default=250.0,
+                    help="distancia entre POIs especiais semeados (calibracao CityGenMapPlan: 100 -> 50 -> 75 m; +25% via raio 350 m)")
+    ap.add_argument("--especial-raio-max-m", type=float, default=350.0,
                     help="distancia maxima (euclidiana) do POI Comum de origem ate um POI Especial semeado")
     ap.add_argument("--tolerancia-alt-m", type=float, default=100.0)
-    ap.add_argument("--especial-separacao-min-m", type=float, default=50.0)
+    ap.add_argument("--especial-separacao-min-m", type=float, default=25.0)
     args = ap.parse_args()
     if not args.ativo:
         print("[POI] etapas DESATIVADAS (--no-ativo): nada gerado", flush=True)
