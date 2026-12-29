@@ -140,6 +140,7 @@
 | [UPD-360] | 2026-12-29 | CityGenMapPlan: destinos das Especiais em 3 áreas × 10 próximos (vizinho-mais-próximo) | gen_swarm_special + doc | 1800/1800 áreas; destinos 17701/18000; par-a-par intra-área média 83,4 m; 0 cruzamentos avenida/água |
 | [UPD-361] | 2026-12-29 | CityGenMapPlan: só as Comuns mudam (30 formigas, destinos 5–10) | gen_swarm_rerun + doc | Avenidas 50,3 km (era 74,6); destinos comuns 1062/1124; especiais sobre a rede nova 16886/18000 |
 | [UPD-362] | 2026-12-29 | CityGenMapPlan: todas as Especiais em cruz (estilo C) | gen_swarm_special + doc | Destinos 16229/18000; 42 segmentos especiais; 0 fora da cruz, 0 cruzamentos avenida/água |
+| [UPD-363] | 2026-12-29 | CityGenMapPlan: parâmetros anteriores das Comuns restaurados; Especiais intactas (C) | gen_swarm_rerun + doc | Comuns 60 formigas, destinos 6–14: 2890/2984, avenidas 74,6 km; especiais C sobre a rede restaurada 17587/18000, 0 fora da cruz/cruzamentos |
 
 ### [UPD-001] Seção 0 Caso A não se confirmou — CEREBRO/ nunca foi commitado; bootstrap refeito como Caso B
 * **Data:** 2026-12-14 | **Tarefa:** Seção 0 (AMBIENTE-GAME-DEV.MD)
@@ -887,6 +888,14 @@
 * **Ajuste Aplicado (Arquivos):** `tools/gen_terrain_grid.py`: escavação e acumulação final roteadas no **DEM preenchido** (priority-flood — todo caminho desce contínuo até lago/sangria/borda); escavação (acc−10, teto 4,5 m, fator 0,7) em 3 ciclos sobre esses caminhos; máscara de rio por classe de vazão (núcleo acc>60; dilata 1 em >300; dilata 2 em >1000) gravada em `_agua.npy` e no preview como máscara cheia.
 * **Validação Pós-Ajuste:** acc máx nas células L: 1019 → **16649** (drenagem contínua de fato); eixo de rio ≈ **79 km** (7892 células-núcleo a 10 m, contra 790 cel./~8 km antes); água total 3,48 km² em rede conectada (maior componente 2,5 km² = rios ligando lagos/lagoas, esperado). Hillshade conferido: rede dendríticaNow das nascentes nos maciços M, pelos vales A, até os 5 lagos L e pelas sangrias ao rim. Resíduo declarado: trechos longos e retos em áreas planas (o preenchimento com épsilon gera escoamento em linha reta sobre plateau — a vetorização da pintura a 1 m suaviza na derivação dos polígonos de água).
 * **Impacto no Projeto Original / Regra Preventiva:** Rio é caminho de fluxo no DEM preenchido, nunca linha desenhada à mão — nascente só em M, caminho contínuo garantido pelo preenchimento. Próximo exato segue o passo 2 (formigas c/ feromônio de travessia — a rede de água vira custo/obstáculo ponderado, não parede) após conferência do Mestre. Push aguarda aprovação explícita do Mestre Éder.
+
+### [UPD-363] CityGenMapPlan: parâmetros anteriores das Comuns restaurados; Especiais intactas (estilo C)
+
+* **Data:** 2026-12-29 | **Tarefa:** ordem do Mestre (“volte os parâmetros anteriores das formigas comuns e deixe as especiais como estão”)
+* **Ajuste (só `gen_swarm_rerun.py` + documento):** defaults revertidos ao estado pré-[UPD-361]: `--agents` 30 → **60**, `--min-destinos` 5 → **6**, `--max-destinos` 10 → **14**. Nenhum parâmetro das Especiais alterado (estilo C, 60×10 ciclos, 3 áreas × 10, salto 195 m).
+* **Execução:** Comuns rerodadas na rede de POIs (121): destinos **2890/2984 (96,8%)**; avenidas thr0,7 **74,6 km** / 892 segmentos / 3 componentes (maior 99,7%) — idêntico ao [UPD-360]. Especiais rerodadas **sem mudar parâmetros** sobre a rede restaurada: **17587/18000 (97,7%)**, 1800/1800 áreas; geometria exata: **0 segmentos especiais fora da cruz, 0 cruzando avenida, 0 cruzando água** (conectores 0 água). Mapa completo conferido.
+* **Nota:** uma rodada inicial sem `--pois-comuns` caiu no modo legado (POIs internos) e poluiu só `data/swarm_rerun/` + `evidencias/swarm_rerun/`; revertida com `git checkout` antes da rodada correta — `data/rerun2/` não foi tocado por ela.
+* **Documento** CityGenMapPlan atualizado (etapa 6 + tabela).
 
 ### [UPD-362] CityGenMapPlan: todas as Especiais em cruz (estilo C) — sem triângulos diagonais
 
