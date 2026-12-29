@@ -34,7 +34,7 @@ import argparse, hashlib, json, math, os, random, sys
 import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage
-from shapely.geometry import Polygon, MultiPolygon, LineString
+from shapely.geometry import Polygon, MultiPolygon, LineString, Point
 from shapely.ops import unary_union
 from shapely import affinity
 
@@ -423,6 +423,111 @@ def main():
     for _b in blocks_raw:
         _k = str(round(math.degrees(_b[2]) % 180.0, 1))
         rumo_blocks[_k] = rumo_blocks.get(_k, 0) + 1
+    # [UPD-347] nenhuma rua reta solta: cada ponta encosta em avenida ou em
+    # outra rua (snap ate 30 m / extensao ate 80 m); o que nao conectar sai.
+    from shapely.strtree import STRtree as _STRtree
+    _avenues = [LineString([(float(u), float(v)) for u, v in e[0]])
+                for e in edges if len(e[0]) >= 2]
+    _atree = _STRtree(_avenues) if _avenues else None
+    _stree0 = _STRtree(streets_raw) if streets_raw else None
+
+    def _snap_target(pt, self_idx):
+        if _atree is not None:
+            _i = int(np.atleast_1d(_atree.nearest(pt))[0]); _g = _avenues[_i]
+            if _g.distance(pt) <= 30.0:
+                return _g.interpolate(_g.project(pt)), True
+        if _stree0 is not None:
+            _best = None
+            for _j in _stree0.query(pt.buffer(30.0), predicate="intersects"):
+                if int(_j) == self_idx:
+                    continue
+                _g = streets_raw[int(_j)]; _dist = _g.distance(pt)
+                if _dist <= 30.0 and (_best is None or _dist < _best[0]):
+                    _best = (_dist, _g)
+            if _best is not None:
+                return _best[1].interpolate(_best[1].project(pt)), False
+        return None, False
+
+    _kept = []  # (geom, encosta_direto_em_avenida)
+    ruas_estendidas = ruas_curtas = 0
+    for _si, _sl in enumerate(streets_raw):
+        if _sl.length < 25.0:
+            ruas_curtas += 1
+            continue
+        _coords = list(_sl.coords)
+        _direct = False
+        for _end_i in (0, -1):
+            _ep = Point(_coords[_end_i])
+            _adj = _coords[1] if _end_i == 0 else _coords[-2]
+            _dx, _dy = _ep.x - _adj[0], _ep.y - _adj[1]
+            _Lh = math.hypot(_dx, _dy)
+            if _Lh == 0:
+                continue
+            _dx, _dy = _dx / _Lh, _dy / _Lh
+            _tgt, _is_av = _snap_target(_ep, _si)
+            _ext = None
+            if _tgt is not None and _ep.distance(_tgt) > 0.5:
+                _ext = [(_tgt.x, _tgt.y)]; _direct = _direct or _is_av
+            elif _tgt is None:
+                for _t in range(5, 85, 5):
+                    _cand = Point(_ep.x + _dx * _t, _ep.y + _dy * _t)
+                    _tgt2, _is_av2 = _snap_target(_cand, _si)
+                    if _tgt2 is not None:
+                        _ext = [(_ep.x + _dx * _s, _ep.y + _dy * _s) for _s in range(5, _t, 5)]
+                        _ext.append((_tgt2.x, _tgt2.y)); _direct = _direct or _is_av2
+                        break
+            if _ext:
+                ruas_estendidas += 1
+                _coords = (_ext[::-1] + _coords) if _end_i == 0 else (_coords + _ext)
+        _nl = LineString(_coords)
+        if _nl.is_valid and _nl.length >= 25.0:
+            _kept.append((_nl, _direct))
+    # componentes ligadas a avenida ficam; isoladas saem (sem migalhas)
+    _parent = list(range(len(_kept)))
+
+    def _find(x):
+        while _parent[x] != x:
+            _parent[x] = _parent[_parent[x]]; x = _parent[x]
+        return x
+
+    if _kept:
+        _ktree = _STRtree([k[0] for k in _kept])
+        for _i, (_g, _d) in enumerate(_kept):
+            for _j in _ktree.query(_g.buffer(1.0), predicate="intersects"):
+                _j = int(_j)
+                if _kept[_j][0].distance(_g) <= 1.0 and _find(_i) != _find(_j):
+                    _parent[_find(_i)] = _find(_j)
+    _comp_direct = {}
+    for _i, (_g, _d) in enumerate(_kept):
+        _r = _find(_i); _comp_direct[_r] = _comp_direct.get(_r, False) or _d
+    ruas_desconectadas = sum(1 for _i in range(len(_kept)) if not _comp_direct.get(_find(_i), False))
+    streets_raw = [_g for _i, (_g, _d) in enumerate(_kept) if _comp_direct.get(_find(_i), False)]
+    # poda iterativa: rua sem NENHUMA ponta encostada (avenida/outra rua) sai,
+    # ate estabilizar — nenhuma migalha sobra no dado [UPD-347]
+    ruas_sem_ponta = 0
+    while streets_raw:
+        _tree = _STRtree(streets_raw)
+        _drop = []
+        for _i, _g in enumerate(streets_raw):
+            _cs = list(_g.coords)
+            _ok = False
+            for _ep in (Point(_cs[0]), Point(_cs[-1])):
+                if _atree is not None:
+                    _ai = int(np.atleast_1d(_atree.nearest(_ep))[0])
+                    if _avenues[_ai].distance(_ep) <= 2.0:
+                        _ok = True; break
+                for _j in _tree.query(_ep.buffer(2.0), predicate="intersects"):
+                    if int(_j) != _i and streets_raw[int(_j)].distance(_ep) <= 2.0:
+                        _ok = True; break
+                if _ok:
+                    break
+            if not _ok:
+                _drop.append(_i)
+        if not _drop:
+            break
+        ruas_sem_ponta += len(_drop)
+        _ds = set(_drop)
+        streets_raw = [_g for _i, _g in enumerate(streets_raw) if _i not in _ds]
     streets_raw.sort(key=lambda s: (round(s.centroid.y, 1), round(s.centroid.x, 1)))
     streets_out, streets_km = [], 0.0
     for _si, _sl in enumerate(streets_raw, start=1):
@@ -437,7 +542,7 @@ def main():
         json.dump({"quarteiroes": blocks_out, "lotes": lots_out, "zonas_mata": zonas_out,
                    "ruas_retas": streets_out}, fp, ensure_ascii=False)
     stats = {
-        "passo": "rerun R3 [UPD-345] — ruas retas desenhadas, sem lote no miolo, extracao primaria thr0,7",
+        "passo": "rerun R3 [UPD-347] — ruas retas conectadas (sem pontas soltas nem migalhas), sem lote no miolo",
         "ordem_correta": ["R0 relevo", "R1 hidro", "R2 enxame/avenidas",
                           "R3 quarteiroes/lotes", "R4 plataformas", "R5 nomeacao",
                           "R6 tipos/POI/validacao/promocao", "R7 pintura raster 1m + camadas"],
@@ -454,7 +559,11 @@ def main():
         "subdistritos_detalhe": subdist_stats,
         "rumo_distribuicao_quarteiroes": dict(sorted(rumo_blocks.items(), key=lambda kv: -kv[1])),
         "rumo_max_pct": round(100.0 * max(rumo_blocks.values()) / max(1, len(blocks_out)), 1),
-        "ruas_retas": {"segmentos": len(streets_out), "km": round(streets_km / 1000.0, 1)},
+        "ruas_retas": {"segmentos": len(streets_out), "km": round(streets_km / 1000.0, 1),
+                       "pontas_estendidas_ate_encostar": ruas_estendidas,
+                       "curtas_removidas_lt25m": ruas_curtas,
+                       "desconectadas_removidas": ruas_desconectadas,
+                       "sem_ponta_removidas": ruas_sem_ponta},
         "lotes_sem_frente": int(sum(1 for l in lots_out if not l["frente_m"])),
         "areas_km2": {**{k: round(float((v & west).sum() * CELL * CELL / 1e6), 3)
                          for k, v in mata_classes.items()},

@@ -1,5 +1,5 @@
 {
- "passo": "rerun R3 [UPD-345] — ruas retas desenhadas, sem lote no miolo, extracao primaria thr0,7",
+ "passo": "rerun R3 [UPD-347] — ruas retas conectadas (sem pontas soltas nem migalhas), sem lote no miolo",
  "ordem_correta": [
   "R0 relevo",
   "R1 hidro",
@@ -2140,8 +2140,12 @@
  },
  "rumo_max_pct": 15.2,
  "ruas_retas": {
-  "segmentos": 1263,
-  "km": 100.7
+  "segmentos": 724,
+  "km": 111.2,
+  "pontas_estendidas_ate_encostar": 1432,
+  "curtas_removidas_lt25m": 494,
+  "desconectadas_removidas": 57,
+  "sem_ponta_removidas": 13
  },
  "lotes_sem_frente": 0,
  "areas_km2": {
