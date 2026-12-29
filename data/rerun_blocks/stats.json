@@ -1,5 +1,5 @@
 {
- "passo": "rerun R3 [UPD-349] — corte no comprimento (fileiras frente/fundos), ruas conectadas",
+ "passo": "rerun R3 [UPD-351] — uma grelha por distrito (ruas+quarteiroes), corte no comprimento",
  "ordem_correta": [
   "R0 relevo",
   "R1 hidro",
@@ -48,1007 +48,335 @@
   "subdistrito_m": 500.0,
   "nota_altitude": "altitude nao exclui loteamento; so o declive suavizado exclui"
  },
- "territorios": 100,
- "subdistritos": 152,
+ "territorios": 51,
+ "subdistritos": 51,
  "subdistritos_detalhe": [
   {
+   "distrito": 3,
+   "gx": 0,
+   "gy": 0,
+   "area_m2": 6900,
+   "quarteiroes": 0,
+   "theta_grau": 22.5,
+   "pitch_m": [
+    105.0,
+    80.0
+   ]
+  },
+  {
    "distrito": 1,
-   "gx": 0,
-   "gy": 0,
-   "area_m2": 27400,
-   "quarteiroes": 3,
-   "theta_grau": 0.0,
-   "pitch_m": [
-    105.0,
-    80.0
-   ]
-  },
-  {
-   "distrito": 2,
    "gx": 1,
-   "gy": 0,
-   "area_m2": 4300,
-   "quarteiroes": 1,
-   "theta_grau": 90.0,
-   "pitch_m": [
-    75.0,
-    60.0
-   ]
-  },
-  {
-   "distrito": 3,
-   "gx": 1,
-   "gy": 0,
-   "area_m2": 41800,
-   "quarteiroes": 7,
-   "theta_grau": 22.5,
-   "pitch_m": [
-    83.0,
-    67.0
-   ]
-  },
-  {
-   "distrito": 3,
-   "gx": 2,
-   "gy": 0,
-   "area_m2": 4600,
-   "quarteiroes": 1,
-   "theta_grau": 112.5,
-   "pitch_m": [
-    83.0,
-    67.0
-   ]
-  },
-  {
-   "distrito": 4,
-   "gx": 2,
-   "gy": 0,
-   "area_m2": 26800,
-   "quarteiroes": 3,
+   "gy": 1,
+   "area_m2": 668400,
+   "quarteiroes": 70,
    "theta_grau": 45.0,
    "pitch_m": [
     105.0,
     80.0
-   ]
-  },
-  {
-   "distrito": 4,
-   "gx": 3,
-   "gy": 0,
-   "area_m2": 12000,
-   "quarteiroes": 2,
-   "theta_grau": 135.0,
-   "pitch_m": [
-    83.0,
-    67.0
-   ]
-  },
-  {
-   "distrito": 5,
-   "gx": 3,
-   "gy": 0,
-   "area_m2": 16300,
-   "quarteiroes": 3,
-   "theta_grau": 67.5,
-   "pitch_m": [
-    83.0,
-    67.0
-   ]
-  },
-  {
-   "distrito": 6,
-   "gx": 3,
-   "gy": 0,
-   "area_m2": 4900,
-   "quarteiroes": 0,
-   "theta_grau": 112.5,
-   "pitch_m": [
-    95.0,
-    75.0
-   ]
-  },
-  {
-   "distrito": 6,
-   "gx": 4,
-   "gy": 0,
-   "area_m2": 8300,
-   "quarteiroes": 1,
-   "theta_grau": 90.0,
-   "pitch_m": [
-    83.0,
-    67.0
-   ]
-  },
-  {
-   "distrito": 7,
-   "gx": 4,
-   "gy": 0,
-   "area_m2": 32900,
-   "quarteiroes": 4,
-   "theta_grau": 157.5,
-   "pitch_m": [
-    95.0,
-    75.0
-   ]
-  },
-  {
-   "distrito": 10,
-   "gx": 0,
-   "gy": 0,
-   "area_m2": 5500,
-   "quarteiroes": 1,
-   "theta_grau": 90.0,
-   "pitch_m": [
-    75.0,
-    60.0
    ]
   },
   {
    "distrito": 10,
    "gx": 1,
-   "gy": 0,
-   "area_m2": 29100,
-   "quarteiroes": 2,
-   "theta_grau": 112.5,
-   "pitch_m": [
-    95.0,
-    75.0
-   ]
-  },
-  {
-   "distrito": 11,
-   "gx": 0,
-   "gy": 0,
-   "area_m2": 10300,
-   "quarteiroes": 1,
-   "theta_grau": 135.0,
-   "pitch_m": [
-    95.0,
-    75.0
-   ]
-  },
-  {
-   "distrito": 13,
-   "gx": 4,
-   "gy": 0,
-   "area_m2": 5300,
-   "quarteiroes": 0,
-   "theta_grau": 135.0,
-   "pitch_m": [
-    95.0,
-    75.0
-   ]
-  },
-  {
-   "distrito": 15,
-   "gx": 0,
-   "gy": 0,
-   "area_m2": 4400,
-   "quarteiroes": 1,
-   "theta_grau": 67.5,
-   "pitch_m": [
-    75.0,
-    60.0
-   ]
-  },
-  {
-   "distrito": 19,
-   "gx": 0,
-   "gy": 0,
-   "area_m2": 6900,
-   "quarteiroes": 1,
-   "theta_grau": 45.0,
-   "pitch_m": [
-    105.0,
-    80.0
-   ]
-  },
-  {
-   "distrito": 20,
-   "gx": 2,
-   "gy": 0,
-   "area_m2": 24900,
-   "quarteiroes": 3,
-   "theta_grau": 90.0,
-   "pitch_m": [
-    83.0,
-    67.0
-   ]
-  },
-  {
-   "distrito": 20,
-   "gx": 2,
    "gy": 1,
-   "area_m2": 12800,
-   "quarteiroes": 3,
-   "theta_grau": 67.5,
-   "pitch_m": [
-    75.0,
-    60.0
-   ]
-  },
-  {
-   "distrito": 20,
-   "gx": 3,
-   "gy": 0,
-   "area_m2": 25200,
-   "quarteiroes": 3,
-   "theta_grau": 45.0,
-   "pitch_m": [
-    105.0,
-    80.0
-   ]
-  },
-  {
-   "distrito": 20,
-   "gx": 3,
-   "gy": 1,
-   "area_m2": 40500,
-   "quarteiroes": 6,
-   "theta_grau": 67.5,
-   "pitch_m": [
-    95.0,
-    75.0
-   ]
-  },
-  {
-   "distrito": 21,
-   "gx": 3,
-   "gy": 0,
-   "area_m2": 37200,
-   "quarteiroes": 4,
-   "theta_grau": 135.0,
-   "pitch_m": [
-    105.0,
-    80.0
-   ]
-  },
-  {
-   "distrito": 22,
-   "gx": 1,
-   "gy": 1,
-   "area_m2": 7800,
-   "quarteiroes": 1,
-   "theta_grau": 45.0,
-   "pitch_m": [
-    83.0,
-    67.0
-   ]
-  },
-  {
-   "distrito": 22,
-   "gx": 2,
-   "gy": 0,
-   "area_m2": 33000,
-   "quarteiroes": 4,
-   "theta_grau": 112.5,
-   "pitch_m": [
-    105.0,
-    80.0
-   ]
-  },
-  {
-   "distrito": 22,
-   "gx": 2,
-   "gy": 1,
-   "area_m2": 53800,
-   "quarteiroes": 7,
-   "theta_grau": 157.5,
-   "pitch_m": [
-    95.0,
-    75.0
-   ]
-  },
-  {
-   "distrito": 26,
-   "gx": 0,
-   "gy": 0,
-   "area_m2": 5100,
-   "quarteiroes": 1,
-   "theta_grau": 90.0,
-   "pitch_m": [
-    105.0,
-    80.0
-   ]
-  },
-  {
-   "distrito": 26,
-   "gx": 0,
-   "gy": 1,
-   "area_m2": 69500,
-   "quarteiroes": 11,
-   "theta_grau": 45.0,
-   "pitch_m": [
-    83.0,
-    67.0
-   ]
-  },
-  {
-   "distrito": 26,
-   "gx": 1,
-   "gy": 1,
-   "area_m2": 14100,
-   "quarteiroes": 2,
-   "theta_grau": 135.0,
-   "pitch_m": [
-    105.0,
-    80.0
-   ]
-  },
-  {
-   "distrito": 27,
-   "gx": 0,
-   "gy": 0,
-   "area_m2": 4200,
-   "quarteiroes": 0,
+   "area_m2": 116400,
+   "quarteiroes": 22,
    "theta_grau": 0.0,
    "pitch_m": [
-    105.0,
-    80.0
+    83.0,
+    67.0
    ]
   },
   {
-   "distrito": 29,
+   "distrito": 20,
    "gx": 0,
    "gy": 1,
-   "area_m2": 16500,
-   "quarteiroes": 1,
-   "theta_grau": 90.0,
-   "pitch_m": [
-    83.0,
-    67.0
-   ]
-  },
-  {
-   "distrito": 33,
-   "gx": 0,
-   "gy": 1,
-   "area_m2": 7100,
-   "quarteiroes": 1,
-   "theta_grau": 112.5,
-   "pitch_m": [
-    105.0,
-    80.0
-   ]
-  },
-  {
-   "distrito": 33,
-   "gx": 0,
-   "gy": 2,
-   "area_m2": 5500,
-   "quarteiroes": 1,
-   "theta_grau": 112.5,
-   "pitch_m": [
-    83.0,
-    67.0
-   ]
-  },
-  {
-   "distrito": 33,
-   "gx": 1,
-   "gy": 1,
-   "area_m2": 101400,
-   "quarteiroes": 16,
-   "theta_grau": 22.5,
-   "pitch_m": [
-    83.0,
-    67.0
-   ]
-  },
-  {
-   "distrito": 37,
-   "gx": 1,
-   "gy": 1,
-   "area_m2": 21200,
-   "quarteiroes": 3,
-   "theta_grau": 135.0,
-   "pitch_m": [
-    83.0,
-    67.0
-   ]
-  },
-  {
-   "distrito": 37,
-   "gx": 1,
-   "gy": 2,
-   "area_m2": 92700,
-   "quarteiroes": 20,
-   "theta_grau": 112.5,
+   "area_m2": 4100,
+   "quarteiroes": 0,
+   "theta_grau": 67.5,
    "pitch_m": [
     75.0,
     60.0
    ]
   },
   {
-   "distrito": 37,
-   "gx": 1,
-   "gy": 3,
-   "area_m2": 8600,
-   "quarteiroes": 1,
-   "theta_grau": 90.0,
-   "pitch_m": [
-    95.0,
-    75.0
-   ]
-  },
-  {
-   "distrito": 37,
-   "gx": 2,
-   "gy": 1,
-   "area_m2": 70600,
-   "quarteiroes": 15,
-   "theta_grau": 157.5,
-   "pitch_m": [
-    75.0,
-    60.0
-   ]
-  },
-  {
-   "distrito": 37,
-   "gx": 2,
-   "gy": 2,
-   "area_m2": 117600,
-   "quarteiroes": 12,
-   "theta_grau": 0.0,
-   "pitch_m": [
-    105.0,
-    80.0
-   ]
-  },
-  {
-   "distrito": 37,
-   "gx": 2,
-   "gy": 3,
-   "area_m2": 27400,
-   "quarteiroes": 2,
-   "theta_grau": 135.0,
-   "pitch_m": [
-    105.0,
-    80.0
-   ]
-  },
-  {
-   "distrito": 41,
-   "gx": 0,
-   "gy": 1,
-   "area_m2": 8500,
-   "quarteiroes": 1,
-   "theta_grau": 67.5,
-   "pitch_m": [
-    83.0,
-    67.0
-   ]
-  },
-  {
-   "distrito": 41,
-   "gx": 0,
-   "gy": 2,
-   "area_m2": 6900,
-   "quarteiroes": 1,
-   "theta_grau": 90.0,
-   "pitch_m": [
-    105.0,
-    80.0
-   ]
-  },
-  {
-   "distrito": 45,
-   "gx": 1,
-   "gy": 2,
-   "area_m2": 36100,
-   "quarteiroes": 4,
-   "theta_grau": 90.0,
-   "pitch_m": [
-    105.0,
-    80.0
-   ]
-  },
-  {
-   "distrito": 46,
-   "gx": 0,
-   "gy": 2,
-   "area_m2": 5100,
-   "quarteiroes": 1,
-   "theta_grau": 67.5,
-   "pitch_m": [
-    105.0,
-    80.0
-   ]
-  },
-  {
-   "distrito": 50,
+   "distrito": 8,
    "gx": 4,
-   "gy": 2,
+   "gy": 1,
    "area_m2": 34700,
    "quarteiroes": 4,
-   "theta_grau": 67.5,
-   "pitch_m": [
-    105.0,
-    80.0
-   ]
-  },
-  {
-   "distrito": 52,
-   "gx": 0,
-   "gy": 2,
-   "area_m2": 7100,
-   "quarteiroes": 1,
    "theta_grau": 90.0,
-   "pitch_m": [
-    75.0,
-    60.0
-   ]
-  },
-  {
-   "distrito": 55,
-   "gx": 0,
-   "gy": 2,
-   "area_m2": 18600,
-   "quarteiroes": 2,
-   "theta_grau": 67.5,
    "pitch_m": [
     95.0,
     75.0
    ]
   },
   {
-   "distrito": 56,
+   "distrito": 17,
+   "gx": 2,
+   "gy": 2,
+   "area_m2": 338100,
+   "quarteiroes": 61,
+   "theta_grau": 112.5,
+   "pitch_m": [
+    83.0,
+    67.0
+   ]
+  },
+  {
+   "distrito": 30,
+   "gx": 1,
+   "gy": 2,
+   "area_m2": 39800,
+   "quarteiroes": 6,
+   "theta_grau": 135.0,
+   "pitch_m": [
+    83.0,
+    67.0
+   ]
+  },
+  {
+   "distrito": 43,
    "gx": 4,
    "gy": 2,
    "area_m2": 14100,
-   "quarteiroes": 3,
-   "theta_grau": 135.0,
-   "pitch_m": [
-    75.0,
-    60.0
-   ]
-  },
-  {
-   "distrito": 61,
-   "gx": 2,
-   "gy": 3,
-   "area_m2": 27500,
    "quarteiroes": 2,
-   "theta_grau": 135.0,
+   "theta_grau": 67.5,
    "pitch_m": [
     95.0,
     75.0
    ]
   },
   {
-   "distrito": 62,
+   "distrito": 83,
    "gx": 4,
    "gy": 3,
    "area_m2": 4100,
-   "quarteiroes": 1,
-   "theta_grau": 90.0,
-   "pitch_m": [
-    75.0,
-    60.0
-   ]
-  },
-  {
-   "distrito": 66,
-   "gx": 1,
-   "gy": 4,
-   "area_m2": 34700,
-   "quarteiroes": 6,
-   "theta_grau": 90.0,
-   "pitch_m": [
-    83.0,
-    67.0
-   ]
-  },
-  {
-   "distrito": 66,
-   "gx": 1,
-   "gy": 5,
-   "area_m2": 5900,
-   "quarteiroes": 0,
-   "theta_grau": 0.0,
-   "pitch_m": [
-    105.0,
-    80.0
-   ]
-  },
-  {
-   "distrito": 66,
-   "gx": 2,
-   "gy": 4,
-   "area_m2": 79900,
-   "quarteiroes": 8,
-   "theta_grau": 0.0,
-   "pitch_m": [
-    105.0,
-    80.0
-   ]
-  },
-  {
-   "distrito": 66,
-   "gx": 2,
-   "gy": 5,
-   "area_m2": 85900,
-   "quarteiroes": 18,
-   "theta_grau": 45.0,
-   "pitch_m": [
-    75.0,
-    60.0
-   ]
-  },
-  {
-   "distrito": 66,
-   "gx": 3,
-   "gy": 4,
-   "area_m2": 60700,
-   "quarteiroes": 15,
-   "theta_grau": 135.0,
-   "pitch_m": [
-    75.0,
-    60.0
-   ]
-  },
-  {
-   "distrito": 66,
-   "gx": 3,
-   "gy": 5,
-   "area_m2": 141500,
-   "quarteiroes": 19,
-   "theta_grau": 67.5,
-   "pitch_m": [
-    95.0,
-    75.0
-   ]
-  },
-  {
-   "distrito": 66,
-   "gx": 4,
-   "gy": 4,
-   "area_m2": 112600,
-   "quarteiroes": 12,
-   "theta_grau": 90.0,
-   "pitch_m": [
-    105.0,
-    80.0
-   ]
-  },
-  {
-   "distrito": 66,
-   "gx": 4,
-   "gy": 5,
-   "area_m2": 80400,
-   "quarteiroes": 10,
-   "theta_grau": 22.5,
-   "pitch_m": [
-    105.0,
-    80.0
-   ]
-  },
-  {
-   "distrito": 68,
-   "gx": 0,
-   "gy": 4,
-   "area_m2": 17600,
-   "quarteiroes": 3,
-   "theta_grau": 112.5,
-   "pitch_m": [
-    95.0,
-    75.0
-   ]
-  },
-  {
-   "distrito": 69,
-   "gx": 0,
-   "gy": 4,
-   "area_m2": 5300,
    "quarteiroes": 0,
    "theta_grau": 157.5,
    "pitch_m": [
-    105.0,
-    80.0
-   ]
-  },
-  {
-   "distrito": 69,
-   "gx": 1,
-   "gy": 4,
-   "area_m2": 8700,
-   "quarteiroes": 2,
-   "theta_grau": 0.0,
-   "pitch_m": [
-    83.0,
-    67.0
+    75.0,
+    60.0
    ]
   },
   {
    "distrito": 71,
    "gx": 0,
-   "gy": 4,
-   "area_m2": 12200,
-   "quarteiroes": 3,
-   "theta_grau": 157.5,
-   "pitch_m": [
-    83.0,
-    67.0
-   ]
-  },
-  {
-   "distrito": 75,
-   "gx": 1,
-   "gy": 4,
-   "area_m2": 6500,
-   "quarteiroes": 1,
-   "theta_grau": 112.5,
-   "pitch_m": [
-    75.0,
-    60.0
-   ]
-  },
-  {
-   "distrito": 79,
-   "gx": 0,
-   "gy": 4,
-   "area_m2": 4800,
-   "quarteiroes": 0,
-   "theta_grau": 0.0,
-   "pitch_m": [
-    75.0,
-    60.0
-   ]
-  },
-  {
-   "distrito": 80,
-   "gx": 1,
-   "gy": 4,
-   "area_m2": 10400,
-   "quarteiroes": 1,
-   "theta_grau": 112.5,
-   "pitch_m": [
-    83.0,
-    67.0
-   ]
-  },
-  {
-   "distrito": 83,
-   "gx": 4,
-   "gy": 4,
-   "area_m2": 5100,
-   "quarteiroes": 1,
-   "theta_grau": 112.5,
-   "pitch_m": [
-    95.0,
-    75.0
-   ]
-  },
-  {
-   "distrito": 83,
-   "gx": 4,
-   "gy": 5,
-   "area_m2": 10400,
-   "quarteiroes": 1,
-   "theta_grau": 112.5,
-   "pitch_m": [
-    95.0,
-    75.0
-   ]
-  },
-  {
-   "distrito": 84,
-   "gx": 0,
-   "gy": 4,
-   "area_m2": 4600,
-   "quarteiroes": 0,
-   "theta_grau": 22.5,
-   "pitch_m": [
-    83.0,
-    67.0
-   ]
-  },
-  {
-   "distrito": 92,
-   "gx": 0,
-   "gy": 5,
-   "area_m2": 38800,
-   "quarteiroes": 7,
-   "theta_grau": 157.5,
-   "pitch_m": [
-    75.0,
-    60.0
-   ]
-  },
-  {
-   "distrito": 98,
-   "gx": 0,
-   "gy": 5,
-   "area_m2": 9100,
-   "quarteiroes": 2,
-   "theta_grau": 112.5,
-   "pitch_m": [
-    83.0,
-    67.0
-   ]
-  },
-  {
-   "distrito": 99,
-   "gx": 1,
-   "gy": 5,
-   "area_m2": 7100,
-   "quarteiroes": 1,
-   "theta_grau": 135.0,
-   "pitch_m": [
-    75.0,
-    60.0
-   ]
-  },
-  {
-   "distrito": 105,
-   "gx": 1,
-   "gy": 5,
-   "area_m2": 12900,
-   "quarteiroes": 0,
-   "theta_grau": 157.5,
-   "pitch_m": [
-    95.0,
-    75.0
-   ]
-  },
-  {
-   "distrito": 108,
-   "gx": 2,
-   "gy": 5,
-   "area_m2": 7300,
-   "quarteiroes": 0,
-   "theta_grau": 0.0,
-   "pitch_m": [
-    83.0,
-    67.0
-   ]
-  },
-  {
-   "distrito": 109,
-   "gx": 4,
-   "gy": 5,
-   "area_m2": 9000,
-   "quarteiroes": 0,
-   "theta_grau": 90.0,
-   "pitch_m": [
-    95.0,
-    75.0
-   ]
-  },
-  {
-   "distrito": 111,
-   "gx": 0,
-   "gy": 5,
-   "area_m2": 12200,
-   "quarteiroes": 1,
-   "theta_grau": 67.5,
-   "pitch_m": [
-    105.0,
-    80.0
-   ]
-  },
-  {
-   "distrito": 111,
-   "gx": 1,
-   "gy": 5,
-   "area_m2": 36800,
+   "gy": 3,
+   "area_m2": 17600,
    "quarteiroes": 4,
-   "theta_grau": 135.0,
-   "pitch_m": [
-    95.0,
-    75.0
-   ]
-  },
-  {
-   "distrito": 111,
-   "gx": 1,
-   "gy": 6,
-   "area_m2": 10500,
-   "quarteiroes": 2,
-   "theta_grau": 90.0,
+   "theta_grau": 157.5,
    "pitch_m": [
     75.0,
     60.0
    ]
   },
   {
-   "distrito": 113,
-   "gx": 0,
-   "gy": 5,
-   "area_m2": 9600,
-   "quarteiroes": 1,
-   "theta_grau": 112.5,
+   "distrito": 93,
+   "gx": 1,
+   "gy": 4,
+   "area_m2": 14000,
+   "quarteiroes": 2,
+   "theta_grau": 157.5,
    "pitch_m": [
     105.0,
     80.0
    ]
   },
   {
-   "distrito": 118,
-   "gx": 0,
-   "gy": 5,
-   "area_m2": 4700,
+   "distrito": 111,
+   "gx": 1,
+   "gy": 4,
+   "area_m2": 9300,
    "quarteiroes": 1,
    "theta_grau": 67.5,
    "pitch_m": [
-    75.0,
-    60.0
+    105.0,
+    80.0
+   ]
+  },
+  {
+   "distrito": 72,
+   "gx": 3,
+   "gy": 4,
+   "area_m2": 644700,
+   "quarteiroes": 88,
+   "theta_grau": 67.5,
+   "pitch_m": [
+    95.0,
+    75.0
    ]
   },
   {
    "distrito": 119,
-   "gx": 4,
-   "gy": 5,
-   "area_m2": 7700,
+   "gx": 1,
+   "gy": 4,
+   "area_m2": 10400,
    "quarteiroes": 0,
-   "theta_grau": 0.0,
+   "theta_grau": 90.0,
    "pitch_m": [
     95.0,
     75.0
-   ]
-  },
-  {
-   "distrito": 120,
-   "gx": 2,
-   "gy": 5,
-   "area_m2": 4700,
-   "quarteiroes": 1,
-   "theta_grau": 0.0,
-   "pitch_m": [
-    83.0,
-    67.0
    ]
   },
   {
    "distrito": 121,
-   "gx": 2,
-   "gy": 5,
-   "area_m2": 8200,
+   "gx": 0,
+   "gy": 4,
+   "area_m2": 4600,
    "quarteiroes": 1,
-   "theta_grau": 45.0,
+   "theta_grau": 22.5,
+   "pitch_m": [
+    75.0,
+    60.0
+   ]
+  },
+  {
+   "distrito": 130,
+   "gx": 0,
+   "gy": 5,
+   "area_m2": 5800,
+   "quarteiroes": 0,
+   "theta_grau": 22.5,
    "pitch_m": [
     83.0,
     67.0
    ]
   },
   {
-   "distrito": 122,
-   "gx": 2,
+   "distrito": 135,
+   "gx": 1,
    "gy": 5,
-   "area_m2": 5900,
-   "quarteiroes": 0,
-   "theta_grau": 112.5,
-   "pitch_m": [
-    105.0,
-    80.0
-   ]
-  },
-  {
-   "distrito": 122,
-   "gx": 3,
-   "gy": 5,
-   "area_m2": 7000,
-   "quarteiroes": 0,
-   "theta_grau": 112.5,
+   "area_m2": 7100,
+   "quarteiroes": 1,
+   "theta_grau": 90.0,
    "pitch_m": [
     95.0,
     75.0
    ]
   },
   {
-   "distrito": 123,
-   "gx": 3,
+   "distrito": 133,
+   "gx": 2,
    "gy": 5,
-   "area_m2": 15000,
+   "area_m2": 5000,
+   "quarteiroes": 0,
+   "theta_grau": 22.5,
+   "pitch_m": [
+    75.0,
+    60.0
+   ]
+  },
+  {
+   "distrito": 134,
+   "gx": 0,
+   "gy": 5,
+   "area_m2": 9100,
    "quarteiroes": 1,
-   "theta_grau": 0.0,
+   "theta_grau": 135.0,
+   "pitch_m": [
+    83.0,
+    67.0
+   ]
+  },
+  {
+   "distrito": 140,
+   "gx": 4,
+   "gy": 5,
+   "area_m2": 9000,
+   "quarteiroes": 0,
+   "theta_grau": 90.0,
    "pitch_m": [
     105.0,
     80.0
    ]
   },
   {
-   "distrito": 124,
+   "distrito": 144,
+   "gx": 2,
+   "gy": 5,
+   "area_m2": 7300,
+   "quarteiroes": 0,
+   "theta_grau": 22.5,
+   "pitch_m": [
+    83.0,
+    67.0
+   ]
+  },
+  {
+   "distrito": 132,
+   "gx": 1,
+   "gy": 5,
+   "area_m2": 13100,
+   "quarteiroes": 2,
+   "theta_grau": 157.5,
+   "pitch_m": [
+    75.0,
+    60.0
+   ]
+  },
+  {
+   "distrito": 151,
+   "gx": 2,
+   "gy": 5,
+   "area_m2": 8200,
+   "quarteiroes": 1,
+   "theta_grau": 22.5,
+   "pitch_m": [
+    105.0,
+    80.0
+   ]
+  },
+  {
+   "distrito": 149,
+   "gx": 4,
+   "gy": 5,
+   "area_m2": 11100,
+   "quarteiroes": 0,
+   "theta_grau": 22.5,
+   "pitch_m": [
+    95.0,
+    75.0
+   ]
+  },
+  {
+   "distrito": 150,
+   "gx": 2,
+   "gy": 5,
+   "area_m2": 4700,
+   "quarteiroes": 1,
+   "theta_grau": 22.5,
+   "pitch_m": [
+    83.0,
+    67.0
+   ]
+  },
+  {
+   "distrito": 153,
+   "gx": 3,
+   "gy": 5,
+   "area_m2": 15000,
+   "quarteiroes": 1,
+   "theta_grau": 22.5,
+   "pitch_m": [
+    105.0,
+    80.0
+   ]
+  },
+  {
+   "distrito": 152,
+   "gx": 3,
+   "gy": 5,
+   "area_m2": 12900,
+   "quarteiroes": 3,
+   "theta_grau": 90.0,
+   "pitch_m": [
+    75.0,
+    60.0
+   ]
+  },
+  {
+   "distrito": 155,
    "gx": 2,
    "gy": 5,
    "area_m2": 9000,
@@ -1060,19 +388,19 @@
    ]
   },
   {
-   "distrito": 128,
+   "distrito": 157,
    "gx": 3,
    "gy": 5,
    "area_m2": 4300,
-   "quarteiroes": 1,
-   "theta_grau": 67.5,
+   "quarteiroes": 0,
+   "theta_grau": 135.0,
    "pitch_m": [
-    95.0,
-    75.0
+    75.0,
+    60.0
    ]
   },
   {
-   "distrito": 132,
+   "distrito": 161,
    "gx": 2,
    "gy": 5,
    "area_m2": 6000,
@@ -1084,575 +412,59 @@
    ]
   },
   {
-   "distrito": 133,
-   "gx": 4,
-   "gy": 5,
-   "area_m2": 26500,
-   "quarteiroes": 7,
-   "theta_grau": 90.0,
-   "pitch_m": [
-    75.0,
-    60.0
-   ]
-  },
-  {
-   "distrito": 133,
-   "gx": 4,
-   "gy": 6,
-   "area_m2": 37500,
-   "quarteiroes": 8,
-   "theta_grau": 67.5,
-   "pitch_m": [
-    75.0,
-    60.0
-   ]
-  },
-  {
-   "distrito": 134,
-   "gx": 4,
-   "gy": 5,
-   "area_m2": 8500,
-   "quarteiroes": 1,
-   "theta_grau": 112.5,
-   "pitch_m": [
-    83.0,
-    67.0
-   ]
-  },
-  {
-   "distrito": 134,
-   "gx": 4,
-   "gy": 6,
-   "area_m2": 34100,
-   "quarteiroes": 7,
-   "theta_grau": 112.5,
-   "pitch_m": [
-    83.0,
-    67.0
-   ]
-  },
-  {
-   "distrito": 135,
-   "gx": 0,
-   "gy": 5,
-   "area_m2": 4300,
-   "quarteiroes": 1,
-   "theta_grau": 90.0,
-   "pitch_m": [
-    83.0,
-    67.0
-   ]
-  },
-  {
-   "distrito": 137,
+   "distrito": 141,
    "gx": 1,
    "gy": 5,
-   "area_m2": 14200,
-   "quarteiroes": 2,
-   "theta_grau": 22.5,
-   "pitch_m": [
-    75.0,
-    60.0
-   ]
-  },
-  {
-   "distrito": 137,
-   "gx": 1,
-   "gy": 6,
-   "area_m2": 102500,
-   "quarteiroes": 15,
-   "theta_grau": 90.0,
-   "pitch_m": [
-    105.0,
-    80.0
-   ]
-  },
-  {
-   "distrito": 137,
-   "gx": 1,
-   "gy": 7,
-   "area_m2": 154200,
-   "quarteiroes": 27,
-   "theta_grau": 0.0,
-   "pitch_m": [
-    83.0,
-    67.0
-   ]
-  },
-  {
-   "distrito": 137,
-   "gx": 2,
-   "gy": 5,
-   "area_m2": 5900,
-   "quarteiroes": 0,
-   "theta_grau": 22.5,
-   "pitch_m": [
-    105.0,
-    80.0
-   ]
-  },
-  {
-   "distrito": 137,
-   "gx": 2,
-   "gy": 6,
-   "area_m2": 82000,
-   "quarteiroes": 20,
-   "theta_grau": 45.0,
-   "pitch_m": [
-    75.0,
-    60.0
-   ]
-  },
-  {
-   "distrito": 137,
-   "gx": 2,
-   "gy": 7,
-   "area_m2": 31300,
-   "quarteiroes": 8,
-   "theta_grau": 67.5,
-   "pitch_m": [
-    75.0,
-    60.0
-   ]
-  },
-  {
-   "distrito": 139,
-   "gx": 4,
-   "gy": 5,
-   "area_m2": 12000,
-   "quarteiroes": 1,
-   "theta_grau": 157.5,
-   "pitch_m": [
-    105.0,
-    80.0
-   ]
-  },
-  {
-   "distrito": 139,
-   "gx": 4,
-   "gy": 6,
-   "area_m2": 5200,
-   "quarteiroes": 1,
-   "theta_grau": 112.5,
-   "pitch_m": [
-    75.0,
-    60.0
-   ]
-  },
-  {
-   "distrito": 142,
-   "gx": 2,
-   "gy": 5,
-   "area_m2": 10900,
-   "quarteiroes": 2,
-   "theta_grau": 22.5,
-   "pitch_m": [
-    83.0,
-    67.0
-   ]
-  },
-  {
-   "distrito": 142,
-   "gx": 2,
-   "gy": 6,
-   "area_m2": 6200,
-   "quarteiroes": 0,
-   "theta_grau": 157.5,
-   "pitch_m": [
-    95.0,
-    75.0
-   ]
-  },
-  {
-   "distrito": 154,
-   "gx": 0,
-   "gy": 6,
-   "area_m2": 12400,
-   "quarteiroes": 4,
-   "theta_grau": 22.5,
-   "pitch_m": [
-    75.0,
-    60.0
-   ]
-  },
-  {
-   "distrito": 155,
-   "gx": 1,
-   "gy": 6,
-   "area_m2": 20400,
-   "quarteiroes": 2,
-   "theta_grau": 112.5,
-   "pitch_m": [
-    83.0,
-    67.0
-   ]
-  },
-  {
-   "distrito": 157,
-   "gx": 2,
-   "gy": 6,
-   "area_m2": 71600,
-   "quarteiroes": 7,
-   "theta_grau": 22.5,
-   "pitch_m": [
-    105.0,
-    80.0
-   ]
-  },
-  {
-   "distrito": 157,
-   "gx": 3,
-   "gy": 6,
-   "area_m2": 99000,
-   "quarteiroes": 12,
-   "theta_grau": 157.5,
-   "pitch_m": [
-    105.0,
-    80.0
-   ]
-  },
-  {
-   "distrito": 163,
-   "gx": 4,
-   "gy": 6,
-   "area_m2": 4200,
-   "quarteiroes": 1,
-   "theta_grau": 67.5,
-   "pitch_m": [
-    75.0,
-    60.0
-   ]
-  },
-  {
-   "distrito": 166,
-   "gx": 4,
-   "gy": 6,
-   "area_m2": 60600,
-   "quarteiroes": 14,
-   "theta_grau": 22.5,
-   "pitch_m": [
-    75.0,
-    60.0
-   ]
-  },
-  {
-   "distrito": 167,
-   "gx": 3,
-   "gy": 6,
-   "area_m2": 21000,
-   "quarteiroes": 2,
+   "area_m2": 62700,
+   "quarteiroes": 9,
    "theta_grau": 135.0,
    "pitch_m": [
     95.0,
     75.0
+   ]
+  },
+  {
+   "distrito": 165,
+   "gx": 4,
+   "gy": 5,
+   "area_m2": 19100,
+   "quarteiroes": 2,
+   "theta_grau": 90.0,
+   "pitch_m": [
+    105.0,
+    80.0
    ]
   },
   {
    "distrito": 168,
-   "gx": 0,
-   "gy": 6,
+   "gx": 2,
+   "gy": 5,
    "area_m2": 17100,
    "quarteiroes": 2,
-   "theta_grau": 112.5,
-   "pitch_m": [
-    95.0,
-    75.0
-   ]
-  },
-  {
-   "distrito": 174,
-   "gx": 3,
-   "gy": 6,
-   "area_m2": 27600,
-   "quarteiroes": 4,
-   "theta_grau": 112.5,
-   "pitch_m": [
-    83.0,
-    67.0
-   ]
-  },
-  {
-   "distrito": 174,
-   "gx": 3,
-   "gy": 7,
-   "area_m2": 7100,
-   "quarteiroes": 1,
-   "theta_grau": 135.0,
-   "pitch_m": [
-    83.0,
-    67.0
-   ]
-  },
-  {
-   "distrito": 174,
-   "gx": 4,
-   "gy": 6,
-   "area_m2": 5600,
-   "quarteiroes": 1,
-   "theta_grau": 67.5,
-   "pitch_m": [
-    75.0,
-    60.0
-   ]
-  },
-  {
-   "distrito": 176,
-   "gx": 0,
-   "gy": 6,
-   "area_m2": 5100,
-   "quarteiroes": 0,
-   "theta_grau": 45.0,
-   "pitch_m": [
-    75.0,
-    60.0
-   ]
-  },
-  {
-   "distrito": 177,
-   "gx": 0,
-   "gy": 6,
-   "area_m2": 11800,
-   "quarteiroes": 1,
-   "theta_grau": 67.5,
-   "pitch_m": [
-    83.0,
-    67.0
-   ]
-  },
-  {
-   "distrito": 179,
-   "gx": 0,
-   "gy": 6,
-   "area_m2": 6900,
-   "quarteiroes": 0,
-   "theta_grau": 90.0,
-   "pitch_m": [
-    95.0,
-    75.0
-   ]
-  },
-  {
-   "distrito": 179,
-   "gx": 0,
-   "gy": 7,
-   "area_m2": 4400,
-   "quarteiroes": 0,
-   "theta_grau": 90.0,
-   "pitch_m": [
-    75.0,
-    60.0
-   ]
-  },
-  {
-   "distrito": 180,
-   "gx": 4,
-   "gy": 6,
-   "area_m2": 13500,
-   "quarteiroes": 2,
-   "theta_grau": 45.0,
-   "pitch_m": [
-    95.0,
-    75.0
-   ]
-  },
-  {
-   "distrito": 180,
-   "gx": 4,
-   "gy": 7,
-   "area_m2": 142000,
-   "quarteiroes": 14,
-   "theta_grau": 135.0,
-   "pitch_m": [
-    105.0,
-    80.0
-   ]
-  },
-  {
-   "distrito": 180,
-   "gx": 4,
-   "gy": 8,
-   "area_m2": 7100,
-   "quarteiroes": 0,
-   "theta_grau": 67.5,
-   "pitch_m": [
-    105.0,
-    80.0
-   ]
-  },
-  {
-   "distrito": 184,
-   "gx": 4,
-   "gy": 7,
-   "area_m2": 26900,
-   "quarteiroes": 3,
-   "theta_grau": 112.5,
-   "pitch_m": [
-    105.0,
-    80.0
-   ]
-  },
-  {
-   "distrito": 185,
-   "gx": 0,
-   "gy": 7,
-   "area_m2": 14800,
-   "quarteiroes": 1,
-   "theta_grau": 90.0,
-   "pitch_m": [
-    95.0,
-    75.0
-   ]
-  },
-  {
-   "distrito": 195,
-   "gx": 0,
-   "gy": 7,
-   "area_m2": 18700,
-   "quarteiroes": 2,
-   "theta_grau": 67.5,
-   "pitch_m": [
-    105.0,
-    80.0
-   ]
-  },
-  {
-   "distrito": 197,
-   "gx": 0,
-   "gy": 7,
-   "area_m2": 38900,
-   "quarteiroes": 7,
-   "theta_grau": 90.0,
-   "pitch_m": [
-    95.0,
-    75.0
-   ]
-  },
-  {
-   "distrito": 197,
-   "gx": 0,
-   "gy": 8,
-   "area_m2": 18000,
-   "quarteiroes": 4,
-   "theta_grau": 67.5,
-   "pitch_m": [
-    75.0,
-    60.0
-   ]
-  },
-  {
-   "distrito": 198,
-   "gx": 0,
-   "gy": 7,
-   "area_m2": 5500,
-   "quarteiroes": 1,
-   "theta_grau": 135.0,
-   "pitch_m": [
-    75.0,
-    60.0
-   ]
-  },
-  {
-   "distrito": 198,
-   "gx": 0,
-   "gy": 8,
-   "area_m2": 22400,
-   "quarteiroes": 4,
-   "theta_grau": 112.5,
-   "pitch_m": [
-    83.0,
-    67.0
-   ]
-  },
-  {
-   "distrito": 198,
-   "gx": 1,
-   "gy": 7,
-   "area_m2": 35600,
-   "quarteiroes": 4,
-   "theta_grau": 135.0,
-   "pitch_m": [
-    105.0,
-    80.0
-   ]
-  },
-  {
-   "distrito": 198,
-   "gx": 1,
-   "gy": 8,
-   "area_m2": 27800,
-   "quarteiroes": 4,
-   "theta_grau": 45.0,
-   "pitch_m": [
-    95.0,
-    75.0
-   ]
-  },
-  {
-   "distrito": 201,
-   "gx": 1,
-   "gy": 7,
-   "area_m2": 5000,
-   "quarteiroes": 1,
-   "theta_grau": 0.0,
-   "pitch_m": [
-    95.0,
-    75.0
-   ]
-  },
-  {
-   "distrito": 201,
-   "gx": 2,
-   "gy": 7,
-   "area_m2": 5200,
-   "quarteiroes": 0,
-   "theta_grau": 45.0,
-   "pitch_m": [
-    105.0,
-    80.0
-   ]
-  },
-  {
-   "distrito": 204,
-   "gx": 1,
-   "gy": 8,
-   "area_m2": 15800,
-   "quarteiroes": 2,
-   "theta_grau": 67.5,
-   "pitch_m": [
-    83.0,
-    67.0
-   ]
-  },
-  {
-   "distrito": 207,
-   "gx": 2,
-   "gy": 8,
-   "area_m2": 4600,
-   "quarteiroes": 1,
    "theta_grau": 157.5,
    "pitch_m": [
-    75.0,
-    60.0
+    105.0,
+    80.0
    ]
   },
   {
-   "distrito": 208,
-   "gx": 1,
-   "gy": 8,
-   "area_m2": 24800,
-   "quarteiroes": 4,
-   "theta_grau": 45.0,
+   "distrito": 160,
+   "gx": 4,
+   "gy": 6,
+   "area_m2": 64000,
+   "quarteiroes": 11,
+   "theta_grau": 90.0,
    "pitch_m": [
     83.0,
     67.0
    ]
   },
   {
-   "distrito": 208,
-   "gx": 2,
-   "gy": 8,
-   "area_m2": 49500,
-   "quarteiroes": 10,
+   "distrito": 188,
+   "gx": 4,
+   "gy": 6,
+   "area_m2": 4200,
+   "quarteiroes": 0,
    "theta_grau": 22.5,
    "pitch_m": [
     83.0,
@@ -1660,143 +472,119 @@
    ]
   },
   {
-   "distrito": 212,
-   "gx": 0,
-   "gy": 8,
-   "area_m2": 17600,
-   "quarteiroes": 2,
-   "theta_grau": 112.5,
-   "pitch_m": [
-    83.0,
-    67.0
-   ]
-  },
-  {
-   "distrito": 213,
+   "distrito": 179,
    "gx": 1,
-   "gy": 8,
-   "area_m2": 117700,
-   "quarteiroes": 24,
-   "theta_grau": 90.0,
-   "pitch_m": [
-    83.0,
-    67.0
-   ]
-  },
-  {
-   "distrito": 213,
-   "gx": 1,
-   "gy": 9,
-   "area_m2": 60200,
-   "quarteiroes": 8,
-   "theta_grau": 157.5,
-   "pitch_m": [
-    95.0,
-    75.0
-   ]
-  },
-  {
-   "distrito": 214,
-   "gx": 0,
-   "gy": 8,
-   "area_m2": 4000,
+   "gy": 6,
+   "area_m2": 20900,
    "quarteiroes": 1,
-   "theta_grau": 45.0,
-   "pitch_m": [
-    83.0,
-    67.0
-   ]
-  },
-  {
-   "distrito": 216,
-   "gx": 0,
-   "gy": 8,
-   "area_m2": 34700,
-   "quarteiroes": 7,
-   "theta_grau": 67.5,
-   "pitch_m": [
-    75.0,
-    60.0
-   ]
-  },
-  {
-   "distrito": 216,
-   "gx": 0,
-   "gy": 9,
-   "area_m2": 28600,
-   "quarteiroes": 6,
-   "theta_grau": 112.5,
-   "pitch_m": [
-    83.0,
-    67.0
-   ]
-  },
-  {
-   "distrito": 217,
-   "gx": 2,
-   "gy": 8,
-   "area_m2": 38900,
-   "quarteiroes": 11,
    "theta_grau": 135.0,
    "pitch_m": [
-    75.0,
-    60.0
+    105.0,
+    80.0
    ]
   },
   {
-   "distrito": 217,
-   "gx": 2,
-   "gy": 9,
-   "area_m2": 22000,
-   "quarteiroes": 4,
-   "theta_grau": 45.0,
+   "distrito": 154,
+   "gx": 4,
+   "gy": 6,
+   "area_m2": 43800,
+   "quarteiroes": 8,
+   "theta_grau": 135.0,
    "pitch_m": [
     83.0,
     67.0
    ]
   },
   {
-   "distrito": 219,
-   "gx": 0,
-   "gy": 8,
-   "area_m2": 4700,
-   "quarteiroes": 0,
-   "theta_grau": 0.0,
-   "pitch_m": [
-    105.0,
-    80.0
-   ]
-  },
-  {
-   "distrito": 220,
-   "gx": 0,
-   "gy": 8,
-   "area_m2": 5100,
-   "quarteiroes": 0,
-   "theta_grau": 112.5,
+   "distrito": 191,
+   "gx": 4,
+   "gy": 6,
+   "area_m2": 60600,
+   "quarteiroes": 8,
+   "theta_grau": 22.5,
    "pitch_m": [
     95.0,
     75.0
    ]
   },
   {
-   "distrito": 224,
-   "gx": 2,
-   "gy": 9,
-   "area_m2": 7900,
+   "distrito": 192,
+   "gx": 3,
+   "gy": 6,
+   "area_m2": 21000,
+   "quarteiroes": 4,
+   "theta_grau": 157.5,
+   "pitch_m": [
+    83.0,
+    67.0
+   ]
+  },
+  {
+   "distrito": 184,
+   "gx": 0,
+   "gy": 6,
+   "area_m2": 14900,
    "quarteiroes": 0,
-   "theta_grau": 45.0,
+   "theta_grau": 90.0,
    "pitch_m": [
     105.0,
     80.0
    ]
   },
   {
-   "distrito": 225,
+   "distrito": 147,
+   "gx": 2,
+   "gy": 6,
+   "area_m2": 771900,
+   "quarteiroes": 169,
+   "theta_grau": 90.0,
+   "pitch_m": [
+    75.0,
+    60.0
+   ]
+  },
+  {
+   "distrito": 201,
    "gx": 1,
-   "gy": 9,
-   "area_m2": 37800,
-   "quarteiroes": 6,
+   "gy": 7,
+   "area_m2": 4900,
+   "quarteiroes": 0,
+   "theta_grau": 135.0,
+   "pitch_m": [
+    83.0,
+    67.0
+   ]
+  },
+  {
+   "distrito": 213,
+   "gx": 0,
+   "gy": 7,
+   "area_m2": 21700,
+   "quarteiroes": 4,
+   "theta_grau": 135.0,
+   "pitch_m": [
+    83.0,
+    67.0
+   ]
+  },
+  {
+   "distrito": 221,
+   "gx": 1,
+   "gy": 7,
+   "area_m2": 10200,
+   "quarteiroes": 2,
+   "theta_grau": 22.5,
+   "pitch_m": [
+    75.0,
+    60.0
+   ]
+  },
+  {
+   "distrito": 226,
+   "gx": 1,
+   "gy": 8,
+   "area_m2": 4000,
+   "quarteiroes": 0,
    "theta_grau": 157.5,
    "pitch_m": [
     95.0,
@@ -1804,24 +592,12 @@
    ]
   },
   {
-   "distrito": 225,
-   "gx": 2,
-   "gy": 9,
-   "area_m2": 35500,
-   "quarteiroes": 9,
-   "theta_grau": 112.5,
-   "pitch_m": [
-    75.0,
-    60.0
-   ]
-  },
-  {
-   "distrito": 228,
-   "gx": 2,
-   "gy": 9,
-   "area_m2": 58400,
-   "quarteiroes": 11,
-   "theta_grau": 67.5,
+   "distrito": 199,
+   "gx": 4,
+   "gy": 8,
+   "area_m2": 27700,
+   "quarteiroes": 5,
+   "theta_grau": 135.0,
    "pitch_m": [
     83.0,
     67.0
@@ -1829,47 +605,59 @@
   },
   {
    "distrito": 232,
-   "gx": 0,
-   "gy": 9,
-   "area_m2": 4800,
+   "gx": 2,
+   "gy": 8,
+   "area_m2": 4600,
    "quarteiroes": 1,
    "theta_grau": 157.5,
    "pitch_m": [
-    75.0,
-    60.0
+    83.0,
+    67.0
    ]
   },
   {
-   "distrito": 233,
-   "gx": 0,
-   "gy": 9,
-   "area_m2": 14400,
+   "distrito": 225,
+   "gx": 1,
+   "gy": 8,
+   "area_m2": 15900,
    "quarteiroes": 2,
-   "theta_grau": 0.0,
+   "theta_grau": 135.0,
    "pitch_m": [
-    75.0,
-    60.0
+    105.0,
+    80.0
    ]
   },
   {
-   "distrito": 234,
+   "distrito": 118,
+   "gx": 1,
+   "gy": 8,
+   "area_m2": 808500,
+   "quarteiroes": 135,
+   "theta_grau": 135.0,
+   "pitch_m": [
+    83.0,
+    67.0
+   ]
+  },
+  {
+   "distrito": 231,
+   "gx": 2,
+   "gy": 8,
+   "area_m2": 74300,
+   "quarteiroes": 8,
+   "theta_grau": 112.5,
+   "pitch_m": [
+    105.0,
+    80.0
+   ]
+  },
+  {
+   "distrito": 254,
    "gx": 4,
    "gy": 9,
-   "area_m2": 8300,
-   "quarteiroes": 1,
-   "theta_grau": 0.0,
-   "pitch_m": [
-    95.0,
-    75.0
-   ]
-  },
-  {
-   "distrito": 235,
-   "gx": 1,
-   "gy": 9,
-   "area_m2": 6800,
-   "quarteiroes": 2,
-   "theta_grau": 0.0,
+   "area_m2": 12600,
+   "quarteiroes": 0,
+   "theta_grau": 112.5,
    "pitch_m": [
     83.0,
     67.0
@@ -1877,23 +665,23 @@
   }
  ],
  "rumo_distribuicao_quarteiroes": {
-  "90.0": 91,
-  "67.5": 88,
-  "112.5": 80,
-  "22.5": 73,
-  "45.0": 73,
-  "135.0": 72,
-  "157.5": 65,
-  "0.0": 60
+  "90.0": 190,
+  "135.0": 171,
+  "67.5": 91,
+  "45.0": 70,
+  "112.5": 69,
+  "0.0": 22,
+  "157.5": 15,
+  "22.5": 15
  },
- "rumo_max_pct": 15.1,
+ "rumo_max_pct": 29.5,
  "ruas_retas": {
-  "segmentos": 1197,
-  "km": 109.1,
-  "pontas_estendidas_ate_encostar": 2118,
-  "curtas_removidas_lt25m": 461,
-  "desconectadas_removidas": 156,
-  "sem_ponta_removidas": 10
+  "segmentos": 1566,
+  "km": 114.7,
+  "pontas_estendidas_ate_encostar": 0,
+  "curtas_removidas_lt25m": 50,
+  "desconectadas_removidas": 98,
+  "sem_ponta_removidas": 0
  },
  "lotes_sem_frente": 0,
  "areas_km2": {
@@ -1904,13 +692,13 @@
   "reserva_serra": 0.666,
   "solo_loteavel": 4.231
  },
- "quarteiroes": 602,
- "lotes": 6880,
- "lotes_com_frente": 6880,
+ "quarteiroes": 643,
+ "lotes": 7309,
+ "lotes_com_frente": 7309,
  "lotes_miolo": 0,
- "area_quarteiroes_ha": 213.0,
- "area_lotes_ha": 212.0,
- "residuo_nao_atribuido_m2": 9098.0,
+ "area_quarteiroes_ha": 227.2,
+ "area_lotes_ha": 226.3,
+ "residuo_nao_atribuido_m2": 8443.2,
  "obstaculos_enxame": {
   "n": 12,
   "area_ha": 228.8,

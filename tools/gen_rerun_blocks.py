@@ -228,6 +228,17 @@ def main():
         if _tid > 0:
             _terr_faces.setdefault(_tid, []).append(_f)
     terr_polys = {t: unary_union(fs) for t, fs in _terr_faces.items()}
+    # faces dos distritos SEM filtro de declive/margem (so avenidas+agua):
+    # e nelas que as ruas retas nascem cruzando de avenida a avenida [UPD-351]
+    dist_mask = west & ~water & ~road_mask
+    lab_d, _n_d = ndimage.label(dist_mask, structure=np.ones((3, 3), dtype=int))
+    _dist_faces = {}
+    for _f in cell_faces(dist_mask):
+        _iy, _ix = _rep_cell(_f, dist_mask.shape)
+        _did = int(lab_d[_iy, _ix])
+        if _did > 0:
+            _dist_faces.setdefault(_did, []).append(_f)
+    dist_polys = {t: unary_union(fs) for t, fs in _dist_faces.items()}
 
     # segmentos das avenidas (p/ direcao dominante por distrito)
     avenue_segs = []
@@ -254,101 +265,100 @@ def main():
             for _p in _g.geoms:
                 streets_raw.append(affinity.rotate(_p, math.degrees(theta), origin=tuple(cen)))
     rumo_expected = {i: 0.0 for i in range(8)}
-    n_territorios = 0
-    for tid in range(1, n_t + 1):
-        if terr_sizes[tid] * CELL * CELL < 4000:
+    land_union = unary_union(list(terr_polys.values())) if terr_polys else Polygon()
+    # [UPD-351] UMA grelha por face de distrito: as mesmas linhas de pitch
+    # desenham as ruas (face.buffer(12): de avenida a avenida) e os limites
+    # dos quarteiroes plantados na parte loteavel da face. Sem subdistritos,
+    # sem emendas, sem sobras entre grelhas.
+    for fid in sorted(dist_polys.keys(),
+                      key=lambda t: (round(dist_polys[t].centroid.y, 1),
+                                     round(dist_polys[t].centroid.x, 1))):
+        face_poly = dist_polys[fid]
+        lot_poly = face_poly.intersection(land_union)
+        if lot_poly.is_empty or lot_poly.area < 4000:
             continue
-        terr_poly_full = terr_polys.get(tid, Polygon())
-        if terr_poly_full.is_empty:
+        cen = (float(face_poly.centroid.x), float(face_poly.centroid.y))
+        ys, xs = np.nonzero(lab_d == fid)
+        if len(xs) == 0:
             continue
-        ys, xs = np.nonzero(lab_t == tid)
-        pts_all = np.column_stack([xs * CELL, ys * CELL]).astype(np.float64)
-        # subdistritos: recorte do territorio pela grade canonica de 500 m
-        _subs = {}
-        for _i in range(len(pts_all)):
-            _k = (int(pts_all[_i][0] // SUBDISTRICT_M), int(pts_all[_i][1] // SUBDISTRICT_M))
-            _subs.setdefault(_k, []).append(_i)
-        n_territorios += 1
-        for (gx_, gy_) in sorted(_subs.keys()):
-            idxs = _subs[(gx_, gy_)]
-            if len(idxs) * CELL * CELL < 4000:
-                continue
-            pts = pts_all[idxs]
-            cen = pts.mean(axis=0)
-            # rumo: dominante local das avenidas, desviado por hash deterministico
-            # (paleta de 22,5 graus; desvio 0-67,5 graus) — variacao por subdistrito
-            cov = np.cov((pts - cen).T)
-            evals, evecs = np.linalg.eigh(cov)
-            axis_u = evecs[:, int(np.argmax(evals))]
-            theta_dom = math.atan2(float(axis_u[1]), float(axis_u[0])) % math.pi
-            _mnx, _mny = pts.min(axis=0) - 60.0; _mxx, _mxy = pts.max(axis=0) + 60.0
-            _hist = np.zeros(36)
-            for (ax_, ay_, bx_, by_, _L, _ang) in avenue_segs:
-                if _mnx <= (ax_ + bx_) / 2 <= _mxx and _mny <= (ay_ + by_) / 2 <= _mxy:
-                    _hist[min(35, int(_ang / math.pi * 36))] += _L
-            if _hist.max() > 0:
-                theta_dom = (int(np.argmax(_hist)) + 0.5) * math.pi / 36.0
-            _h = int(hashlib.md5(f"{args.seed}:{tid}:{gx_}:{gy_}".encode()).hexdigest()[:8], 16)
-            _pal = int(round(math.degrees(theta_dom) / 22.5)) % 8
-            pitch_u, pitch_v = PITCHES[_h % 4]
-            # balanceamento guloso: entre os rumos vizinhos ao dominante local,
-            # escolhe o de menor contagem esperada de quarteiroes (teto no stats)
-            _cand = {(_pal - 1) % 8, _pal, (_pal + 1) % 8}
-            _idx = min(sorted(_cand), key=lambda k: rumo_expected[k])
-            rumo_expected[_idx] += len(idxs) * CELL * CELL / (pitch_u * pitch_v)
-            theta = _idx * math.pi / 8.0
-            bu, bv = pitch_u - STREET, pitch_v - STREET
-            from shapely.geometry import box as _box
-            sub_poly = terr_poly_full.intersection(
-                _box(gx_ * SUBDISTRICT_M, gy_ * SUBDISTRICT_M,
-                     (gx_ + 1) * SUBDISTRICT_M, (gy_ + 1) * SUBDISTRICT_M))
-            if sub_poly.is_empty or sub_poly.area < 4000:
-                continue
-            if sub_poly.geom_type == "MultiPolygon":
-                sub_poly = max(sub_poly.geoms, key=lambda q: q.area)
-            # frame local: gira -theta em torno do centroide
-            local = affinity.rotate(sub_poly, -math.degrees(theta), origin=tuple(cen))
-            minx, miny, maxx, maxy = local.bounds
-            iu0 = math.floor(minx / pitch_u); iu1 = math.ceil(maxx / pitch_u)
-            iv0 = math.floor(miny / pitch_v); iv1 = math.ceil(maxy / pitch_v)
-            made = 0
-            _sub_blocks_local = []
-            for iu in range(iu0, iu1 + 1):
-                for iv in range(iv0, iv1 + 1):
-                    cx = iu * pitch_u + pitch_u / 2.0; cy = iv * pitch_v + pitch_v / 2.0
-                    rect = Polygon([(cx - bu / 2, cy - bv / 2),
-                                    (cx + bu / 2, cy - bv / 2),
-                                    (cx + bu / 2, cy + bv / 2),
-                                    (cx - bu / 2, cy + bv / 2)])
-                    inter = rect.intersection(local)
-                    if inter.is_empty or inter.area < MIN_BLOCK_M2:
-                        continue
-                    if inter.geom_type == "MultiPolygon":
-                        inter = max(inter.geoms, key=lambda g: g.area)
-                    if inter.area < 0.5 * bu * bv:
-                        continue
-                    world = affinity.rotate(inter, math.degrees(theta), origin=tuple(cen))
-                    if world.is_empty or world.area < MIN_BLOCK_M2:
-                        continue
+        pts = np.column_stack([xs * CELL, ys * CELL]).astype(np.float64)
+        cov = np.cov((pts - np.array(cen)).T)
+        evals, evecs = np.linalg.eigh(cov)
+        axis_u = evecs[:, int(np.argmax(evals))]
+        theta_dom = math.atan2(float(axis_u[1]), float(axis_u[0])) % math.pi
+        _mnx, _mny = pts.min(axis=0) - 60.0; _mxx, _mxy = pts.max(axis=0) + 60.0
+        _hist = np.zeros(36)
+        for (ax_, ay_, bx_, by_, _L, _ang) in avenue_segs:
+            if _mnx <= (ax_ + bx_) / 2 <= _mxx and _mny <= (ay_ + by_) / 2 <= _mxy:
+                _hist[min(35, int(_ang / math.pi * 36))] += _L
+        if _hist.max() > 0:
+            theta_dom = (int(np.argmax(_hist)) + 0.5) * math.pi / 36.0
+        _h = int(hashlib.md5(f"{args.seed}:face:{fid}".encode()).hexdigest()[:8], 16)
+        _pal = int(round(math.degrees(theta_dom) / 22.5)) % 8
+        pitch_u, pitch_v = PITCHES[_h % 4]
+        _cand = {(_pal + _k) % 8 for _k in (-2, -1, 0, 1, 2)}
+        _idx = min(sorted(_cand), key=lambda k: rumo_expected[k])
+        rumo_expected[_idx] += lot_poly.area / (pitch_u * pitch_v)
+        theta = _idx * math.pi / 8.0
+        bu, bv = pitch_u - STREET, pitch_v - STREET
+        local_lot = affinity.rotate(lot_poly, -math.degrees(theta), origin=cen)
+        local_face = affinity.rotate(face_poly.buffer(12.0), -math.degrees(theta), origin=cen)
+        minx, miny, maxx, maxy = local_face.bounds
+        iu0 = math.floor(minx / pitch_u); iu1 = math.ceil(maxx / pitch_u)
+        iv0 = math.floor(miny / pitch_v); iv1 = math.ceil(maxy / pitch_v)
+        made = 0
+        _face_rects = []
+        for iu in range(iu0, iu1 + 1):
+            for iv in range(iv0, iv1 + 1):
+                cx = iu * pitch_u + pitch_u / 2.0; cy = iv * pitch_v + pitch_v / 2.0
+                rect = Polygon([(cx - bu / 2, cy - bv / 2),
+                                (cx + bu / 2, cy - bv / 2),
+                                (cx + bu / 2, cy + bv / 2),
+                                (cx - bu / 2, cy + bv / 2)])
+                inter = rect.intersection(local_lot)
+                if inter.is_empty or inter.area < MIN_BLOCK_M2:
+                    continue
+                if inter.geom_type == "MultiPolygon":
+                    inter = max(inter.geoms, key=lambda g: g.area)
+                if inter.area < 0.5 * bu * bv:
+                    continue
+                world = affinity.rotate(inter, math.degrees(theta), origin=cen)
+                if world.is_empty or world.area < MIN_BLOCK_M2:
+                    continue
+                if world.geom_type == "MultiPolygon":
+                    world = max(world.geoms, key=lambda g: g.area)
+                if world.geom_type != "Polygon":
+                    world = world.buffer(0)
                     if world.geom_type == "MultiPolygon":
                         world = max(world.geoms, key=lambda g: g.area)
-                    blocks_raw.append((world, rect, theta, tuple(cen)))
-                    _sub_blocks_local.append(inter)
-                    made += 1
-            # ruas retas so onde ha quarteirao: linhas de pitch recortadas a
-            # uniao dos quarteiroes do subdistrito (+meia-rua) — [UPD-348]
-            if _sub_blocks_local:
-                _bufr = unary_union(_sub_blocks_local).buffer(STREET / 2.0)
-                for _iu in range(iu0, iu1 + 1):
-                    _collect_street(LineString([(_iu * pitch_u, miny - 5.0),
-                                                (_iu * pitch_u, maxy + 5.0)]).intersection(_bufr))
-                for _iv in range(iv0, iv1 + 1):
-                    _collect_street(LineString([(minx - 5.0, _iv * pitch_v),
-                                                (maxx + 5.0, _iv * pitch_v)]).intersection(_bufr))
-            subdist_stats.append({"distrito": int(tid), "gx": int(gx_), "gy": int(gy_),
-                                  "area_m2": int(len(idxs) * CELL * CELL), "quarteiroes": made,
-                                  "theta_grau": round(math.degrees(theta) % 180.0, 1),
-                                  "pitch_m": [pitch_u, pitch_v]})
+                if world.geom_type != "Polygon" or world.is_empty:
+                    continue
+                blocks_raw.append((world, rect, theta, cen))
+                _face_rects.append(rect)
+                made += 1
+        # [UPD-351] rua e ARESTA de quarteirao: segmentos derivados dos
+        # retangulos plantados (linhas de centro dos vaos entre blocos e
+        # frentes externas), recortados a face+12 — nunca linha solta sobre
+        # terreno vazio, nunca cortando lote (o trim por blocos corta o resto)
+        _seen_seg = set()
+        for _r in _face_rects:
+            _x0, _y0, _x1, _y1 = _r.bounds; _h = STREET / 2.0
+            for _p1, _p2 in (((_x0 - _h, _y1 + _h), (_x1 + _h, _y1 + _h)),
+                             ((_x0 - _h, _y0 - _h), (_x1 + _h, _y0 - _h)),
+                             ((_x0 - _h, _y0 - _h), (_x0 - _h, _y1 + _h)),
+                             ((_x1 + _h, _y0 - _h), (_x1 + _h, _y1 + _h))):
+                _k = tuple(sorted([(round(_p1[0], 1), round(_p1[1], 1)),
+                                   (round(_p2[0], 1), round(_p2[1], 1))]))
+                if _k in _seen_seg:
+                    continue
+                _seen_seg.add(_k)
+                _collect_street(LineString([_p1, _p2]).intersection(local_face))
+        subdist_stats.append({"distrito": int(fid),
+                              "gx": int(cen[0] // SUBDISTRICT_M), "gy": int(cen[1] // SUBDISTRICT_M),
+                              "area_m2": int(lot_poly.area), "quarteiroes": made,
+                              "theta_grau": round(math.degrees(theta) % 180.0, 1),
+                              "pitch_m": [pitch_u, pitch_v]})
+    n_territorios = len(subdist_stats)
 
     # ordena por centroide (linha norte->sul, depois leste) e nomeia
     blocks_raw.sort(key=lambda b: (round(b[0].centroid.y, 1), round(b[0].centroid.x, 1)))
@@ -432,113 +442,77 @@ def main():
     for _b in blocks_raw:
         _k = str(round(math.degrees(_b[2]) % 180.0, 1))
         rumo_blocks[_k] = rumo_blocks.get(_k, 0) + 1
-    # [UPD-347] nenhuma rua reta solta: cada ponta encosta em avenida ou em
-    # outra rua (snap ate 30 m / extensao ate 80 m); o que nao conectar sai.
-    from shapely.strtree import STRtree as _STRtree
-    _avenues = [LineString([(float(u), float(v)) for u, v in e[0]])
-                for e in edges if len(e[0]) >= 2]
-    _atree = _STRtree(_avenues) if _avenues else None
-    _stree0 = _STRtree(streets_raw) if streets_raw else None
+    # [UPD-351] ruas nascem cruzando o distrito de avenida a avenida
+    # (recorte = face.buffer(12) na geracao) — sem extensao/snap/poda:
+    # so o filtro de comprimento separa retalho de rua.
+    _n0 = len(streets_raw)
+    streets_raw = [s for s in streets_raw if s.length >= 25.0 and s.is_valid]
+    ruas_curtas = _n0 - len(streets_raw)
+    ruas_estendidas = ruas_desconectadas = ruas_sem_ponta = 0
+    # rua nunca atravessa quarteirao/lote: recorta qualquer trecho dentro de
+    # bloco (vazamento entre faces de rumos diferentes) [UPD-351]
+    if streets_raw and blocks_raw:
+        _blocks_union = unary_union([b[0] for b in blocks_raw])
+        _trimmed = []
+        for _s in streets_raw:
+            _d = _s.difference(_blocks_union)
+            _parts = list(_d.geoms) if _d.geom_type == "MultiLineString" else [_d]
+            for _p in _parts:
+                if _p.geom_type == "LineString" and _p.length >= 25.0:
+                    _trimmed.append(_p)
+        ruas_curtas += len(streets_raw) - len(_trimmed)
+        streets_raw = _trimmed
+    # componentes que nao encostam em avenida saem; poda iterativa de rua sem
+    # ponta encostada (avenida <=15 m ou outra rua <=2 m) [UPD-351]
+    if streets_raw and edges:
+        from shapely.strtree import STRtree as _ST2
+        _avs = [LineString([(float(u), float(v)) for u, v in e[0]]) for e in edges if len(e[0]) >= 2]
+        _at2 = _ST2(_avs)
 
-    def _snap_target(pt, self_idx):
-        if _atree is not None:
-            _i = int(np.atleast_1d(_atree.nearest(pt))[0]); _g = _avenues[_i]
-            if _g.distance(pt) <= 30.0:
-                return _g.interpolate(_g.project(pt)), True
-        if _stree0 is not None:
-            _best = None
-            for _j in _stree0.query(pt.buffer(30.0), predicate="intersects"):
-                if int(_j) == self_idx:
-                    continue
-                _g = streets_raw[int(_j)]; _dist = _g.distance(pt)
-                if _dist <= 30.0 and (_best is None or _dist < _best[0]):
-                    _best = (_dist, _g)
-            if _best is not None:
-                return _best[1].interpolate(_best[1].project(pt)), False
-        return None, False
+        def _av_touch(_g):
+            for _j in _at2.query(_g.buffer(15.0), predicate="intersects"):
+                if _avs[int(_j)].distance(_g) <= 15.0:
+                    return True
+            return False
 
-    _kept = []  # (geom, encosta_direto_em_avenida)
-    ruas_estendidas = ruas_curtas = 0
-    for _si, _sl in enumerate(streets_raw):
-        if _sl.length < 25.0:
-            ruas_curtas += 1
-            continue
-        _coords = list(_sl.coords)
-        _direct = False
-        for _end_i in (0, -1):
-            _ep = Point(_coords[_end_i])
-            _adj = _coords[1] if _end_i == 0 else _coords[-2]
-            _dx, _dy = _ep.x - _adj[0], _ep.y - _adj[1]
-            _Lh = math.hypot(_dx, _dy)
-            if _Lh == 0:
-                continue
-            _dx, _dy = _dx / _Lh, _dy / _Lh
-            # [UPD-348] so estende AO LONGO do rumo da rua (sem snap lateral
-            # entortado); ponta ja encostada nao ganha emenda nenhuma
-            _tgt0, _is_av0 = _snap_target(_ep, _si)
-            _ext = None
-            if _tgt0 is not None and _ep.distance(_tgt0) <= 2.0:
-                _direct = _direct or _is_av0
-            else:
-                for _t in range(5, 85, 5):
-                    _cand = Point(_ep.x + _dx * _t, _ep.y + _dy * _t)
-                    _tgt2, _is_av2 = _snap_target(_cand, _si)
-                    if _tgt2 is not None and _cand.distance(_tgt2) <= 3.0:
-                        _ext = [(_ep.x + _dx * _s, _ep.y + _dy * _s) for _s in range(5, _t, 5)]
-                        _ext.append((_tgt2.x, _tgt2.y)); _direct = _direct or _is_av2
-                        break
-            if _ext:
-                ruas_estendidas += 1
-                _coords = (_ext[::-1] + _coords) if _end_i == 0 else (_coords + _ext)
-        _nl = LineString(_coords)
-        if _nl.is_valid and _nl.length >= 25.0:
-            _kept.append((_nl, _direct))
-    # componentes ligadas a avenida ficam; isoladas saem (sem migalhas)
-    _parent = list(range(len(_kept)))
+        _par = list(range(len(streets_raw)))
 
-    def _find(x):
-        while _parent[x] != x:
-            _parent[x] = _parent[_parent[x]]; x = _parent[x]
-        return x
+        def _fnd(x):
+            while _par[x] != x:
+                _par[x] = _par[_par[x]]; x = _par[x]
+            return x
 
-    if _kept:
-        _ktree = _STRtree([k[0] for k in _kept])
-        for _i, (_g, _d) in enumerate(_kept):
-            for _j in _ktree.query(_g.buffer(1.0), predicate="intersects"):
-                _j = int(_j)
-                if _kept[_j][0].distance(_g) <= 1.0 and _find(_i) != _find(_j):
-                    _parent[_find(_i)] = _find(_j)
-    _comp_direct = {}
-    for _i, (_g, _d) in enumerate(_kept):
-        _r = _find(_i); _comp_direct[_r] = _comp_direct.get(_r, False) or _d
-    ruas_desconectadas = sum(1 for _i in range(len(_kept)) if not _comp_direct.get(_find(_i), False))
-    streets_raw = [_g for _i, (_g, _d) in enumerate(_kept) if _comp_direct.get(_find(_i), False)]
-    # poda iterativa: rua sem NENHUMA ponta encostada (avenida/outra rua) sai,
-    # ate estabilizar — nenhuma migalha sobra no dado [UPD-347]
-    ruas_sem_ponta = 0
-    while streets_raw:
-        _tree = _STRtree(streets_raw)
-        _drop = []
+        _t2 = _ST2(streets_raw)
         for _i, _g in enumerate(streets_raw):
-            _cs = list(_g.coords)
-            _ok = False
-            for _ep in (Point(_cs[0]), Point(_cs[-1])):
-                if _atree is not None:
-                    _ai = int(np.atleast_1d(_atree.nearest(_ep))[0])
-                    if _avenues[_ai].distance(_ep) <= 2.0:
+            for _j in _t2.query(_g.buffer(1.0), predicate="intersects"):
+                _j = int(_j)
+                if streets_raw[_j].distance(_g) <= 1.0 and _fnd(_i) != _fnd(_j):
+                    _par[_fnd(_i)] = _fnd(_j)
+        _cd = {}
+        for _i, _g in enumerate(streets_raw):
+            _r = _fnd(_i); _cd[_r] = _cd.get(_r, False) or _av_touch(_g)
+        _before = len(streets_raw)
+        streets_raw = [_g for _i, _g in enumerate(streets_raw) if _cd.get(_fnd(_i), False)]
+        ruas_desconectadas += _before - len(streets_raw)
+        while streets_raw:
+            _t2 = _ST2(streets_raw); _drop = []
+            for _i, _g in enumerate(streets_raw):
+                _cs = list(_g.coords); _ok = False
+                for _ep in (Point(_cs[0]), Point(_cs[-1])):
+                    if _av_touch(_ep):
                         _ok = True; break
-                for _j in _tree.query(_ep.buffer(2.0), predicate="intersects"):
-                    if int(_j) != _i and streets_raw[int(_j)].distance(_ep) <= 2.0:
-                        _ok = True; break
-                if _ok:
-                    break
-            if not _ok:
-                _drop.append(_i)
-        if not _drop:
-            break
-        ruas_sem_ponta += len(_drop)
-        _ds = set(_drop)
-        streets_raw = [_g for _i, _g in enumerate(streets_raw) if _i not in _ds]
+                    for _j in _t2.query(_ep.buffer(2.0), predicate="intersects"):
+                        if int(_j) != _i and streets_raw[int(_j)].distance(_ep) <= 2.0:
+                            _ok = True; break
+                    if _ok:
+                        break
+                if not _ok:
+                    _drop.append(_i)
+            if not _drop:
+                break
+            ruas_sem_ponta += len(_drop)
+            _ds = set(_drop)
+            streets_raw = [_g for _i, _g in enumerate(streets_raw) if _i not in _ds]
     streets_raw.sort(key=lambda s: (round(s.centroid.y, 1), round(s.centroid.x, 1)))
     streets_out, streets_km = [], 0.0
     for _si, _sl in enumerate(streets_raw, start=1):
@@ -553,7 +527,7 @@ def main():
         json.dump({"quarteiroes": blocks_out, "lotes": lots_out, "zonas_mata": zonas_out,
                    "ruas_retas": streets_out}, fp, ensure_ascii=False)
     stats = {
-        "passo": "rerun R3 [UPD-349] — corte no comprimento (fileiras frente/fundos), ruas conectadas",
+        "passo": "rerun R3 [UPD-351] — uma grelha por distrito (ruas+quarteiroes), corte no comprimento",
         "ordem_correta": ["R0 relevo", "R1 hidro", "R2 enxame/avenidas",
                           "R3 quarteiroes/lotes", "R4 plataformas", "R5 nomeacao",
                           "R6 tipos/POI/validacao/promocao", "R7 pintura raster 1m + camadas"],
