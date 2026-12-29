@@ -126,6 +126,7 @@
 | [UPD-346] | 2026-12-28 | Princípio: cada etapa tem as suas regras; nenhuma atravessa entre etapas | registro (sem rerun) | Enxame (custo/água por largura/obstáculo temporário) ≠ divisão (declive loteável×mata, margens, rumo) ≠ demais etapas; mudar regra de uma etapa reroda só ela |
 | [UPD-347] | 2026-12-28 | Ruas retas conectadas: ponta encosta ou a rua sai (sem migalhas) | gen_rerun_blocks (+ enxame refeito do zero por ordem) | 724 ruas/111,2 km após poda (494 curtas, 57 desconectadas, 13 sem ponta removidas); validação independente 0/724 sem ponta encostada; miolo 0, inválidos 0 |
 | [UPD-348] | 2026-12-29 | Enxame POIs 60 + formas 38×3,366; corte-bolo nos lotes; ruas só ao longo do rumo | gen_swarm_rerun + gen_rerun_blocks | Destinos 11,6%, thr0,7 74,2 km; formas geradas 12/38 (228,8 ha — rejeição declarada); 602 quarteirões/3.642 lotes em fatias fora-a-fora, 1.197 ruas com 0 sem ponta, 0 inválidos |
+| [UPD-349] | 2026-12-29 | Corte no comprimento: fileiras frente/fundos na linha central (esboço do Mestre) | gen_rerun_blocks (enxame intocado) | 602 quarteirões/6.880 lotes em duas fileiras espelhadas, miolo 0, 0 inválidos/fora; ruas e rumos inalterados |
 
 ### [UPD-001] Seção 0 Caso A não se confirmou — CEREBRO/ nunca foi commitado; bootstrap refeito como Caso B
 * **Data:** 2026-12-14 | **Tarefa:** Seção 0 (AMBIENTE-GAME-DEV.MD)
@@ -873,6 +874,14 @@
 * **Ajuste Aplicado (Arquivos):** `tools/gen_terrain_grid.py`: escavação e acumulação final roteadas no **DEM preenchido** (priority-flood — todo caminho desce contínuo até lago/sangria/borda); escavação (acc−10, teto 4,5 m, fator 0,7) em 3 ciclos sobre esses caminhos; máscara de rio por classe de vazão (núcleo acc>60; dilata 1 em >300; dilata 2 em >1000) gravada em `_agua.npy` e no preview como máscara cheia.
 * **Validação Pós-Ajuste:** acc máx nas células L: 1019 → **16649** (drenagem contínua de fato); eixo de rio ≈ **79 km** (7892 células-núcleo a 10 m, contra 790 cel./~8 km antes); água total 3,48 km² em rede conectada (maior componente 2,5 km² = rios ligando lagos/lagoas, esperado). Hillshade conferido: rede dendríticaNow das nascentes nos maciços M, pelos vales A, até os 5 lagos L e pelas sangrias ao rim. Resíduo declarado: trechos longos e retos em áreas planas (o preenchimento com épsilon gera escoamento em linha reta sobre plateau — a vetorização da pintura a 1 m suaviza na derivação dos polígonos de água).
 * **Impacto no Projeto Original / Regra Preventiva:** Rio é caminho de fluxo no DEM preenchido, nunca linha desenhada à mão — nascente só em M, caminho contínuo garantido pelo preenchimento. Próximo exato segue o passo 2 (formigas c/ feromônio de travessia — a rede de água vira custo/obstáculo ponderado, não parede) após conferência do Mestre. Push aguarda aprovação explícita do Mestre Éder.
+
+### [UPD-349] Corte do quarteirão no comprimento: fileiras frente/fundos na linha central (esboço do Mestre)
+
+* **Data:** 2026-12-29 | **Tarefa:** reprovação do corte-bolo do [UPD-348] com esboço manual da fatia (“veja como fatiar o quarteirão”)
+* **Problema/Sintoma:** as fatias de fora a fora atravessavam o quarteirão no sentido curto; o Mestre desenhou a fatia **no comprimento** — linha central ao longo do quarteirão separando as fileiras.
+* **Ajuste aplicado (só `tools/gen_rerun_blocks.py`, etapa de divisão [UPD-346] — enxame intocado nesta rodada):** lotes em duas fileiras (frente de um lado, fundos do outro) se encontrando na linha central paralela às ruas longas; testadas de ~12 m ao longo de cada fileira. Sem miolo vazio, sem lote isolado no meio.
+* **Validação pós-ajuste:** 602 quarteirões / **6.880 lotes** (todos com frente, miolo 0), resíduo de recorte 9.098 m², rumo máx 15,1%, ruas inalteradas (1.197 seg, 0 sem ponta), **0 inválidos, 0 lotes fora do quarteirão**. Preview conferido no recorte marcado: linha central visível em cada quarteirão, fileiras espelhadas em redor dela.
+* **Impacto/Regra preventiva:** a direção do corte é **paralela às ruas longas do quarteirão** (comprimento), nunca atravessada no sentido curto. Próximo exato inalterado: conferência do Mestre → R4.
 
 ### [UPD-348] Parâmetros novos do enxame (POIs 60, formas ×3,366/38) + corte-bolo nos lotes e ruas só ao longo do rumo
 

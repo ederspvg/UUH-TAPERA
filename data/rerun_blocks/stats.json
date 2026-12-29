@@ -1,5 +1,5 @@
 {
- "passo": "rerun R3 [UPD-348] — corte-bolo nos lotes, ruas conectadas so ao longo do rumo",
+ "passo": "rerun R3 [UPD-349] — corte no comprimento (fileiras frente/fundos), ruas conectadas",
  "ordem_correta": [
   "R0 relevo",
   "R1 hidro",
@@ -34,7 +34,7 @@
    ]
   ],
   "rua_entre_quarteiroes_m": 13.0,
-  "corte_quarteirao": "fatias de fora a fora (bolo)",
+  "corte_quarteirao": "duas fileiras frente/fundos na linha central ([UPD-349])",
   "lote_testada_alvo_m": 12.0,
   "area_min_quarteirao_m2": 1200.0,
   "area_min_lote_m2": 60.0,
@@ -1905,12 +1905,12 @@
   "solo_loteavel": 4.231
  },
  "quarteiroes": 602,
- "lotes": 3642,
- "lotes_com_frente": 3642,
+ "lotes": 6880,
+ "lotes_com_frente": 6880,
  "lotes_miolo": 0,
  "area_quarteiroes_ha": 213.0,
- "area_lotes_ha": 212.7,
- "residuo_nao_atribuido_m2": 3219.4,
+ "area_lotes_ha": 212.0,
+ "residuo_nao_atribuido_m2": 9098.0,
  "obstaculos_enxame": {
   "n": 12,
   "area_ha": 228.8,

@@ -19,10 +19,10 @@ Territorios loteaveis sao recortados em subdistritos de 500 m; em cada um,
 linhas retas em grelha desenham os quarteiroes (rua de 13 m entre eles) com
 RUMO VARIADO: rumo dominante local das avenidas desviado por hash
 deterministico (paleta de 22,5 graus) e pitch variado por subdistrito.
-Lotes por quarteirao: fatias de ~12 m de fora a fora (bolo, [UPD-348]). Mata/margens
+Lotes por quarteirao: duas fileiras (frente/fundos) na linha central ([UPD-349]). Mata/margens
 saem como poligonos de zoneamento em blocks_lots.json (zonas_mata).
 Nada e plantado em agua, margem, encosta ou no leste. Sem lote no miolo
-([UPD-345/348]): fatias atravessando o quarteirao (sem miolo). As linhas retas da
+([UPD-345/349]): fileiras se encontrando no meio (sem miolo). As linhas retas da
 grelha viram ruas desenhadas (dado ruas_retas + preview).
 
 Saida: data/rerun_blocks/{blocks_lots.json, stats.json} +
@@ -364,32 +364,34 @@ def main():
             local_block = max(local_block.geoms, key=lambda q: q.area)
         lot_polys = []  # (poly_local, frente_m ou None)
         used = Polygon()
-        # [UPD-348] cortar o quarteirao como bolo, de fora a fora (ordem do
-        # Mestre): fatias de testada ~12 m atravessam o quarteirao inteiro —
-        # sem miolo vazio, sem lote isolado no meio.
-        xx = rx0
-        for seg in segments(rx1 - rx0, LOT_FRONT):
-            cell = Polygon([(xx, ry0), (xx + seg, ry0), (xx + seg, ry1), (xx, ry1)])
-            try:
-                g = cell.intersection(local_block).difference(used)
-            except Exception:
-                g = Polygon()
-            if not g.is_empty and g.area >= MIN_LOT_M2:
-                if g.geom_type == "MultiPolygon":
-                    g = max(g.geoms, key=lambda q: q.area)
-                if g.geom_type != "Polygon":
-                    g = g.buffer(0)
+        # [UPD-349] fatiar no comprimento (esboco do Mestre): linha central ao
+        # longo do quarteirao; duas fileiras de lotes se encontram no meio —
+        # frente de um lado, fundos do outro, sem miolo vazio nem lote solto.
+        _mid = (ry0 + ry1) / 2.0
+        for (ya, yb) in ((ry0, _mid), (_mid, ry1)):
+            xx = rx0
+            for seg in segments(rx1 - rx0, LOT_FRONT):
+                cell = Polygon([(xx, ya), (xx + seg, ya), (xx + seg, yb), (xx, yb)])
+                try:
+                    g = cell.intersection(local_block).difference(used)
+                except Exception:
+                    g = Polygon()
+                if not g.is_empty and g.area >= MIN_LOT_M2:
                     if g.geom_type == "MultiPolygon":
                         g = max(g.geoms, key=lambda q: q.area)
-                if g.geom_type == "Polygon" and not g.is_empty:
-                    lot_polys.append((g, round(seg, 1)))
-                    try:
-                        used = used.union(g)
-                    except Exception:
-                        used = used.buffer(0)
-                    if not used.is_valid:
-                        used = used.buffer(0)
-            xx += seg
+                    if g.geom_type != "Polygon":
+                        g = g.buffer(0)
+                        if g.geom_type == "MultiPolygon":
+                            g = max(g.geoms, key=lambda q: q.area)
+                    if g.geom_type == "Polygon" and not g.is_empty:
+                        lot_polys.append((g, round(seg, 1)))
+                        try:
+                            used = used.union(g)
+                        except Exception:
+                            used = used.buffer(0)
+                        if not used.is_valid:
+                            used = used.buffer(0)
+                xx += seg
         unassigned_m2 += float(max(0.0, local_block.area - used.area))
         blocks_out.append({"id": bi, "pts": canon_pts(bpoly, size_m),
                            "area_m2": round(float(bpoly.area), 1),
@@ -551,14 +553,14 @@ def main():
         json.dump({"quarteiroes": blocks_out, "lotes": lots_out, "zonas_mata": zonas_out,
                    "ruas_retas": streets_out}, fp, ensure_ascii=False)
     stats = {
-        "passo": "rerun R3 [UPD-348] — corte-bolo nos lotes, ruas conectadas so ao longo do rumo",
+        "passo": "rerun R3 [UPD-349] — corte no comprimento (fileiras frente/fundos), ruas conectadas",
         "ordem_correta": ["R0 relevo", "R1 hidro", "R2 enxame/avenidas",
                           "R3 quarteiroes/lotes", "R4 plataformas", "R5 nomeacao",
                           "R6 tipos/POI/validacao/promocao", "R7 pintura raster 1m + camadas"],
         "seed": args.seed, "extracao": "thr_abs primario do enxame (UPD-345)", "thr_extracao": round(thr, 3),
         "convencao_arrays": "linha 0 = NORTE nas mascaras; saida em metros canonicos (x leste, y norte do sul)",
         "parametros": {"pitches_m": PITCHES, "rua_entre_quarteiroes_m": STREET,
-                       "corte_quarteirao": "fatias de fora a fora (bolo)", "lote_testada_alvo_m": LOT_FRONT,
+                       "corte_quarteirao": "duas fileiras frente/fundos na linha central ([UPD-349])", "lote_testada_alvo_m": LOT_FRONT,
                        "area_min_quarteirao_m2": MIN_BLOCK_M2, "area_min_lote_m2": MIN_LOT_M2,
                        "declive_loteavel_max": SLOPE_LOT, "declive_mata_max": SLOPE_FOREST_MAX,
                        "margens_m": {"lago": MARGIN_LAKE, "rio": MARGIN_RIVER, "corrego": MARGIN_STREAM},
