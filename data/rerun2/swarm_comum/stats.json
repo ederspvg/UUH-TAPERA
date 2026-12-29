@@ -2,7 +2,7 @@
  "passo": "enxame de avenidas (deterministico, reutilizavel entre projetos)",
  "seed": 20261228,
  "ciclos": 5,
- "agentes": 60,
+ "agentes": 30,
  "pois_alvo": 720,
  "alvos_por_agente": 15,
  "decay": 0.65,
@@ -11,8 +11,8 @@
   "n": 121
  },
  "destinos_por_formiga": [
-  6,
-  14
+  5,
+  10
  ],
  "destino_dist_min_m": 1500.0,
  "salto_poi_max_m": 450.0,
@@ -59,103 +59,103 @@
   "nota": "largura=(2*EDT-1)*10m; 1 celula de raster = canalizavel (regra UPD-334 a 1m e passo 3)"
  },
  "destinos": {
-  "alcancados": 2890,
-  "atribuidos": 2984,
-  "teto": 94,
-  "pct_alcancados": 96.8
+  "alcancados": 1062,
+  "atribuidos": 1124,
+  "teto": 62,
+  "pct_alcancados": 94.5
  },
  "ciclos_detalhe": [
   {
    "ciclo": 0,
    "pois": 121,
-   "passos": 144367,
-   "alcancados": 583,
-   "atribuidos": 608,
-   "teto": 25,
-   "nao_atribuidos": 11
+   "passos": 58924,
+   "alcancados": 203,
+   "atribuidos": 220,
+   "teto": 17,
+   "nao_atribuidos": 0
   },
   {
    "ciclo": 1,
    "pois": 121,
-   "passos": 140847,
-   "alcancados": 561,
-   "atribuidos": 584,
-   "teto": 23,
-   "nao_atribuidos": 13
+   "passos": 61688,
+   "alcancados": 202,
+   "atribuidos": 217,
+   "teto": 15,
+   "nao_atribuidos": 0
   },
   {
    "ciclo": 2,
    "pois": 121,
-   "passos": 144647,
-   "alcancados": 572,
-   "atribuidos": 591,
-   "teto": 19,
-   "nao_atribuidos": 15
+   "passos": 62927,
+   "alcancados": 234,
+   "atribuidos": 249,
+   "teto": 15,
+   "nao_atribuidos": 0
   },
   {
    "ciclo": 3,
    "pois": 121,
-   "passos": 125058,
-   "alcancados": 569,
-   "atribuidos": 586,
-   "teto": 17,
-   "nao_atribuidos": 15
+   "passos": 50500,
+   "alcancados": 204,
+   "atribuidos": 210,
+   "teto": 6,
+   "nao_atribuidos": 0
   },
   {
    "ciclo": 4,
    "pois": 121,
-   "passos": 131385,
-   "alcancados": 605,
-   "atribuidos": 615,
-   "teto": 10,
+   "passos": 52910,
+   "alcancados": 219,
+   "atribuidos": 228,
+   "teto": 9,
    "nao_atribuidos": 1
   }
  ],
- "feromonio_max": 1198.68,
+ "feromonio_max": 431.87,
  "limiar_primario": 0.7,
  "extracao_primaria": {
-  "km": 74.6,
-  "segmentos": 892,
-  "componentes": 3,
-  "maior_componente_km": 74.39,
-  "share_maior_pct": 99.73
+  "km": 50.28,
+  "segmentos": 620,
+  "componentes": 8,
+  "maior_componente_km": 47.59,
+  "share_maior_pct": 94.66
  },
  "varredura_limiares": {
   "0.4": {
-   "km": 81.72,
-   "segmentos": 986,
-   "componentes": 5,
-   "maior_componente_km": 81.17,
-   "share_maior_pct": 99.32
+   "km": 70.95,
+   "segmentos": 844,
+   "componentes": 6,
+   "maior_componente_km": 69.36,
+   "share_maior_pct": 97.76
   },
   "0.7": {
-   "km": 74.6,
-   "segmentos": 892,
-   "componentes": 3,
-   "maior_componente_km": 74.39,
-   "share_maior_pct": 99.73
+   "km": 50.28,
+   "segmentos": 620,
+   "componentes": 8,
+   "maior_componente_km": 47.59,
+   "share_maior_pct": 94.66
   },
   "1.0": {
-   "km": 65.36,
-   "segmentos": 791,
-   "componentes": 3,
-   "maior_componente_km": 64.82,
-   "share_maior_pct": 99.18
+   "km": 37.02,
+   "segmentos": 485,
+   "componentes": 15,
+   "maior_componente_km": 33.79,
+   "share_maior_pct": 91.29
   },
   "1.5": {
-   "km": 52.86,
-   "segmentos": 640,
-   "componentes": 5,
-   "maior_componente_km": 52.38,
-   "share_maior_pct": 99.08
+   "km": 24.43,
+   "segmentos": 277,
+   "componentes": 18,
+   "maior_componente_km": 12.32,
+   "share_maior_pct": 50.41
   },
   "2.0": {
-   "km": 44.96,
-   "segmentos": 533,
-   "componentes": 5,
-   "maior_componente_km": 44.31,
-   "share_maior_pct": 98.55
+   "km": 17.49,
+   "segmentos": 188,
+   "componentes": 27,
+   "maior_componente_km": 7.26,
+   "share_maior_pct": 41.52
   }
  },
- "tempo_total_s": 90.3
+ "tempo_total_s": 36.7
 }

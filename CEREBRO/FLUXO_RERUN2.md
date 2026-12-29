@@ -103,7 +103,8 @@ os ajustes abaixo na sua rodada):
   estreitas e bem menos nas largas; feromônio normal depositado mais nos
   caminhos planos e menos nos de muito desnível; evaporação mais rápida
   (`--decay`, valor registrado no stats).
-- `--min-destinos 6 --max-destinos 14` (quantidade sorteada por formiga),
+- `--min-destinos 5 --max-destinos 10` (quantidade sorteada por formiga),
+  `--agents 30`,
   destinos em coordenadas distantes do nascimento, sorteados da rede comum.
 - Parâmetros próprios: quantidade de formigas, passos (teto por perna e total
   por formiga), **ciclos próprios** (`--cycles/--ciclos`, ajustável separado
@@ -173,6 +174,6 @@ Preview obrigatório por etapa antes de avançar.
 | Zonas proibidas | `Ativo=False` |
 | POIs comuns | 9 tipos, mínimo 9, máximo 16 por tipo; 75/20/5/0 por classe |
 | POIs especiais | janela 500 m, passo 75 m, raio máximo de semeadura 350 m, separação mínima (dedupe) 82 m, tolerância ±100 m da média do entorno |
-| Formigas comuns | destinos 6–14, água máx. 50 m (parâmetro), decay mais rápido, ciclos próprios (5) |
+| Formigas comuns | 30 formigas, destinos 5–10, água máx. 50 m (parâmetro), decay mais rápido, ciclos próprios (5) |
 | Formigas especiais | 60 formigas, 30 destinos em **3 áreas × 10** (distantes do nascimento, vizinho-mais-próximo dentro da área), passos ×2 das comuns, ciclos próprios (10), salto reto máximo 195 m, estilo de caminhada **R** (rotativo C/D por perna) |
 | Depois das especiais | tudo `Ativo=False` |
