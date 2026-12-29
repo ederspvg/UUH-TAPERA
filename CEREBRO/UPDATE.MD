@@ -129,6 +129,7 @@
 | [UPD-349] | 2026-12-29 | Corte no comprimento: fileiras frente/fundos na linha central (esboço do Mestre) | gen_rerun_blocks (enxame intocado) | 602 quarteirões/6.880 lotes em duas fileiras espelhadas, miolo 0, 0 inválidos/fora; ruas e rumos inalterados |
 | [UPD-350] | 2026-12-29 | Diagnóstico: preview só com tracejado das ruas (sem lotes) p/ análise do Mestre | evidência (sem rerun) | Linhas longas atravessando vazio/margem e pontas entre subdistritos expostas no tracejado puro; correção aguarda análise do Mestre |
 | [UPD-351] | 2026-12-29 | Rua é aresta de quarteirão: grelha única por face, sem extensão/snap | gen_rerun_blocks (enxame intocado) | 643 quarteirões/7.309 lotes; 1.566 ruas derivadas de arestas, 0 cortando lotes/quarteirões, 0 sem ponta; rumo máx 29,5% (face gigante declarada) |
+| [UPD-352] | 2026-12-29 | Fluxo refeito especificado (FLUXO_RERUN2) + Ativo em todas as etapas + 1º teste relevo→urbano→POIs | gen_terrain_grid/gen_mapa_urbano/gen_poi_network/gen_swarm_rerun/gen_rerun_blocks/gen_rerun_raster | Comuns 168 (75/20/5/0), especiais 417, 0 fora do mapa urbano/em água/em margem; obstáculos e pós-formigas desligados |
 
 ### [UPD-001] Seção 0 Caso A não se confirmou — CEREBRO/ nunca foi commitado; bootstrap refeito como Caso B
 * **Data:** 2026-12-14 | **Tarefa:** Seção 0 (AMBIENTE-GAME-DEV.MD)
@@ -876,6 +877,15 @@
 * **Ajuste Aplicado (Arquivos):** `tools/gen_terrain_grid.py`: escavação e acumulação final roteadas no **DEM preenchido** (priority-flood — todo caminho desce contínuo até lago/sangria/borda); escavação (acc−10, teto 4,5 m, fator 0,7) em 3 ciclos sobre esses caminhos; máscara de rio por classe de vazão (núcleo acc>60; dilata 1 em >300; dilata 2 em >1000) gravada em `_agua.npy` e no preview como máscara cheia.
 * **Validação Pós-Ajuste:** acc máx nas células L: 1019 → **16649** (drenagem contínua de fato); eixo de rio ≈ **79 km** (7892 células-núcleo a 10 m, contra 790 cel./~8 km antes); água total 3,48 km² em rede conectada (maior componente 2,5 km² = rios ligando lagos/lagoas, esperado). Hillshade conferido: rede dendríticaNow das nascentes nos maciços M, pelos vales A, até os 5 lagos L e pelas sangrias ao rim. Resíduo declarado: trechos longos e retos em áreas planas (o preenchimento com épsilon gera escoamento em linha reta sobre plateau — a vetorização da pintura a 1 m suaviza na derivação dos polígonos de água).
 * **Impacto no Projeto Original / Regra Preventiva:** Rio é caminho de fluxo no DEM preenchido, nunca linha desenhada à mão — nascente só em M, caminho contínuo garantido pelo preenchimento. Próximo exato segue o passo 2 (formigas c/ feromônio de travessia — a rede de água vira custo/obstáculo ponderado, não parede) após conferência do Mestre. Push aguarda aprovação explícita do Mestre Éder.
+
+### [UPD-352] Fluxo refeito especificado: parâmetro Ativo em todas as etapas + primeiro teste (relevo → mapa urbano → POIs)
+
+* **Data:** 2026-12-29 | **Tarefa:** ordem do Mestre após reprovação do [UPD-351] (lotes sobre córregos/margens) — novo fluxo completo
+* **Especificação:** criado `CEREBRO/FLUXO_RERUN2.md` (etapas 1–8+, parâmetros da rodada, convenções). Mapa urbano secundário tem **finalidade única** de indicar onde POIs comuns/especiais são sorteados — sem relação com altimetria e sem restringir movimento de formiga — Linha 2 Coluna 2 até Linha 9 Coluna 4.
+* **Parâmetro `Ativo`:** adicionado a `gen_terrain_grid.py` (True), `gen_mapa_urbano.py` (novo, True), `gen_poi_network.py` (novo, True + subflags comuns/especiais), `gen_swarm_rerun.py` (True; `--obstaculos-ativo` **False** por ordem), `gen_rerun_blocks.py` e `gen_rerun_raster.py` (default **False**). Smoke `--no-ativo` verificado nos 6 scripts (skip limpo, nada escrito).
+* **Relevo novo:** perfis recalibrados ao datum (abismo −200…0, planalto 0…80, ondulado 80…140, montanhas +130…+230), anel de borda 500 m nas células M (+230…+410), nascentes só ≥130 m. Medido: −125…+398 m, ~70 km de eixo de rio, acc→L 46291.
+* **Primeiro teste executado:** mapa urbano 10×10 (zona 6,0 km²) + POIs — comuns **168/168** (10 tipos ×10–20; planalto 126/ondulado 34/abismo 8/montanhoso 0), especiais **417**; verificação independente: **0 comuns/especiais fora do mapa urbano, 0 em água; 0 especiais em margem ciliar**.
+* **Não executado nesta fatia (declarado):** regras novas das formigas comuns (consumir rede de POIs, água ≤50 m, decay) e formigas especiais ainda não implementadas — etapas seguintes do [FLUXO_RERUN2]. Relevo com declives altos e micro-lagos segue para avaliação do Mestre no preview (`evidencias/rerun2/relevo/`).
 
 ### [UPD-351] Rua é aresta de quarteirão: geração nova das retas derivada dos blocos (sem grelha solta, sem snap/extensão)
 

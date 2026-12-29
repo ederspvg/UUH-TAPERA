@@ -1,0 +1,29 @@
+{
+ "etapa": "mapa urbano secundario (FLUXO_RERUN2 etapa 2)",
+ "finalidade": "indicar onde POIs comuns e especiais sao sorteados; sem relacao com altimetria",
+ "divisoes": 10,
+ "tamanho_m": 5000.0,
+ "celula_m": 10.0,
+ "grade_dem": [
+  500,
+  500
+ ],
+ "quadrante_m": 500.0,
+ "zona_urbana": {
+  "linha_ini": 2,
+  "coluna_ini": 2,
+  "linha_fim": 9,
+  "coluna_fim": 4,
+  "ordem": "Linha, Coluna (1-based, inclusivo)"
+ },
+ "retangulo_array_m": {
+  "u_ini": 500.0,
+  "u_fim": 2000.0,
+  "v_ini_linha_topo": 500.0,
+  "v_fim_linha_topo": 4500.0,
+  "nota": "u=leste em metros do array; v=metros a partir da linha 0 (norte)"
+ },
+ "celulas_urbanas": 60000,
+ "area_km2": 6.0,
+ "tempo_s": 0.01
+}

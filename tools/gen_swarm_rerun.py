@@ -118,6 +118,10 @@ def main():
     ap.add_argument("--agua", default=os.path.join(ROOT, "data", "terrain_tapera_agua.npy"))
     ap.add_argument("--out", default=os.path.join(ROOT, "data", "swarm_rerun"))
     ap.add_argument("--seed", type=int, default=20261228)
+    ap.add_argument("--ativo", action=argparse.BooleanOptionalAction, default=True,
+                    help="etapa Formigas Comuns do FLUXO_RERUN2; --no-ativo pula sem escrever nada")
+    ap.add_argument("--obstaculos-ativo", action=argparse.BooleanOptionalAction, default=False,
+                    help="zonas proibidas temporarias do enxame; rodada atual do Mestre: DESLIGADO")
     ap.add_argument("--cycles", type=int, default=5)
     ap.add_argument("--agents", type=int, default=60)
     ap.add_argument("--pois", type=int, default=720)
@@ -133,6 +137,9 @@ def main():
     ap.add_argument("--obstacle-escala", type=float, default=3.366,
                     help="multiplicador de tamanho das formas temporarias (era 1,122; x3 por ordem do Mestre) [UPD-348]")
     args = ap.parse_args()
+    if not args.ativo:
+        print("[SWARM2] etapa DESATIVADA (--no-ativo): nada gerado", flush=True)
+        return
     t_inicio = time.time()
     rng = random.Random(args.seed)
     os.makedirs(args.out, exist_ok=True)
@@ -181,7 +188,8 @@ def main():
     _ys_dom, _xs_dom = np.nonzero(_dom_mask)
     _domain_cells = list(zip(_xs_dom.tolist(), _ys_dom.tolist()))
     obstacles = gen_obstacles(rng, args.obstacles, _domain_cells, wide_water,
-                              args.x_max, size_m, escala=args.obstacle_escala)
+                              args.x_max, size_m, escala=args.obstacle_escala) \
+        if args.obstaculos_ativo else []
     _img_obs = Image.new("L", (W, Hh), 0)
     _dr_obs = ImageDraw.Draw(_img_obs)
     for _ob in obstacles:
@@ -481,7 +489,7 @@ def main():
         "grade": [W, Hh], "celula_m": CELL,
         "dominio": {"x_max_m": args.x_max, "quadrantes": ["NW", "SW"],
                     "leste": "zerado por construcao (mascara pre-checkpoint + cone + extracao)"},
-        "obstaculos": {"n": len(obstacles),
+        "obstaculos": {"ativo": bool(args.obstaculos_ativo), "n": len(obstacles),
                        "area_ha": round(sum(p.area for p in obstacles) / 10000.0, 1),
                        "penalidade": "30 dentro, gradiente ate 40 m da borda; excluidos da extracao",
                        "natureza": "TEMPORARIOS: so enxame+extracao; removidos ao fim, nunca zoneamento da cidade [UPD-129/343]"},

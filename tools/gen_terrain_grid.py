@@ -4,8 +4,11 @@
 Substitui o preset por quadrantes do gen_terrain.py: cada célula de 250 m do
 CSV do Mestre declara um perfil (M montanhoso, O ondulado, A abismos com
 depressões, P planalto, L lago/bacia funda). Perfis interpolados entre
-centros de célula (sem penhasco nas divisas). Nascentes só em células M
-(várias por maciço); o fluxo D8 (8 vizinhos — a água corre na diagonal)
+centros de célula (sem penhasco nas divisas), recalibrados ao datum do
+FLUXO_RERUN2 (abismo -200..0, planalto 0..80, ondulado 80..140, montanhas
++130..230, anel de borda +230..410 via --anel-borda-m). Nascentes só em
+terreno montanhoso (altitude >= --montanha-min-m); o fluxo D8 (8 vizinhos
+— a água corre na diagonal)
 escava rios das nascentes pelos A até as bacias L; lagos = depressões
 preenchidas (priority-flood) que tocam células L, com nível por bacia.
 
@@ -28,13 +31,15 @@ from scipy import ndimage
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-# código -> (base_m, amplitude_m)
+# código -> (base_m, amplitude_m) — datum FLUXO_RERUN2: Y=0 no planalto;
+# abismo -200..0 (A/L), planalto 0..80 (P), ondulado 80..140 (O),
+# montanhas internas +130..230 (M); anel de borda (M) sobe a +230..410.
 PERFIS = {
-    "M": (168.0, 34.0),
-    "O": (62.0, 11.0),
-    "A": (30.0, 16.0),
-    "P": (42.0, 2.5),
-    "L": (16.0, 1.5),
+    "M": (180.0, 18.0),
+    "O": (105.0, 10.0),
+    "A": (-80.0, 22.0),
+    "P": (40.0, 8.0),
+    "L": (-70.0, 5.0),
 }
 
 
@@ -145,8 +150,18 @@ def main():
     ap.add_argument("--tamanho", type=float, default=5000.0)
     ap.add_argument("--celula", type=float, default=10.0)
     ap.add_argument("--semente", type=int, default=7)
-    ap.add_argument("--preview", action="store_true", help="grava PNGs de auditoria em evidencias/relevo_grid/")
+    ap.add_argument("--ativo", action=argparse.BooleanOptionalAction, default=True,
+                    help="liga/desliga esta etapa do fluxo (FLUXO_RERUN2); --no-ativo pula sem escrever nada")
+    ap.add_argument("--anel-borda-m", type=float, default=500.0,
+                    help="largura do anel de borda elevado (+230..410 m nas celulas M); 0 desliga o anel")
+    ap.add_argument("--montanha-min-m", type=float, default=130.0,
+                    help="altitude minima p/ nascentes (so terreno montanhoso recebe chuva)")
+    ap.add_argument("--preview", action="store_true", help="grava PNGs de auditoria em --preview-dir")
+    ap.add_argument("--preview-dir", default=os.path.join(ROOT, "evidencias", "relevo_grid"))
     args = ap.parse_args()
+    if not args.ativo:
+        print("[GRID] etapa DESATIVADA (--no-ativo): nada gerado", flush=True)
+        return
     t0 = time.time()
     grid = ler_grade(args.csv)
     GY = len(grid)
@@ -180,6 +195,17 @@ def main():
     dip_field = np.clip(-dip, 0.0, None) * 13.0 * mask_code["A"]
     H = H - dip_field
 
+    # anel de borda (FLUXO_RERUN2): M perto da extremidade sobe a +230..410 m,
+    # com mistura suave pela distancia a borda (sem paredao na divisa)
+    if args.anel_borda_m > 0:
+        _yyb, _xxb = np.mgrid[0:n, 0:n]
+        _d_edge = np.minimum(np.minimum(_xxb, _yyb),
+                             np.minimum(n - 1 - _xxb, n - 1 - _yyb)) * args.celula
+        _w_ring = np.clip((args.anel_borda_m - _d_edge) / args.anel_borda_m, 0.0, 1.0) * mask_code["M"]
+        _ring_field = 320.0 + 80.0 * np.tanh(noise)
+        H = H * (1.0 - _w_ring) + _ring_field * _w_ring
+        print(f"[GRID] anel de borda {args.anel_borda_m:.0f} m aplicado nas celulas M", flush=True)
+
     # L: bacias fundas e planas — achata cada cluster na cota do seu ponto mais baixo vizinho - 4 m
     from collections import deque
     seen = np.zeros((GY, GX), dtype=bool)
@@ -212,7 +238,7 @@ def main():
         for (ci, cj) in cells:
             mask_c[ci * cell_py:(ci + 1) * cell_py, cj * cell_px:(cj + 1) * cell_px] = True
         ring = ndimage.binary_dilation(mask_c, iterations=3) & ~mask_c
-        bottom = float(np.percentile(H[ring], 10)) - 5.0 if ring.any() else 16.0
+        bottom = float(np.percentile(H[ring], 10)) - 5.0 if ring.any() else -60.0
         dist_out = ndimage.distance_transform_edt(~mask_c) * args.celula
         dist_in = ndimage.distance_transform_edt(mask_c) * args.celula
         # tigela deformada angularmente (lobos harmônicos por bacia): a
@@ -263,7 +289,7 @@ def main():
                     _ny, _nx = _y + _dy, _x + _dx
                     if not (0 <= _ny < n and 0 <= _nx < n):
                         continue
-                    _w = 1.0 + (max(float(Hs0[_ny, _nx]), 0.0) / 40.0) ** 2
+                    _w = 1.0 + ((max(float(Hs0[_ny, _nx]), -200.0) + 200.0) / 100.0) ** 2
                     _nc = _c + _w
                     if _nc < _dist.get((_ny, _nx), 1e18):
                         _dist[(_ny, _nx)] = _nc
@@ -289,14 +315,12 @@ def main():
     _wp = ndimage.gaussian_filter(mask_code["P"].astype(float), 2.0) * 0.7
     H = H * (1 - _wp) + ndimage.gaussian_filter(H, 3.0) * _wp
     H = ndimage.gaussian_filter(H, 1.2)
-    if H.min() < 12.0:
-        H += 12.0 - float(H.min())
-    H = np.where(H > 190.0, 190.0 + (H - 190.0) * 0.25, H)
+    H = np.clip(H, -200.0, 410.0)  # datum FLUXO_RERUN2: extrema dos abismos/cristas
     print(f"[GRID] base+perfis ok faixa={H.min():.0f}..{H.max():.0f} m ({time.time()-t0:.0f}s)", flush=True)
 
-    # nascentes: chuva só em células M (áreas de nascente em todos os maciços)
-    spring_mask = mask_code["M"]
-    print(f"[GRID] celulas-nascente (chuva em M): {int(spring_mask.sum())}", flush=True)
+    # nascentes: chuva so em terreno montanhoso (altitude >= limiar)
+    spring_mask = H >= args.montanha_min_m
+    print(f"[GRID] celulas-nascente (alt>={args.montanha_min_m:.0f} m): {int(spring_mask.sum())}", flush=True)
     for cyc in range(3):
         # roteia no DEM PREENCHIDO: caminho contínuo até lago/sangria, sem
         # morrer em poço de ruído (era o rio picotado — UPD-333)
@@ -344,7 +368,7 @@ def main():
 
     # auditoria: borda (anel de 250 m) vs miolo P; fluxo atingindo L
     rim = np.zeros((n, n), dtype=bool)
-    b = int(round(250.0 / args.celula))
+    b = max(1, int(round(args.anel_borda_m / args.celula))) if args.anel_borda_m > 0 else 1
     rim[:b, :] = rim[-b:, :] = rim[:, :b] = rim[:, -b:] = True
     def _slope_stats(mask, nome):
         if mask.sum() == 0:
@@ -352,7 +376,7 @@ def main():
             return
         s = decl[mask] * 100.0
         print(f"[GRID-AUDIT] {nome}: declive% medio={s.mean():.1f} p90={np.percentile(s, 90):.1f}")
-    _slope_stats(rim & ~water_mask, "borda 250m")
+    _slope_stats(rim & ~water_mask, f"borda {args.anel_borda_m:.0f}m")
     _slope_stats(mask_code["P"], "celulas P")
     _slope_stats(mask_code["M"], "celulas M")
     acc_l = float(acc_f[mask_code["L"]].max()) if mask_code["L"].any() else 0.0
@@ -371,13 +395,18 @@ def main():
             "min_m": round(lo, 1), "max_m": round(hi, 1), "lagos": lake_info,
             "rios_celulas": int(stream_mask.sum()), "rios_eixo_km": round(float(_core.sum()) * args.celula / 1000.0, 1),
             "nascentes_celulas": int(spring_mask.sum()),
+            "fluxo": {"anel_borda_m": args.anel_borda_m, "montanha_min_m": args.montanha_min_m,
+                      "perfis_base_amp": {k: list(v) for k, v in PERFIS.items()},
+                      "faixa_por_codigo_m": {c: [round(float(np.percentile(H[mask_code[c]], q)), 1)
+                                                 for q in (0, 50, 100)] if mask_code[c].any() else None
+                                             for c in PERFIS}},
             "tempo_total_s": round(time.time() - t0, 1)}
     with open(args.saida + "_meta.json", "w", encoding="utf-8") as fp:
         json.dump(meta, fp, ensure_ascii=False, indent=1)
     print(f"[GRID] fim em {time.time()-t0:.0f}s altura={lo:.0f}..{hi:.0f} m saida={args.saida}", flush=True)
 
     if args.preview:
-        outdir = os.path.join(ROOT, "evidencias", "relevo_grid")
+        outdir = args.preview_dir if os.path.isabs(args.preview_dir) else os.path.join(ROOT, args.preview_dir)
         os.makedirs(outdir, exist_ok=True)
         def _shade(Hh):
             gy2, gx2 = np.gradient(Hh, args.celula)

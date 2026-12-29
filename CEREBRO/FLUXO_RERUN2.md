@@ -1,0 +1,137 @@
+# FLUXO_RERUN2.md — Fluxo de geração refeito de Tapera (especificação)
+
+> Fonte desta especificação: ordens do Mestre Éder de 2026-12-29 (fluxo novo completo,
+> correções sobre o mapa urbano e sobre as formigas). Cada etapa tem as suas regras;
+> nenhuma regra atravessa de uma etapa para outra ([UPD-346]). Toda etapa é
+> determinística (seed fixa), roda por 1 comando, grava `stats.json` legível por
+> máquina e tem preview próprio para conferência do Mestre.
+>
+> **Parâmetro `Ativo`:** todo algoritmo/sub-algoritmo do fluxo tem `--ativo` /
+> `--no-ativo` (ou nome equivalente documentado abaixo). Nesta rodada ficam
+> **desligados (`False`) apenas**: zonas proibidas do enxame e tudo que vem depois
+> das formigas especiais. Desligado = não roda, não escreve saída, loga o skip.
+
+## Convenções
+
+- Mapa 5.000 × 5.000 m, 1 unidade = 1 m na Godot. Arrays `.npy` do terreno:
+  linha 0 = norte (como o CSV do Mestre), célula 10 m. Saídas JSON em metros
+  canônicos: `x` leste, `y` norte a partir do sul.
+- Datum vertical novo (Y=0 no planalto): abismos −200…0, planalto 0…+80,
+  ondulado +80…+140, montanhas internas +130…+230, anel de borda +230…+410.
+  Na Godot (etapa de população, não desta rodada): `Camera3D.far` 7500–8000,
+  `near` 0,1–0,5, terreno com LOD/clipmap a 1–2 m.
+
+## Etapas do fluxo
+
+### 1. Relevo — `tools/gen_terrain_grid.py` · `Ativo=True`
+Gera o DEM a partir da grade de códigos do Mestre (último CSV, 40×40), com os
+perfis recalibrados ao datum acima e o **anel de borda** (`--anel-borda-m`,
+default 500, faixa indicada 400–600 m) elevando as células `M` da borda para
++230…+410 m. Lagos em tigela deformada por bacia; **nascentes só em terreno
+montanhoso** (altitude ≥ `--montanha-min-m`, default 130 m); fluxo D8 no DEM
+preenchido escava rios das nascentes até os lagos (3 ciclos), máscara de água
+por classe de vazão. Saídas: `<prefixo>_altura.npy`, `_agua.npy`,
+`_umidade.npy`, `_meta.json` (com faixas medidas por código) + previews
+(hillshade, declive) via `--preview`.
+
+### 2. Mapa urbano secundário — `tools/gen_mapa_urbano.py` · `Ativo=True`
+Grade secundária de quadrantes sobre o mapa (`--divisoes`, default 10 → células
+de 500 m). **Finalidade única: indicar onde os POIs dos dois tipos serão
+sorteados.** Não tem relação com altimetria, não classifica terreno e não
+restringe movimento de formiga — só filtra coordenadas de POI.
+Rodada atual: **Linha 2 Coluna 2 até Linha 9 Coluna 4** (nesta ordem:
+linha, coluna; inclusivo), Linha 1 = primeira linha do array. Saídas:
+`mapa_urbano.npy` (máscara na grade do DEM), `mapa_urbano.json` (parâmetros e
+retângulo), preview com a grade numerada.
+
+### 3. Zonas proibidas (obstáculos temporários) — dentro de `tools/gen_swarm_rerun.py` · `Ativo=False`
+Polígonos geométricos temporários do enxame (semeados, penalidade/bloqueio só
+no movimento e exclusão na extração; nunca viram zoneamento). Parâmetro
+`--obstaculos-ativo`; **desligado nesta rodada** — a função continua no código,
+não é chamada, nada é excluído da extração.
+
+### 4. POIs comuns — `tools/gen_poi_network.py` (sub-algoritmo `--pois-comuns-ativo`) · `Ativo=True`
+A rede comum de pontos de referência, com regras próprias:
+- Classificação de terreno **pela altitude + declive suavizado** do mapa
+  gerado: abismo (alt < 0), planalto (0…80 e declive ≤0,28), ondulado
+  (80…130, ou declive 0,28–0,50), montanhoso (≥130 ou declive >0,50).
+- Sorteio ponderado por classe: **75% planalto, 20% ondulado, 5% abismo,
+  0% montanhoso** (e 0 em zona proibida se ela estiver ativa). Fora da água e
+  **dentro do mapa urbano** da etapa 2.
+- `--quantidade-tipos 10 --minimo 10 --maximo 20`: cada tipo neutro
+  `T01…T10` recebe uma quantidade aleatória entre mínimo e máximo.
+- Atributos de cada POI: coordenada, tipo, classe de terreno, altitude,
+  declive. Saídas: `pois_comuns.json`, `stats.json`, preview por tipo/classe.
+
+### 5. POIs Especiais de Planalto — `tools/gen_poi_network.py` (sub-algoritmo `--pois-especiais-ativo`) · `Ativo=True`
+Semear pontos especiais a partir da rede comum:
+- Para cada POI comum, altura média na janela `--janela-m` (default 500×500 m,
+  imagem integral sobre o DEM) centrada nele — o mapa de altimetria média do
+  entorno daquele POI.
+- Marca pontos a cada `--passo-m` (default 100 m) nas 8 direções (N, NE, L, SE,
+  S, SO, O, NO) a partir do POI comum, aceitando só onde a altitude está na
+  faixa **média do entorno ±100 m** (`--tolerancia-alt-m`).
+- **Nunca** em rio/córrego/lago nem na zona ciliar (lago 300 m, rio 30 m,
+  córrego 15 m) e só **dentro do mapa urbano**. Deduplicados entre sementes.
+- Atributos: coordenada, POI comum de origem, distância, média do entorno,
+  altitude. Saídas: `pois_especiais.json`, preview sobre hipsometria/margens.
+- Resultado: dois tipos de rede — a **comum** (etapa 4) e a **especial de
+  planalto** (esta), percorridas por formigas diferentes (etapas 6 e 7).
+
+### 6. Formigas Comuns — `tools/gen_swarm_rerun.py` · `Ativo=True`
+Desenham as avenidas principais e as pontes (comportamento atual mantido, com
+os ajustes abaixo na sua rodada):
+- Não olham profundidade da água, só **largura da travessia**: cruzam apenas
+  até `--agua-largura-max-m` (default 50 m); acima disso, bloqueio duro.
+- Feromônio de ponte separado, depositado em maior quantidade nas travessias
+  estreitas e bem menos nas largas; feromônio normal depositado mais nos
+  caminhos planos e menos nos de muito desnível; evaporação mais rápida
+  (`--decay`, valor registrado no stats).
+- `--min-destinos 10 --max-destinos 20` (quantidade sorteada por formiga),
+  destinos em coordenadas distantes do nascimento, sorteados da rede comum.
+- Parâmetros próprios: quantidade de formigas, passos (teto por perna e total
+  por formiga), ciclos; checkpoint de campo por ciclo.
+
+### 7. Formigas Especiais — `tools/gen_swarm_special.py` · `Ativo=True`
+Após as comuns desenharem as avenidas, desenham a própria rede sobre os POIs
+especiais de planalto, com regras próprias:
+- Cada formiga nasce num **POI comum** sorteado e recebe um tipo de movimento:
+  Vertical, Horizontal ou Diagonal (ângulo diagonal sorteado aleatoriamente).
+- Nas estradas das comuns, anda em **qualquer direção**; fora delas, só anda
+  entre POIs especiais alinhados ao seu tipo de movimento (qualquer sentido,
+  ida e volta) indo ao POI especial próximo — e pode voltar à rede comum a
+  partir do POI especial mais próximo das avenidas.
+- Rota: `--destinos 30` POIs especiais em coordenadas aleatórias distantes do
+  nascimento; quantidade total de passos = **dobro** das comuns; quantidade de
+  formigas `--agents 60`; ciclos = mesmo número das comuns.
+- Destino inalcançável conta como não alcançado (sem teleporte). Saídas:
+  `special_avenues.json` (segmentos por tipo), campo de feromônio especial,
+  `stats.json`, preview sobre a rede comum.
+
+### 8+. Depois das especiais — tudo `Ativo=False` nesta rodada
+Nenhum destes é excluído; só não roda até o Mestre reativar, um a um:
+- **Quarteirões/lotes/streets** — `tools/gen_rerun_blocks.py` (`--ativo` default `False`).
+- **Plataformas por face/lote** — sub-algoritmo a criar/portar ao candidato (`Ativo=False`).
+- **Nomeação** (bairros → ruas → lotes) — a criar (`Ativo=False`).
+- **Tipos por lote, religação de POIs, validação e promoção** do candidato — a criar/reusar do citygen (`Ativo=False`).
+- **Pintura raster 1 m + mapa em camadas** — `tools/gen_rerun_raster.py` (`--ativo` default `False`); continua última etapa do fluxo.
+
+## Rastreabilidade (todas as etapas)
+
+Log por etapa/ciclo com progresso e tempo decorrido (flush imediato), checkpoint
+em disco por ciclo (campos `.npy`) e `stats.json` parcial ao fim de cada etapa:
+parado no log = travado; checkpoint presente = interrompível e inspecionável.
+Preview obrigatório por etapa antes de avançar.
+
+## Parâmetros da rodada atual (resumo)
+
+| Parâmetro | Valor |
+|---|---|
+| Relevo | último CSV do Mestre, anel de borda 500 m, nascentes ≥130 m |
+| Mapa urbano | 10×10, Linha 2 Coluna 2 → Linha 9 Coluna 4 |
+| Zonas proibidas | `Ativo=False` |
+| POIs comuns | 10 tipos, mínimo 10, máximo 20 por tipo; 75/20/5/0 por classe |
+| POIs especiais | janela 500 m, passo 100 m, tolerância ±100 m da média do entorno |
+| Formigas comuns | destinos 10–20, água máx. 50 m (parâmetro), decay mais rápido |
+| Formigas especiais | 60 formigas, 30 destinos, passos ×2 das comuns, ciclos = comuns |
+| Depois das especiais | tudo `Ativo=False` |

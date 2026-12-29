@@ -134,6 +134,8 @@ def main():
     ap.add_argument("--pheromone", default=os.path.join(ROOT, "data", "swarm_rerun", "pheromone.npy"))
     ap.add_argument("--out", default=os.path.join(ROOT, "data", "rerun_blocks"))
     ap.add_argument("--seed", type=int, default=20261228)
+    ap.add_argument("--ativo", action=argparse.BooleanOptionalAction, default=False,
+                    help="etapa Quarteiroes/Lotes do FLUXO_RERUN2; rodada atual: DESLIGADA (default False)")
     ap.add_argument("--percentile", type=float, default=80.0)
     ap.add_argument("--thr-abs", type=float, default=0.7,
                     help="extracao primaria do enxame (aprovada [UPD-341]); [UPD-345] distritos consomem esta, nao o p80")
@@ -142,6 +144,9 @@ def main():
     ap.add_argument("--obstacle-escala", type=float, default=3.366,
                     help="mesma escala do enxame ([UPD-348]) p/ reproduzir as formas temporarias")
     args = ap.parse_args()
+    if not args.ativo:
+        print("[BLOCKS] etapa DESATIVADA (--no-ativo / default): nada gerado", flush=True)
+        return
     os.makedirs(args.out, exist_ok=True)
 
     H = np.load(args.altura).astype(np.float64)

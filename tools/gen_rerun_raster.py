@@ -51,10 +51,15 @@ def main():
     ap.add_argument("--pheromone", default=os.path.join(ROOT, "data", "swarm_rerun", "pheromone.npy"))
     ap.add_argument("--out", default=os.path.join(ROOT, "data", "rerun_raster"))
     ap.add_argument("--seed", type=int, default=20261228)
+    ap.add_argument("--ativo", action=argparse.BooleanOptionalAction, default=False,
+                    help="etapa Pintura raster 1 m do FLUXO_RERUN2; rodada atual: DESLIGADA (default False)")
     ap.add_argument("--percentile", type=float, default=80.0)
     ap.add_argument("--x-max", type=float, default=2500.0)
     ap.add_argument("--obstacles", type=int, default=96)
     args = ap.parse_args()
+    if not args.ativo:
+        print("[RASTER] etapa DESATIVADA (--no-ativo / default): nada gerado", flush=True)
+        return
     os.makedirs(args.out, exist_ok=True)
 
     H = np.load(args.altura).astype(np.float64)
