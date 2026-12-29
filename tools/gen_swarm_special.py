@@ -45,9 +45,10 @@ def main():
                     help="etapa Formigas Especiais do FLUXO_RERUN2; --no-ativo pula sem escrever nada")
     ap.add_argument("--seed", type=int, default=20261228)
     ap.add_argument("--agents", type=int, default=60)
-    ap.add_argument("--cycles", type=int, default=5)
-    ap.add_argument("--destinos", type=int, default=30,
-                    help="POIs especiais por rota (distantes do nascimento)")
+    ap.add_argument("--cycles", "--ciclos", dest="cycles", type=int, default=10,
+                    help="ciclos PROPRIO das Formigas Especiais (dobro das comuns: 5 -> 10), ajustavel separado")
+    ap.add_argument("--destinos", type=int, default=60,
+                    help="POIs especiais por rota (distantes do nascimento e o mais espalhados possivel entre si: farthest-point)")
     ap.add_argument("--passos-total", type=int, default=48000,
                     help="teto de passos (celulas de 10 m) por formiga; padrao = 2x o teto das comuns (1200/perna x 20 destinos)")
     ap.add_argument("--salto-max-m", type=float, default=150.0,
@@ -200,6 +201,7 @@ def main():
               "sem_caminho": 0, "passos": 0}
     ciclos_stats = []
     adj_cache = {0.0: adj_eixo(0.0), 90.0: adj_eixo(90.0)}
+    spread_mins = []  # menor distancia par-a-par entre destinos, por formiga
 
     def gravar_stats(ciclo_atual=-1):
         por_tipo = {}
@@ -219,6 +221,9 @@ def main():
               "totais": dict(totais), "por_tipo": {k: {"segmentos": v["segmentos"],
                   "km_unicos": round(v["km_unicos"], 2), "km_rodado": round(v["km_rodado"], 2)}
                   for k, v in por_tipo.items()},
+              "destinos_espalhamento": {"amostras": len(spread_mins),
+                  "menor_par_min_m": round(min(spread_mins), 1) if spread_mins else None,
+                  "menor_par_media_m": round(sum(spread_mins) / len(spread_mins), 1) if spread_mins else None},
               "ciclos_detalhe": ciclos_stats, "ciclo_atual": ciclo_atual,
               "tempo_s": round(time.time() - t0, 1)}
         with open(os.path.join(args.out, "stats.json"), "w", encoding="utf-8") as fp:
@@ -248,8 +253,35 @@ def main():
                 pool = [i for i, (x, y) in enumerate(esp_xy) if math.hypot(x - bx, y - by) >= dmin]
                 if len(pool) >= args.destinos:
                     break
-            rng.shuffle(pool)
-            destinos = pool[:args.destinos]
+            # destinos o mais espalhados possivel: farthest-point sampling no pool
+            destinos = []
+            if pool:
+                _p0 = rng.randrange(len(pool))
+                _sel = [pool[_p0]]
+                _min_d2 = [float("inf")] * len(pool)
+                _sx, _sy = esp_xy[pool[_p0]]
+                for _k, _idx in enumerate(pool):
+                    _x, _y = esp_xy[_idx]
+                    _min_d2[_k] = (_x - _sx) ** 2 + (_y - _sy) ** 2
+                _min_d2[_p0] = -1.0
+                _menor_par = float("inf")
+                while len(_sel) < min(args.destinos, len(pool)):
+                    _k = max(range(len(pool)), key=lambda kk: _min_d2[kk])
+                    if _min_d2[_k] < 0:
+                        break
+                    _menor_par = min(_menor_par, math.sqrt(_min_d2[_k]))
+                    _sel.append(pool[_k])
+                    _sx, _sy = esp_xy[pool[_k]]
+                    for _kk, _idx in enumerate(pool):
+                        if _min_d2[_kk] >= 0:
+                            _x, _y = esp_xy[_idx]
+                            _d2 = (_x - _sx) ** 2 + (_y - _sy) ** 2
+                            if _d2 < _min_d2[_kk]:
+                                _min_d2[_kk] = _d2
+                    _min_d2[_k] = -1.0
+                if _menor_par < float("inf"):
+                    spread_mins.append(_menor_par)
+                destinos = _sel
             atrib += len(destinos); nao_atrib += max(0, args.destinos - len(destinos))
             # posicao atual: comeca no nascimento (transforma em especial/conexao na 1a perna)
             atual_esp = None

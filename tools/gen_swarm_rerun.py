@@ -122,7 +122,8 @@ def main():
                     help="etapa Formigas Comuns do FLUXO_RERUN2; --no-ativo pula sem escrever nada")
     ap.add_argument("--obstaculos-ativo", action=argparse.BooleanOptionalAction, default=False,
                     help="zonas proibidas temporarias do enxame; rodada atual do Mestre: DESLIGADO")
-    ap.add_argument("--cycles", type=int, default=5)
+    ap.add_argument("--cycles", "--ciclos", dest="cycles", type=int, default=5,
+                    help="ciclos PROPRIO das Formigas Comuns (ajustavel separado das Especiais)")
     ap.add_argument("--agents", type=int, default=60)
     ap.add_argument("--pois", type=int, default=720,
                     help="(legado) POIs internos por ciclo, usados so sem --pois-comuns")

@@ -73,7 +73,7 @@ Semear pontos especiais a partir da rede comum:
 - Para cada POI comum, altura média na janela `--janela-m` (default 500×500 m,
   imagem integral sobre o DEM) centrada nele — o mapa de altimetria média do
   entorno daquele POI.
-- Marca pontos a cada `--passo-m` (default **50 m**, calibrado de 100 m) nas 8
+- Marca pontos a cada `--passo-m` (default **75 m**; histórico de calibração: 100 → 50 → 75 m) nas 8
   direções (N, NE, L, SE, S, SO, O, NO) a partir do POI comum, somente dentro
   do **raio máximo de semeadura** `--especial-raio-max-m` (default 250 m,
   distância euclidiana ao POI Comum de origem), aceitando só onde a altitude
@@ -97,7 +97,8 @@ os ajustes abaixo na sua rodada):
 - `--min-destinos 10 --max-destinos 20` (quantidade sorteada por formiga),
   destinos em coordenadas distantes do nascimento, sorteados da rede comum.
 - Parâmetros próprios: quantidade de formigas, passos (teto por perna e total
-  por formiga), ciclos; checkpoint de campo por ciclo.
+  por formiga), **ciclos próprios** (`--cycles/--ciclos`, ajustável separado
+  das formigas especiais); checkpoint de campo por ciclo.
 
 ### 7. Formigas Especiais — `tools/gen_swarm_special.py` · `Ativo=True`
 Após as comuns desenharem as avenidas, desenham a própria rede sobre os POIs
@@ -112,9 +113,11 @@ especiais de planalto, com regras próprias:
   outros POIs Especiais que levem ao destino. A rede desenhada é uma costura:
   saltos curtos dentro dos aglomerados de especiais + trechos sobre as
   avenidas comuns entre aglomerados.
-- Rota: `--destinos 30` POIs especiais em coordenadas aleatórias distantes do
-  nascimento; quantidade total de passos = **dobro** das comuns; quantidade de
-  formigas `--agents 60`; ciclos = mesmo número das comuns.
+- Rota: `--destinos 60` POIs especiais distantes do nascimento e **o mais
+  espalhados possível entre si** (amostragem farthest-point sobre o pool);
+  quantidade total de passos = **dobro** das comuns; quantidade de formigas
+  `--agents 60`; **ciclos próprios** `--cycles/--ciclos` (default 10, dobro
+  das comuns, ajustável separado).
 - Destino inalcançável conta como não alcançado (sem teleporte). Saídas:
   `special_avenues.json` (segmentos por tipo), campo de feromônio especial,
   `stats.json`, preview sobre a rede comum.
@@ -142,7 +145,7 @@ Preview obrigatório por etapa antes de avançar.
 | Mapa urbano | 10×10, Linha 2 Coluna 2 → Linha 9 Coluna 4 |
 | Zonas proibidas | `Ativo=False` |
 | POIs comuns | 10 tipos, mínimo 10, máximo 20 por tipo; 75/20/5/0 por classe |
-| POIs especiais | janela 500 m, passo 50 m, raio máximo de semeadura 250 m, tolerância ±100 m da média do entorno |
-| Formigas comuns | destinos 10–20, água máx. 50 m (parâmetro), decay mais rápido |
-| Formigas especiais | 60 formigas, 30 destinos, passos ×2 das comuns, ciclos = comuns, salto reto máximo 150 m |
+| POIs especiais | janela 500 m, passo 75 m, raio máximo de semeadura 250 m, tolerância ±100 m da média do entorno |
+| Formigas comuns | destinos 10–20, água máx. 50 m (parâmetro), decay mais rápido, ciclos próprios (5) |
+| Formigas especiais | 60 formigas, 60 destinos espalhados (farthest-point), passos ×2 das comuns, ciclos próprios (10), salto reto máximo 150 m |
 | Depois das especiais | tudo `Ativo=False` |

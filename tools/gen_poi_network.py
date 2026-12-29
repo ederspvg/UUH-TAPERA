@@ -108,8 +108,8 @@ def main():
     ap.add_argument("--separacao-min-m", type=float, default=120.0)
     ap.add_argument("--tentativas-por-poi", type=int, default=2000)
     ap.add_argument("--janela-m", type=float, default=500.0)
-    ap.add_argument("--passo-m", type=float, default=50.0,
-                    help="distancia entre POIs especiais semeados (calibracao CityGenMapPlan: 100 -> 50 m)")
+    ap.add_argument("--passo-m", type=float, default=75.0,
+                    help="distancia entre POIs especiais semeados (calibracao CityGenMapPlan: 100 -> 50 -> 75 m)")
     ap.add_argument("--especial-raio-max-m", type=float, default=250.0,
                     help="distancia maxima (euclidiana) do POI Comum de origem ate um POI Especial semeado")
     ap.add_argument("--tolerancia-alt-m", type=float, default=100.0)

@@ -133,6 +133,7 @@
 | [UPD-353] | 2026-12-29 | Linhas dos caminhos: Formigas Comuns consomem a rede de POIs (água ≤50 m, destinos 10–20) | gen_swarm_rerun | 75,1 km extraídos (thr0,7, maior comp. 86,1%); destinos ~60%/ciclo; pontes como vãos na extração (declarado) |
 | [UPD-354] | 2026-12-29 | Linhas das Formigas Especiais em dourado (eixo V/H/diagonal, via rede comum) | gen_swarm_special (novo) | 6523/9000 destinos; 3305 seg. especiais únicos; 0 >450 m; faixa oeste densa lê bloco (declarado) |
 | [UPD-355] | 2026-12-29 | Calibração CityGenMapPlan: passo 50 m, raio semeadura 250 m, salto 150 m | gen_poi_network/gen_swarm_special + FLUXO_RERUN2→CityGenMapPlan | Especiais 597 (raio real ≤250,0 m); destinos 5224/9000; maior salto 150,0 m; rede em costura sobre avenidas |
+| [UPD-356] | 2026-12-29 | CityGenMapPlan: ciclos próprios (comuns 5 × especiais 10), destinos especiais 60 espalhados, passo 75 m | gen_poi_network/gen_swarm_special/gen_swarm_rerun + doc | Especiais 445 (raio ≤220 m); destinos 18876/36000, espalhamento par-a-par média 140,9 m; maior salto 150,0 m |
 
 ### [UPD-001] Seção 0 Caso A não se confirmou — CEREBRO/ nunca foi commitado; bootstrap refeito como Caso B
 * **Data:** 2026-12-14 | **Tarefa:** Seção 0 (AMBIENTE-GAME-DEV.MD)
@@ -880,6 +881,13 @@
 * **Ajuste Aplicado (Arquivos):** `tools/gen_terrain_grid.py`: escavação e acumulação final roteadas no **DEM preenchido** (priority-flood — todo caminho desce contínuo até lago/sangria/borda); escavação (acc−10, teto 4,5 m, fator 0,7) em 3 ciclos sobre esses caminhos; máscara de rio por classe de vazão (núcleo acc>60; dilata 1 em >300; dilata 2 em >1000) gravada em `_agua.npy` e no preview como máscara cheia.
 * **Validação Pós-Ajuste:** acc máx nas células L: 1019 → **16649** (drenagem contínua de fato); eixo de rio ≈ **79 km** (7892 células-núcleo a 10 m, contra 790 cel./~8 km antes); água total 3,48 km² em rede conectada (maior componente 2,5 km² = rios ligando lagos/lagoas, esperado). Hillshade conferido: rede dendríticaNow das nascentes nos maciços M, pelos vales A, até os 5 lagos L e pelas sangrias ao rim. Resíduo declarado: trechos longos e retos em áreas planas (o preenchimento com épsilon gera escoamento em linha reta sobre plateau — a vetorização da pintura a 1 m suaviza na derivação dos polígonos de água).
 * **Impacto no Projeto Original / Regra Preventiva:** Rio é caminho de fluxo no DEM preenchido, nunca linha desenhada à mão — nascente só em M, caminho contínuo garantido pelo preenchimento. Próximo exato segue o passo 2 (formigas c/ feromônio de travessia — a rede de água vira custo/obstáculo ponderado, não parede) após conferência do Mestre. Push aguarda aprovação explícita do Mestre Éder.
+
+### [UPD-356] CityGenMapPlan: ciclos próprios por formiga, destinos especiais dobrados e espalhados, passo especial 75 m
+
+* **Data:** 2026-12-29 | **Tarefa:** ordem do Mestre após aprovar a calibração anterior (“melhorou muito”)
+* **Ajustes:** passo dos POIs Especiais 50 → **75 m** (raio de semeadura mantido em 250 m); Formigas Especiais com **ciclos próprios `--cycles/--ciclos` default 10** (dobro das comuns, que ganharam o alias `--ciclos` com default próprio 5 — ajuste separado por algoritmo); destinos especiais 30 → **60** por rota com **espalhamento farthest-point** sobre o pool distante do nascimento (métrica no stats: menor distância par-a-par entre destinos, média **140,9 m**, mínima 113,1 m em 600 formigas).
+* **Execução/validação:** especiais regenerados **445** (raio real máximo 220,0 m ≤250), comuns inalterados 168; especiais 60×10 ciclos: destinos **18876/36000** (17124 sem caminho — componentes desconexos com salto 150 m, declarados), **maior salto 150,0 m** (checagem independente), segmentos especiais únicos 135 + conectores 552 + avenida reutilizada 1313. Previews conferidos (cheio + recorte) — rede segue costura dourada sobre as avenidas.
+* **Documento:** `CEREBRO/FLUXO_RERUN2.md` (CityGenMapPlan) atualizado nas etapas 5/6/7 e na tabela da rodada.
 
 ### [UPD-355] Calibração CityGenMapPlan: passo 50 m + raio máximo de semeadura 250 m; salto especial 150 m
 
