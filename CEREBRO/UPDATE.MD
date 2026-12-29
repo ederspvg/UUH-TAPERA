@@ -127,6 +127,7 @@
 | [UPD-347] | 2026-12-28 | Ruas retas conectadas: ponta encosta ou a rua sai (sem migalhas) | gen_rerun_blocks (+ enxame refeito do zero por ordem) | 724 ruas/111,2 km após poda (494 curtas, 57 desconectadas, 13 sem ponta removidas); validação independente 0/724 sem ponta encostada; miolo 0, inválidos 0 |
 | [UPD-348] | 2026-12-29 | Enxame POIs 60 + formas 38×3,366; corte-bolo nos lotes; ruas só ao longo do rumo | gen_swarm_rerun + gen_rerun_blocks | Destinos 11,6%, thr0,7 74,2 km; formas geradas 12/38 (228,8 ha — rejeição declarada); 602 quarteirões/3.642 lotes em fatias fora-a-fora, 1.197 ruas com 0 sem ponta, 0 inválidos |
 | [UPD-349] | 2026-12-29 | Corte no comprimento: fileiras frente/fundos na linha central (esboço do Mestre) | gen_rerun_blocks (enxame intocado) | 602 quarteirões/6.880 lotes em duas fileiras espelhadas, miolo 0, 0 inválidos/fora; ruas e rumos inalterados |
+| [UPD-350] | 2026-12-29 | Diagnóstico: preview só com tracejado das ruas (sem lotes) p/ análise do Mestre | evidência (sem rerun) | Linhas longas atravessando vazio/margem e pontas entre subdistritos expostas no tracejado puro; correção aguarda análise do Mestre |
 
 ### [UPD-001] Seção 0 Caso A não se confirmou — CEREBRO/ nunca foi commitado; bootstrap refeito como Caso B
 * **Data:** 2026-12-14 | **Tarefa:** Seção 0 (AMBIENTE-GAME-DEV.MD)
@@ -874,6 +875,14 @@
 * **Ajuste Aplicado (Arquivos):** `tools/gen_terrain_grid.py`: escavação e acumulação final roteadas no **DEM preenchido** (priority-flood — todo caminho desce contínuo até lago/sangria/borda); escavação (acc−10, teto 4,5 m, fator 0,7) em 3 ciclos sobre esses caminhos; máscara de rio por classe de vazão (núcleo acc>60; dilata 1 em >300; dilata 2 em >1000) gravada em `_agua.npy` e no preview como máscara cheia.
 * **Validação Pós-Ajuste:** acc máx nas células L: 1019 → **16649** (drenagem contínua de fato); eixo de rio ≈ **79 km** (7892 células-núcleo a 10 m, contra 790 cel./~8 km antes); água total 3,48 km² em rede conectada (maior componente 2,5 km² = rios ligando lagos/lagoas, esperado). Hillshade conferido: rede dendríticaNow das nascentes nos maciços M, pelos vales A, até os 5 lagos L e pelas sangrias ao rim. Resíduo declarado: trechos longos e retos em áreas planas (o preenchimento com épsilon gera escoamento em linha reta sobre plateau — a vetorização da pintura a 1 m suaviza na derivação dos polígonos de água).
 * **Impacto no Projeto Original / Regra Preventiva:** Rio é caminho de fluxo no DEM preenchido, nunca linha desenhada à mão — nascente só em M, caminho contínuo garantido pelo preenchimento. Próximo exato segue o passo 2 (formigas c/ feromônio de travessia — a rede de água vira custo/obstáculo ponderado, não parede) após conferência do Mestre. Push aguarda aprovação explícita do Mestre Éder.
+
+### [UPD-350] Diagnóstico visual pedido pelo Mestre: preview só com o tracejado das ruas (sem lotes/quarteirões)
+
+* **Data:** 2026-12-29 | **Tarefa:** reprovação do [UPD-349] (“ruas cortando lotes”) com pedido de mostrar só o tracejado das ruas para analisar o detalhe
+* **Problema/Sintoma:** com lotes desenhados, o defeito das ruas se escondia no miolo do desenho; sem eles, lê-se o traçado puro.
+* **Ajuste aplicado (só evidência, nenhum gerador/dado alterado):** `evidencias/rerun_blocks/preview_ruas_apenas.png` — avenidas thr0,7 (vermelho) + ruas retas `ruas_retas` (creme) sobre terreno/água, mapa completo + mesmo recorte de 900 m; sem lotes, sem quarteirões, sem classes de mata.
+* **Validação/observação do agente:** no tracejado puro lêem-se linhas longas atravessando terreno vazio e margem até alcançar avenida distante, e pontas terminando entre subdistritos de rumos diferentes — é este o “rua cortando lote/terreno” a corrigir na próxima rodada, após a análise do Mestre neste preview. Nenhum rerun feito.
+* **Impacto:** correção das ruas entra como rodada própria da etapa de divisão (regras [UPD-346]); próximo exato: análise do Mestre sobre este preview → ajuste das ruas.
 
 ### [UPD-349] Corte do quarteirão no comprimento: fileiras frente/fundos na linha central (esboço do Mestre)
 
