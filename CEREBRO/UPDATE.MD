@@ -137,6 +137,7 @@
 | [UPD-357] | 2026-12-29 | CityGenMapPlan: hidro-forca 40, comuns 121/destinos 6–14, especiais 571 (+28%) | gen_terrain_grid/gen_poi_network/gen_swarm_rerun + doc | Rios ~27 km (era ~70), água 13,68%; avenidas 76,5 km/1 comp. dominante; especiais 34984/36000 destinos |
 | [UPD-358] | 2026-12-29 | CityGenMapPlan: especiais sem cruzar avenida/água em salto + hidro-forca 25 | gen_swarm_special/gen_terrain_grid + doc | Geometria exata: 0 cruzamentos avenida/água; rios ~20 km, água 12,77%; destinos especiais 33936/36000 |
 | [UPD-359] | 2026-12-29 | CityGenMapPlan: estilo de caminhada C/D/R, salto 195 m, especiais a 25%, hidro-forca 15 | gen_swarm_special/gen_poi_network/gen_terrain_grid + doc | Especiais 147 (24,7%); destinos 34062/36000; maior salto 194,2 m, 0 cruzamentos; rios ~11 km |
+| [UPD-360] | 2026-12-29 | CityGenMapPlan: destinos das Especiais em 3 áreas × 10 próximos (vizinho-mais-próximo) | gen_swarm_special + doc | 1800/1800 áreas; destinos 17701/18000; par-a-par intra-área média 83,4 m; 0 cruzamentos avenida/água |
 
 ### [UPD-001] Seção 0 Caso A não se confirmou — CEREBRO/ nunca foi commitado; bootstrap refeito como Caso B
 * **Data:** 2026-12-14 | **Tarefa:** Seção 0 (AMBIENTE-GAME-DEV.MD)
@@ -884,6 +885,13 @@
 * **Ajuste Aplicado (Arquivos):** `tools/gen_terrain_grid.py`: escavação e acumulação final roteadas no **DEM preenchido** (priority-flood — todo caminho desce contínuo até lago/sangria/borda); escavação (acc−10, teto 4,5 m, fator 0,7) em 3 ciclos sobre esses caminhos; máscara de rio por classe de vazão (núcleo acc>60; dilata 1 em >300; dilata 2 em >1000) gravada em `_agua.npy` e no preview como máscara cheia.
 * **Validação Pós-Ajuste:** acc máx nas células L: 1019 → **16649** (drenagem contínua de fato); eixo de rio ≈ **79 km** (7892 células-núcleo a 10 m, contra 790 cel./~8 km antes); água total 3,48 km² em rede conectada (maior componente 2,5 km² = rios ligando lagos/lagoas, esperado). Hillshade conferido: rede dendríticaNow das nascentes nos maciços M, pelos vales A, até os 5 lagos L e pelas sangrias ao rim. Resíduo declarado: trechos longos e retos em áreas planas (o preenchimento com épsilon gera escoamento em linha reta sobre plateau — a vetorização da pintura a 1 m suaviza na derivação dos polígonos de água).
 * **Impacto no Projeto Original / Regra Preventiva:** Rio é caminho de fluxo no DEM preenchido, nunca linha desenhada à mão — nascente só em M, caminho contínuo garantido pelo preenchimento. Próximo exato segue o passo 2 (formigas c/ feromônio de travessia — a rede de água vira custo/obstáculo ponderado, não parede) após conferência do Mestre. Push aguarda aprovação explícita do Mestre Éder.
+
+### [UPD-360] CityGenMapPlan: destinos das Especiais em 3 áreas × 10 próximos (vizinho-mais-próximo)
+
+* **Data:** 2026-12-29 | **Tarefa:** ordem do Mestre — destinos agrupados por área, distantes do nascimento; demais regras mantidas
+* **Implementado (`gen_swarm_special.py`):** parâmetros novos `--areas-por-rota` (3), `--destinos-por-area` (10), `--area-raio-max-m` (600 m), `--areas-separacao-min-m` (1500 m); `--destinos` vira compat (deve igualar o produto). Área = centro especial + seus 10 POIs mais próximos dentro do raio (disjuntos); centros ≥1000 m do nascimento e ≥1500 m entre si, com relaxamento escalonado registrado. Ordem das áreas e dos 10 dentro dela por **vizinho-mais-próximo** a partir da entrada — a formiga quadricula o aglomerado sem vagar.
+* **Execução/validação:** 600 formigas × 10 ciclos, **1800/1800 áreas escolhidas** (3 por formiga, 0 nao_atribuidos); destinos **17701/18000 (98,3%)**, sem caminho 299; menor distância par-a-par intra-área média **83,4 m** (destinos próximos, como pedido); geometria exata: especiais **0 cruzando avenida, 0 cruzando água**, conectores 0 cruzando água, maior salto 193,1 m. Mapa completo conferido.
+* **Documento** CityGenMapPlan atualizado (etapa 7 + tabela).
 
 ### [UPD-359] CityGenMapPlan: estilo de caminhada C/D/R, salto 195 m, especiais a 25%, hidro-forca 15
 

@@ -47,8 +47,16 @@ def main():
     ap.add_argument("--agents", type=int, default=60)
     ap.add_argument("--cycles", "--ciclos", dest="cycles", type=int, default=10,
                     help="ciclos PROPRIO das Formigas Especiais (dobro das comuns: 5 -> 10), ajustavel separado")
-    ap.add_argument("--destinos", type=int, default=60,
-                    help="POIs especiais por rota (distantes do nascimento e o mais espalhados possivel entre si: farthest-point)")
+    ap.add_argument("--areas-por-rota", type=int, default=3,
+                    help="quantidade de AREAS de destino por rota (CityGenMapPlan: 3 areas)")
+    ap.add_argument("--destinos-por-area", type=int, default=10,
+                    help="POIs especiais por area (proximos entre si, vizinho-mais-proximo na visita)")
+    ap.add_argument("--area-raio-max-m", type=float, default=600.0,
+                    help="raio maximo do centro da area ate seus POIs membros")
+    ap.add_argument("--areas-separacao-min-m", type=float, default=1500.0,
+                    help="distancia minima entre centros de areas da mesma rota")
+    ap.add_argument("--destinos", type=int, default=None,
+                    help="(compat) total de destinos; se dado, deve ser areas-por-rota x destinos-por-area")
     ap.add_argument("--passos-total", type=int, default=48000,
                     help="teto de passos (celulas de 10 m) por formiga; padrao = 2x o teto das comuns (1200/perna x 20 destinos)")
     ap.add_argument("--salto-max-m", type=float, default=195.0,
@@ -64,6 +72,9 @@ def main():
     if not args.ativo:
         print("[ESP] etapa DESATIVADA (--no-ativo): nada gerado", flush=True)
         return
+    TOTAL_DESTINOS = args.areas_por_rota * args.destinos_por_area
+    if args.destinos is not None and args.destinos != TOTAL_DESTINOS:
+        raise SystemExit(f"[ESP] --destinos {args.destinos} != areas-por-rota x destinos-por-area ({TOTAL_DESTINOS})")
     t0 = time.time()
     rng = random.Random(args.seed)
     os.makedirs(args.out, exist_ok=True)
@@ -161,6 +172,9 @@ def main():
                 pares.append((i, j, d, ang))
     print(f"[ESP] pares especiais <= {args.salto_max_m:.0f}m validos: {len(pares)} "
           f"(rejeitados cruzando avenida={_rej_avenida}, agua={_rej_agua})", flush=True)
+    esp_dist = [[math.hypot(esp_xy[j][0] - esp_xy[i][0], esp_xy[j][1] - esp_xy[i][1])
+                 for j in range(S)] for i in range(S)]
+    neigh_sorted = [sorted(range(S), key=lambda j, i=i: esp_dist[i][j]) for i in range(S)]
 
     def adj_estilo(estilo):
         # C: cruz reta (horizontal OU vertical); D: diagonal em qualquer sentido
@@ -271,7 +285,9 @@ def main():
             t["km_rodado"] += it["km_rodado"]
         st = {"etapa": "formigas especiais (FLUXO_RERUN2 etapa 7)", "seed": args.seed,
               "ativo": True, "agentes": args.agents, "ciclos": args.cycles,
-              "destinos_por_rota": args.destinos, "passos_total": args.passos_total,
+              "destinos_por_rota": TOTAL_DESTINOS, "areas_por_rota": args.areas_por_rota,
+              "destinos_por_area": args.destinos_por_area, "area_raio_max_m": args.area_raio_max_m,
+              "areas_separacao_min_m": args.areas_separacao_min_m, "passos_total": args.passos_total,
               "estilo_caminhada": args.estilo_caminhada, "pernas_por_estilo": dict(pernas_estilo),
               "salto_max_m": args.salto_max_m, "conexao_avenida_max_m": args.conexao_avenida_max_m,
               "tolerancia_angulo_graus": args.tolerancia_angulo_graus,
@@ -302,42 +318,54 @@ def main():
             bx, by = com_xy[nasc_idx]
             estilo_ant = args.estilo_caminhada if args.estilo_caminhada in ("C", "D") else None
             adj_esp = adj_cache[estilo_ant] if estilo_ant else adj_cache["C"]
-            # destinos: especiais distantes do nascimento
-            pool = []
-            for dmin in (args.destino_dist_min_m, 750.0, 450.0, 0.0):
-                pool = [i for i, (x, y) in enumerate(esp_xy) if math.hypot(x - bx, y - by) >= dmin]
-                if len(pool) >= args.destinos:
-                    break
-            # destinos o mais espalhados possivel: farthest-point sampling no pool
-            destinos = []
-            if pool:
-                _p0 = rng.randrange(len(pool))
-                _sel = [pool[_p0]]
-                _min_d2 = [float("inf")] * len(pool)
-                _sx, _sy = esp_xy[pool[_p0]]
-                for _k, _idx in enumerate(pool):
-                    _x, _y = esp_xy[_idx]
-                    _min_d2[_k] = (_x - _sx) ** 2 + (_y - _sy) ** 2
-                _min_d2[_p0] = -1.0
-                _menor_par = float("inf")
-                while len(_sel) < min(args.destinos, len(pool)):
-                    _k = max(range(len(pool)), key=lambda kk: _min_d2[kk])
-                    if _min_d2[_k] < 0:
+            # destinos em AREAS: centros distantes do nascimento e entre si;
+            # membros = POIs mais proximos do centro (dentro do raio), disjuntos.
+            # Visita: areas em vizinho-mais-proximo; dentro da area, vizinho-mais-proximo.
+            areas_escolhidas = []
+            _usados = set()
+            for _ai in range(args.areas_por_rota):
+                _achou = None
+                for _bmin in (args.destino_dist_min_m, 750.0, 450.0, 0.0):
+                    for _smin in (args.areas_separacao_min_m, 1000.0, 750.0, 0.0):
+                        _cands = list(range(S)); rng.shuffle(_cands)
+                        for _c in _cands:
+                            if _c in _usados:
+                                continue
+                            if math.hypot(esp_xy[_c][0] - bx, esp_xy[_c][1] - by) < _bmin:
+                                continue
+                            if any(esp_dist[_c][_cc] < _smin for _cc, _ in areas_escolhidas):
+                                continue
+                            _mem = [_j for _j in neigh_sorted[_c]
+                                    if _j not in _usados and esp_dist[_c][_j] <= args.area_raio_max_m]
+                            if len(_mem) >= args.destinos_por_area:
+                                _achou = (_c, _mem[:args.destinos_por_area]); break
+                        if _achou:
+                            break
+                    if _achou:
                         break
-                    _menor_par = min(_menor_par, math.sqrt(_min_d2[_k]))
-                    _sel.append(pool[_k])
-                    _sx, _sy = esp_xy[pool[_k]]
-                    for _kk, _idx in enumerate(pool):
-                        if _min_d2[_kk] >= 0:
-                            _x, _y = esp_xy[_idx]
-                            _d2 = (_x - _sx) ** 2 + (_y - _sy) ** 2
-                            if _d2 < _min_d2[_kk]:
-                                _min_d2[_kk] = _d2
-                    _min_d2[_k] = -1.0
-                if _menor_par < float("inf"):
-                    spread_mins.append(_menor_par)
-                destinos = _sel
-            atrib += len(destinos); nao_atrib += max(0, args.destinos - len(destinos))
+                if _achou:
+                    areas_escolhidas.append(_achou); _usados.update(_achou[1])
+            totais["areas_escolhidas"] = totais.get("areas_escolhidas", 0) + len(areas_escolhidas)
+            destinos = []
+            _areas_rest = list(areas_escolhidas)
+            _px, _py = bx, by
+            _menor_par = float("inf")
+            while _areas_rest:
+                _ai = min(range(len(_areas_rest)),
+                          key=lambda k: math.hypot(esp_xy[_areas_rest[k][0]][0] - _px,
+                                                   esp_xy[_areas_rest[k][0]][1] - _py))
+                _centro, _mem = _areas_rest.pop(_ai)
+                for _x in _mem:
+                    for _y in _mem:
+                        if _y > _x:
+                            _menor_par = min(_menor_par, esp_dist[_x][_y])
+                _rest = set(_mem)
+                while _rest:
+                    _nx = min(_rest, key=lambda j: math.hypot(esp_xy[j][0] - _px, esp_xy[j][1] - _py))
+                    destinos.append(_nx); _rest.remove(_nx); _px, _py = esp_xy[_nx]
+            if _menor_par < float("inf"):
+                spread_mins.append(_menor_par)
+            atrib += len(destinos); nao_atrib += max(0, TOTAL_DESTINOS - len(destinos))
             # posicao atual: comeca no nascimento (transforma em especial/conexao na 1a perna)
             atual_esp = None
             passos_ant = 0

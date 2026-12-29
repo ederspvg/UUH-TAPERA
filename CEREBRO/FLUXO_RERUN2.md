@@ -134,8 +134,14 @@ especiais de planalto, com regras próprias:
   transitando pelas avenidas da rede comum.
   saltos curtos dentro dos aglomerados de especiais + trechos sobre as
   avenidas comuns entre aglomerados.
-- Rota: `--destinos 60` POIs especiais distantes do nascimento e **o mais
-  espalhados possível entre si** (amostragem farthest-point sobre o pool);
+- Rota em **áreas**: `--areas-por-rota 3` × `--destinos-por-area 10` = 30
+  destinos. Cada área é um disco de até `--area-raio-max-m` (600 m) ao redor
+  de um centro especial, com os 10 POIs mais próximos do centro (disjuntos
+  entre áreas); centros a ≥ `--destino-dist-min-m` (1.000 m) do nascimento e
+  ≥ `--areas-separacao-min-m` (1.500 m) entre si (relaxamento registrado se
+  não fechar). A formiga visita as áreas em vizinho-mais-próximo e, dentro de
+  cada área, os 10 POIs em ordem de vizinho-mais-próximo a partir da entrada
+  — quadricula o aglomerado sem vagar demais pela área.
   quantidade total de passos = **dobro** das comuns; quantidade de formigas
   `--agents 60`; **ciclos próprios** `--cycles/--ciclos` (default 10, dobro
   das comuns, ajustável separado).
@@ -168,5 +174,5 @@ Preview obrigatório por etapa antes de avançar.
 | POIs comuns | 9 tipos, mínimo 9, máximo 16 por tipo; 75/20/5/0 por classe |
 | POIs especiais | janela 500 m, passo 75 m, raio máximo de semeadura 350 m, separação mínima (dedupe) 82 m, tolerância ±100 m da média do entorno |
 | Formigas comuns | destinos 6–14, água máx. 50 m (parâmetro), decay mais rápido, ciclos próprios (5) |
-| Formigas especiais | 60 formigas, 60 destinos espalhados (farthest-point), passos ×2 das comuns, ciclos próprios (10), salto reto máximo 195 m, estilo de caminhada **R** (rotativo C/D por perna) |
+| Formigas especiais | 60 formigas, 30 destinos em **3 áreas × 10** (distantes do nascimento, vizinho-mais-próximo dentro da área), passos ×2 das comuns, ciclos próprios (10), salto reto máximo 195 m, estilo de caminhada **R** (rotativo C/D por perna) |
 | Depois das especiais | tudo `Ativo=False` |

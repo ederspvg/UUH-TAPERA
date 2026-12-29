@@ -4,12 +4,16 @@
  "ativo": true,
  "agentes": 60,
  "ciclos": 10,
- "destinos_por_rota": 60,
+ "destinos_por_rota": 30,
+ "areas_por_rota": 3,
+ "destinos_por_area": 10,
+ "area_raio_max_m": 600.0,
+ "areas_separacao_min_m": 1500.0,
  "passos_total": 48000,
  "estilo_caminhada": "R",
  "pernas_por_estilo": {
-  "C": 18033,
-  "D": 17967
+  "C": 8954,
+  "D": 9046
  },
  "salto_max_m": 195.0,
  "conexao_avenida_max_m": 450.0,
@@ -24,127 +28,128 @@
  "especiais": 147,
  "especiais_sem_conexao_avenida": 0,
  "totais": {
-  "alcancados": 34062,
-  "atribuidos": 36000,
+  "alcancados": 17701,
+  "atribuidos": 18000,
   "nao_atribuidos": 0,
   "teto_passos": 0,
-  "sem_caminho": 1938,
-  "passos": 6250755
+  "sem_caminho": 299,
+  "passos": 694626,
+  "areas_escolhidas": 1800
  },
  "por_tipo": {
   "conector": {
-   "segmentos": 276,
-   "km_unicos": 10.87,
-   "km_rodado": 2798.88
+   "segmentos": 277,
+   "km_unicos": 10.86,
+   "km_rodado": 987.42
   },
   "avenida_comum": {
-   "segmentos": 1221,
-   "km_unicos": 53.19,
-   "km_rodado": 59399.44
+   "segmentos": 1297,
+   "km_unicos": 56.36,
+   "km_rodado": 5463.53
   },
   "especial": {
-   "segmentos": 66,
-   "km_unicos": 9.25,
-   "km_rodado": 133.27
+   "segmentos": 115,
+   "km_unicos": 14.55,
+   "km_rodado": 404.88
   }
  },
  "destinos_espalhamento": {
   "amostras": 600,
-  "menor_par_min_m": 86.0,
-  "menor_par_media_m": 105.4
+  "menor_par_min_m": 82.5,
+  "menor_par_media_m": 83.4
  },
  "ciclos_detalhe": [
   {
    "ciclo": 0,
-   "alcancados": 3407,
-   "atribuidos": 3600,
+   "alcancados": 1769,
+   "atribuidos": 1800,
    "nao_atribuidos": 0,
-   "sem_caminho": 193,
+   "sem_caminho": 31,
    "teto_passos": 0,
-   "passos": 646763
+   "passos": 69264
   },
   {
    "ciclo": 1,
-   "alcancados": 3410,
-   "atribuidos": 3600,
+   "alcancados": 1775,
+   "atribuidos": 1800,
    "nao_atribuidos": 0,
-   "sem_caminho": 190,
+   "sem_caminho": 25,
    "teto_passos": 0,
-   "passos": 642414
+   "passos": 71231
   },
   {
    "ciclo": 2,
-   "alcancados": 3397,
-   "atribuidos": 3600,
+   "alcancados": 1757,
+   "atribuidos": 1800,
    "nao_atribuidos": 0,
-   "sem_caminho": 203,
+   "sem_caminho": 43,
    "teto_passos": 0,
-   "passos": 619209
+   "passos": 68324
   },
   {
    "ciclo": 3,
-   "alcancados": 3398,
-   "atribuidos": 3600,
+   "alcancados": 1774,
+   "atribuidos": 1800,
    "nao_atribuidos": 0,
-   "sem_caminho": 202,
+   "sem_caminho": 26,
    "teto_passos": 0,
-   "passos": 619229
+   "passos": 68821
   },
   {
    "ciclo": 4,
-   "alcancados": 3412,
-   "atribuidos": 3600,
+   "alcancados": 1777,
+   "atribuidos": 1800,
    "nao_atribuidos": 0,
-   "sem_caminho": 188,
+   "sem_caminho": 23,
    "teto_passos": 0,
-   "passos": 620609
+   "passos": 70499
   },
   {
    "ciclo": 5,
-   "alcancados": 3405,
-   "atribuidos": 3600,
+   "alcancados": 1761,
+   "atribuidos": 1800,
    "nao_atribuidos": 0,
-   "sem_caminho": 195,
+   "sem_caminho": 39,
    "teto_passos": 0,
-   "passos": 625051
+   "passos": 67913
   },
   {
    "ciclo": 6,
-   "alcancados": 3406,
-   "atribuidos": 3600,
+   "alcancados": 1779,
+   "atribuidos": 1800,
    "nao_atribuidos": 0,
-   "sem_caminho": 194,
+   "sem_caminho": 21,
    "teto_passos": 0,
-   "passos": 618236
+   "passos": 69076
   },
   {
    "ciclo": 7,
-   "alcancados": 3411,
-   "atribuidos": 3600,
+   "alcancados": 1763,
+   "atribuidos": 1800,
    "nao_atribuidos": 0,
-   "sem_caminho": 189,
+   "sem_caminho": 37,
    "teto_passos": 0,
-   "passos": 618866
+   "passos": 68390
   },
   {
    "ciclo": 8,
-   "alcancados": 3403,
-   "atribuidos": 3600,
+   "alcancados": 1776,
+   "atribuidos": 1800,
    "nao_atribuidos": 0,
-   "sem_caminho": 197,
+   "sem_caminho": 24,
    "teto_passos": 0,
-   "passos": 594605
+   "passos": 70670
   },
   {
    "ciclo": 9,
-   "alcancados": 3413,
-   "atribuidos": 3600,
+   "alcancados": 1770,
+   "atribuidos": 1800,
    "nao_atribuidos": 0,
-   "sem_caminho": 187,
+   "sem_caminho": 30,
    "teto_passos": 0,
-   "passos": 645773
+   "passos": 70438
   }
  ],
  "ciclo_atual": 9,
- "tempo_s": 47.5
+ "tempo_s": 25.9
 }
