@@ -1,0 +1,88 @@
+{
+ "etapa": "formigas especiais (FLUXO_RERUN2 etapa 7)",
+ "seed": 20261228,
+ "ativo": true,
+ "agentes": 60,
+ "ciclos": 5,
+ "destinos_por_rota": 30,
+ "passos_total": 48000,
+ "salto_max_m": 450.0,
+ "conexao_avenida_max_m": 450.0,
+ "tolerancia_angulo_graus": 10.0,
+ "especiais": 417,
+ "especiais_sem_conexao_avenida": 0,
+ "totais": {
+  "alcancados": 6523,
+  "atribuidos": 9000,
+  "nao_atribuidos": 0,
+  "teto_passos": 0,
+  "sem_caminho": 2477,
+  "passos": 1118200
+ },
+ "por_tipo": {
+  "especial": {
+   "segmentos": 3305,
+   "km_unicos": 927.6,
+   "km_rodado": 4176.48
+  },
+  "conector": {
+   "segmentos": 535,
+   "km_unicos": 22.35,
+   "km_rodado": 345.09
+  },
+  "avenida_comum": {
+   "segmentos": 1292,
+   "km_unicos": 57.78,
+   "km_rodado": 6626.99
+  }
+ },
+ "ciclos_detalhe": [
+  {
+   "ciclo": 0,
+   "alcancados": 1318,
+   "atribuidos": 1800,
+   "nao_atribuidos": 0,
+   "sem_caminho": 482,
+   "teto_passos": 0,
+   "passos": 222949
+  },
+  {
+   "ciclo": 1,
+   "alcancados": 1319,
+   "atribuidos": 1800,
+   "nao_atribuidos": 0,
+   "sem_caminho": 481,
+   "teto_passos": 0,
+   "passos": 226837
+  },
+  {
+   "ciclo": 2,
+   "alcancados": 1297,
+   "atribuidos": 1800,
+   "nao_atribuidos": 0,
+   "sem_caminho": 503,
+   "teto_passos": 0,
+   "passos": 226717
+  },
+  {
+   "ciclo": 3,
+   "alcancados": 1290,
+   "atribuidos": 1800,
+   "nao_atribuidos": 0,
+   "sem_caminho": 510,
+   "teto_passos": 0,
+   "passos": 222794
+  },
+  {
+   "ciclo": 4,
+   "alcancados": 1299,
+   "atribuidos": 1800,
+   "nao_atribuidos": 0,
+   "sem_caminho": 501,
+   "teto_passos": 0,
+   "passos": 218903
+  }
+ ],
+ "ciclo_atual": 4,
+ "tempo_s": 11.0
+}

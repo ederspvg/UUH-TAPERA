@@ -131,6 +131,7 @@
 | [UPD-351] | 2026-12-29 | Rua é aresta de quarteirão: grelha única por face, sem extensão/snap | gen_rerun_blocks (enxame intocado) | 643 quarteirões/7.309 lotes; 1.566 ruas derivadas de arestas, 0 cortando lotes/quarteirões, 0 sem ponta; rumo máx 29,5% (face gigante declarada) |
 | [UPD-352] | 2026-12-29 | Fluxo refeito especificado (FLUXO_RERUN2) + Ativo em todas as etapas + 1º teste relevo→urbano→POIs | gen_terrain_grid/gen_mapa_urbano/gen_poi_network/gen_swarm_rerun/gen_rerun_blocks/gen_rerun_raster | Comuns 168 (75/20/5/0), especiais 417, 0 fora do mapa urbano/em água/em margem; obstáculos e pós-formigas desligados |
 | [UPD-353] | 2026-12-29 | Linhas dos caminhos: Formigas Comuns consomem a rede de POIs (água ≤50 m, destinos 10–20) | gen_swarm_rerun | 75,1 km extraídos (thr0,7, maior comp. 86,1%); destinos ~60%/ciclo; pontes como vãos na extração (declarado) |
+| [UPD-354] | 2026-12-29 | Linhas das Formigas Especiais em dourado (eixo V/H/diagonal, via rede comum) | gen_swarm_special (novo) | 6523/9000 destinos; 3305 seg. especiais únicos; 0 >450 m; faixa oeste densa lê bloco (declarado) |
 
 ### [UPD-001] Seção 0 Caso A não se confirmou — CEREBRO/ nunca foi commitado; bootstrap refeito como Caso B
 * **Data:** 2026-12-14 | **Tarefa:** Seção 0 (AMBIENTE-GAME-DEV.MD)
@@ -878,6 +879,13 @@
 * **Ajuste Aplicado (Arquivos):** `tools/gen_terrain_grid.py`: escavação e acumulação final roteadas no **DEM preenchido** (priority-flood — todo caminho desce contínuo até lago/sangria/borda); escavação (acc−10, teto 4,5 m, fator 0,7) em 3 ciclos sobre esses caminhos; máscara de rio por classe de vazão (núcleo acc>60; dilata 1 em >300; dilata 2 em >1000) gravada em `_agua.npy` e no preview como máscara cheia.
 * **Validação Pós-Ajuste:** acc máx nas células L: 1019 → **16649** (drenagem contínua de fato); eixo de rio ≈ **79 km** (7892 células-núcleo a 10 m, contra 790 cel./~8 km antes); água total 3,48 km² em rede conectada (maior componente 2,5 km² = rios ligando lagos/lagoas, esperado). Hillshade conferido: rede dendríticaNow das nascentes nos maciços M, pelos vales A, até os 5 lagos L e pelas sangrias ao rim. Resíduo declarado: trechos longos e retos em áreas planas (o preenchimento com épsilon gera escoamento em linha reta sobre plateau — a vetorização da pintura a 1 m suaviza na derivação dos polígonos de água).
 * **Impacto no Projeto Original / Regra Preventiva:** Rio é caminho de fluxo no DEM preenchido, nunca linha desenhada à mão — nascente só em M, caminho contínuo garantido pelo preenchimento. Próximo exato segue o passo 2 (formigas c/ feromônio de travessia — a rede de água vira custo/obstáculo ponderado, não parede) após conferência do Mestre. Push aguarda aprovação explícita do Mestre Éder.
+
+### [UPD-354] Linhas das Formigas Especiais em dourado sobre as avenidas comuns
+
+* **Data:** 2026-12-29 | **Tarefa:** Mestre cobrou as linhas das formigas especiais, em outra cor
+* **Ajuste aplicado:** novo `tools/gen_swarm_special.py` (`--ativo`): 60 formigas × 5 ciclos nascendo em POIs comuns, movimento Vertical/Horizontal/Diagonal (ângulo sorteado, tolerância 10°), 30 destinos especiais distantes por rota, passos-totais 48000 (parâmetro); rota mais curta entre caminho só-eixo (saltos ≤450 m entre especiais) e caminho via avenidas comuns pelo POI especial mais próximo da rede (conector ≤450 m), nas avenidas em qualquer direção. Preview: comuns em vermelho, especiais/conectores/reuso em **dourado 1px** + recorte ampliado.
+* **Execução/validação:** destinos alcançados **6523/9000** (72,5%), sem caminho 2477 (componentes de avenida desconexos + eixo sem ligação — contados, sem teleporte), teto de passos 0; segmentos únicos especial 3305 (927,6 km únicos — teia densa declarada), conector 535, avenida reutilizada 1292; **0 segmentos especiais >450 m** (checagem independente). Previews conferidos (`evidencias/rerun2/swarm_especial/`).
+* **Resíduo declarado:** na faixa oeste densa o dourado ainda lê como bloco mesmo a 1px (recorte ampliado mostra o traçado no centro/leste); sem-caminho alto vem das 8 componentes da rede comum. Próximo exato: conferência do Mestre nas duas redes; downstream segue desligado.
 
 ### [UPD-353] Linhas dos caminhos geradas: Formigas Comuns ligadas à rede de POIs do FLUXO_RERUN2
 
