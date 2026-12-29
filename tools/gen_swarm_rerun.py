@@ -126,10 +126,12 @@ def main():
     ap.add_argument("--thr-abs", type=float, default=0.7)
     ap.add_argument("--x-max", type=float, default=2500.0,
                     help="dominio urbano: so quadrantes NW+SW (x<=x-max); leste zerado por construcao [UPD-336]")
-    ap.add_argument("--obstacles", type=int, default=96,
-                    help="obstaculos virtuais semeados sobre o dominio (0 desliga); tamanho x1,122 [UPD-341]")
+    ap.add_argument("--obstacles", type=int, default=38,
+                    help="obstaculos temporarios semeados sobre o dominio (0 desliga); 96->38 (-60%) [UPD-348]")
     ap.add_argument("--leg-max-passos", type=int, default=1200,
                     help="teto de passos por perna de agente (era 2400; -50% por ordem do Mestre) [UPD-341]")
+    ap.add_argument("--obstacle-escala", type=float, default=3.366,
+                    help="multiplicador de tamanho das formas temporarias (era 1,122; x3 por ordem do Mestre) [UPD-348]")
     args = ap.parse_args()
     t_inicio = time.time()
     rng = random.Random(args.seed)
@@ -179,7 +181,7 @@ def main():
     _ys_dom, _xs_dom = np.nonzero(_dom_mask)
     _domain_cells = list(zip(_xs_dom.tolist(), _ys_dom.tolist()))
     obstacles = gen_obstacles(rng, args.obstacles, _domain_cells, wide_water,
-                              args.x_max, size_m)
+                              args.x_max, size_m, escala=args.obstacle_escala)
     _img_obs = Image.new("L", (W, Hh), 0)
     _dr_obs = ImageDraw.Draw(_img_obs)
     for _ob in obstacles:
@@ -485,7 +487,7 @@ def main():
                        "natureza": "TEMPORARIOS: so enxame+extracao; removidos ao fim, nunca zoneamento da cidade [UPD-129/343]"},
         "agua_bloqueada": {"celulas_gt25m": int(water_block.sum()), "regra": "cruzamento so com margem-a-margem <=25 m (bloqueio duro; feromonio de ponte so no cruzavel estreito)"},
         "pois_violacoes_ultimo_ciclo": {"dentro_obstaculo": int(_pois_obs), "em_agua": int(_pois_agua)},
-        "leg_max_passos": args.leg_max_passos, "obstaculo_escala": 1.122,
+        "leg_max_passos": args.leg_max_passos, "obstaculo_escala": args.obstacle_escala,
         "convencao_arrays": "linha 0 = NORTE (como os .npy de entrada); avenues.json em metros canonicos (x leste, y norte do sul)",
         "agua_por_largura": {
             "canalizavel_le10m_celulas": int((water & (width_m <= CELL)).sum()), "custo": 4.0,
