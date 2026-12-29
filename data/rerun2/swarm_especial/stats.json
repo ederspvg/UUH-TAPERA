@@ -10,10 +10,10 @@
  "area_raio_max_m": 600.0,
  "areas_separacao_min_m": 1500.0,
  "passos_total": 48000,
- "estilo_caminhada": "R",
+ "estilo_caminhada": "C",
  "pernas_por_estilo": {
-  "C": 8954,
-  "D": 9046
+  "C": 18000,
+  "D": 0
  },
  "salto_max_m": 195.0,
  "conexao_avenida_max_m": 450.0,
@@ -28,128 +28,128 @@
  "especiais": 147,
  "especiais_sem_conexao_avenida": 0,
  "totais": {
-  "alcancados": 16886,
+  "alcancados": 16229,
   "atribuidos": 18000,
   "nao_atribuidos": 0,
   "teto_passos": 0,
-  "sem_caminho": 1114,
-  "passos": 875152,
+  "sem_caminho": 1771,
+  "passos": 1077515,
   "areas_escolhidas": 1800
  },
  "por_tipo": {
   "especial": {
-   "segmentos": 184,
-   "km_unicos": 23.37,
-   "km_rodado": 612.79
+   "segmentos": 42,
+   "km_unicos": 5.88,
+   "km_rodado": 178.67
   },
   "conector": {
-   "segmentos": 263,
-   "km_unicos": 13.3,
-   "km_rodado": 1022.03
+   "segmentos": 264,
+   "km_unicos": 13.33,
+   "km_rodado": 1394.7
   },
   "avenida_comum": {
-   "segmentos": 874,
-   "km_unicos": 38.12,
-   "km_rodado": 7030.97
+   "segmentos": 876,
+   "km_unicos": 38.22,
+   "km_rodado": 9119.89
   }
  },
  "destinos_espalhamento": {
   "amostras": 600,
   "menor_par_min_m": 82.5,
-  "menor_par_media_m": 83.4
+  "menor_par_media_m": 83.3
  },
  "ciclos_detalhe": [
   {
    "ciclo": 0,
-   "alcancados": 1695,
+   "alcancados": 1640,
    "atribuidos": 1800,
    "nao_atribuidos": 0,
-   "sem_caminho": 105,
+   "sem_caminho": 160,
    "teto_passos": 0,
-   "passos": 88205
+   "passos": 104730
   },
   {
    "ciclo": 1,
-   "alcancados": 1683,
+   "alcancados": 1620,
    "atribuidos": 1800,
    "nao_atribuidos": 0,
-   "sem_caminho": 117,
+   "sem_caminho": 180,
    "teto_passos": 0,
-   "passos": 86244
+   "passos": 102086
   },
   {
    "ciclo": 2,
-   "alcancados": 1689,
+   "alcancados": 1631,
    "atribuidos": 1800,
    "nao_atribuidos": 0,
-   "sem_caminho": 111,
+   "sem_caminho": 169,
    "teto_passos": 0,
-   "passos": 88759
+   "passos": 110103
   },
   {
    "ciclo": 3,
-   "alcancados": 1700,
+   "alcancados": 1602,
    "atribuidos": 1800,
    "nao_atribuidos": 0,
-   "sem_caminho": 100,
+   "sem_caminho": 198,
    "teto_passos": 0,
-   "passos": 87848
+   "passos": 110688
   },
   {
    "ciclo": 4,
-   "alcancados": 1664,
+   "alcancados": 1624,
    "atribuidos": 1800,
    "nao_atribuidos": 0,
-   "sem_caminho": 136,
+   "sem_caminho": 176,
    "teto_passos": 0,
-   "passos": 88360
+   "passos": 111946
   },
   {
    "ciclo": 5,
-   "alcancados": 1689,
+   "alcancados": 1629,
    "atribuidos": 1800,
    "nao_atribuidos": 0,
-   "sem_caminho": 111,
+   "sem_caminho": 171,
    "teto_passos": 0,
-   "passos": 85610
+   "passos": 100651
   },
   {
    "ciclo": 6,
-   "alcancados": 1711,
+   "alcancados": 1594,
    "atribuidos": 1800,
    "nao_atribuidos": 0,
-   "sem_caminho": 89,
+   "sem_caminho": 206,
    "teto_passos": 0,
-   "passos": 87923
+   "passos": 105131
   },
   {
    "ciclo": 7,
-   "alcancados": 1675,
+   "alcancados": 1665,
    "atribuidos": 1800,
    "nao_atribuidos": 0,
-   "sem_caminho": 125,
+   "sem_caminho": 135,
    "teto_passos": 0,
-   "passos": 84447
+   "passos": 111755
   },
   {
    "ciclo": 8,
-   "alcancados": 1700,
+   "alcancados": 1628,
    "atribuidos": 1800,
    "nao_atribuidos": 0,
-   "sem_caminho": 100,
+   "sem_caminho": 172,
    "teto_passos": 0,
-   "passos": 92232
+   "passos": 111676
   },
   {
    "ciclo": 9,
-   "alcancados": 1680,
+   "alcancados": 1596,
    "atribuidos": 1800,
    "nao_atribuidos": 0,
-   "sem_caminho": 120,
+   "sem_caminho": 204,
    "teto_passos": 0,
-   "passos": 85524
+   "passos": 108749
   }
  ],
  "ciclo_atual": 9,
- "tempo_s": 25.1
+ "tempo_s": 25.4
 }

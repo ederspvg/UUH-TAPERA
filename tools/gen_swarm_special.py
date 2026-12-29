@@ -61,8 +61,8 @@ def main():
                     help="teto de passos (celulas de 10 m) por formiga; padrao = 2x o teto das comuns (1200/perna x 20 destinos)")
     ap.add_argument("--salto-max-m", type=float, default=195.0,
                     help="salto reto maximo entre POIs especiais (CityGenMapPlan: 450 -> 150 -> 195 m, +30%); sem especial neste raio, a formiga busca a rede de avenidas pelo ponto mais proximo")
-    ap.add_argument("--estilo-caminhada", choices=["C", "D", "R"], default="R",
-                    help="C=cruz reta (vertical+horizontal), D=diagonal em qualquer sentido, R=rotativo (sorteia C/D a cada perna)")
+    ap.add_argument("--estilo-caminhada", choices=["C", "D", "R"], default="C",
+                    help="C=cruz reta (vertical+horizontal), D=diagonal em qualquer sentido, R=rotativo (sorteia C/D a cada perna); rodada atual: C (sem triangulos diagonais)")
     ap.add_argument("--conexao-avenida-max-m", type=float, default=450.0,
                     help="distancia maxima POI especial/nascimento -> no da avenida comum")
     ap.add_argument("--destino-dist-min-m", type=float, default=1000.0)

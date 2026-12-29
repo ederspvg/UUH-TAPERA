@@ -118,7 +118,7 @@ especiais de planalto, com regras próprias:
   - **C** — cruz reta: saltos só na vertical e/ou horizontal (os dois eixos);
   - **D** — diagonal em qualquer sentido (nunca horizontal/vertical);
   - **R** — rotativo: a cada perna, sorteia entre C e D.
-  Rodada atual: **R**.
+  Rodada atual: **C** (só cruz reta — sem saltos diagonais/triângulos).
 - Nas estradas das comuns, anda em **qualquer direção**; fora delas, só anda
   entre POIs especiais do estilo vigente (qualquer sentido, ida e volta) em
   **saltos retos de até `--salto-max-m` (default 195 m)**.
@@ -175,5 +175,5 @@ Preview obrigatório por etapa antes de avançar.
 | POIs comuns | 9 tipos, mínimo 9, máximo 16 por tipo; 75/20/5/0 por classe |
 | POIs especiais | janela 500 m, passo 75 m, raio máximo de semeadura 350 m, separação mínima (dedupe) 82 m, tolerância ±100 m da média do entorno |
 | Formigas comuns | 30 formigas, destinos 5–10, água máx. 50 m (parâmetro), decay mais rápido, ciclos próprios (5) |
-| Formigas especiais | 60 formigas, 30 destinos em **3 áreas × 10** (distantes do nascimento, vizinho-mais-próximo dentro da área), passos ×2 das comuns, ciclos próprios (10), salto reto máximo 195 m, estilo de caminhada **R** (rotativo C/D por perna) |
+| Formigas especiais | 60 formigas, 30 destinos em **3 áreas × 10** (distantes do nascimento, vizinho-mais-próximo dentro da área), passos ×2 das comuns, ciclos próprios (10), salto reto máximo 195 m, estilo de caminhada **C** (cruz reta H/V) |
 | Depois das especiais | tudo `Ativo=False` |
