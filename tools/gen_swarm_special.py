@@ -73,6 +73,44 @@ def main():
     com_xy = [(float(p["coordenada"][0]), float(p["coordenada"][1])) for p in comuns]
     S = len(esp_xy)
 
+    # --- regras CidadeGenMapPlan p/ especiais: nunca cruzar avenida comum nem
+    # agua em salto especial/conector (agua so transitando pela avenida comum) ---
+    _size_m = 5000.0
+    _g = int(round(_size_m / args.celula_m))
+    try:
+        _water = np.load(args.agua) > 0
+        if _water.shape != (_g, _g):
+            _water = np.zeros((_g, _g), dtype=bool)
+    except Exception:
+        _water = np.zeros((_g, _g), dtype=bool)
+    _avenida_img = Image.new("L", (_g, _g), 0)
+    _dr_av = ImageDraw.Draw(_avenida_img)
+    for _e in avenidas:
+        _pts = [(float(x) / args.celula_m, (float(_size_m) - float(y)) / args.celula_m)
+                for x, y in _e["pts"]]
+        if len(_pts) >= 2:
+            _dr_av.line(_pts, fill=255, width=1)
+    from scipy import ndimage as _ndi  # grade de cruzamento com tolerancia de 1 celula
+    _avenida_mask = _ndi.binary_dilation(np.asarray(_avenida_img) > 0, iterations=1)
+
+    def _cruza(mask, p, q):
+        """True se o interior do segmento p->q toca a mascara (amostragem 10 m)."""
+        L = math.hypot(q[0] - p[0], q[1] - p[1])
+        if L <= 0:
+            return False
+        n = max(2, int(L / args.celula_m))
+        for i in range(1, n):
+            t = i / n
+            if t < 0.15 or t > 0.85:
+                continue
+            x = p[0] + (q[0] - p[0]) * t
+            y = p[1] + (q[1] - p[1]) * t
+            ix = min(_g - 1, max(0, int(x // args.celula_m)))
+            iy = min(_g - 1, max(0, int((_size_m - y) // args.celula_m)))
+            if mask[iy, ix]:
+                return True
+        return False
+
     # --- grafo de avenidas comuns (nos = pontos das polilinhas) ---
     road_adj = collections.defaultdict(list)
     road_pts = {}
@@ -89,13 +127,14 @@ def main():
     print(f"[ESP] especiais={S} comuns={len(com_xy)} nos_avenida={len(road_keys)}", flush=True)
 
     def nearest_road(x, y):
-        best, bd = None, 1e18
-        for k in road_keys:
-            px, py = road_pts[k]
-            d = math.hypot(px - x, py - y)
-            if d < bd:
-                bd, best = d, k
-        return (best, bd) if bd <= args.conexao_avenida_max_m else (None, bd)
+        # no de avenida mais proximo cujo conector NAO cruza agua
+        cand = sorted((math.hypot(road_pts[k][0] - x, road_pts[k][1] - y), k) for k in road_keys)
+        for d, k in cand:
+            if d > args.conexao_avenida_max_m:
+                break
+            if not _cruza(_water, (x, y), road_pts[k]):
+                return (k, d)
+        return (None, cand[0][0] if cand else 1e18)
     esp_road = [nearest_road(x, y) for x, y in esp_xy]
     com_road = [nearest_road(x, y) for x, y in com_xy]
     n_sem_conexao = sum(1 for k, _ in esp_road if k is None)
@@ -103,15 +142,23 @@ def main():
 
     # --- pares de especiais dentro do salto (angulo precomputado) ---
     pares = []
+    _rej_avenida = _rej_agua = 0
     for i in range(S):
         xi, yi = esp_xy[i]
         for j in range(i + 1, S):
             xj, yj = esp_xy[j]
             d = math.hypot(xj - xi, yj - yi)
             if d <= args.salto_max_m:
+                if _cruza(_avenida_mask, (xi, yi), (xj, yj)):
+                    _rej_avenida += 1
+                    continue  # salto especial NUNCA cruza avenida comum: desvia pela rede
+                if _cruza(_water, (xi, yi), (xj, yj)):
+                    _rej_agua += 1
+                    continue  # salto especial NUNCA cruza agua (so transitando pela avenida)
                 ang = math.degrees(math.atan2(yj - yi, xj - xi)) % 180.0
                 pares.append((i, j, d, ang))
-    print(f"[ESP] pares especiais <= {args.salto_max_m:.0f}m: {len(pares)}", flush=True)
+    print(f"[ESP] pares especiais <= {args.salto_max_m:.0f}m validos: {len(pares)} "
+          f"(rejeitados cruzando avenida={_rej_avenida}, agua={_rej_agua})", flush=True)
 
     def adj_eixo(axis_deg):
         adj = [[] for _ in range(S)]
@@ -217,6 +264,11 @@ def main():
               "destinos_por_rota": args.destinos, "passos_total": args.passos_total,
               "salto_max_m": args.salto_max_m, "conexao_avenida_max_m": args.conexao_avenida_max_m,
               "tolerancia_angulo_graus": args.tolerancia_angulo_graus,
+              "regras": {"salto_especial_sem_cruzar_avenida_comum": True,
+                         "salto_conector_sem_cruzar_agua": True,
+                         "agua_so_transitando_pela_avenida_comum": True,
+                         "pares_rejeitados_cruzando_avenida": _rej_avenida,
+                         "pares_rejeitados_cruzando_agua": _rej_agua},
               "especiais": S, "especiais_sem_conexao_avenida": n_sem_conexao,
               "totais": dict(totais), "por_tipo": {k: {"segmentos": v["segmentos"],
                   "km_unicos": round(v["km_unicos"], 2), "km_rodado": round(v["km_rodado"], 2)}
@@ -292,7 +344,11 @@ def main():
                     # nascimento -> destino: via especial mais proximo ou via avenida
                     cand = []
                     # via especial mais proximo do nascimento (dentro do salto)
-                    perto = min(range(S), key=lambda i: math.hypot(esp_xy[i][0] - bx, esp_xy[i][1] - by))
+                    perto = min((i for i in range(S) if not _cruza(_water, (bx, by), esp_xy[i])),
+                                key=lambda i: math.hypot(esp_xy[i][0] - bx, esp_xy[i][1] - by),
+                                default=None)
+                    if perto is None:
+                        perto = min(range(S), key=lambda i: math.hypot(esp_xy[i][0] - bx, esp_xy[i][1] - by))
                     d0 = math.hypot(esp_xy[perto][0] - bx, esp_xy[perto][1] - by)
                     if d0 <= args.salto_max_m:
                         r = path_entre(perto, dst, adj_esp)

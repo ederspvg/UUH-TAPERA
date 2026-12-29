@@ -135,6 +135,7 @@
 | [UPD-355] | 2026-12-29 | Calibração CityGenMapPlan: passo 50 m, raio semeadura 250 m, salto 150 m | gen_poi_network/gen_swarm_special + FLUXO_RERUN2→CityGenMapPlan | Especiais 597 (raio real ≤250,0 m); destinos 5224/9000; maior salto 150,0 m; rede em costura sobre avenidas |
 | [UPD-356] | 2026-12-29 | CityGenMapPlan: ciclos próprios (comuns 5 × especiais 10), destinos especiais 60 espalhados, passo 75 m | gen_poi_network/gen_swarm_special/gen_swarm_rerun + doc | Especiais 445 (raio ≤220 m); destinos 18876/36000, espalhamento par-a-par média 140,9 m; maior salto 150,0 m |
 | [UPD-357] | 2026-12-29 | CityGenMapPlan: hidro-forca 40, comuns 121/destinos 6–14, especiais 571 (+28%) | gen_terrain_grid/gen_poi_network/gen_swarm_rerun + doc | Rios ~27 km (era ~70), água 13,68%; avenidas 76,5 km/1 comp. dominante; especiais 34984/36000 destinos |
+| [UPD-358] | 2026-12-29 | CityGenMapPlan: especiais sem cruzar avenida/água em salto + hidro-forca 25 | gen_swarm_special/gen_terrain_grid + doc | Geometria exata: 0 cruzamentos avenida/água; rios ~20 km, água 12,77%; destinos especiais 33936/36000 |
 
 ### [UPD-001] Seção 0 Caso A não se confirmou — CEREBRO/ nunca foi commitado; bootstrap refeito como Caso B
 * **Data:** 2026-12-14 | **Tarefa:** Seção 0 (AMBIENTE-GAME-DEV.MD)
@@ -882,6 +883,14 @@
 * **Ajuste Aplicado (Arquivos):** `tools/gen_terrain_grid.py`: escavação e acumulação final roteadas no **DEM preenchido** (priority-flood — todo caminho desce contínuo até lago/sangria/borda); escavação (acc−10, teto 4,5 m, fator 0,7) em 3 ciclos sobre esses caminhos; máscara de rio por classe de vazão (núcleo acc>60; dilata 1 em >300; dilata 2 em >1000) gravada em `_agua.npy` e no preview como máscara cheia.
 * **Validação Pós-Ajuste:** acc máx nas células L: 1019 → **16649** (drenagem contínua de fato); eixo de rio ≈ **79 km** (7892 células-núcleo a 10 m, contra 790 cel./~8 km antes); água total 3,48 km² em rede conectada (maior componente 2,5 km² = rios ligando lagos/lagoas, esperado). Hillshade conferido: rede dendríticaNow das nascentes nos maciços M, pelos vales A, até os 5 lagos L e pelas sangrias ao rim. Resíduo declarado: trechos longos e retos em áreas planas (o preenchimento com épsilon gera escoamento em linha reta sobre plateau — a vetorização da pintura a 1 m suaviza na derivação dos polígonos de água).
 * **Impacto no Projeto Original / Regra Preventiva:** Rio é caminho de fluxo no DEM preenchido, nunca linha desenhada à mão — nascente só em M, caminho contínuo garantido pelo preenchimento. Próximo exato segue o passo 2 (formigas c/ feromônio de travessia — a rede de água vira custo/obstáculo ponderado, não parede) após conferência do Mestre. Push aguarda aprovação explícita do Mestre Éder.
+
+### [UPD-358] CityGenMapPlan: especiais sem cruzar avenida/água em salto + hidro-forca 25
+
+* **Data:** 2026-12-29 | **Tarefa:** regras do Mestre para as Formigas Especiais + reduzir a hidro-forca
+* **Regra implementada (`gen_swarm_special.py`):** salto especial que cruza uma **avenida comum** é proibido (pares rejeitados na geração do grafo: **3446** cruzando avenida, 85 cruzando água) — a formiga sai para a avenida pelo ponto mais próximo, percorre-a até a distância mínima do POI Especial mais viável (destino ou especial da rede que leva ao destino) e só então sai dela. **Nunca cruza água** em salto/conector (conectores ao nó de avenida mais próximo sem tocar água); travessia de água só transitando pela avenida comum.
+* **Validação independente (geometria exata):** segmentos especiais **0 cruzando avenida** (Shapely), 0 cruzando água; conectores **0 cruzando água**; maior salto 150,0 m. Destinos especiais **33936/36000 (94,3%)**, sem caminho 2064.
+* **Hidro-forca 25:** esquema 25 (chuva 0,375, nascentes ≥227,5 m, escavação 0,25/teto 1,5, lago ≥2,375 m): eixo de rio **~20 km** (40→~27 km), água **12,77%**. Comuns 121 (inalterados); especiais 595; avenidas comuns 77,7 km (98,8% um componente), destinos das comuns ~98%/ciclo.
+* **Documento** CityGenMapPlan atualizado (etapa 1 rodada 25; etapa 7 com as duas regras). Preview do mapa completo conferido.
 
 ### [UPD-357] CityGenMapPlan: hidro-forca 40 (esquema 0–100), comuns/destinos comuns reduzidos, especiais +28%
 

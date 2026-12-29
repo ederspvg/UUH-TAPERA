@@ -43,7 +43,7 @@ por classe de vazão.
   de vazão dos rios), interpolado linearmente: **0 = deserto árido** (sem
   nascentes, sem chuva, sem escavação, sem lagos/rios), **100 = dilúvio**
   (chuva 1,5/nascente, nascentes desde 130 m, escavação máxima, limiares
-  baixos). Rodada atual: **40**.
+  baixos). Rodada atual: **25**.
 Saídas: `<prefixo>_altura.npy`, `_agua.npy`,
 `_umidade.npy`, `_meta.json` (com faixas medidas por código) + previews
 (hillshade, declive) via `--preview`.
@@ -120,6 +120,14 @@ especiais de planalto, com regras próprias:
   Se não houver POI Especial nesse raio, busca a rede de avenidas das comuns
   pelo ponto mais próximo, navega por ela e reentra pelo ponto próximo de
   outros POIs Especiais que levem ao destino. A rede desenhada é uma costura:
+- **Nunca cruza uma avenida comum num salto especial:** se o salto reto de um
+  POI Especial a outro cruzaria uma avenida das comuns, esse salto é proibido
+  — a formiga vai até a avenida, percorre-a até a distância mínima do POI
+  Especial mais viável para a rota (o destino ou o especial mais próximo na
+  rede que leva ao destino) e só então sai da avenida.
+- **Nunca cruza massa de água fora de uma avenida:** saltos especiais e
+  conectores não atravessam água; a travessia de corpos d'água só acontece
+  transitando pelas avenidas da rede comum.
   saltos curtos dentro dos aglomerados de especiais + trechos sobre as
   avenidas comuns entre aglomerados.
 - Rota: `--destinos 60` POIs especiais distantes do nascimento e **o mais
@@ -150,7 +158,7 @@ Preview obrigatório por etapa antes de avançar.
 
 | Parâmetro | Valor |
 |---|---|
-| Relevo | último CSV do Mestre, anel de borda 500 m, nascentes ≥130 m, **hidro-forca 40** (0=deserto … 100=dilúvio, esquema interno por valor) |
+| Relevo | último CSV do Mestre, anel de borda 500 m, nascentes ≥130 m, **hidro-forca 25** (0=deserto … 100=dilúvio, esquema interno por valor) |
 | Mapa urbano | 10×10, Linha 2 Coluna 2 → Linha 9 Coluna 4 |
 | Zonas proibidas | `Ativo=False` |
 | POIs comuns | 9 tipos, mínimo 9, máximo 16 por tipo; 75/20/5/0 por classe |

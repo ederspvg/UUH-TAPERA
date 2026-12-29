@@ -52,27 +52,27 @@
   },
   "separacao_min_m": 120.0,
   "pool_celulas": {
-   "planalto": 30447,
-   "ondulado": 12043,
-   "abismo": 1038
+   "planalto": 30966,
+   "ondulado": 12156,
+   "abismo": 1037
   }
  },
  "pois_especiais": {
   "candidatos_avaliados": 3388,
   "rejeicoes": {
-   "fora_mapa_urbano": 363,
-   "em_agua": 294,
-   "margem_ciliar": 1798,
+   "fora_mapa_urbano": 443,
+   "em_agua": 272,
+   "margem_ciliar": 1720,
    "fora_faixa_altimetrica": 0,
-   "duplicado_ou_proximo": 362
+   "duplicado_ou_proximo": 358
   },
   "janela_m": 500.0,
   "passo_m": 75.0,
   "raio_max_semeadura_m": 350.0,
   "tolerancia_alt_m": 100.0,
-  "gerados": 571
+  "gerados": 595
  },
  "celula_m": 10.0,
  "convencao": "coordenada canonica [x leste, y norte do sul] em metros",
- "tempo_s": 0.5
+ "tempo_s": 0.6
 }
