@@ -124,8 +124,21 @@ def main():
                     help="zonas proibidas temporarias do enxame; rodada atual do Mestre: DESLIGADO")
     ap.add_argument("--cycles", type=int, default=5)
     ap.add_argument("--agents", type=int, default=60)
-    ap.add_argument("--pois", type=int, default=720)
-    ap.add_argument("--targets", type=int, default=15)
+    ap.add_argument("--pois", type=int, default=720,
+                    help="(legado) POIs internos por ciclo, usados so sem --pois-comuns")
+    ap.add_argument("--pois-comuns", default="",
+                    help="pois_comuns.json do FLUXO_RERUN2: se dado, as formigas consomem esta rede (sem gerar POI interno)")
+    ap.add_argument("--targets", type=int, default=15, help="(legado) destinos fixos por formiga sem --pois-comuns")
+    ap.add_argument("--min-destinos", type=int, default=10)
+    ap.add_argument("--max-destinos", type=int, default=20)
+    ap.add_argument("--destino-dist-min-m", type=float, default=1500.0,
+                    help="distancia minima nascimento->destino na rede externa (com fallback registrado)")
+    ap.add_argument("--salto-poi-max-m", type=float, default=450.0)
+    ap.add_argument("--agua-largura-max-m", type=float, default=50.0,
+                    help="travessia de agua so ate esta largura (margem a margem); profundidade ignorada")
+    ap.add_argument("--deposito-declive-k", type=float, default=45.0,
+                    help="deposito normal = 1/(1+k*g^2): maior k, menos feromonio no desnivel")
+    ap.add_argument("--preview-dir", default=os.path.join(ROOT, "evidencias", "swarm_rerun"))
     ap.add_argument("--decay", type=float, default=0.775)
     ap.add_argument("--thr-abs", type=float, default=0.7)
     ap.add_argument("--x-max", type=float, default=2500.0,
@@ -152,6 +165,15 @@ def main():
     print(f"[SWARM2] DEM {W}x{Hh} celula {CELL}m faixa {H.min():.1f}..{H.max():.1f} m "
           f"agua {water.mean()*100:.2f}% das celulas", flush=True)
 
+    external_pois = []
+    if args.pois_comuns:
+        with open(args.pois_comuns, encoding="utf-8") as fp:
+            _data_pois = json.load(fp)
+        for _p in _data_pois:
+            _x, _y = [float(v) for v in _p["coordenada"]]
+            external_pois.append((_x, size_m - _y))  # canonico -> coords de array (v=linha do norte)
+        print(f"[SWARM2] rede externa de POIs: {len(external_pois)} pontos de {args.pois_comuns}", flush=True)
+
     gy, gx = np.gradient(H, CELL)
     grade = np.hypot(gx, gy)
     # largura da agua por celula: EDT em celulas ate a borda; largura cheia
@@ -162,12 +184,12 @@ def main():
     width_m = np.where(water, np.maximum(0.0, (2.0 * edtd - 1.0) * CELL), 0.0)
     water_cost = np.zeros_like(H)
     water_cost[water & (width_m <= CELL)] = 4.0                        # canalizavel (galeria/parque linear)
-    water_cost[water & (width_m > CELL) & (width_m <= 25.0)] = 25.0    # rio estreito: ponte permitida
-    water_cost[water & (width_m > 25.0)] = 80.0                        # (bloqueado duro abaixo; custo so p/ leitura)
+    water_cost[water & (width_m > CELL) & (width_m <= args.agua_largura_max_m)] = 25.0  # travessia permitida
+    water_cost[water & (width_m > args.agua_largura_max_m)] = 80.0     # (bloqueado duro abaixo; custo so p/ leitura)
     wide_water = water & (width_m > CELL)
-    # UPD-340 (ordem do Mestre): so cruza agua com margem a margem <=25 m;
-    # agua mais larga (interior de lago/rio) e BLOQUEIO DURO p/ movimento.
-    water_block = water & (width_m > 25.0)
+    # FLUXO_RERUN2: agua pela LARGURA (profundidade ignorada); travessia so ate
+    # --agua-largura-max-m margem a margem; acima disso BLOQUEIO DURO.
+    water_block = water & (width_m > args.agua_largura_max_m)
     # custo de declive recalibrado p/ o DEM novo (rugoso: medio 0,223/p90 0,52
     # vs DEM antigo suavizado) — a escala antiga 1+60g^2/teto30 fazia o cone
     # fugir de qualquer travessia e so 10% dos destinos eram alcancados
@@ -177,7 +199,7 @@ def main():
           f"agua canalizavel(<=10m): {(water & (width_m<=CELL)).sum()} cel | rio(10-40m): {(water & (width_m>CELL) & (width_m<=40)).sum()} cel | "
           f"larga(>40m): {(water & (width_m>40)).sum()} cel", flush=True)
 
-    costL = cost.tolist(); gradeL = grade.tolist()
+    costL = cost.tolist(); gradeL = grade.tolist(); widthL = width_m.tolist()
     wideL = wide_water.tolist()
     waterBlockL = water_block.tolist()
     pher = [[0.0] * W for _ in range(Hh)]
@@ -232,38 +254,50 @@ def main():
     last_pois = []
     ciclos_stats = []
     for cycle in range(args.cycles):
-        pois = gen_pois(rng, args.pois)
+        pois = list(external_pois) if external_pois else gen_pois(rng, args.pois)
         last_pois = pois
         if len(pois) < 30:
             print(f"[SWARM2] ciclo {cycle}: POIs insuficientes ({len(pois)})", flush=True)
             break
-        # rede de POIs: saltos <=450 m
+        # rede de POIs: saltos <= --salto-poi-max-m
         poi_adj = [[] for _ in pois]
         for i in range(len(pois)):
             for j in range(i + 1, len(pois)):
                 dd = math.hypot(pois[i][0] - pois[j][0], pois[i][1] - pois[j][1])
-                if dd <= 450.0:
+                if dd <= args.salto_poi_max_m:
                     poi_adj[i].append((j, dd)); poi_adj[j].append((i, dd))
         if cycle > 0:
             pher = (np.asarray(pher) * args.decay).tolist()
         cycle_steps = 0; alc = teto = atrib = nao_atrib = 0
         t_ciclo = time.time()
         for _ag in range(args.agents):
-            edge_pois = [p for p in pois if p[0] <= 200 or p[0] >= args.x_max - 200
-                         or p[1] <= 200 or p[1] >= size_m - 200]
-            spawn = (edge_pois[rng.randrange(len(edge_pois))] if edge_pois
-                     else pois[rng.randrange(len(pois))])
-            _cx_dom = args.x_max / 2.0; _cy_dom = size_m / 2.0
-            dom_x = abs(spawn[0] - _cx_dom) >= abs(spawn[1] - _cy_dom)
+            if external_pois:
+                # FLUXO_RERUN2: nascimento num POI comum da rede; destinos
+                # sorteados distantes do nascimento (min/max por formiga)
+                spawn = pois[rng.randrange(len(pois))]
+                n_dest = rng.randint(args.min_destinos, args.max_destinos)
+                pool_t = []
+                for _dmin in (args.destino_dist_min_m, 1000.0, 750.0, 450.0):
+                    pool_t = [p for p in pois if math.hypot(p[0] - spawn[0], p[1] - spawn[1]) >= _dmin]
+                    if len(pool_t) >= n_dest:
+                        break
+            else:
+                edge_pois = [p for p in pois if p[0] <= 200 or p[0] >= args.x_max - 200
+                             or p[1] <= 200 or p[1] >= size_m - 200]
+                spawn = (edge_pois[rng.randrange(len(edge_pois))] if edge_pois
+                         else pois[rng.randrange(len(pois))])
+                n_dest = args.targets
+                _cx_dom = args.x_max / 2.0; _cy_dom = size_m / 2.0
+                dom_x = abs(spawn[0] - _cx_dom) >= abs(spawn[1] - _cy_dom)
 
-            def opp(p, _sx=spawn[0], _sy=spawn[1], _dx=dom_x, _cx=_cx_dom, _cy=_cy_dom):
-                if _dx:
-                    return p[0] >= _cx if _sx < _cx else p[0] < _cx
-                return p[1] >= _cy if _sy < _cy else p[1] < _cy
+                def opp(p, _sx=spawn[0], _sy=spawn[1], _dx=dom_x, _cx=_cx_dom, _cy=_cy_dom):
+                    if _dx:
+                        return p[0] >= _cx if _sx < _cx else p[0] < _cx
+                    return p[1] >= _cy if _sy < _cy else p[1] < _cy
 
-            pool_t = [p for p in pois if opp(p) and math.hypot(p[0] - spawn[0], p[1] - spawn[1]) >= 1500.0]
-            if len(pool_t) < args.targets:
-                pool_t = [p for p in pois if opp(p) and math.hypot(p[0] - spawn[0], p[1] - spawn[1]) >= 1250.0]
+                pool_t = [p for p in pois if opp(p) and math.hypot(p[0] - spawn[0], p[1] - spawn[1]) >= 1500.0]
+                if len(pool_t) < n_dest:
+                    pool_t = [p for p in pois if opp(p) and math.hypot(p[0] - spawn[0], p[1] - spawn[1]) >= 1250.0]
             rng.shuffle(pool_t)
             targets = []; melhor = []
             for sep in (500.0, 400.0, 300.0):
@@ -271,16 +305,16 @@ def main():
                 for p in pool_t:
                     if all(math.hypot(p[0] - q[0], p[1] - q[1]) >= sep for q in sel):
                         sel.append(p)
-                    if len(sel) >= args.targets:
+                    if len(sel) >= n_dest:
                         break
                 if len(sel) > len(melhor):
                     melhor = sel
-                if len(sel) >= args.targets:
+                if len(sel) >= n_dest:
                     targets = sel; break
-            if len(targets) < args.targets:
+            if len(targets) < n_dest:
                 targets = melhor
-            nao_atrib += max(0, args.targets - len(targets))
-            ordered = (list(targets) + [spawn]) if targets else []
+            nao_atrib += max(0, n_dest - len(targets))
+            ordered = list(targets) if external_pois else ((list(targets) + [spawn]) if targets else [])
             atrib += len(ordered)
             px, py = spawn
             tabu = collections.deque(maxlen=60)
@@ -293,7 +327,7 @@ def main():
                 pq = []
                 for i_r, p_r in enumerate(pois):
                     d_r = math.hypot(p_r[0] - px, p_r[1] - py)
-                    if d_r <= 450.0:
+                    if d_r <= args.salto_poi_max_m:
                         dist_r[i_r] = d_r; heapq.heappush(pq, (d_r, i_r))
                 dist_r[TGT] = math.hypot(tx - px, ty - py); prev_r[TGT] = -2
                 heapq.heappush(pq, (dist_r[TGT], TGT))
@@ -310,7 +344,7 @@ def main():
                         if nd < dist_r[vv] - 1e-9:
                             dist_r[vv] = nd; prev_r[vv] = uu; heapq.heappush(pq, (nd, vv))
                     d_t = math.hypot(tx - pois[uu][0], ty - pois[uu][1])
-                    if d_t <= 450.0 and du + d_t < dist_r[TGT] - 1e-9:
+                    if d_t <= args.salto_poi_max_m and du + d_t < dist_r[TGT] - 1e-9:
                         dist_r[TGT] = du + d_t; prev_r[TGT] = uu
                         heapq.heappush(pq, (dist_r[TGT], TGT))
                 rota = collections.deque()
@@ -367,8 +401,12 @@ def main():
                     if 0 <= ix < W and 0 <= iy < Hh:
                         # deposito so com progresso rumo ao waypoint, sem tabu
                         if math.hypot(wp[0] - px, wp[1] - py) < d_now - 0.01 and (ix, iy) not in tabu and not obsMaskL[iy][ix] and not waterBlockL[iy][ix]:
-                            g = gradeL[iy][ix]
-                            pher[iy][ix] += 1.0 / (1.0 + 30.0 * g * g)
+                            if water[iy, ix]:
+                                # feromonio de travessia: forte no estreito, fraco no largo
+                                pher[iy][ix] += min(5.0, max(0.5, args.agua_largura_max_m / max(widthL[iy][ix], 10.0)))
+                            else:
+                                g = gradeL[iy][ix]
+                                pher[iy][ix] += 1.0 / (1.0 + args.deposito_declive_k * g * g)
                         tabu.append((ix, iy))
                 if math.hypot(tx - px, ty - py) <= 40:
                     alc += 1
@@ -486,6 +524,10 @@ def main():
         "passo": "enxame de avenidas (deterministico, reutilizavel entre projetos)",
         "seed": args.seed, "ciclos": args.cycles, "agentes": args.agents,
         "pois_alvo": args.pois, "alvos_por_agente": args.targets, "decay": args.decay,
+        "rede_pois_externa": {"arquivo": args.pois_comuns or None, "n": len(external_pois)},
+        "destinos_por_formiga": [args.min_destinos, args.max_destinos] if external_pois else args.targets,
+        "destino_dist_min_m": args.destino_dist_min_m, "salto_poi_max_m": args.salto_poi_max_m,
+        "agua_largura_max_m": args.agua_largura_max_m, "deposito_declive_k": args.deposito_declive_k,
         "grade": [W, Hh], "celula_m": CELL,
         "dominio": {"x_max_m": args.x_max, "quadrantes": ["NW", "SW"],
                     "leste": "zerado por construcao (mascara pre-checkpoint + cone + extracao)"},
@@ -551,7 +593,7 @@ def main():
     dr.rectangle([0, 0, S, 34], fill=(10, 12, 14))
     dr.text((12, 9), f"SWARM DETERMINISTICO — avenidas {res['km']:.1f} km (vermelho) | obstaculos temporarios do enxame (magenta, removidos depois) | agua azul | linha branca = limite x={args.x_max:.0f}m | POIs brancos",
             fill=(235, 225, 200))
-    odir_ev = os.path.join(ROOT, "evidencias", "swarm_rerun")
+    odir_ev = args.preview_dir if os.path.isabs(args.preview_dir) else os.path.join(ROOT, args.preview_dir)
     os.makedirs(odir_ev, exist_ok=True)
     out_png = os.path.join(odir_ev, "preview_swarm_rerun.png")
     img.save(out_png)

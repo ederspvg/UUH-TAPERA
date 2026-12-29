@@ -130,6 +130,7 @@
 | [UPD-350] | 2026-12-29 | Diagnóstico: preview só com tracejado das ruas (sem lotes) p/ análise do Mestre | evidência (sem rerun) | Linhas longas atravessando vazio/margem e pontas entre subdistritos expostas no tracejado puro; correção aguarda análise do Mestre |
 | [UPD-351] | 2026-12-29 | Rua é aresta de quarteirão: grelha única por face, sem extensão/snap | gen_rerun_blocks (enxame intocado) | 643 quarteirões/7.309 lotes; 1.566 ruas derivadas de arestas, 0 cortando lotes/quarteirões, 0 sem ponta; rumo máx 29,5% (face gigante declarada) |
 | [UPD-352] | 2026-12-29 | Fluxo refeito especificado (FLUXO_RERUN2) + Ativo em todas as etapas + 1º teste relevo→urbano→POIs | gen_terrain_grid/gen_mapa_urbano/gen_poi_network/gen_swarm_rerun/gen_rerun_blocks/gen_rerun_raster | Comuns 168 (75/20/5/0), especiais 417, 0 fora do mapa urbano/em água/em margem; obstáculos e pós-formigas desligados |
+| [UPD-353] | 2026-12-29 | Linhas dos caminhos: Formigas Comuns consomem a rede de POIs (água ≤50 m, destinos 10–20) | gen_swarm_rerun | 75,1 km extraídos (thr0,7, maior comp. 86,1%); destinos ~60%/ciclo; pontes como vãos na extração (declarado) |
 
 ### [UPD-001] Seção 0 Caso A não se confirmou — CEREBRO/ nunca foi commitado; bootstrap refeito como Caso B
 * **Data:** 2026-12-14 | **Tarefa:** Seção 0 (AMBIENTE-GAME-DEV.MD)
@@ -877,6 +878,13 @@
 * **Ajuste Aplicado (Arquivos):** `tools/gen_terrain_grid.py`: escavação e acumulação final roteadas no **DEM preenchido** (priority-flood — todo caminho desce contínuo até lago/sangria/borda); escavação (acc−10, teto 4,5 m, fator 0,7) em 3 ciclos sobre esses caminhos; máscara de rio por classe de vazão (núcleo acc>60; dilata 1 em >300; dilata 2 em >1000) gravada em `_agua.npy` e no preview como máscara cheia.
 * **Validação Pós-Ajuste:** acc máx nas células L: 1019 → **16649** (drenagem contínua de fato); eixo de rio ≈ **79 km** (7892 células-núcleo a 10 m, contra 790 cel./~8 km antes); água total 3,48 km² em rede conectada (maior componente 2,5 km² = rios ligando lagos/lagoas, esperado). Hillshade conferido: rede dendríticaNow das nascentes nos maciços M, pelos vales A, até os 5 lagos L e pelas sangrias ao rim. Resíduo declarado: trechos longos e retos em áreas planas (o preenchimento com épsilon gera escoamento em linha reta sobre plateau — a vetorização da pintura a 1 m suaviza na derivação dos polígonos de água).
 * **Impacto no Projeto Original / Regra Preventiva:** Rio é caminho de fluxo no DEM preenchido, nunca linha desenhada à mão — nascente só em M, caminho contínuo garantido pelo preenchimento. Próximo exato segue o passo 2 (formigas c/ feromônio de travessia — a rede de água vira custo/obstáculo ponderado, não parede) após conferência do Mestre. Push aguarda aprovação explícita do Mestre Éder.
+
+### [UPD-353] Linhas dos caminhos geradas: Formigas Comuns ligadas à rede de POIs do FLUXO_RERUN2
+
+* **Data:** 2026-12-29 | **Tarefa:** Mestre não viu as linhas dos caminhos (etapa das formigas ainda não tinha rodado)
+* **Ajuste aplicado (só `tools/gen_swarm_rerun.py`):** consome `pois_comuns.json` quando `--pois-comuns` é dado (sem gerar POI interno); destinos por formiga `--min-destinos 10 --max-destinos 20` sorteados entre POIs distantes ≥1500 m do nascimento (fallback registrado); água só por largura com `--agua-largura-max-m 50` (parâmetro); depósito de travessia inverso à largura e depósito normal `1/(1+45·g²)`; `--preview-dir` parametrizável. Zonas proibidas seguem desligadas.
+* **Execução:** relevo/POIs do [UPD-352], 60 formigas × 5 ciclos, decay 0,65, `--x-max 5000` (mapa urbano não restringe movimento — só o sorteio de POIs). Destinos ~59–63% por ciclo (2544/4200 atribuídos no total dos ciclos, com ~8% não atribuídos por distância); extração thr0,7 = **75,1 km / 892 segmentos / 8 componentes (maior 86,1%)** em `data/rerun2/swarm_comum/`.
+* **Validação:** preview conferido com as linhas vermelhas sobre a rede de POIs (`evidencias/rerun2/swarm_comum/preview_swarm_rerun.png`). Resíduo declarado: a extração exclui água larga >10 m, então as travessias de ponte aparecem como vãos na linha (o campo de ponte existe, mas o skeleton não desenha dentro do rio). Próximo exato: Formigas Especiais sobre esta rede + POIs especiais.
 
 ### [UPD-352] Fluxo refeito especificado: parâmetro Ativo em todas as etapas + primeiro teste (relevo → mapa urbano → POIs)
 
