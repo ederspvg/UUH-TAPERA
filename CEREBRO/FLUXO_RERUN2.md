@@ -14,7 +14,8 @@
 > **Parâmetro `Ativo`:** todo algoritmo/sub-algoritmo do fluxo tem `--ativo` /
 > `--no-ativo` (ou nome equivalente documentado abaixo). Nesta rodada ficam
 > **desligados (`False`) apenas**: zonas proibidas do enxame e tudo que vem depois
-> das formigas especiais. Desligado = não roda, não escreve saída, loga o skip.
+> dos lotes-líquen (plataformas, nomeação, tipos, raster). Desligado = não roda,
+> não escreve saída, loga o skip.
 
 ## Convenções
 
@@ -103,8 +104,10 @@ os ajustes abaixo na sua rodada):
   estreitas e bem menos nas largas; feromônio normal depositado mais nos
   caminhos planos e menos nos de muito desnível; evaporação mais rápida
   (`--decay`, valor registrado no stats).
-- `--min-destinos 6 --max-destinos 14` (quantidade sorteada por formiga),
-  `--agents 60`,
+- `--min-destinos 5 --max-destinos 10` (quantidade sorteada por formiga),
+  `--agents 30`,
+  `--decay 0,775` (default do código; rodada de malha aberta [UPD-364] sem o
+  override 0,65 das rodadas de rede densa),
   destinos em coordenadas distantes do nascimento, sorteados da rede comum.
 - Parâmetros próprios: quantidade de formigas, passos (teto por perna e total
   por formiga), **ciclos próprios** (`--cycles/--ciclos`, ajustável separado
@@ -144,16 +147,79 @@ especiais de planalto, com regras próprias:
   cada área, os 10 POIs em ordem de vizinho-mais-próximo a partir da entrada
   — quadricula o aglomerado sem vagar demais pela área.
   quantidade total de passos = **dobro** das comuns; quantidade de formigas
-  `--agents 60`; **ciclos próprios** `--cycles/--ciclos` (default 10, dobro
-  das comuns, ajustável separado).
+  `--agents 30`; **ciclos próprios** `--cycles/--ciclos` (default 6 na rodada
+  de malha aberta [UPD-364], ajustável separado).
 - Destino inalcançável conta como não alcançado (sem teleporte). Saídas:
   `special_avenues.json` (segmentos por tipo), campo de feromônio especial,
   `stats.json`, preview sobre a rede comum.
 
-### 8+. Depois das especiais — tudo `Ativo=False` nesta rodada
+### 8. Lotes-líquen (geometria bio-inspirada) — `tools/gen_lichen_lots.py` · `Ativo=True`
+Desenha os **lotes** crescendo como líquens geométricos sobre a malha congelada das
+formigas. **Não existe desenho prévio de quarteirões** nesta etapa: os quarteirões
+emergem depois, do afastamento entre frentes (ver abaixo) — tentativas anteriores de
+desenhar quarteirão primeiro (grelhas por face, corte-bolo) foram reprovadas.
+- **Corredores de via das formigas:** cada segmento vira uma faixa de largura total
+  parametrizável — **`--largura-via-formiga-comum-m` (default 20 m)** sobre os eixos
+  das avenidas comuns e **`--largura-via-formiga-especial-m` (default 20 m)** sobre
+  saltos especiais + conectores; 10 m por lado na rodada atual. A união dos dois
+  corredores é restrição dura: **nenhum lote entra nela** (as distâncias seguintes são
+  medidas a partir da **borda do corredor**, não do eixo). Água/lago têm buffers
+  próprios (`--agua-dist-m` 30 m; `--lago-dist-m` 300 m sobre os núcleos largos de
+  água), também restrições duras de qualquer face.
+- **Semeadura linear (estilo horta):** por POI Especial, uma fileira corre ao
+  longo da via mais próxima, com as frentes encostadas na borda do corredor
+  (`--semeadura-recuo-via-m`). O Especial **só demarca a zona propícia** (disco
+  de `--zona-especial-raio-m`, 250 m): dentro dela, slots equidistantes de
+  `--semeadura-passo-m` (30 m) a partir da entrada da corda da via na zona;
+  slot em posição proibida (declive/água/corredor/lote vizinho) é **pulado** —
+  a próxima semente sai a 2×passo da anterior e a fileira volta ao passo
+  padrão. Aceitação probabilística por declive: chance plena até
+  `--declive-livre` (0,28), decaindo exponencialmente acima dele. Filhos por
+  reprodução **não** são ancorados — nascem no interior do bolso, de frente
+  para a via mais próxima, e o afastamento frente×fundo em relação à fileira
+  anterior desenha a rua emergente entre fileiras.
+- **Atributos da semente:** potencial de crescimento = área máxima sorteada entre
+  `--potencial-min-m2` e `--potencial-max-m2` (mistura: 70% pequenos/médios até
+  900 m², 30% grandes até o máximo — escolas/galpões/shoppings); formato raiz
+  convexo (quadrado, retângulo, trapézio, triângulo) com orientação sorteada;
+  **frente** = a face mais curta do formato, rotacionada para apontar à via mais
+  próxima (a identidade da frente é rastreada durante o crescimento).
+- **Crescimento por arestas:** a cada ciclo, cada aresta avança para fora por
+  `--passo-crescimento-m` × fator de declive `exp(-k·max(0, declive-0,28))` medido
+  logo à frente da aresta; aresta bloqueada para, as demais seguem e os cantos se
+  reencontram — o formato se ajusta ao entorno de forma ordenada (um quadrado num
+  vão triangular termina triangular, mantendo retas). Para ao atingir o potencial,
+  ao esgotar `--ciclos-por-geracao`, ou ao ficar vários ciclos sem crescer contra
+  vizinhos/elementos. Todos os líquenes crescem **em sincronia** por ciclo; as
+  restrições são testadas contra a geometria do início do ciclo.
+- **Regras de vizinhança (por par de faces que se encaram):** frente de qualquer
+  líquido contra frente ou lateral alheia mantém `--dist-frente-m` (12 m) — esse vão
+  **desenha as ruas locais**; lateral×lateral mantém só `--dist-lateral-m` (1 m).
+  Contra vias/água valem os corredores/buffers acima para qualquer face. A rua
+  emergente nasce do vão frente×frente, sem desenho prévio.
+- **Morte:** lote final com área < `--lote-min-m2` (vitrine: lote residencial padrão
+  de 125 m² parametrizável) **desaparece** e libera o espaço para gerações seguintes.
+- **Reprodução:** a cada geração, todo sobrevivente (área ≥ lote mínimo) tenta
+  semear um filho em ponto sorteado até `--raio-reproducao-m` (250 m) do seu
+  centróide; o ponto só vale se o entorno estiver vazio pelas regras de semente
+  (distância mínima de outros líquenes, longe de vias/água, chance de declive) e
+  a até `--reproducao-dist-via-max-m` (250 m) da borda do corredor da via mais
+  próxima — sem essa trava, a reprodução em cadeia migra para fora da malha e
+  espalha lotes sem via ao redor (medido na 1ª rodada: 578 lotes a >250 m de via).
+  Gerações até `--max-geracoes` — é a reprodução que preenche os bolsos entre vias
+  distantes dos POIs Especiais.
+- **Múltiplos endereços (registrado, sem fatiar):** lote com área ≥ 1 lote padrão
+  pode ter mais de um endereço se mais de uma face fizer frente a via/rua emergente
+  com comprimento ≥ `--frente-minima-m`; `enderecos` gravado no lote como contagem
+  potencial pelo mínimo entre frentes elegíveis e `floor(área/lote padrão)`.
+  Saídas: `lots.json` (polígono, área, potencial, frente, endereços potenciais),
+  `stats.json` (sementes/mortes por motivo, corredores, histograma de áreas,
+  validações de sobreposição/corredor/água/frente), previews geral + recorte.
+
+### 9+. Depois dos lotes — tudo `Ativo=False` nesta rodada
 Nenhum destes é excluído; só não roda até o Mestre reativar, um a um:
-- **Quarteirões/lotes/streets** — `tools/gen_rerun_blocks.py` (`--ativo` default `False`).
-- **Plataformas por face/lote** — sub-algoritmo a criar/portar ao candidato (`Ativo=False`).
+- **Quarteirões derivados dos vãos** (ruas emergentes frente×frente + corredores de via) — a criar a partir dos lotes (`Ativo=False`).
+- **Plataformas por lote** — sub-algoritmo a criar/portar ao candidato (`Ativo=False`).
 - **Nomeação** (bairros → ruas → lotes) — a criar (`Ativo=False`).
 - **Tipos por lote, religação de POIs, validação e promoção** do candidato — a criar/reusar do citygen (`Ativo=False`).
 - **Pintura raster 1 m + mapa em camadas** — `tools/gen_rerun_raster.py` (`--ativo` default `False`); continua última etapa do fluxo.
@@ -174,6 +240,8 @@ Preview obrigatório por etapa antes de avançar.
 | Zonas proibidas | `Ativo=False` |
 | POIs comuns | 9 tipos, mínimo 9, máximo 16 por tipo; 75/20/5/0 por classe |
 | POIs especiais | janela 500 m, passo 75 m, raio máximo de semeadura 350 m, separação mínima (dedupe) 82 m, tolerância ±100 m da média do entorno |
-| Formigas comuns | 60 formigas, destinos 6–14, água máx. 50 m (parâmetro), decay mais rápido, ciclos próprios (5) |
-| Formigas especiais | 60 formigas, 30 destinos em **3 áreas × 10** (distantes do nascimento, vizinho-mais-próximo dentro da área), passos ×2 das comuns, ciclos próprios (10), salto reto máximo 195 m, estilo de caminhada **C** (cruz reta H/V) |
-| Depois das especiais | tudo `Ativo=False` |
+| Formigas comuns | 30 formigas, destinos 5–10, água máx. 50 m (parâmetro), decay 0,775, ciclos próprios (5) — rodada de malha aberta |
+| Formigas especiais | 30 formigas, 30 destinos em **3 áreas × 10** (distantes do nascimento, vizinho-mais-próximo dentro da área), passos ×2 das comuns, ciclos próprios (6), salto reto máximo 195 m, estilo de caminhada **C** (cruz reta H/V) — rodada de malha aberta |
+| Vias das formigas (etapa 8) | **largura 20 m** (comum) e **20 m** (especial), corredor = eixo ±10 m, restrição dura |
+| Lotes-líquen | semeadura linear nos Especiais (fileiras na via mais próxima, passo 30 m, zona 250 m, frente ancorada), potencial 125–900 m² (70%) e 900–4000 m² (30%), lote mínimo 125 m², frente×frente 12 m, lateral 1 m, reprodução 250 m/geração, crescimento por arestas c/ decaimento de declive |
+| Depois dos lotes | tudo `Ativo=False` |

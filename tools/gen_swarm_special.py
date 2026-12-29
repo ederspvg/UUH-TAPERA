@@ -44,9 +44,10 @@ def main():
     ap.add_argument("--ativo", action=argparse.BooleanOptionalAction, default=True,
                     help="etapa Formigas Especiais do FLUXO_RERUN2; --no-ativo pula sem escrever nada")
     ap.add_argument("--seed", type=int, default=20261228)
-    ap.add_argument("--agents", type=int, default=60)
-    ap.add_argument("--cycles", "--ciclos", dest="cycles", type=int, default=10,
-                    help="ciclos PROPRIO das Formigas Especiais (dobro das comuns: 5 -> 10), ajustavel separado")
+    ap.add_argument("--agents", type=int, default=30,
+                    help="rodada atual (malha aberta p/ loteamento): 30 agentes [UPD-364]")
+    ap.add_argument("--cycles", "--ciclos", dest="cycles", type=int, default=6,
+                    help="ciclos PROPRIO das Formigas Especiais (rodada malha aberta: 6), ajustavel separado")
     ap.add_argument("--areas-por-rota", type=int, default=3,
                     help="quantidade de AREAS de destino por rota (CityGenMapPlan: 3 areas)")
     ap.add_argument("--destinos-por-area", type=int, default=10,

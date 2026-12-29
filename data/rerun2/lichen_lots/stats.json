@@ -1,0 +1,126 @@
+{
+ "etapa": "lotes-liquen (CityGenMapPlan etapa 8)",
+ "seed": 20261228,
+ "parametros": {
+  "largura_via_formiga_comum_m": 20.0,
+  "largura_via_formiga_especial_m": 20.0,
+  "recuo_frente_via_m": 0.0,
+  "agua_dist_m": 30.0,
+  "lago_dist_m": 300.0,
+  "potencial_min_m2": 125.0,
+  "potencial_max_m2": 4000.0,
+  "lote_min_m2": 125.0,
+  "lote_padrao_m2": 125.0,
+  "frente_minima_m": 5.0,
+  "dist_frente_m": 12.0,
+  "dist_lateral_m": 1.0,
+  "semeadura_passo_m": 30.0,
+  "zona_especial_raio_m": 250.0,
+  "semeadura_recuo_via_m": 1.5,
+  "semeadura_dist_via_max_m": 60.0,
+  "semente_dist_min_m": 30.0,
+  "passo_crescimento_m": 2.5,
+  "ciclos_por_geracao": 60,
+  "max_geracoes": 10,
+  "raio_reproducao_m": 250.0,
+  "reproducao_dist_via_max_m": 250.0,
+  "declive_livre": 0.28,
+  "k_declive": 6.0,
+  "k_semeadura": 4.0,
+  "formas": [
+   "quadrado",
+   "retangulo",
+   "trapezio",
+   "triangulo"
+  ]
+ },
+ "sementes_iniciais": 370,
+ "slots_rejeitados": 2129,
+ "rejeitadas_declive": 21783,
+ "rejeitadas_via": 4889,
+ "mortos": {
+  "abaixo_min": 0,
+  "sem_frente": 0
+ },
+ "por_geracao": [
+  {
+   "geracao": 0,
+   "sementes": 370,
+   "lotes": 370,
+   "filhos": 231
+  },
+  {
+   "geracao": 1,
+   "sementes": 231,
+   "lotes": 231,
+   "filhos": 180
+  },
+  {
+   "geracao": 2,
+   "sementes": 180,
+   "lotes": 180,
+   "filhos": 91
+  },
+  {
+   "geracao": 3,
+   "sementes": 91,
+   "lotes": 91,
+   "filhos": 47
+  },
+  {
+   "geracao": 4,
+   "sementes": 47,
+   "lotes": 47,
+   "filhos": 35
+  },
+  {
+   "geracao": 5,
+   "sementes": 35,
+   "lotes": 35,
+   "filhos": 32
+  },
+  {
+   "geracao": 6,
+   "sementes": 32,
+   "lotes": 32,
+   "filhos": 17
+  },
+  {
+   "geracao": 7,
+   "sementes": 17,
+   "lotes": 17,
+   "filhos": 18
+  },
+  {
+   "geracao": 8,
+   "sementes": 18,
+   "lotes": 18,
+   "filhos": 14
+  },
+  {
+   "geracao": 9,
+   "sementes": 14,
+   "lotes": 14
+  }
+ ],
+ "lotes": 1035,
+ "area_total_m2": 1030676.4,
+ "histograma_areas": {
+  "<125": 0,
+  "125-250": 123,
+  "250-500": 247,
+  "500-1000": 390,
+  "1000-2500": 154,
+  ">=2500": 121
+ },
+ "validacao": {
+  "sobreposicoes": 0,
+  "area_sobreposicao_m2": 0.0,
+  "distancia_minima_entre_lotes_m": 1.0,
+  "lotes_com_intrusao_em_corredor_ou_buffer": 0,
+  "area_em_corredor_ou_buffer_m2": 0.0,
+  "lotes_sem_frente": 0,
+  "area_corredores_via_aprox_m2": 1321383.0
+ },
+ "tempo_total_s": 177.6
+}
