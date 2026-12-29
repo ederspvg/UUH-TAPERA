@@ -6,83 +6,83 @@
  "ciclos": 5,
  "destinos_por_rota": 30,
  "passos_total": 48000,
- "salto_max_m": 450.0,
+ "salto_max_m": 150.0,
  "conexao_avenida_max_m": 450.0,
  "tolerancia_angulo_graus": 10.0,
- "especiais": 417,
+ "especiais": 597,
  "especiais_sem_conexao_avenida": 0,
  "totais": {
-  "alcancados": 6523,
+  "alcancados": 5224,
   "atribuidos": 9000,
   "nao_atribuidos": 0,
   "teto_passos": 0,
-  "sem_caminho": 2477,
-  "passos": 1118200
+  "sem_caminho": 3776,
+  "passos": 767793
  },
  "por_tipo": {
-  "especial": {
-   "segmentos": 3305,
-   "km_unicos": 927.6,
-   "km_rodado": 4176.48
-  },
   "conector": {
-   "segmentos": 535,
-   "km_unicos": 22.35,
-   "km_rodado": 345.09
+   "segmentos": 692,
+   "km_unicos": 26.47,
+   "km_rodado": 374.48
   },
   "avenida_comum": {
-   "segmentos": 1292,
-   "km_unicos": 57.78,
-   "km_rodado": 6626.99
+   "segmentos": 1339,
+   "km_unicos": 59.73,
+   "km_rodado": 7257.55
+  },
+  "especial": {
+   "segmentos": 162,
+   "km_unicos": 17.19,
+   "km_rodado": 19.68
   }
  },
  "ciclos_detalhe": [
   {
    "ciclo": 0,
-   "alcancados": 1318,
+   "alcancados": 1079,
    "atribuidos": 1800,
    "nao_atribuidos": 0,
-   "sem_caminho": 482,
+   "sem_caminho": 721,
    "teto_passos": 0,
-   "passos": 222949
+   "passos": 161126
   },
   {
    "ciclo": 1,
-   "alcancados": 1319,
+   "alcancados": 1019,
    "atribuidos": 1800,
    "nao_atribuidos": 0,
-   "sem_caminho": 481,
+   "sem_caminho": 781,
    "teto_passos": 0,
-   "passos": 226837
+   "passos": 153524
   },
   {
    "ciclo": 2,
-   "alcancados": 1297,
+   "alcancados": 1066,
    "atribuidos": 1800,
    "nao_atribuidos": 0,
-   "sem_caminho": 503,
+   "sem_caminho": 734,
    "teto_passos": 0,
-   "passos": 226717
+   "passos": 154232
   },
   {
    "ciclo": 3,
-   "alcancados": 1290,
+   "alcancados": 1041,
    "atribuidos": 1800,
    "nao_atribuidos": 0,
-   "sem_caminho": 510,
+   "sem_caminho": 759,
    "teto_passos": 0,
-   "passos": 222794
+   "passos": 154390
   },
   {
    "ciclo": 4,
-   "alcancados": 1299,
+   "alcancados": 1019,
    "atribuidos": 1800,
    "nao_atribuidos": 0,
-   "sem_caminho": 501,
+   "sem_caminho": 781,
    "teto_passos": 0,
-   "passos": 218903
+   "passos": 144521
   }
  ],
  "ciclo_atual": 4,
- "tempo_s": 11.0
+ "tempo_s": 6.6
 }

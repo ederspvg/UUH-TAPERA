@@ -1,4 +1,9 @@
-# FLUXO_RERUN2.md — Fluxo de geração refeito de Tapera (especificação)
+# CityGenMapPlan — fluxo de geração da planta baixa de uma cidade (especificação)
+
+> **CityGenMapPlan** é o nome do conjunto de algoritmos deste documento: gera a
+> planta baixa de uma cidade desde o relevo e a hidrografia até a planta urbana
+> (avenidas, quarteirões, lotes, plataformas), reutilizável em qualquer projeto
+> de jogo do Mestre. O arquivo era `FLUXO_RERUN2.md` (primeira rodada de Tapera).
 
 > Fonte desta especificação: ordens do Mestre Éder de 2026-12-29 (fluxo novo completo,
 > correções sobre o mapa urbano e sobre as formigas). Cada etapa tem as suas regras;
@@ -68,9 +73,11 @@ Semear pontos especiais a partir da rede comum:
 - Para cada POI comum, altura média na janela `--janela-m` (default 500×500 m,
   imagem integral sobre o DEM) centrada nele — o mapa de altimetria média do
   entorno daquele POI.
-- Marca pontos a cada `--passo-m` (default 100 m) nas 8 direções (N, NE, L, SE,
-  S, SO, O, NO) a partir do POI comum, aceitando só onde a altitude está na
-  faixa **média do entorno ±100 m** (`--tolerancia-alt-m`).
+- Marca pontos a cada `--passo-m` (default **50 m**, calibrado de 100 m) nas 8
+  direções (N, NE, L, SE, S, SO, O, NO) a partir do POI comum, somente dentro
+  do **raio máximo de semeadura** `--especial-raio-max-m` (default 250 m,
+  distância euclidiana ao POI Comum de origem), aceitando só onde a altitude
+  está na faixa **média do entorno ±100 m** (`--tolerancia-alt-m`).
 - **Nunca** em rio/córrego/lago nem na zona ciliar (lago 300 m, rio 30 m,
   córrego 15 m) e só **dentro do mapa urbano**. Deduplicados entre sementes.
 - Atributos: coordenada, POI comum de origem, distância, média do entorno,
@@ -99,8 +106,12 @@ especiais de planalto, com regras próprias:
   Vertical, Horizontal ou Diagonal (ângulo diagonal sorteado aleatoriamente).
 - Nas estradas das comuns, anda em **qualquer direção**; fora delas, só anda
   entre POIs especiais alinhados ao seu tipo de movimento (qualquer sentido,
-  ida e volta) indo ao POI especial próximo — e pode voltar à rede comum a
-  partir do POI especial mais próximo das avenidas.
+  ida e volta) em **saltos retos de até `--salto-max-m` (default 150 m)**.
+  Se não houver POI Especial nesse raio, busca a rede de avenidas das comuns
+  pelo ponto mais próximo, navega por ela e reentra pelo ponto próximo de
+  outros POIs Especiais que levem ao destino. A rede desenhada é uma costura:
+  saltos curtos dentro dos aglomerados de especiais + trechos sobre as
+  avenidas comuns entre aglomerados.
 - Rota: `--destinos 30` POIs especiais em coordenadas aleatórias distantes do
   nascimento; quantidade total de passos = **dobro** das comuns; quantidade de
   formigas `--agents 60`; ciclos = mesmo número das comuns.
@@ -131,7 +142,7 @@ Preview obrigatório por etapa antes de avançar.
 | Mapa urbano | 10×10, Linha 2 Coluna 2 → Linha 9 Coluna 4 |
 | Zonas proibidas | `Ativo=False` |
 | POIs comuns | 10 tipos, mínimo 10, máximo 20 por tipo; 75/20/5/0 por classe |
-| POIs especiais | janela 500 m, passo 100 m, tolerância ±100 m da média do entorno |
+| POIs especiais | janela 500 m, passo 50 m, raio máximo de semeadura 250 m, tolerância ±100 m da média do entorno |
 | Formigas comuns | destinos 10–20, água máx. 50 m (parâmetro), decay mais rápido |
-| Formigas especiais | 60 formigas, 30 destinos, passos ×2 das comuns, ciclos = comuns |
+| Formigas especiais | 60 formigas, 30 destinos, passos ×2 das comuns, ciclos = comuns, salto reto máximo 150 m |
 | Depois das especiais | tudo `Ativo=False` |

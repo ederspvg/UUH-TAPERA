@@ -50,7 +50,8 @@ def main():
                     help="POIs especiais por rota (distantes do nascimento)")
     ap.add_argument("--passos-total", type=int, default=48000,
                     help="teto de passos (celulas de 10 m) por formiga; padrao = 2x o teto das comuns (1200/perna x 20 destinos)")
-    ap.add_argument("--salto-max-m", type=float, default=450.0, help="salto maximo entre POIs especiais")
+    ap.add_argument("--salto-max-m", type=float, default=150.0,
+                    help="salto reto maximo entre POIs especiais (calibracao CityGenMapPlan: 450 -> 150 m); sem especial neste raio, a formiga busca a rede de avenidas pelo ponto mais proximo")
     ap.add_argument("--conexao-avenida-max-m", type=float, default=450.0,
                     help="distancia maxima POI especial/nascimento -> no da avenida comum")
     ap.add_argument("--destino-dist-min-m", type=float, default=1000.0)

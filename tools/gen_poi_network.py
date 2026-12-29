@@ -108,7 +108,10 @@ def main():
     ap.add_argument("--separacao-min-m", type=float, default=120.0)
     ap.add_argument("--tentativas-por-poi", type=int, default=2000)
     ap.add_argument("--janela-m", type=float, default=500.0)
-    ap.add_argument("--passo-m", type=float, default=100.0)
+    ap.add_argument("--passo-m", type=float, default=50.0,
+                    help="distancia entre POIs especiais semeados (calibracao CityGenMapPlan: 100 -> 50 m)")
+    ap.add_argument("--especial-raio-max-m", type=float, default=250.0,
+                    help="distancia maxima (euclidiana) do POI Comum de origem ate um POI Especial semeado")
     ap.add_argument("--tolerancia-alt-m", type=float, default=100.0)
     ap.add_argument("--especial-separacao-min-m", type=float, default=50.0)
     args = ap.parse_args()
@@ -198,7 +201,7 @@ def main():
         integ = np.pad(H.cumsum(0).cumsum(1), ((1, 0), (1, 0)))
         half = int(round((args.janela_m / 2.0) / cell))
         dirs = [(-1, 0), (-1, 1), (0, 1), (1, 1), (1, 0), (1, -1), (0, -1), (-1, -1)]
-        passos = list(range(1, int((args.janela_m / 2.0) / args.passo_m) + 1))
+        passos = list(range(1, int(math.ceil(args.especial_raio_max_m / args.passo_m)) + 1))
         vistos, aceitos_xy = set(), []
         rej = {"fora_mapa_urbano": 0, "em_agua": 0, "margem_ciliar": 0,
                "fora_faixa_altimetrica": 0, "duplicado_ou_proximo": 0}
@@ -211,6 +214,8 @@ def main():
             for k in passos:
                 off = int(round(k * args.passo_m / cell))
                 for dy, dx in dirs:
+                    if math.hypot(dx, dy) * k * args.passo_m > args.especial_raio_max_m:
+                        continue  # fora do raio maximo de semeadura ao redor do POI Comum
                     stats_esp["candidatos_avaliados"] += 1
                     iy, ix = iy0 + dy * off, ix0 + dx * off
                     if not (0 <= iy < hh and 0 <= ix < ww and urban[iy, ix]):
@@ -238,6 +243,7 @@ def main():
                         "celula": [iy, ix]})
         stats_esp["rejeicoes"] = rej
         stats_esp.update({"janela_m": args.janela_m, "passo_m": args.passo_m,
+                          "raio_max_semeadura_m": args.especial_raio_max_m,
                           "tolerancia_alt_m": args.tolerancia_alt_m,
                           "gerados": len(especiais)})
         print(f"[POI] especiais gerados={len(especiais)} rejeicoes={rej}", flush=True)

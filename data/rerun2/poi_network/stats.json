@@ -61,20 +61,21 @@
   }
  },
  "pois_especiais": {
-  "candidatos_avaliados": 2688,
+  "candidatos_avaliados": 5376,
   "rejeicoes": {
-   "fora_mapa_urbano": 309,
-   "em_agua": 274,
-   "margem_ciliar": 1117,
+   "fora_mapa_urbano": 489,
+   "em_agua": 495,
+   "margem_ciliar": 2299,
    "fora_faixa_altimetrica": 0,
-   "duplicado_ou_proximo": 571
+   "duplicado_ou_proximo": 1496
   },
   "janela_m": 500.0,
-  "passo_m": 100.0,
+  "passo_m": 50.0,
+  "raio_max_semeadura_m": 250.0,
   "tolerancia_alt_m": 100.0,
-  "gerados": 417
+  "gerados": 597
  },
  "celula_m": 10.0,
  "convencao": "coordenada canonica [x leste, y norte do sul] em metros",
- "tempo_s": 0.6
+ "tempo_s": 0.7
 }
