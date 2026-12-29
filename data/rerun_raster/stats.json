@@ -1,0 +1,60 @@
+{
+ "passo": "rerun R3 — pintura raster 1m + mapa em camadas",
+ "seed": 20261228,
+ "percentile_extracao": 80.0,
+ "thr_extracao": 2.857,
+ "grade_origem": [
+  500,
+  500
+ ],
+ "celula_origem_m": 10.0,
+ "grade_saida": [
+  5000,
+  5000
+ ],
+ "celula_saida_m": 1.0,
+ "convencao_arrays": "linha 0 = NORTE; coluna = leste (x em metros)",
+ "dominio": {
+  "x_max_m": 2500.0,
+  "quadrantes_urbanos": [
+   "NW",
+   "SW"
+  ],
+  "leste": "so serra/mata/agua (codigos 1/5)"
+ },
+ "avenidas_extraidas": {
+  "km": 41.7,
+  "segmentos": 457
+ },
+ "superficie_km2": {
+  "serra_mata": 10.556,
+  "solo_urbanizavel": 7.392,
+  "via": 0.853,
+  "ponte": 0.006,
+  "agua": 2.925,
+  "parque_linear_canal": 0.509,
+  "zona_proibida": 2.758
+ },
+ "subterraneo_km2": {
+  "galeria_corrego_canalizado": 0.545
+ },
+ "hidro": {
+  "agua_total_km2": 3.476,
+  "agua_oeste_km2": 1.532,
+  "agua_leste_km2": 1.944,
+  "canalizavel_le10m_oeste_km2": 0.545,
+  "galeria_sob_via_km2": 0.035,
+  "parque_linear_km2": 0.509
+ },
+ "violacoes_medidas": {
+  "via_no_leste_celulas": 0,
+  "via_em_zona_proibida_celulas": 0,
+  "via_em_agua_gt25m_celulas": 0,
+  "ponte_celulas": 6227
+ },
+ "obstaculos": {
+  "n": 96,
+  "area_ha": 289.9
+ },
+ "nota_larguras_via": "largura total por segmento = mediana 2*EDT do corredor, clipada em [8,22] m (classes da secao 1.4)"
+}
