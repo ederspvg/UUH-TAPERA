@@ -113,7 +113,8 @@ def main():
     ap.add_argument("--especial-raio-max-m", type=float, default=350.0,
                     help="distancia maxima (euclidiana) do POI Comum de origem ate um POI Especial semeado")
     ap.add_argument("--tolerancia-alt-m", type=float, default=100.0)
-    ap.add_argument("--especial-separacao-min-m", type=float, default=25.0)
+    ap.add_argument("--especial-separacao-min-m", type=float, default=82.0,
+                    help="separacao minima entre POIs Especiais aceitos (dedupe); calibrado p/ ~25% do quantitativo anterior")
     args = ap.parse_args()
     if not args.ativo:
         print("[POI] etapas DESATIVADAS (--no-ativo): nada gerado", flush=True)

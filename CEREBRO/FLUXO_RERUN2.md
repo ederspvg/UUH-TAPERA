@@ -43,7 +43,7 @@ por classe de vazão.
   de vazão dos rios), interpolado linearmente: **0 = deserto árido** (sem
   nascentes, sem chuva, sem escavação, sem lagos/rios), **100 = dilúvio**
   (chuva 1,5/nascente, nascentes desde 130 m, escavação máxima, limiares
-  baixos). Rodada atual: **25**.
+  baixos). Rodada atual: **15**.
 Saídas: `<prefixo>_altura.npy`, `_agua.npy`,
 `_umidade.npy`, `_meta.json` (com faixas medidas por código) + previews
 (hillshade, declive) via `--preview`.
@@ -112,11 +112,15 @@ os ajustes abaixo na sua rodada):
 ### 7. Formigas Especiais — `tools/gen_swarm_special.py` · `Ativo=True`
 Após as comuns desenharem as avenidas, desenham a própria rede sobre os POIs
 especiais de planalto, com regras próprias:
-- Cada formiga nasce num **POI comum** sorteado e recebe um tipo de movimento:
-  Vertical, Horizontal ou Diagonal (ângulo diagonal sorteado aleatoriamente).
+- Cada formiga nasce num **POI comum** sorteado. A forma de andar fora das
+  avenidas segue o parâmetro **`--estilo-caminhada`**:
+  - **C** — cruz reta: saltos só na vertical e/ou horizontal (os dois eixos);
+  - **D** — diagonal em qualquer sentido (nunca horizontal/vertical);
+  - **R** — rotativo: a cada perna, sorteia entre C e D.
+  Rodada atual: **R**.
 - Nas estradas das comuns, anda em **qualquer direção**; fora delas, só anda
-  entre POIs especiais alinhados ao seu tipo de movimento (qualquer sentido,
-  ida e volta) em **saltos retos de até `--salto-max-m` (default 150 m)**.
+  entre POIs especiais do estilo vigente (qualquer sentido, ida e volta) em
+  **saltos retos de até `--salto-max-m` (default 195 m)**.
   Se não houver POI Especial nesse raio, busca a rede de avenidas das comuns
   pelo ponto mais próximo, navega por ela e reentra pelo ponto próximo de
   outros POIs Especiais que levem ao destino. A rede desenhada é uma costura:
@@ -158,11 +162,11 @@ Preview obrigatório por etapa antes de avançar.
 
 | Parâmetro | Valor |
 |---|---|
-| Relevo | último CSV do Mestre, anel de borda 500 m, nascentes ≥130 m, **hidro-forca 25** (0=deserto … 100=dilúvio, esquema interno por valor) |
+| Relevo | último CSV do Mestre, anel de borda 500 m, nascentes ≥130 m, **hidro-forca 15** (0=deserto … 100=dilúvio, esquema interno por valor) |
 | Mapa urbano | 10×10, Linha 2 Coluna 2 → Linha 9 Coluna 4 |
 | Zonas proibidas | `Ativo=False` |
 | POIs comuns | 9 tipos, mínimo 9, máximo 16 por tipo; 75/20/5/0 por classe |
-| POIs especiais | janela 500 m, passo 75 m, raio máximo de semeadura 350 m, tolerância ±100 m da média do entorno |
+| POIs especiais | janela 500 m, passo 75 m, raio máximo de semeadura 350 m, separação mínima (dedupe) 82 m, tolerância ±100 m da média do entorno |
 | Formigas comuns | destinos 6–14, água máx. 50 m (parâmetro), decay mais rápido, ciclos próprios (5) |
-| Formigas especiais | 60 formigas, 60 destinos espalhados (farthest-point), passos ×2 das comuns, ciclos próprios (10), salto reto máximo 150 m |
+| Formigas especiais | 60 formigas, 60 destinos espalhados (farthest-point), passos ×2 das comuns, ciclos próprios (10), salto reto máximo 195 m, estilo de caminhada **R** (rotativo C/D por perna) |
 | Depois das especiais | tudo `Ativo=False` |

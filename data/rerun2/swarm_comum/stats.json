@@ -39,7 +39,7 @@
   "natureza": "TEMPORARIOS: so enxame+extracao; removidos ao fim, nunca zoneamento da cidade [UPD-129/343]"
  },
  "agua_bloqueada": {
-  "celulas_gt25m": 19503,
+  "celulas_gt25m": 19679,
   "regra": "cruzamento so com margem-a-margem <=25 m (bloqueio duro; feromonio de ponte so no cruzavel estreito)"
  },
  "pois_violacoes_ultimo_ciclo": {
@@ -50,112 +50,112 @@
  "obstaculo_escala": 3.366,
  "convencao_arrays": "linha 0 = NORTE (como os .npy de entrada); avenues.json em metros canonicos (x leste, y norte do sul)",
  "agua_por_largura": {
-  "canalizavel_le10m_celulas": 5315,
+  "canalizavel_le10m_celulas": 4363,
   "custo": 4.0,
-  "rio_10_40m_celulas": 5232,
+  "rio_10_40m_celulas": 4787,
   "custo_rio": 25.0,
-  "larga_gt40m_celulas": 21372,
+  "larga_gt40m_celulas": 21560,
   "custo_largo": 80.0,
   "nota": "largura=(2*EDT-1)*10m; 1 celula de raster = canalizavel (regra UPD-334 a 1m e passo 3)"
  },
  "destinos": {
-  "alcancados": 2923,
-  "atribuidos": 2982,
-  "teto": 59,
-  "pct_alcancados": 98.0
+  "alcancados": 2890,
+  "atribuidos": 2984,
+  "teto": 94,
+  "pct_alcancados": 96.8
  },
  "ciclos_detalhe": [
   {
    "ciclo": 0,
    "pois": 121,
-   "passos": 141220,
-   "alcancados": 571,
-   "atribuidos": 593,
-   "teto": 22,
-   "nao_atribuidos": 4
+   "passos": 144367,
+   "alcancados": 583,
+   "atribuidos": 608,
+   "teto": 25,
+   "nao_atribuidos": 11
   },
   {
    "ciclo": 1,
    "pois": 121,
-   "passos": 138854,
-   "alcancados": 582,
-   "atribuidos": 594,
-   "teto": 12,
-   "nao_atribuidos": 14
+   "passos": 140847,
+   "alcancados": 561,
+   "atribuidos": 584,
+   "teto": 23,
+   "nao_atribuidos": 13
   },
   {
    "ciclo": 2,
    "pois": 121,
-   "passos": 119042,
-   "alcancados": 575,
-   "atribuidos": 580,
-   "teto": 5,
-   "nao_atribuidos": 9
+   "passos": 144647,
+   "alcancados": 572,
+   "atribuidos": 591,
+   "teto": 19,
+   "nao_atribuidos": 15
   },
   {
    "ciclo": 3,
    "pois": 121,
-   "passos": 141272,
-   "alcancados": 602,
-   "atribuidos": 615,
-   "teto": 13,
-   "nao_atribuidos": 8
+   "passos": 125058,
+   "alcancados": 569,
+   "atribuidos": 586,
+   "teto": 17,
+   "nao_atribuidos": 15
   },
   {
    "ciclo": 4,
    "pois": 121,
-   "passos": 131481,
-   "alcancados": 593,
-   "atribuidos": 600,
-   "teto": 7,
-   "nao_atribuidos": 11
+   "passos": 131385,
+   "alcancados": 605,
+   "atribuidos": 615,
+   "teto": 10,
+   "nao_atribuidos": 1
   }
  ],
- "feromonio_max": 1201.13,
+ "feromonio_max": 1198.68,
  "limiar_primario": 0.7,
  "extracao_primaria": {
-  "km": 77.74,
-  "segmentos": 927,
-  "componentes": 4,
-  "maior_componente_km": 76.82,
-  "share_maior_pct": 98.82
+  "km": 74.6,
+  "segmentos": 892,
+  "componentes": 3,
+  "maior_componente_km": 74.39,
+  "share_maior_pct": 99.73
  },
  "varredura_limiares": {
   "0.4": {
-   "km": 85.91,
-   "segmentos": 943,
-   "componentes": 3,
-   "maior_componente_km": 85.48,
-   "share_maior_pct": 99.5
+   "km": 81.72,
+   "segmentos": 986,
+   "componentes": 5,
+   "maior_componente_km": 81.17,
+   "share_maior_pct": 99.32
   },
   "0.7": {
-   "km": 77.74,
-   "segmentos": 927,
-   "componentes": 4,
-   "maior_componente_km": 76.82,
-   "share_maior_pct": 98.82
+   "km": 74.6,
+   "segmentos": 892,
+   "componentes": 3,
+   "maior_componente_km": 74.39,
+   "share_maior_pct": 99.73
   },
   "1.0": {
-   "km": 71.77,
-   "segmentos": 846,
-   "componentes": 5,
-   "maior_componente_km": 70.81,
-   "share_maior_pct": 98.67
+   "km": 65.36,
+   "segmentos": 791,
+   "componentes": 3,
+   "maior_componente_km": 64.82,
+   "share_maior_pct": 99.18
   },
   "1.5": {
-   "km": 57.48,
-   "segmentos": 699,
-   "componentes": 7,
-   "maior_componente_km": 56.49,
-   "share_maior_pct": 98.29
+   "km": 52.86,
+   "segmentos": 640,
+   "componentes": 5,
+   "maior_componente_km": 52.38,
+   "share_maior_pct": 99.08
   },
   "2.0": {
-   "km": 44.97,
-   "segmentos": 567,
-   "componentes": 13,
-   "maior_componente_km": 42.36,
-   "share_maior_pct": 94.21
+   "km": 44.96,
+   "segmentos": 533,
+   "componentes": 5,
+   "maior_componente_km": 44.31,
+   "share_maior_pct": 98.55
   }
  },
- "tempo_total_s": 87.9
+ "tempo_total_s": 90.3
 }

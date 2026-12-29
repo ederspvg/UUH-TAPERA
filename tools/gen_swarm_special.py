@@ -51,8 +51,10 @@ def main():
                     help="POIs especiais por rota (distantes do nascimento e o mais espalhados possivel entre si: farthest-point)")
     ap.add_argument("--passos-total", type=int, default=48000,
                     help="teto de passos (celulas de 10 m) por formiga; padrao = 2x o teto das comuns (1200/perna x 20 destinos)")
-    ap.add_argument("--salto-max-m", type=float, default=150.0,
-                    help="salto reto maximo entre POIs especiais (calibracao CityGenMapPlan: 450 -> 150 m); sem especial neste raio, a formiga busca a rede de avenidas pelo ponto mais proximo")
+    ap.add_argument("--salto-max-m", type=float, default=195.0,
+                    help="salto reto maximo entre POIs especiais (CityGenMapPlan: 450 -> 150 -> 195 m, +30%); sem especial neste raio, a formiga busca a rede de avenidas pelo ponto mais proximo")
+    ap.add_argument("--estilo-caminhada", choices=["C", "D", "R"], default="R",
+                    help="C=cruz reta (vertical+horizontal), D=diagonal em qualquer sentido, R=rotativo (sorteia C/D a cada perna)")
     ap.add_argument("--conexao-avenida-max-m", type=float, default=450.0,
                     help="distancia maxima POI especial/nascimento -> no da avenida comum")
     ap.add_argument("--destino-dist-min-m", type=float, default=1000.0)
@@ -160,10 +162,17 @@ def main():
     print(f"[ESP] pares especiais <= {args.salto_max_m:.0f}m validos: {len(pares)} "
           f"(rejeitados cruzando avenida={_rej_avenida}, agua={_rej_agua})", flush=True)
 
-    def adj_eixo(axis_deg):
+    def adj_estilo(estilo):
+        # C: cruz reta (horizontal OU vertical); D: diagonal em qualquer sentido
         adj = [[] for _ in range(S)]
         for i, j, d, ang in pares:
-            if _ang_diff(ang, axis_deg) <= args.tolerancia_angulo_graus:
+            if estilo == "C":
+                ok = _ang_diff(ang, 0.0) <= args.tolerancia_angulo_graus or \
+                     _ang_diff(ang, 90.0) <= args.tolerancia_angulo_graus
+            else:
+                ok = _ang_diff(ang, 0.0) > args.tolerancia_angulo_graus and \
+                     _ang_diff(ang, 90.0) > args.tolerancia_angulo_graus
+            if ok:
                 adj[i].append((j, d)); adj[j].append((i, d))
         return adj
 
@@ -247,7 +256,8 @@ def main():
     totais = {"alcancados": 0, "atribuidos": 0, "nao_atribuidos": 0, "teto_passos": 0,
               "sem_caminho": 0, "passos": 0}
     ciclos_stats = []
-    adj_cache = {0.0: adj_eixo(0.0), 90.0: adj_eixo(90.0)}
+    adj_cache = {"C": adj_estilo("C"), "D": adj_estilo("D")}
+    pernas_estilo = {"C": 0, "D": 0}
     spread_mins = []  # menor distancia par-a-par entre destinos, por formiga
 
     def gravar_stats(ciclo_atual=-1):
@@ -262,6 +272,7 @@ def main():
         st = {"etapa": "formigas especiais (FLUXO_RERUN2 etapa 7)", "seed": args.seed,
               "ativo": True, "agentes": args.agents, "ciclos": args.cycles,
               "destinos_por_rota": args.destinos, "passos_total": args.passos_total,
+              "estilo_caminhada": args.estilo_caminhada, "pernas_por_estilo": dict(pernas_estilo),
               "salto_max_m": args.salto_max_m, "conexao_avenida_max_m": args.conexao_avenida_max_m,
               "tolerancia_angulo_graus": args.tolerancia_angulo_graus,
               "regras": {"salto_especial_sem_cruzar_avenida_comum": True,
@@ -289,16 +300,8 @@ def main():
         for ag in range(args.agents):
             nasc_idx = rng.randrange(len(com_xy))
             bx, by = com_xy[nasc_idx]
-            mov = rng.choice(["vertical", "horizontal", "diagonal"])
-            if mov == "vertical":
-                axis = 90.0
-            elif mov == "horizontal":
-                axis = 0.0
-            else:
-                axis = rng.uniform(0.0, 180.0)
-            adj_esp = adj_cache.get(axis)
-            if adj_esp is None:
-                adj_esp = adj_eixo(axis); adj_cache[axis] = adj_esp
+            estilo_ant = args.estilo_caminhada if args.estilo_caminhada in ("C", "D") else None
+            adj_esp = adj_cache[estilo_ant] if estilo_ant else adj_cache["C"]
             # destinos: especiais distantes do nascimento
             pool = []
             for dmin in (args.destino_dist_min_m, 750.0, 450.0, 0.0):
@@ -339,6 +342,12 @@ def main():
             atual_esp = None
             passos_ant = 0
             for dst in destinos:
+                if args.estilo_caminhada == "R":
+                    estilo_leg = rng.choice(["C", "D"])  # rotativo: sorteia a cada perna
+                    adj_esp = adj_cache[estilo_leg]
+                else:
+                    estilo_leg = args.estilo_caminhada
+                pernas_estilo[estilo_leg] += 1
                 segs = []
                 if atual_esp is None:
                     # nascimento -> destino: via especial mais proximo ou via avenida

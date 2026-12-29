@@ -177,7 +177,7 @@ def main():
                     help="largura do anel de borda elevado (+230..410 m nas celulas M); 0 desliga o anel")
     ap.add_argument("--montanha-min-m", type=float, default=130.0,
                     help="altitude minima p/ nascentes (so terreno montanhoso recebe chuva)")
-    ap.add_argument("--hidro-forca", type=float, default=25.0,
+    ap.add_argument("--hidro-forca", type=float, default=15.0,
                     help="CityGenMapPlan 0..100: 0=deserto arido, 100=diluvio; cada valor usa um esquema interno pre-configurado (chuva/nascentes/escavacao/lagos/rios)")
     ap.add_argument("--preview", action="store_true", help="grava PNGs de auditoria em --preview-dir")
     ap.add_argument("--preview-dir", default=os.path.join(ROOT, "evidencias", "relevo_grid"))
