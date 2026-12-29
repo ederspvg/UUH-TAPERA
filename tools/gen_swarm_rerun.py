@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
-"""Rerun passo 2 ([UPD-335]): formigas c/ feromonio de travessia sobre o DEM
-novo da grade 40x40 (data/terrain_tapera_altura.npy + _agua.npy).
+"""Gerador deterministico de avenidas por enxame (reutilizavel em qualquer
+projeto de jogo — entradas explicitas: --altura/--agua .npy @10 m, --out,
+--seed e todos os parametros por CLI; defaults atuais sao os deste projeto).
+Origem: rerun passo 2 ([UPD-335]) sobre o DEM 40x40
+(data/terrain_tapera_altura.npy + _agua.npy).
 
 Mecanica herdada do enxame final do citygen (UPD-133..161), sem as zonas do
 macro-mapa antigo:
@@ -15,6 +18,10 @@ macro-mapa antigo:
   - deposito so com progresso rumo ao waypoint e fora da tabu de 60 celulas
     do agente; evaporacao entre ciclos (decay, padrao 0,775);
   - checkpoint de feromonio por ciclo em disco.
+  - OBSTACULOS TEMPORARIOS (regra [UPD-129]/[UPD-343]): os poligonos
+    geometricos so fazem efeito NESTA etapa (enxame + exclusao da extracao);
+    sao removidos ao fim e NUNCA viram zoneamento/lote na cidade — a area
+    volta como void preenchivel na divisao em quarteiroes/lotes.
 Extracao (como o citygen): blur 0,8 + limiar absoluto (varredura registrada
 no stats) + ilhas <40 celulas fora + esqueleto podado -> grafo de avenidas.
 Mascara exclui agua larga (>=10 m): avenida nao e desenhada DENTRO de rio
@@ -466,7 +473,7 @@ def main():
     _pois_agua = sum(1 for (pu, pv) in last_pois
                      if water[min(Hh - 1, int(pv // CELL)), min(W - 1, int(pu // CELL))])
     stats = {
-        "passo": "rerun 2 — formigas c/ feromonio de travessia (DEM novo 40x40)",
+        "passo": "enxame de avenidas (deterministico, reutilizavel entre projetos)",
         "seed": args.seed, "ciclos": args.cycles, "agentes": args.agents,
         "pois_alvo": args.pois, "alvos_por_agente": args.targets, "decay": args.decay,
         "grade": [W, Hh], "celula_m": CELL,
@@ -474,7 +481,8 @@ def main():
                     "leste": "zerado por construcao (mascara pre-checkpoint + cone + extracao)"},
         "obstaculos": {"n": len(obstacles),
                        "area_ha": round(sum(p.area for p in obstacles) / 10000.0, 1),
-                       "penalidade": "30 dentro, gradiente ate 40 m da borda; excluidos da extracao"},
+                       "penalidade": "30 dentro, gradiente ate 40 m da borda; excluidos da extracao",
+                       "natureza": "TEMPORARIOS: so enxame+extracao; removidos ao fim, nunca zoneamento da cidade [UPD-129/343]"},
         "agua_bloqueada": {"celulas_gt25m": int(water_block.sum()), "regra": "cruzamento so com margem-a-margem <=25 m (bloqueio duro; feromonio de ponte so no cruzavel estreito)"},
         "pois_violacoes_ultimo_ciclo": {"dentro_obstaculo": int(_pois_obs), "em_agua": int(_pois_agua)},
         "leg_max_passos": args.leg_max_passos, "obstaculo_escala": 1.122,
@@ -531,7 +539,7 @@ def main():
     for (pu, pv) in last_pois:
         dr.ellipse([pu * sc - 3, pv * sc - 3, pu * sc + 3, pv * sc + 3], fill=(255, 255, 255, 255))
     dr.rectangle([0, 0, S, 34], fill=(10, 12, 14))
-    dr.text((12, 9), f"RERUN PASSO 2 RESTRITO AO OESTE — avenidas {res['km']:.1f} km (vermelho) | zonas proibidas (magenta) | agua azul | linha branca = limite x={args.x_max:.0f}m (leste zerado) | POIs brancos",
+    dr.text((12, 9), f"SWARM DETERMINISTICO — avenidas {res['km']:.1f} km (vermelho) | obstaculos temporarios do enxame (magenta, removidos depois) | agua azul | linha branca = limite x={args.x_max:.0f}m | POIs brancos",
             fill=(235, 225, 200))
     odir_ev = os.path.join(ROOT, "evidencias", "swarm_rerun")
     os.makedirs(odir_ev, exist_ok=True)

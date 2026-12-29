@@ -1,0 +1,294 @@
+{
+ "passo": "rerun R3 corrigido [UPD-343] — quarteiroes e lotes (pixel vem depois de tudo)",
+ "ordem_correta": [
+  "R0 relevo",
+  "R1 hidro",
+  "R2 enxame/avenidas",
+  "R3 quarteiroes/lotes",
+  "R4 plataformas",
+  "R5 nomeacao",
+  "R6 tipos/POI/validacao/promocao",
+  "R7 pintura raster 1m + camadas"
+ ],
+ "seed": 20261228,
+ "percentile_extracao": 80.0,
+ "thr_extracao": 2.857,
+ "convencao_arrays": "linha 0 = NORTE nas mascaras; saida em metros canonicos (x leste, y norte do sul)",
+ "parametros": {
+  "pitch_m": [
+   83.0,
+   67.0
+  ],
+  "quarteirao_m": [
+   70.0,
+   54.0
+  ],
+  "rua_entre_quarteiroes_m": 13.0,
+  "lote_profundidade_m": 22.0,
+  "lote_testada_alvo_m": 12.0,
+  "area_min_quarteirao_m2": 1200.0,
+  "area_min_lote_m2": 60.0
+ },
+ "territorios": 41,
+ "territorios_detalhe": [
+  {
+   "territorio_celulas": 30961,
+   "area_m2": 3096100,
+   "quarteiroes": 537,
+   "theta_grau": 92.5
+  },
+  {
+   "territorio_celulas": 366,
+   "area_m2": 36600,
+   "quarteiroes": 6,
+   "theta_grau": 87.5
+  },
+  {
+   "territorio_celulas": 1343,
+   "area_m2": 134300,
+   "quarteiroes": 24,
+   "theta_grau": 142.5
+  },
+  {
+   "territorio_celulas": 702,
+   "area_m2": 70200,
+   "quarteiroes": 11,
+   "theta_grau": 92.5
+  },
+  {
+   "territorio_celulas": 3710,
+   "area_m2": 371000,
+   "quarteiroes": 66,
+   "theta_grau": 92.5
+  },
+  {
+   "territorio_celulas": 58,
+   "area_m2": 5800,
+   "quarteiroes": 1,
+   "theta_grau": 127.5
+  },
+  {
+   "territorio_celulas": 107,
+   "area_m2": 10700,
+   "quarteiroes": 2,
+   "theta_grau": 132.5
+  },
+  {
+   "territorio_celulas": 79,
+   "area_m2": 7900,
+   "quarteiroes": 1,
+   "theta_grau": 2.5
+  },
+  {
+   "territorio_celulas": 123,
+   "area_m2": 12300,
+   "quarteiroes": 2,
+   "theta_grau": 2.5
+  },
+  {
+   "territorio_celulas": 7861,
+   "area_m2": 786100,
+   "quarteiroes": 135,
+   "theta_grau": 92.5
+  },
+  {
+   "territorio_celulas": 161,
+   "area_m2": 16100,
+   "quarteiroes": 2,
+   "theta_grau": 117.5
+  },
+  {
+   "territorio_celulas": 177,
+   "area_m2": 17700,
+   "quarteiroes": 2,
+   "theta_grau": 92.5
+  },
+  {
+   "territorio_celulas": 100,
+   "area_m2": 10000,
+   "quarteiroes": 1,
+   "theta_grau": 92.5
+  },
+  {
+   "territorio_celulas": 3611,
+   "area_m2": 361100,
+   "quarteiroes": 62,
+   "theta_grau": 92.5
+  },
+  {
+   "territorio_celulas": 72,
+   "area_m2": 7200,
+   "quarteiroes": 1,
+   "theta_grau": 92.5
+  },
+  {
+   "territorio_celulas": 2063,
+   "area_m2": 206300,
+   "quarteiroes": 38,
+   "theta_grau": 92.5
+  },
+  {
+   "territorio_celulas": 658,
+   "area_m2": 65800,
+   "quarteiroes": 13,
+   "theta_grau": 92.5
+  },
+  {
+   "territorio_celulas": 731,
+   "area_m2": 73100,
+   "quarteiroes": 15,
+   "theta_grau": 92.5
+  },
+  {
+   "territorio_celulas": 50,
+   "area_m2": 5000,
+   "quarteiroes": 1,
+   "theta_grau": 92.5
+  },
+  {
+   "territorio_celulas": 21439,
+   "area_m2": 2143900,
+   "quarteiroes": 379,
+   "theta_grau": 92.5
+  },
+  {
+   "territorio_celulas": 48,
+   "area_m2": 4800,
+   "quarteiroes": 0,
+   "theta_grau": 92.5
+  },
+  {
+   "territorio_celulas": 236,
+   "area_m2": 23600,
+   "quarteiroes": 4,
+   "theta_grau": 92.5
+  },
+  {
+   "territorio_celulas": 163,
+   "area_m2": 16300,
+   "quarteiroes": 2,
+   "theta_grau": 127.5
+  },
+  {
+   "territorio_celulas": 83,
+   "area_m2": 8300,
+   "quarteiroes": 0,
+   "theta_grau": 127.5
+  },
+  {
+   "territorio_celulas": 17473,
+   "area_m2": 1747300,
+   "quarteiroes": 308,
+   "theta_grau": 92.5
+  },
+  {
+   "territorio_celulas": 65,
+   "area_m2": 6500,
+   "quarteiroes": 1,
+   "theta_grau": 137.5
+  },
+  {
+   "territorio_celulas": 180,
+   "area_m2": 18000,
+   "quarteiroes": 3,
+   "theta_grau": 177.5
+  },
+  {
+   "territorio_celulas": 60,
+   "area_m2": 6000,
+   "quarteiroes": 1,
+   "theta_grau": 92.5
+  },
+  {
+   "territorio_celulas": 153,
+   "area_m2": 15300,
+   "quarteiroes": 3,
+   "theta_grau": 142.5
+  },
+  {
+   "territorio_celulas": 159,
+   "area_m2": 15900,
+   "quarteiroes": 2,
+   "theta_grau": 97.5
+  },
+  {
+   "territorio_celulas": 399,
+   "area_m2": 39900,
+   "quarteiroes": 7,
+   "theta_grau": 92.5
+  },
+  {
+   "territorio_celulas": 502,
+   "area_m2": 50200,
+   "quarteiroes": 10,
+   "theta_grau": 92.5
+  },
+  {
+   "territorio_celulas": 1702,
+   "area_m2": 170200,
+   "quarteiroes": 27,
+   "theta_grau": 47.5
+  },
+  {
+   "territorio_celulas": 54,
+   "area_m2": 5400,
+   "quarteiroes": 0,
+   "theta_grau": 127.5
+  },
+  {
+   "territorio_celulas": 124,
+   "area_m2": 12400,
+   "quarteiroes": 3,
+   "theta_grau": 42.5
+  },
+  {
+   "territorio_celulas": 924,
+   "area_m2": 92400,
+   "quarteiroes": 19,
+   "theta_grau": 92.5
+  },
+  {
+   "territorio_celulas": 42,
+   "area_m2": 4200,
+   "quarteiroes": 1,
+   "theta_grau": 92.5
+  },
+  {
+   "territorio_celulas": 65,
+   "area_m2": 6500,
+   "quarteiroes": 1,
+   "theta_grau": 92.5
+  },
+  {
+   "territorio_celulas": 87,
+   "area_m2": 8700,
+   "quarteiroes": 1,
+   "theta_grau": 52.5
+  },
+  {
+   "territorio_celulas": 4033,
+   "area_m2": 403300,
+   "quarteiroes": 68,
+   "theta_grau": 137.5
+  },
+  {
+   "territorio_celulas": 489,
+   "area_m2": 48900,
+   "quarteiroes": 9,
+   "theta_grau": 137.5
+  }
+ ],
+ "quarteiroes": 1769,
+ "lotes": 25062,
+ "lotes_com_frente": 23297,
+ "lotes_miolo": 1765,
+ "area_quarteiroes_ha": 611.8,
+ "area_lotes_ha": 611.2,
+ "residuo_nao_atribuido_m2": 5686.1,
+ "obstaculos_enxame": {
+  "n": 96,
+  "area_ha": 289.9,
+  "regra": "virtuais de modelagem [UPD-129/343]: fora da extracao de avenidas, REMOVIDOS na divisao (void preenchivel); nao excluem lotes"
+ },
+ "nota": "miolo = lote de fundo por quarteirao (sem testada propria); raster UPD-342 superado, pintura final e R7"
+}

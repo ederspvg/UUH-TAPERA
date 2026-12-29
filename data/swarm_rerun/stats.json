@@ -1,5 +1,5 @@
 {
- "passo": "rerun 2 — formigas c/ feromonio de travessia (DEM novo 40x40)",
+ "passo": "enxame de avenidas (deterministico, reutilizavel entre projetos)",
  "seed": 20261228,
  "ciclos": 5,
  "agentes": 60,
@@ -22,7 +22,8 @@
  "obstaculos": {
   "n": 96,
   "area_ha": 289.9,
-  "penalidade": "30 dentro, gradiente ate 40 m da borda; excluidos da extracao"
+  "penalidade": "30 dentro, gradiente ate 40 m da borda; excluidos da extracao",
+  "natureza": "TEMPORARIOS: so enxame+extracao; removidos ao fim, nunca zoneamento da cidade [UPD-129/343]"
  },
  "agua_bloqueada": {
   "celulas_gt25m": 17461,
@@ -143,5 +144,5 @@
    "share_maior_pct": 32.24
   }
  },
- "tempo_total_s": 520.7
+ "tempo_total_s": 529.8
 }
