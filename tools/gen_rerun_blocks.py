@@ -21,7 +21,9 @@ RUMO VARIADO: rumo dominante local das avenidas desviado por hash
 deterministico (paleta de 22,5 graus) e pitch variado por subdistrito.
 Lotes por quarteirao: faixas de frente de 22 m x ~12 m + miolo. Mata/margens
 saem como poligonos de zoneamento em blocks_lots.json (zonas_mata).
-Nada e plantado em agua, margem, encosta ou no leste.
+Nada e plantado em agua, margem, encosta ou no leste. Sem lote no miolo
+([UPD-345]): so faixas de frente; o miolo fica sem lote. As linhas retas da
+grelha viram ruas desenhadas (dado ruas_retas + preview).
 
 Saida: data/rerun_blocks/{blocks_lots.json, stats.json} +
 evidencias/rerun_blocks/preview_blocks_lots.png (mapa completo | recorte).
@@ -32,7 +34,7 @@ import argparse, hashlib, json, math, os, random, sys
 import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage
-from shapely.geometry import Polygon, MultiPolygon
+from shapely.geometry import Polygon, MultiPolygon, LineString
 from shapely.ops import unary_union
 from shapely import affinity
 
@@ -133,6 +135,8 @@ def main():
     ap.add_argument("--out", default=os.path.join(ROOT, "data", "rerun_blocks"))
     ap.add_argument("--seed", type=int, default=20261228)
     ap.add_argument("--percentile", type=float, default=80.0)
+    ap.add_argument("--thr-abs", type=float, default=0.7,
+                    help="extracao primaria do enxame (aprovada [UPD-341]); [UPD-345] distritos consomem esta, nao o p80")
     ap.add_argument("--x-max", type=float, default=2500.0)
     ap.add_argument("--obstacles", type=int, default=96)
     args = ap.parse_args()
@@ -163,7 +167,7 @@ def main():
     obs_mask = np.asarray(_img) > 0
 
     field = ndimage.gaussian_filter(pher, 0.8)
-    thr = float(np.percentile(field[field > 0], args.percentile))
+    thr = float(args.thr_abs)  # extracao primaria aprovada no UPD-341 (nunca o p80 esparso)
     mask = (field >= thr) & ~wide_water & ~obs_mask & ~water_block
     mask[:, int(args.x_max // CELL):] = False
     lab, nn = ndimage.label(mask, structure=np.ones((3, 3), dtype=int))
@@ -235,7 +239,17 @@ def main():
                                     _L, math.atan2(_dy, _dx) % math.pi))
 
     blocks_raw = []  # (poly array-coords, rect_local, theta, origin)
+    streets_raw = []  # ruas retas da grelha (LineStrings em coords de array)
     subdist_stats = []
+
+    def _collect_street(_g):
+        if _g.is_empty:
+            return
+        if _g.geom_type == "LineString":
+            streets_raw.append(affinity.rotate(_g, math.degrees(theta), origin=tuple(cen)))
+        elif _g.geom_type == "MultiLineString":
+            for _p in _g.geoms:
+                streets_raw.append(affinity.rotate(_p, math.degrees(theta), origin=tuple(cen)))
     rumo_expected = {i: 0.0 for i in range(8)}
     n_territorios = 0
     for tid in range(1, n_t + 1):
@@ -295,6 +309,13 @@ def main():
             iu0 = math.floor(minx / pitch_u); iu1 = math.ceil(maxx / pitch_u)
             iv0 = math.floor(miny / pitch_v); iv1 = math.ceil(maxy / pitch_v)
             made = 0
+            # ruas retas da grelha: linhas de pitch recortadas ao subdistrito
+            for _iu in range(iu0, iu1 + 1):
+                _collect_street(LineString([(_iu * pitch_u, miny - 5.0),
+                                            (_iu * pitch_u, maxy + 5.0)]).intersection(local))
+            for _iv in range(iv0, iv1 + 1):
+                _collect_street(LineString([(minx - 5.0, _iv * pitch_v),
+                                            (maxx + 5.0, _iv * pitch_v)]).intersection(local))
             for iu in range(iu0, iu1 + 1):
                 for iv in range(iv0, iv1 + 1):
                     cx = iu * pitch_u + pitch_u / 2.0; cy = iv * pitch_v + pitch_v / 2.0
@@ -360,38 +381,9 @@ def main():
                         if not used.is_valid:
                             used = used.buffer(0)
                 xx += seg
-        # faixas laterais (entre as faixas horizontais; so se sobrar frente util)
-        for (xa, xb) in (((rx0, rx0 + LOT_DEPTH), (rx1 - LOT_DEPTH, rx1))
-                         if (ry1 - ry0) - 2 * LOT_DEPTH >= 8.0 else ()):
-            yy = ry0 + LOT_DEPTH
-            for seg in segments((ry1 - ry0) - 2 * LOT_DEPTH, LOT_FRONT):
-                cell = Polygon([(xa, yy), (xb, yy), (xb, yy + seg), (xa, yy + seg)])
-                try:
-                    g = cell.intersection(local_block).difference(used)
-                except Exception:
-                    g = Polygon()
-                if not g.is_empty and g.area >= MIN_LOT_M2:
-                    if g.geom_type == "MultiPolygon":
-                        g = max(g.geoms, key=lambda q: q.area)
-                    if g.geom_type != "Polygon":
-                        g = g.buffer(0)
-                        if g.geom_type == "MultiPolygon":
-                            g = max(g.geoms, key=lambda q: q.area)
-                    if g.geom_type == "Polygon" and not g.is_empty:
-                        lot_polys.append((g, round(seg, 1)))
-                        try:
-                            used = used.union(g)
-                        except Exception:
-                            used = used.buffer(0)
-                        if not used.is_valid:
-                            used = used.buffer(0)
-                yy += seg
-        rest = local_block.difference(used)
-        if not rest.is_empty and rest.area >= MIN_LOT_M2:
-            parts = list(rest.geoms) if rest.geom_type == "MultiPolygon" else [rest]
-            core = max(parts, key=lambda q: q.area)
-            lot_polys.append((core, None))
-            unassigned_m2 += float(rest.area - core.area)
+        # [UPD-345] SEM lote no miolo (ordem do Mestre): so as duas faixas de
+        # frente; o interior restante fica sem lote (miolo do quarteirao).
+        unassigned_m2 += float(max(0.0, local_block.area - used.area))
         blocks_out.append({"id": bi, "pts": canon_pts(bpoly, size_m),
                            "area_m2": round(float(bpoly.area), 1),
                            "centroide": [round(float(bpoly.centroid.x), 1),
@@ -431,15 +423,25 @@ def main():
     for _b in blocks_raw:
         _k = str(round(math.degrees(_b[2]) % 180.0, 1))
         rumo_blocks[_k] = rumo_blocks.get(_k, 0) + 1
+    streets_raw.sort(key=lambda s: (round(s.centroid.y, 1), round(s.centroid.x, 1)))
+    streets_out, streets_km = [], 0.0
+    for _si, _sl in enumerate(streets_raw, start=1):
+        if _sl.length < 1.0:
+            continue
+        streets_km += float(_sl.length)
+        streets_out.append({"id": f"SR-{_si:04d}",
+                            "pts": [[round(float(x), 2), round(float(size_m - y), 2)]
+                                    for x, y in _sl.coords],
+                            "comprimento_m": round(float(_sl.length), 1)})
     with open(os.path.join(args.out, "blocks_lots.json"), "w", encoding="utf-8") as fp:
-        json.dump({"quarteiroes": blocks_out, "lotes": lots_out, "zonas_mata": zonas_out},
-                  fp, ensure_ascii=False)
+        json.dump({"quarteiroes": blocks_out, "lotes": lots_out, "zonas_mata": zonas_out,
+                   "ruas_retas": streets_out}, fp, ensure_ascii=False)
     stats = {
-        "passo": "rerun R3 [UPD-344] — quarteiroes/lotes com regra de declive, margens cisiliares e rumo variado por subdistrito",
+        "passo": "rerun R3 [UPD-345] — ruas retas desenhadas, sem lote no miolo, extracao primaria thr0,7",
         "ordem_correta": ["R0 relevo", "R1 hidro", "R2 enxame/avenidas",
                           "R3 quarteiroes/lotes", "R4 plataformas", "R5 nomeacao",
                           "R6 tipos/POI/validacao/promocao", "R7 pintura raster 1m + camadas"],
-        "seed": args.seed, "percentile_extracao": args.percentile, "thr_extracao": round(thr, 3),
+        "seed": args.seed, "extracao": "thr_abs primario do enxame (UPD-345)", "thr_extracao": round(thr, 3),
         "convencao_arrays": "linha 0 = NORTE nas mascaras; saida em metros canonicos (x leste, y norte do sul)",
         "parametros": {"pitches_m": PITCHES, "rua_entre_quarteiroes_m": STREET,
                        "lote_profundidade_m": LOT_DEPTH, "lote_testada_alvo_m": LOT_FRONT,
@@ -452,6 +454,8 @@ def main():
         "subdistritos_detalhe": subdist_stats,
         "rumo_distribuicao_quarteiroes": dict(sorted(rumo_blocks.items(), key=lambda kv: -kv[1])),
         "rumo_max_pct": round(100.0 * max(rumo_blocks.values()) / max(1, len(blocks_out)), 1),
+        "ruas_retas": {"segmentos": len(streets_out), "km": round(streets_km / 1000.0, 1)},
+        "lotes_sem_frente": int(sum(1 for l in lots_out if not l["frente_m"])),
         "areas_km2": {**{k: round(float((v & west).sum() * CELL * CELL / 1e6), 3)
                          for k, v in mata_classes.items()},
                       "solo_loteavel": round(float(land.sum() * CELL * CELL / 1e6), 3)},
@@ -496,6 +500,9 @@ def main():
         for e in edges:
             dr.line([T((u, v)) for u, v in e[0]], fill=(255, 45, 45, 255),
                     width=max(1, int(2.2 * sc)))
+        for s in streets_out:
+            dr.line([T((float(x), float(size_m - y))) for x, y in s["pts"]],
+                    fill=(255, 230, 150, 255), width=max(1, int(1.8 * sc)))
         for b in blocks_out:
             pts = [(float(x) - 0, float(size_m - y)) for x, y in b["pts"]]
             dr.polygon([T(p) for p in pts], outline=(240, 240, 240, 255),
@@ -523,7 +530,7 @@ def main():
     comp = Image.new("RGB", (3000, 1540), (12, 14, 16))
     comp.paste(full, (0, 40)); comp.paste(crop, (1500, 40))
     dr_c = ImageDraw.Draw(comp)
-    dr_c.text((12, 12), f"R3 [UPD-344] — {len(blocks_out)} quarteiroes / {len(lots_out)} lotes, rumo max {stats['rumo_max_pct']}% | vermelho=avenida azul=agua branco=quarteirao amarelo=lote verde=mata/margens",
+    dr_c.text((12, 12), f"R3 [UPD-345] — {len(blocks_out)} quarteiroes / {len(lots_out)} lotes, rumo max {stats['rumo_max_pct']}% | vermelho=avenida creme=rua reta azul=agua branco=quarteirao amarelo=lote verde=mata/margens",
               fill=(235, 225, 200))
     dr_c.text((1512, 12), crop_txt, fill=(235, 225, 200))
     dr_c.line([(1500, 0), (1500, 1540)], fill=(255, 255, 255), width=3)
