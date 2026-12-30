@@ -1012,6 +1012,9 @@ def main():
         bolsos.sort(key=lambda p: (-p.area, p.centroid.x, p.centroid.y))
         log(f"recorte: {len(bolsos)} bolsos >= {args.lote_padrao_m2:.0f} m2")
         sobreviventes = []
+        fontes_internas, fontes_faixas = [], []
+        stats["fontes_ruas_internas"] = fontes_internas
+        stats["fontes_faixas"] = fontes_faixas
         rstats = {"bolsos": len(bolsos), "quarteiroes": 0, "ruas_internas": 0,
                   "descartados_declive": 0, "descartados_pequenos": 0,
                   "lotes_por_schema": {}}
@@ -1058,6 +1061,9 @@ def main():
                     pilha.extend(list(g.geoms))
             rstats["quarteiroes"] += len(blocos)
             ruas_orig = [shp_rotate(r, ang_u, origin=(0, 0)) for r in ruas_rot]
+            fontes_internas.extend(
+                g for g in (r.intersection(pocket) for r in ruas_orig)
+                if not g.is_empty)
             candidatos_pocket = []
             faixas_fileira_rot = []
             # equipamento: 1% por bolso vira lote unico gigante se qualificar
@@ -1183,6 +1189,9 @@ def main():
             # com fundo, parede com parede) e vazio generico NAO qualificam.
             ruas_todas = ruas_orig + [shp_rotate(r, ang_u, origin=(0, 0))
                                       for r in faixas_fileira_rot]
+            fontes_faixas.extend(
+                g for g in (shp_rotate(r, ang_u, origin=(0, 0)).intersection(pocket)
+                            for r in faixas_fileira_rot) if not g.is_empty)
             if candidatos_pocket:
                 tree_pocket = STRtree([c[0] for c in candidatos_pocket])
                 pocket_results = []
@@ -1612,6 +1621,47 @@ def main():
     }
     with open(os.path.join(args.out, "lots.json"), "w", encoding="utf-8") as f:
         json.dump(lots, f, ensure_ascii=False)
+    # Fontes de ruas p/ a etapa 9 (Ruas Emergentes): unioes por classe,
+    # ja com miter. Arquivo auxiliar — nao altera a geometria dos lotes.
+    try:
+        from shapely.ops import unary_union as _uu_fontes
+        def _rings_fontes(g):
+            out = []
+            geoms = [g] if isinstance(g, Polygon) else (
+                list(g.geoms) if hasattr(g, "geoms") else [])
+            for pg in geoms:
+                if pg.is_empty:
+                    continue
+                rings = []
+                for ring in [pg.exterior] + list(pg.interiors):
+                    rings.append([[round(float(x), 2), round(float(y), 2)]
+                                  for x, y in ring.coords])
+                out.append(rings)
+            return out
+        _n_esp_fontes = len(via_pieces) - len(miter_patches) - n_comum_pieces
+        fontes_ruas = {
+            "avenidas_comuns": _rings_fontes(
+                _uu_fontes(via_pieces[:n_comum_pieces] + miter_patches)),
+            "avenidas_especiais": _rings_fontes(_uu_fontes(
+                via_pieces[n_comum_pieces:n_comum_pieces + _n_esp_fontes]
+                + miter_patches)),
+            "miter": _rings_fontes(_uu_fontes(miter_patches)) if miter_patches else [],
+            "ruas_internas": _rings_fontes(_uu_fontes(
+                stats.get("fontes_ruas_internas", [])))
+            if stats.get("fontes_ruas_internas") else [],
+            "faixas_fileira": _rings_fontes(_uu_fontes(
+                stats.get("fontes_faixas", [])))
+            if stats.get("fontes_faixas") else [],
+        }
+        with open(os.path.join(args.out, "fontes_ruas.json"), "w",
+                  encoding="utf-8") as f:
+            json.dump(fontes_ruas, f, ensure_ascii=False)
+        log(f"fontes_ruas: avenidas_comuns={len(fontes_ruas['avenidas_comuns'])} "
+            f"especiais={len(fontes_ruas['avenidas_especiais'])} "
+            f"internas={len(fontes_ruas['ruas_internas'])} "
+            f"faixas={len(fontes_ruas['faixas_fileira'])}")
+    except Exception as e:
+        log(f"fontes_ruas FALHOU: {e}")
     with open(os.path.join(args.out, "stats.json"), "w", encoding="utf-8") as f:
         json.dump(stats_out, f, ensure_ascii=False, indent=1)
     log(f"lotes={len(lots)} area_total={total_area:.0f} m2 hist={hist}")

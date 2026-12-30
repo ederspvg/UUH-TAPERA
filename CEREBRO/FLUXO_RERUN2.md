@@ -301,9 +301,29 @@ determinística** (sem ciclos de crescimento/espremedura):
   aresta cuja amostra sai da zona, e o lote de borda sem rua é absorvido pelo
   vizinho de maior divisa no mesmo bolso (isolado, descartado).
 
-### 9+. Depois dos lotes — tudo `Ativo=False` nesta rodada
+### 9. Ruas Emergentes — `tools/gen_ruas_emergentes.py` · `Ativo=True`
+Lê a planta congelada da etapa 8 (+ `fontes_ruas.json` exportado pela etapa 8:
+uniões de avenidas com miter, ruas internas e faixas **clipadas pelo bolso** —
+exportação auxiliar, `lots.json` idêntico) e **deriva** as ruas em vez de
+desenhá-las: classifica a frente de cada lote pela fonte do outro lado
+(avenida especial/comum, interna, faixa, perímetro), agrupa em componentes de
+rua e monta o **grafo** (nós por agrupamento ≤2 m das pontas dos eixos +
+arestas por classe com largura/comprimento/lotes de frente) em `streets.json`.
+**Emergente estrito**: nenhuma conexão inventada entre bolsos (componentes
+desconexos são medidos, não ligados). **Perímetro experimental**
+(`--perimetro/--no-perimetro`, default ligado): faixa de 12 m dentro da borda
+urbana; lote de borda sem outra rua ganha frente no anel pela maior cadeia
+sobre a linha da borda — se o preview reprovar, desliga-se só este item.
+**Lotes sem testada** (frente sem fonte): sorteio com `--seed` entre
+**abandonado** (porte por faixa de tamanho) e **absorvido pelo menor vizinho
+com testada** (menor área inicial com divisa comum; sem vizinho → abandonado).
+Saídas em `data/rerun2/ruas_emergentes/`: `streets.json` (ruas + grafo +
+disposição por lote), `lotes_pos_ruas.json` (geometria pós-tratamentos),
+`stats.json`; previews com **tudo visível** (lotes por baixo, ruas por classe
+por cima, nós brancos, abandonados em magenta, absorvidos tracejados):
+
+### 9+. Depois das ruas — tudo `Ativo=False` nesta rodada
 Nenhum destes é excluído; só não roda até o Mestre reativar, um a um:
-- **Quarteirões derivados dos vãos** (ruas emergentes frente×frente + corredores de via) — a criar a partir dos lotes (`Ativo=False`).
 - **Plataformas por lote** — sub-algoritmo a criar/portar ao candidato (`Ativo=False`).
 - **Nomeação** (bairros → ruas → lotes) — a criar (`Ativo=False`).
 - **Tipos por lote, religação de POIs, validação e promoção** do candidato — a criar/reusar do citygen (`Ativo=False`).

@@ -1,0 +1,39 @@
+{
+ "etapa": "ruas emergentes (CityGenMapPlan etapa 9)",
+ "seed": 20261228,
+ "parametros": {
+  "perimetro": true,
+  "perimetro_largura_m": 12.0,
+  "frente_minima_m": 5.0,
+  "largura_avenida_m": 20.0,
+  "largura_rua_interna_m": 12.0
+ },
+ "resumo": {
+  "lotes_total": 4429,
+  "com_rua": 4226,
+  "perimetro_atribuidos": 10,
+  "abandonados": 95,
+  "absorvidos": 98,
+  "residuais_impossiveis": 0,
+  "ruas": 1246,
+  "nos": 1069,
+  "arestas": 1145,
+  "componentes_grafo": 273
+ },
+ "por_classe_frentes": {
+  "avenida_comum": 1262,
+  "avenida_especial": 269,
+  "rua_interna": 2695,
+  "faixa_fileira": 0,
+  "perimetro": 10,
+  "null": 193
+ },
+ "validacao": {
+  "disposicoes_coincidem_total": true,
+  "lotes_sem_disposicao": 0,
+  "area_sobreposicao_ruas_x_lotes_m2": 3904.5,
+  "area_sobreposicao_perimetro_x_lotes_m2": 40723.9,
+  "nos_grau0": 0
+ },
+ "tempo_total_s": 15.7
+}
