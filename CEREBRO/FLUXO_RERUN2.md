@@ -281,9 +281,11 @@ determinística** (sem ciclos de crescimento/espremedura):
   `--declive-max-lote` (0,6) é descartado. Sem crescimento por arestas nesta
   etapa — geometria de recorte, portanto sem explosão de vértices nem formas
   espremidas. A **frente** é derivada por adjacência real após a subdivisão:
-  menor aresta voltada para rua interna, corredor de avenida ou vão entre
-  fileiras (amostra 1 m fora da aresta, fora de qualquer lote); sem aresta
-  qualificada, maior aresta (contado em `recorte.frentes_sem_rua`).
+  cadeias colineares (testada inteira, ponta a ponta) voltadas para rua interna,
+  corredor de avenida ou vão entre fileiras (amostra 1 m fora, fora de qualquer
+  lote), com prioridade para a direção da fileira e depois a menor testada; sem
+  aresta qualificada, maior aresta (contado em `recorte.frentes_sem_rua`).
+  Células clipadas abaixo de 50% do alvo do schema são absorvidas pelo vizinho.
 
 ### 9+. Depois dos lotes — tudo `Ativo=False` nesta rodada
 Nenhum destes é excluído; só não roda até o Mestre reativar, um a um:

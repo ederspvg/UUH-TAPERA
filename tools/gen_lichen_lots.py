@@ -987,11 +987,14 @@ def main():
                             fy = ry0 if ri % 2 == 0 else ry1
                             frentes_guess[(ri, ci)] = (x + cw / 2.0, fy)
                         x += cw
-                # celulas abaixo do minimo do schema: absorvidas pelo vizinho maior
+                # celulas abaixo do minimo do schema OU lascas clipadas (<50% do alvo):
+                # absorvidas pelo vizinho maior
+                limiar_abs = max(schema["min"], 0.5 * schema["alvo"]) \
+                    if schema["nome"] != "unico" else schema["min"]
                 mudou = True
                 while mudou:
                     mudou = False
-                    pequenos = sorted([k for k, p in celulas.items() if p.area < schema["min"]],
+                    pequenos = sorted([k for k, p in celulas.items() if p.area < limiar_abs],
                                       key=lambda k: celulas[k].area)
                     for k in pequenos:
                         if k not in celulas:
@@ -1034,27 +1037,63 @@ def main():
                     else:
                         dir_front = (-sa_u, ca_u)
                     candidatos_pocket.append((lot, schema["nome"], cen, dir_front))
-            # frente por adjacencia real: aresta voltada para rua interna, corredor
-            # de avenida ou vao entre fileiras (amostra 1 m fora da aresta)
+            # frente por adjacencia real: cadeias colineares voltadas para rua interna,
+            # corredor de avenida ou vao entre fileiras (amostra 1 m fora da cadeia).
+            # Prioridade: alinhamento com a direcao da fileira; depois MENOR testada.
             if candidatos_pocket:
                 tree_pocket = STRtree([c[0] for c in candidatos_pocket])
                 for lot, nome_schema, cen, dir_front in candidatos_pocket:
+                    vls = poly_vertices(lot)
+                    eds = edges_of(vls)
+                    n_ed = len(eds)
+
+                    def cadeia(i0):
+                        a0, b0 = eds[i0]
+                        ux0 = (b0[0] - a0[0]) / (math.hypot(b0[0] - a0[0], b0[1] - a0[1]) or 1.0)
+                        uy0 = (b0[1] - a0[1]) / (math.hypot(b0[0] - a0[0], b0[1] - a0[1]) or 1.0)
+                        def colinear(a, b):
+                            dx, dy = b[0] - a[0], b[1] - a[1]
+                            ln = math.hypot(dx, dy)
+                            if ln < 1e-9 or abs((dx / ln) * ux0 + (dy / ln) * uy0) < 0.999:
+                                return False
+                            mx = (a[0] + b[0]) / 2.0
+                            my = (a[1] + b[1]) / 2.0
+                            return abs((mx - a0[0]) * -uy0 + (my - a0[1]) * ux0) < 0.1
+                        ini = i0
+                        while colinear(*eds[(ini - 1) % n_ed]) and (ini - 1) % n_ed not in (
+                                (ini + k) % n_ed for k in range(1, n_ed)):
+                            ini = (ini - 1) % n_ed
+                            if ini == i0:
+                                break
+                        fim = i0
+                        while colinear(*eds[(fim + 1) % n_ed]):
+                            fim = (fim + 1) % n_ed
+                            if fim == i0:
+                                break
+                        p_ini = eds[ini][0]
+                        p_fim = eds[fim][1]
+                        tot = math.hypot(p_fim[0] - p_ini[0], p_fim[1] - p_ini[1])
+                        return p_ini, p_fim, tot
+
                     best_e, best_ln, best_score = None, -1.0, -2.0
                     fallback_e, fallback_ln = None, -1.0
-                    for a, b in edges_of(poly_vertices(lot)):
-                        ln = math.hypot(b[0] - a[0], b[1] - a[1])
+                    for idx_e, (a, b) in enumerate(eds):
+                        p_ini, p_fim, ln = cadeia(idx_e)
+                        if ln <= 0:
+                            continue
+                        ux_c = (p_fim[0] - p_ini[0]) / ln
+                        uy_c = (p_fim[1] - p_ini[1]) / ln
+                        mx, my = (p_ini[0] + p_fim[0]) / 2.0, (p_ini[1] + p_fim[1]) / 2.0
                         if ln > fallback_ln:
                             fallback_ln = ln
-                            fallback_e = ((a[0] + b[0]) / 2.0, (a[1] + b[1]) / 2.0,
-                                          (b[0] - a[0]) / ln, (b[1] - a[1]) / ln)
+                            fallback_e = (mx, my, ux_c, uy_c)
                         if ln < args.frente_minima_m:
                             continue
-                        mx, my = (a[0] + b[0]) / 2.0, (a[1] + b[1]) / 2.0
-                        nx, ny = (b[1] - a[1]) / ln, -(b[0] - a[0]) / ln
+                        nx, ny = uy_c, -ux_c
                         if nx * (mx - cen.x) + ny * (my - cen.y) < 0:
                             nx, ny = -nx, -ny
                         amostra = Point(mx + nx * 1.0, my + ny * 1.0)
-                        seg = LineString([a, b])
+                        seg = LineString([p_ini, p_fim])
                         dentro_lote = any(candidatos_pocket[int(i)][0].covers(amostra)
                                           for i in tree_pocket.query(amostra, predicate="intersects"))
                         if dentro_lote:
@@ -1064,16 +1103,17 @@ def main():
                                   or pocket.covers(amostra))
                         if not eh_rua:
                             continue
-                        # frente residencial = MENOR aresta voltada para rua;
-                        # direcao da fileira so desempata
+                        # prioridade 1: alinhamento com a direcao da fileira;
+                        # prioridade 2: MENOR testada voltada para rua
                         score = nx * dir_front[0] + ny * dir_front[1] if dir_front is not None else 0.0
-                        if (best_e is None or ln < best_ln - 1e-9
-                                or (abs(ln - best_ln) < 1e-9 and score > best_score)):
+                        if (best_e is None or score > best_score + 1e-9
+                                or (abs(score - best_score) < 1e-9 and ln < best_ln)):
                             best_score = score
                             best_ln = ln
-                            best_e = (mx, my, (b[0] - a[0]) / ln, (b[1] - a[1]) / ln)
+                            best_e = (mx, my, ux_c, uy_c)
                     if best_e is None:
                         best_e = fallback_e
+                        best_ln = fallback_ln
                         rstats["frentes_sem_rua"] = rstats.get("frentes_sem_rua", 0) + 1
                     sobreviventes.append({
                         "poly": lot, "front": best_e, "potencial": lot.area,
