@@ -296,6 +296,10 @@ determinística** (sem ciclos de crescimento/espremedura):
   duas bordas (triângulo miter, distância capada em `--miter-limite`×meia-largura),
   fechando a brecha entre corredores retos **antes** do recorte — a cunha vira
   rua, lascas de quina somem e a face vizinha vira frente reta para a via.
+  **Borda da zona urbana**: lote encostado no limite sem rua interna **não**
+  ganha frente para fora (não há rua externa) — o fallback nunca escolhe
+  aresta cuja amostra sai da zona, e o lote de borda sem rua é absorvido pelo
+  vizinho de maior divisa no mesmo bolso (isolado, descartado).
 
 ### 9+. Depois dos lotes — tudo `Ativo=False` nesta rodada
 Nenhum destes é excluído; só não roda até o Mestre reativar, um a um:

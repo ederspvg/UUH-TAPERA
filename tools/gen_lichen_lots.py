@@ -1185,6 +1185,8 @@ def main():
                                       for r in faixas_fileira_rot]
             if candidatos_pocket:
                 tree_pocket = STRtree([c[0] for c in candidatos_pocket])
+                pocket_results = []
+                borda_urbana = urban_poly.boundary
                 for lot, nome_schema, cen, dir_front in candidatos_pocket:
                     vls = poly_vertices(lot)
                     eds = edges_of(vls)
@@ -1228,16 +1230,22 @@ def main():
                         uy_c = (p_fim[1] - p_ini[1]) / ln
                         mx, my = (p_ini[0] + p_fim[0]) / 2.0, (p_ini[1] + p_fim[1]) / 2.0
                         if ln >= args.frente_minima_m:
-                            _mid = Point(mx, my)
-                            _d_rua = min([r.distance(_mid) for r in ruas_todas],
-                                         default=float("inf"))
-                            _vi = int(np.atleast_1d(via_tree.nearest(_mid))[0])
-                            _d_rua = min(_d_rua, max(0.0, _mid.distance(via_lines[_vi]) - via_half[_vi]))
-                            if (_d_rua < fallback_dist - 1e-9
-                                    or (abs(_d_rua - fallback_dist) < 1e-9 and ln < fallback_ln)):
-                                fallback_dist = _d_rua
-                                fallback_ln = ln
-                                fallback_e = (mx, my, ux_c, uy_c)
+                            _fnx, _fny = uy_c, -ux_c
+                            if _fnx * (mx - cen.x) + _fny * (my - cen.y) < 0:
+                                _fnx, _fny = -_fnx, -_fny
+                            # fallback nunca olha para fora da zona urbana
+                            # (borda sem rua externa: frente so para dentro)
+                            if urban_poly.covers(Point(mx + _fnx, my + _fny)):
+                                _mid = Point(mx, my)
+                                _d_rua = min([r.distance(_mid) for r in ruas_todas],
+                                             default=float("inf"))
+                                _vi = int(np.atleast_1d(via_tree.nearest(_mid))[0])
+                                _d_rua = min(_d_rua, max(0.0, _mid.distance(via_lines[_vi]) - via_half[_vi]))
+                                if (_d_rua < fallback_dist - 1e-9
+                                        or (abs(_d_rua - fallback_dist) < 1e-9 and ln < fallback_ln)):
+                                    fallback_dist = _d_rua
+                                    fallback_ln = ln
+                                    fallback_e = (mx, my, ux_c, uy_c)
                         if ln < args.frente_minima_m:
                             continue
                         nx, ny = uy_c, -ux_c
@@ -1261,19 +1269,71 @@ def main():
                             best_score = score
                             best_ln = ln
                             best_e = (mx, my, ux_c, uy_c)
-                    if best_e is None:
+                    sem_rua = best_e is None
+                    if sem_rua:
                         best_e = fallback_e
                         best_ln = fallback_ln
                         rstats["frentes_sem_rua"] = rstats.get("frentes_sem_rua", 0) + 1
+                    pocket_results.append({
+                        "poly": lot, "front": best_e, "best_ln": best_ln,
+                        "schema": nome_schema, "cen": cen, "sem_rua": sem_rua,
+                        "toca_borda": lot.intersection(borda_urbana).length > 0.5})
+                # Lote de borda da zona urbana SEM rua interna nao fica:
+                # sem rua externa para olhar, ele e absorvido pelo vizinho
+                # do mesmo bolso (maior divisa comum); isolado, e descartado.
+                vivos = list(pocket_results)
+                mudou = True
+                while mudou:
+                    mudou = False
+                    for res in list(vivos):
+                        if not (res["toca_borda"] and res["sem_rua"]):
+                            continue
+                        viz, maior = None, 1.0
+                        for outro in vivos:
+                            if outro is res:
+                                continue
+                            comp = res["poly"].boundary.intersection(
+                                outro["poly"].boundary).length
+                            if comp > maior:
+                                viz, maior = outro, comp
+                        vivos.remove(res)
+                        mudou = True
+                        if viz is None:
+                            rstats["borda_sem_rua_descartados"] = \
+                                rstats.get("borda_sem_rua_descartados", 0) + 1
+                            continue
+                        _u = unary_union([viz["poly"], res["poly"]])
+                        if isinstance(_u, MultiPolygon):
+                            _u = largest_piece(_u) or _u
+                        viz["poly"] = orient(_u, sign=1.0)
+                        rstats["borda_sem_rua_absorvidos"] = \
+                            rstats.get("borda_sem_rua_absorvidos", 0) + 1
+                        if not viz["sem_rua"] and viz["front"] is not None:
+                            _mx, _my, _ux, _uy = viz["front"]
+                            _ln = viz["best_ln"]
+                            _seg = LineString([
+                                (_mx - _ux * _ln / 2.0, _my - _uy * _ln / 2.0),
+                                (_mx + _ux * _ln / 2.0, _my + _uy * _ln / 2.0)])
+                            _nx, _ny = _uy, -_ux
+                            _cen2 = viz["poly"].centroid
+                            if _nx * (_mx - _cen2.x) + _ny * (_my - _cen2.y) < 0:
+                                _nx, _ny = -_nx, -_ny
+                            if (_seg.distance(viz["poly"].boundary) > 1.0
+                                    or viz["poly"].covers(Point(_mx + _nx, _my + _ny))):
+                                viz["sem_rua"] = True
+                        viz["toca_borda"] = \
+                            viz["poly"].intersection(borda_urbana).length > 0.5
+                for res in vivos:
                     sobreviventes.append({
-                        "poly": lot, "front": best_e, "potencial": lot.area,
-                        "forma": "retangulo" if best_ln > 0 else "quadrado",
-                        "escala_sorteio": None, "schema": nome_schema,
-                        "semente": (cen.x, cen.y), "travado": 0, "bloqueado": True,
-                        "filho": False, "frentes_redefinidas": 0,
+                        "poly": res["poly"], "front": res["front"],
+                        "potencial": res["poly"].area,
+                        "forma": "retangulo" if res["best_ln"] > 0 else "quadrado",
+                        "escala_sorteio": None, "schema": res["schema"],
+                        "semente": (res["cen"].x, res["cen"].y), "travado": 0,
+                        "bloqueado": True, "filho": False, "frentes_redefinidas": 0,
                         "congeladas": set(), "bloqueio_final": 0.0})
-                    rstats["lotes_por_schema"][nome_schema] = \
-                        rstats["lotes_por_schema"].get(nome_schema, 0) + 1
+                    rstats["lotes_por_schema"][res["schema"]] = \
+                        rstats["lotes_por_schema"].get(res["schema"], 0) + 1
         stats["recorte"] = rstats
         log(f"recorte fim: quarteiroes={rstats['quarteiroes']} lotes={len(sobreviventes)} "
             f"desc_declive={rstats['descartados_declive']} desc_peq={rstats['descartados_pequenos']}")

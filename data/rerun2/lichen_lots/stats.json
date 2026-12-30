@@ -61,10 +61,10 @@
   "descartados_declive": 170,
   "descartados_pequenos": 30,
   "lotes_por_schema": {
-   "residencial": 1030,
-   "residencial_denso": 3017,
+   "residencial": 1001,
+   "residencial_denso": 2969,
    "publico_grandes": 55,
-   "comercial": 365,
+   "comercial": 362,
    "unico": 41,
    "equipamento": 1
   },
@@ -76,7 +76,9 @@
    "comercial": 128
   },
   "frentes_sem_rua": 279,
-  "equipamento_bolsos": 1
+  "borda_sem_rua_absorvidos": 79,
+  "equipamento_bolsos": 1,
+  "borda_sem_rua_descartados": 1
  },
  "miter_patches": 2067,
  "slots_rejeitados": 0,
@@ -85,22 +87,22 @@
  "rejeitadas_zona_urbana": 0,
  "mortos": {},
  "por_geracao": [],
- "lotes": 4509,
- "area_total_m2": 2050520.0,
+ "lotes": 4429,
+ "area_total_m2": 2048434.9,
  "histograma_areas": {
-  "<125": 216,
-  "125-250": 1249,
-  "250-500": 2003,
-  "500-1000": 706,
-  "1000-2500": 287,
-  ">=2500": 48
+  "<125": 204,
+  "125-250": 1226,
+  "250-500": 1964,
+  "500-1000": 692,
+  "1000-2500": 290,
+  ">=2500": 53
  },
  "metricas_forma": {
-  "retangularidade_mediana": 0.984,
+  "retangularidade_mediana": 0.983,
   "convexidade_mediana": 1.0,
   "vertices_mediano": 4.0,
-  "pct_alinhado_ate_15graus": 44.7,
-  "alinhamento_mediano_graus": 28.1,
+  "pct_alinhado_ate_15graus": 45.0,
+  "alinhamento_mediano_graus": 27.8,
   "arestas_congeladas_total_eventos": 0,
   "lotes_com_aresta_congelada": 0
  },
@@ -114,5 +116,5 @@
   "lotes_sem_frente": 0,
   "area_corredores_via_aprox_m2": 1294084.0
  },
- "tempo_total_s": 41.9
+ "tempo_total_s": 40.9
 }
