@@ -205,14 +205,25 @@ def shape_points(forma, rng):
     return [(0, 0), (w, 0), (w / 2.0, d)]
 
 
+def sortear_potencial(rng, args):
+    """Escala aleatoria 1-100 (ordem do Mestre): vies p/ lotes pequenos.
+    1-75: U[lote_padrao, lote_padrao*tier1_mult]; 76-90: U[lote_padrao,
+    lote_padrao*tier2_mult ou tier2_mult_alt sorteado]; 91-100: U[lote_padrao,
+    potencial_max_m2] (teto absoluto: shopping grande/aeroporto)."""
+    base = args.lote_padrao_m2
+    roll = rng.randint(1, 100)
+    if roll <= 75:
+        teto = base * args.escala_tier1_mult
+    elif roll <= 90:
+        teto = base * (args.escala_tier2_mult if rng.random() < 0.5 else args.escala_tier2_mult_alt)
+    else:
+        teto = args.potencial_max_m2
+    return rng.uniform(base, teto), roll
+
+
 def make_seed(point, rng, args, via_tree, via_lines):
     forma = rng.choice(args.formas)
-    # mistura: 70% lotes pequenos/medios, 30% grandes (escola, galpao, shopping...)
-    teto_peq = min(900.0, args.potencial_max_m2)
-    if rng.random() < 0.70:
-        potencial = rng.uniform(args.potencial_min_m2, teto_peq)
-    else:
-        potencial = rng.uniform(teto_peq, args.potencial_max_m2)
+    potencial, roll = sortear_potencial(rng, args)
     pts = shape_points(forma, rng)
     poly0 = Polygon(pts)
     if poly0.area > potencial * 0.8:
@@ -252,6 +263,7 @@ def make_seed(point, rng, args, via_tree, via_lines):
     ln = math.hypot(b[0] - a[0], b[1] - a[1]) or 1.0
     front = ((a[0] + b[0]) / 2.0, (a[1] + b[1]) / 2.0, (b[0] - a[0]) / ln, (b[1] - a[1]) / ln)
     return {"poly": poly, "front": front, "potencial": potencial, "forma": forma,
+            "escala_sorteio": roll,
             "semente": (float(point[0]), float(point[1])), "travado": 0, "bloqueado": False,
             "filho": False, "frentes_redefinidas": 0}
 
@@ -280,7 +292,7 @@ def closest_req(cand, neigh, front_cand, front_neigh, args):
     return args.dist_lateral_m
 
 
-def grow_generation(seeds, fixed, args, slope, static_tree, static_pieces, via_tree, via_lines, stats):
+def grow_generation(seeds, fixed, args, slope, static_tree, static_pieces, via_tree, via_lines, stats, urban_poly=None):
     """Cresce `seeds` em sincronia; `fixed` = sobreviventes de geracoes anteriores."""
     fixed_polys = [f["poly"] for f in fixed]
     for ciclo in range(args.ciclos_por_geracao):
@@ -312,6 +324,8 @@ def grow_generation(seeds, fixed, args, slope, static_tree, static_pieces, via_t
                                        for x, y in poly_vertices(cand)]), sign=1.0)
             if cand is not None:
                 cand = clip_static(cand, static_tree, static_pieces)
+            if cand is not None and urban_poly is not None and not cand.within(urban_poly):
+                cand = largest_piece(cand.intersection(urban_poly))
             if cand is not None and not cand.is_valid:
                 cand = largest_piece(cand.buffer(0))
             if cand is not None:
@@ -398,6 +412,8 @@ def main():
     ap.add_argument("--avenues-comuns", default=os.path.join(ROOT, "data", "rerun2", "swarm_comum", "avenues.json"))
     ap.add_argument("--special-avenues", default=os.path.join(ROOT, "data", "rerun2", "swarm_especial", "special_avenues.json"))
     ap.add_argument("--pois-especiais", default=os.path.join(ROOT, "data", "rerun2", "poi_network", "pois_especiais.json"))
+    ap.add_argument("--mapa-urbano", default=os.path.join(ROOT, "data", "rerun2", "mapa_urbano", "mapa_urbano.npy"),
+                    help="matriz da zona urbana (etapa 2): liquenes so semeiam/crescem dentro dela")
     ap.add_argument("--out", default=os.path.join(ROOT, "data", "rerun2", "lichen_lots"))
     ap.add_argument("--preview-dir", default=os.path.join(ROOT, "evidencias", "rerun2", "lichen_lots"))
     ap.add_argument("--largura-via-formiga-comum-m", type=float, default=20.0)
@@ -406,8 +422,14 @@ def main():
                     help="recuo extra de qualquer face ao corredor de via (10+recuo de cada lado do eixo); v1: vale p/ todas as faces")
     ap.add_argument("--agua-dist-m", type=float, default=30.0)
     ap.add_argument("--lago-dist-m", type=float, default=300.0)
-    ap.add_argument("--potencial-min-m2", type=float, default=125.0)
-    ap.add_argument("--potencial-max-m2", type=float, default=4000.0)
+    ap.add_argument("--potencial-max-m2", type=float, default=50000.0,
+                    help="teto absoluto do potencial (escala de shopping grande); faixa 91-100 da escala")
+    ap.add_argument("--escala-tier1-mult", type=float, default=5.0,
+                    help="sorteio 1-75: potencial U[lote_padrao, lote_padrao*mult]")
+    ap.add_argument("--escala-tier2-mult", type=float, default=10.0,
+                    help="sorteio 76-90 (metade): potencial U[lote_padrao, lote_padrao*mult]")
+    ap.add_argument("--escala-tier2-mult-alt", type=float, default=20.0,
+                    help="sorteio 76-90 (outra metade): potencial U[lote_padrao, lote_padrao*mult]")
     ap.add_argument("--lote-min-m2", type=float, default=125.0)
     ap.add_argument("--lote-padrao-m2", type=float, default=125.0)
     ap.add_argument("--frente-minima-m", type=float, default=5.0)
@@ -432,7 +454,8 @@ def main():
     ap.add_argument("--declive-livre", type=float, default=0.28)
     ap.add_argument("--k-declive", type=float, default=6.0)
     ap.add_argument("--k-semeadura", type=float, default=4.0)
-    ap.add_argument("--formas", nargs="+", default=["quadrado", "retangulo", "trapezio", "triangulo"])
+    ap.add_argument("--formas", nargs="+", default=["quadrado"],
+                    help="rodada atual: so quadradas (ordem do Mestre); demais formas seguem no codigo p/ religar por parametro")
     args = ap.parse_args()
     if not args.ativo:
         log("etapa DESATIVADA (--no-ativo): nada gerado")
@@ -441,10 +464,17 @@ def main():
     rng = random.Random(args.seed)
     os.makedirs(args.out, exist_ok=True)
     os.makedirs(args.preview_dir, exist_ok=True)
-    stats = {"mortos": {}, "rejeitadas_declive": 0, "rejeitadas_via": 0}
+    stats = {"mortos": {}, "rejeitadas_declive": 0, "rejeitadas_via": 0, "rejeitadas_zona_urbana": 0}
 
     H = np.load(args.altura).astype(np.float64)
     water = np.load(args.agua) > 0
+    urban = np.load(args.mapa_urbano) > 0
+    assert urban.shape == water.shape, f"mapa urbano {urban.shape} != agua {water.shape}"
+
+    def urban_at(x, y):
+        col = min(urban.shape[1] - 1, max(0, int(x // CELL)))
+        row = min(urban.shape[0] - 1, max(0, int((MAP_M - y) // CELL)))
+        return bool(urban[row, col])
     smooth = ndimage.uniform_filter(H, size=5, mode="nearest")
     gy, gx = np.gradient(smooth, CELL)
     slope = np.hypot(gx, gy)
@@ -478,8 +508,20 @@ def main():
     static_pieces += mask_to_polys(dist_water <= args.agua_dist_m)
     static_pieces += mask_to_polys((dist_lake <= args.lago_dist_m) & (~water) | lake_core)
     static_tree = STRtree(static_pieces)
+    # Zona urbana como poligono proprio (NAO usar mask_to_polys(~urban): contornos
+    # externos perdem o buraco e viram peca do mapa inteiro). Retangulo exato da
+    # matriz quando ela e um retangulo cheio; senao, uniao dos contornos dela.
+    _rows = np.where(urban.any(axis=1))[0]
+    _cols = np.where(urban.any(axis=0))[0]
+    _ux0, _ux1 = float(_cols.min() * CELL), float((_cols.max() + 1) * CELL)
+    _uy1, _uy0 = MAP_M - float(_rows.min() * CELL), MAP_M - float((_rows.max() + 1) * CELL)
+    if int(urban.sum()) == (_cols.max() - _cols.min() + 1) * (_rows.max() - _rows.min() + 1):
+        urban_poly = Polygon([(_ux0, _uy0), (_ux1, _uy0), (_ux1, _uy1), (_ux0, _uy1)])
+    else:
+        from shapely.ops import unary_union
+        urban_poly = unary_union(mask_to_polys(urban))
     log(f"corredores: comuns={n_comum_pieces} especiais={len(via_pieces) - n_comum_pieces} "
-        f"pecas_estaticas={len(static_pieces)}")
+        f"pecas_estaticas={len(static_pieces)} zona_urbana={int(urban.sum()) * 100} m2")
 
     # distancia ao eixo de via (grade 10 m) p/ frentes elegiveis (aprox. estatistica)
     via_raster = np.zeros(water.shape, dtype=np.uint8)
@@ -490,6 +532,9 @@ def main():
 
     def seed_valid(point, lic, index, via_max=None):
         if not (20 <= point[0] <= MAP_M - 20 and 20 <= point[1] <= MAP_M - 20):
+            return False
+        if not urban_at(point[0], point[1]):
+            stats["rejeitadas_zona_urbana"] += 1
             return False
         s = slope_at(slope, point[0], point[1])
         if rng.random() > math.exp(-args.k_semeadura * max(0.0, s - args.declive_livre)):
@@ -503,6 +548,9 @@ def main():
         for i in static_tree.query(lic["poly"], predicate="intersects"):
             if lic["poly"].intersection(static_pieces[int(i)]).area > 0.01:
                 return False
+        if lic["poly"].difference(urban_poly).area > 0.01:
+            stats["rejeitadas_zona_urbana"] += 1
+            return False
         return not index.too_close(lic["poly"], args.semente_dist_min_m)
 
     def try_seed(point, index, anchor=False, via_max=None, anchor_target=None):
@@ -590,6 +638,11 @@ def main():
         t = tc - half_chord
         while t <= tc + half_chord + 1e-6:
             fmx, fmy = f0x + dx * t, f0y + dy * t
+            if not urban_at(fmx, fmy):
+                stats["slots_rejeitados"] += 1
+                stats["rejeitadas_zona_urbana"] += 1
+                t += args.semeadura_passo_m
+                continue
             lic = try_seed((fmx + nx * 15.0, fmy + ny * 15.0), index,
                            anchor_target=(fmx, fmy))
             if lic:
@@ -609,7 +662,7 @@ def main():
             break
         t_gen = time.time()
         surv = grow_generation(current, sobreviventes_all, args, slope, static_tree,
-                               static_pieces, via_tree, via_lines, stats)
+                               static_pieces, via_tree, via_lines, stats, urban_poly=urban_poly)
         sobreviventes_all.extend(surv)
         log(f"geracao {gen}: {len(current)} sementes -> {len(surv)} lotes "
             f"({time.time() - t_gen:.0f}s, total {len(sobreviventes_all)})")
@@ -680,6 +733,7 @@ def main():
         lots.append({
             "id": f"LIQ{i:05d}", "forma": l["forma"], "pts": out_pts,
             "area_m2": round(poly.area, 1), "potencial_m2": round(l["potencial"], 1),
+            "escala_sorteio": l.get("escala_sorteio"),
             "frente_pts": [[round(v, 1) for v in p] for p in fpts] if fpts else None,
             "frente_comprimento_m": round(flen, 1), "frentes_via": frentes_via,
             "enderecos_potenciais": enderecos,
@@ -705,6 +759,7 @@ def main():
                 min_dist = d
     forbidden_area = 0.0
     lots_bad_static = 0
+    lots_fora_urbano = 0
     for p in polys:
         bad = 0.0
         for i in static_tree.query(p, predicate="intersects"):
@@ -712,6 +767,8 @@ def main():
         forbidden_area += bad
         if bad > 0.05:
             lots_bad_static += 1
+        if p.difference(urban_poly).area > 0.05 or not urban_at(p.centroid.x, p.centroid.y):
+            lots_fora_urbano += 1
     hist = {"<125": 0, "125-250": 0, "250-500": 0, "500-1000": 0, "1000-2500": 0, ">=2500": 0}
     for lt in lots:
         a = lt["area_m2"]
@@ -732,7 +789,7 @@ def main():
         "seed": args.seed,
         "parametros": {k: getattr(args, k) for k in [
             "largura_via_formiga_comum_m", "largura_via_formiga_especial_m", "recuo_frente_via_m",
-            "agua_dist_m", "lago_dist_m", "potencial_min_m2", "potencial_max_m2", "lote_min_m2",
+            "agua_dist_m", "lago_dist_m", "potencial_max_m2", "escala_tier1_mult", "escala_tier2_mult", "escala_tier2_mult_alt", "lote_min_m2",
             "lote_padrao_m2", "frente_minima_m", "dist_frente_m", "dist_lateral_m",
             "semeadura_passo_m", "zona_especial_raio_m", "semeadura_recuo_via_m", "semeadura_dist_via_max_m", "semente_dist_min_m",
             "passo_crescimento_m", "ciclos_por_geracao", "max_geracoes", "raio_reproducao_m", "reproducao_dist_via_max_m",
@@ -741,6 +798,7 @@ def main():
         "slots_rejeitados": stats.get("slots_rejeitados", 0),
         "rejeitadas_declive": stats["rejeitadas_declive"],
         "rejeitadas_via": stats.get("rejeitadas_via", 0),
+        "rejeitadas_zona_urbana": stats.get("rejeitadas_zona_urbana", 0),
         "mortos": stats["mortos"],
         "por_geracao": stats["por_geracao"],
         "lotes": len(lots),
@@ -751,6 +809,7 @@ def main():
             "distancia_minima_entre_lotes_m": round(min_dist, 2) if min_dist != float("inf") else None,
             "lotes_com_intrusao_em_corredor_ou_buffer": lots_bad_static,
             "area_em_corredor_ou_buffer_m2": round(forbidden_area, 1),
+            "lotes_fora_zona_urbana": lots_fora_urbano,
             "lotes_sem_frente": sum(1 for lt in lots if not lt["frente_pts"]),
             "area_corredores_via_aprox_m2": round(via_union_area, 0),
         },
@@ -777,6 +836,11 @@ def main():
     d = ImageDraw.Draw(img)
     def to_img(x, y, scale=0.3, ox=0.0, oy=0.0):
         return ((x - ox) * scale, (5000.0 - y - oy) * scale)
+    _rows = np.where(urban.any(axis=1))[0]
+    _cols = np.where(urban.any(axis=0))[0]
+    _ux0, _ux1 = _cols.min() * CELL, (_cols.max() + 1) * CELL
+    _uy1, _uy0 = MAP_M - _rows.min() * CELL, MAP_M - (_rows.max() + 1) * CELL
+    d.rectangle([to_img(_ux0, _uy1), to_img(_ux1, _uy0)], outline=(255, 230, 0), width=3)
     for p in mask_to_polys(water, simplify=4.0):
         d.polygon([to_img(x, y) for x, y in p.exterior.coords], fill=(70, 130, 200))
     for ls in via_lines:

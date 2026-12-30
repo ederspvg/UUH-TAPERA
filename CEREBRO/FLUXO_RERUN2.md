@@ -44,7 +44,7 @@ por classe de vazão.
   de vazão dos rios), interpolado linearmente: **0 = deserto árido** (sem
   nascentes, sem chuva, sem escavação, sem lagos/rios), **100 = dilúvio**
   (chuva 1,5/nascente, nascentes desde 130 m, escavação máxima, limiares
-  baixos). Rodada atual: **15**.
+  baixos). Rodada atual: **30** (rodada [UPD-365], cadeia inteira refeita desde a hidrografia).
 Saídas: `<prefixo>_altura.npy`, `_agua.npy`,
 `_umidade.npy`, `_meta.json` (com faixas medidas por código) + previews
 (hillshade, declive) via `--preview`.
@@ -166,6 +166,11 @@ desenhar quarteirão primeiro (grelhas por face, corte-bolo) foram reprovadas.
   medidas a partir da **borda do corredor**, não do eixo). Água/lago têm buffers
   próprios (`--agua-dist-m` 30 m; `--lago-dist-m` 300 m sobre os núcleos largos de
   água), também restrições duras de qualquer face.
+- **Zona urbana obrigatória:** líquenes **só semeiam e crescem dentro dos
+  quadrantes urbanos** da matriz da etapa 2 (`--mapa-urbano`, L2C2–L9C4). O
+  complemento é peça estática dura — semente fora é rejeitada na validação e
+  candidato de crescimento é clipado na fronteira (rodada [UPD-365]; antes,
+  sem essa trava, lotes nasciam fora da zona urbana).
 - **Semeadura linear (estilo horta):** por POI Especial, uma fileira corre ao
   longo da via mais próxima, com as frentes encostadas na borda do corredor
   (`--semeadura-recuo-via-m`). O Especial **só demarca a zona propícia** (disco
@@ -178,17 +183,22 @@ desenhar quarteirão primeiro (grelhas por face, corte-bolo) foram reprovadas.
   reprodução **não** são ancorados — nascem no interior do bolso, de frente
   para a via mais próxima, e o afastamento frente×fundo em relação à fileira
   anterior desenha a rua emergente entre fileiras.
-- **Atributos da semente:** potencial de crescimento = área máxima sorteada entre
-  `--potencial-min-m2` e `--potencial-max-m2` (mistura: 70% pequenos/médios até
-  900 m², 30% grandes até o máximo — escolas/galpões/shoppings); formato raiz
-  convexo (quadrado, retângulo, trapézio, triângulo) com orientação sorteada;
-  **frente** = a face mais curta do formato, rotacionada para apontar à via mais
-  próxima (a identidade da frente é rastreada durante o crescimento).
+- **Atributos da semente:** potencial de crescimento por **escala aleatória 1–100**
+  (viés p/ lotes pequenos; mínimo = lote padrão residencial `--lote-padrao-m2`,
+  125 m²): sorteio **1–75** → uniforme em [padrão, padrão×`--escala-tier1-mult`
+  (5)]; **76–90** → uniforme em [padrão, padrão×10 ou ×20 sorteado]; **91–100** →
+  uniforme em [padrão, `--potencial-max-m2` (teto absoluto de shopping grande)].
+  O sorteio é gravado no lote (`escala_sorteio`). **Formato raiz: só quadrado**
+  nesta rodada (`--formas quadrado`; retângulo/trapézio/triângulo seguem no
+  código, religáveis por parâmetro), com orientação sorteada; **frente** = a face
+  mais curta do formato, rotacionada para apontar à via mais próxima (a
+  identidade da frente é rastreada durante o crescimento).
 - **Crescimento por arestas:** a cada ciclo, cada aresta avança para fora por
   `--passo-crescimento-m` × fator de declive `exp(-k·max(0, declive-0,28))` medido
   logo à frente da aresta; aresta bloqueada para, as demais seguem e os cantos se
   reencontram — o formato se ajusta ao entorno de forma ordenada (um quadrado num
-  vão triangular termina triangular, mantendo retas). Para ao atingir o potencial,
+  vão triangular pode terminar com arestas clipadas pelos vizinhos, mantendo
+  retas). Para ao atingir o potencial,
   ao esgotar `--ciclos-por-geracao`, ou ao ficar vários ciclos sem crescer contra
   vizinhos/elementos. Todos os líquenes crescem **em sincronia** por ciclo; as
   restrições são testadas contra a geometria do início do ciclo.
@@ -235,7 +245,7 @@ Preview obrigatório por etapa antes de avançar.
 
 | Parâmetro | Valor |
 |---|---|
-| Relevo | último CSV do Mestre, anel de borda 500 m, nascentes ≥130 m, **hidro-forca 15** (0=deserto … 100=dilúvio, esquema interno por valor) |
+| Relevo | último CSV do Mestre, anel de borda 500 m, nascentes ≥130 m, **hidro-forca 30** (0=deserto … 100=dilúvio, esquema interno por valor) |
 | Mapa urbano | 10×10, Linha 2 Coluna 2 → Linha 9 Coluna 4 |
 | Zonas proibidas | `Ativo=False` |
 | POIs comuns | 9 tipos, mínimo 9, máximo 16 por tipo; 75/20/5/0 por classe |
@@ -243,5 +253,5 @@ Preview obrigatório por etapa antes de avançar.
 | Formigas comuns | 30 formigas, destinos 5–10, água máx. 50 m (parâmetro), decay 0,775, ciclos próprios (5) — rodada de malha aberta |
 | Formigas especiais | 30 formigas, 30 destinos em **3 áreas × 10** (distantes do nascimento, vizinho-mais-próximo dentro da área), passos ×2 das comuns, ciclos próprios (6), salto reto máximo 195 m, estilo de caminhada **C** (cruz reta H/V) — rodada de malha aberta |
 | Vias das formigas (etapa 8) | **largura 20 m** (comum) e **20 m** (especial), corredor = eixo ±10 m, restrição dura |
-| Lotes-líquen | semeadura linear nos Especiais (fileiras na via mais próxima, passo 30 m, zona 250 m, frente ancorada), potencial 125–900 m² (70%) e 900–4000 m² (30%), lote mínimo 125 m², frente×frente 12 m, lateral 1 m, reprodução 250 m/geração, crescimento por arestas c/ decaimento de declive |
+| Lotes-líquen | só dentro da zona urbana (matriz da etapa 2); semeadura linear nos Especiais (fileiras na via mais próxima, passo 30 m, zona 250 m, frente ancorada); **só quadrados**; potencial por escala 1–100 (1–75: ≤5×padrão; 76–90: ≤10×/20×padrão; 91–100: ≤50.000 m²); lote mínimo/padrão 125 m²; frente×frente 12 m, lateral 1 m; reprodução 250 m/geração ≤250 m da via; crescimento por arestas c/ decaimento de declive |
 | Depois dos lotes | tudo `Ativo=False` |

@@ -39,7 +39,7 @@
   "natureza": "TEMPORARIOS: so enxame+extracao; removidos ao fim, nunca zoneamento da cidade [UPD-129/343]"
  },
  "agua_bloqueada": {
-  "celulas_gt25m": 19679,
+  "celulas_gt25m": 19559,
   "regra": "cruzamento so com margem-a-margem <=25 m (bloqueio duro; feromonio de ponte so no cruzavel estreito)"
  },
  "pois_violacoes_ultimo_ciclo": {
@@ -50,112 +50,112 @@
  "obstaculo_escala": 3.366,
  "convencao_arrays": "linha 0 = NORTE (como os .npy de entrada); avenues.json em metros canonicos (x leste, y norte do sul)",
  "agua_por_largura": {
-  "canalizavel_le10m_celulas": 4363,
+  "canalizavel_le10m_celulas": 5642,
   "custo": 4.0,
-  "rio_10_40m_celulas": 4787,
+  "rio_10_40m_celulas": 5428,
   "custo_rio": 25.0,
-  "larga_gt40m_celulas": 21560,
+  "larga_gt40m_celulas": 21454,
   "custo_largo": 80.0,
   "nota": "largura=(2*EDT-1)*10m; 1 celula de raster = canalizavel (regra UPD-334 a 1m e passo 3)"
  },
  "destinos": {
-  "alcancados": 1039,
-  "atribuidos": 1101,
-  "teto": 62,
-  "pct_alcancados": 94.4
+  "alcancados": 1113,
+  "atribuidos": 1136,
+  "teto": 23,
+  "pct_alcancados": 98.0
  },
  "ciclos_detalhe": [
   {
    "ciclo": 0,
    "pois": 121,
-   "passos": 58924,
-   "alcancados": 203,
-   "atribuidos": 220,
-   "teto": 17,
+   "passos": 54148,
+   "alcancados": 221,
+   "atribuidos": 229,
+   "teto": 8,
    "nao_atribuidos": 0
   },
   {
    "ciclo": 1,
    "pois": 121,
-   "passos": 62558,
-   "alcancados": 216,
-   "atribuidos": 232,
-   "teto": 16,
+   "passos": 51250,
+   "alcancados": 221,
+   "atribuidos": 224,
+   "teto": 3,
    "nao_atribuidos": 0
   },
   {
    "ciclo": 2,
    "pois": 121,
-   "passos": 59967,
-   "alcancados": 215,
-   "atribuidos": 227,
-   "teto": 12,
-   "nao_atribuidos": 0
+   "passos": 45838,
+   "alcancados": 225,
+   "atribuidos": 229,
+   "teto": 4,
+   "nao_atribuidos": 1
   },
   {
    "ciclo": 3,
    "pois": 121,
-   "passos": 51185,
-   "alcancados": 210,
-   "atribuidos": 217,
-   "teto": 7,
-   "nao_atribuidos": 0
+   "passos": 50535,
+   "alcancados": 218,
+   "atribuidos": 223,
+   "teto": 5,
+   "nao_atribuidos": 1
   },
   {
    "ciclo": 4,
    "pois": 121,
-   "passos": 54624,
-   "alcancados": 195,
-   "atribuidos": 205,
-   "teto": 10,
+   "passos": 49468,
+   "alcancados": 228,
+   "atribuidos": 231,
+   "teto": 3,
    "nao_atribuidos": 1
   }
  ],
- "feromonio_max": 471.89,
+ "feromonio_max": 525.08,
  "limiar_primario": 0.7,
  "extracao_primaria": {
-  "km": 58.73,
-  "segmentos": 754,
-  "componentes": 4,
-  "maior_componente_km": 57.03,
-  "share_maior_pct": 97.11
+  "km": 57.7,
+  "segmentos": 706,
+  "componentes": 9,
+  "maior_componente_km": 55.28,
+  "share_maior_pct": 95.81
  },
  "varredura_limiares": {
   "0.4": {
-   "km": 75.49,
-   "segmentos": 980,
-   "componentes": 3,
-   "maior_componente_km": 73.25,
-   "share_maior_pct": 97.03
+   "km": 75.1,
+   "segmentos": 930,
+   "componentes": 5,
+   "maior_componente_km": 73.31,
+   "share_maior_pct": 97.62
   },
   "0.7": {
-   "km": 58.73,
-   "segmentos": 754,
-   "componentes": 4,
-   "maior_componente_km": 57.03,
-   "share_maior_pct": 97.11
+   "km": 57.7,
+   "segmentos": 706,
+   "componentes": 9,
+   "maior_componente_km": 55.28,
+   "share_maior_pct": 95.81
   },
   "1.0": {
-   "km": 45.81,
-   "segmentos": 558,
+   "km": 45.72,
+   "segmentos": 588,
    "componentes": 9,
-   "maior_componente_km": 42.86,
-   "share_maior_pct": 93.55
+   "maior_componente_km": 43.44,
+   "share_maior_pct": 95.02
   },
   "1.5": {
-   "km": 31.56,
-   "segmentos": 410,
-   "componentes": 21,
-   "maior_componente_km": 13.08,
-   "share_maior_pct": 41.44
+   "km": 32.53,
+   "segmentos": 404,
+   "componentes": 18,
+   "maior_componente_km": 15.78,
+   "share_maior_pct": 48.51
   },
   "2.0": {
-   "km": 24.8,
-   "segmentos": 276,
-   "componentes": 22,
-   "maior_componente_km": 9.99,
-   "share_maior_pct": 40.27
+   "km": 25.77,
+   "segmentos": 273,
+   "componentes": 16,
+   "maior_componente_km": 13.6,
+   "share_maior_pct": 52.79
   }
  },
- "tempo_total_s": 39.3
+ "tempo_total_s": 48.7
 }
