@@ -7,18 +7,18 @@
   "recuo_frente_via_m": 0.0,
   "agua_dist_m": 30.0,
   "lago_dist_m": 300.0,
-  "potencial_piso_mult": 3.0,
+  "potencial_piso_mult": 1.5,
   "potencial_max_m2": 50000.0,
   "escala_tier1_mult": 5.0,
   "escala_tier2_mult": 10.0,
   "escala_tier2_mult_alt": 20.0,
-  "lote_min_m2": 375.0,
+  "lote_min_m2": 187.5,
   "lote_padrao_m2": 125.0,
   "frente_minima_m": 5.0,
   "dist_frente_m": 12.0,
   "dist_lateral_m": 1.0,
-  "semeadura_passo_m": 15.0,
-  "zona_especial_raio_m": 250.0,
+  "semeadura_passo_m": 10.0,
+  "zona_especial_raio_m": 350.0,
   "semeadura_recuo_via_m": 1.5,
   "semeadura_dist_via_max_m": 60.0,
   "semente_dist_min_m": 15.0,
@@ -31,88 +31,61 @@
   "k_declive": 6.0,
   "k_semeadura": 4.0,
   "formas": [
-   "quadrado"
-  ]
+   "quadrado",
+   "retangulo"
+  ],
+  "prob_retangulo": 0.75,
+  "bloqueio_limiar_congela": 0.5,
+  "tentativas_reproducao": 40,
+  "modo_lichen": "jardineiro",
+  "ciclos_validacao_min": 8,
+  "ciclos_validacao_max": 40,
+  "ciclos_mutacao": 30,
+  "tentativas_schema_max": 6
  },
- "sementes_iniciais": 672,
- "slots_rejeitados": 4564,
- "rejeitadas_declive": 48658,
- "rejeitadas_via": 84,
- "rejeitadas_zona_urbana": 19045,
+ "sementes_iniciais": 2913,
+ "jardineiro": {
+  "bolsos": 199,
+  "sementes_iniciais": 2913,
+  "tentativas": 296,
+  "esquemas_eliminados": 81,
+  "fallback_unico": 14,
+  "vazios": 37,
+  "sucesso_por_schema": {
+   "residencial": 61,
+   "residencial_denso": 51,
+   "comercial": 31,
+   "publico_grandes": 5,
+   "unico": 14
+  }
+ },
+ "slots_rejeitados": 0,
+ "rejeitadas_declive": 1255,
+ "rejeitadas_via": 0,
+ "rejeitadas_zona_urbana": 0,
  "mortos": {
-  "abaixo_min": 57,
+  "abaixo_min": 487,
   "sem_frente": 0
  },
- "por_geracao": [
-  {
-   "geracao": 0,
-   "sementes": 672,
-   "lotes": 645,
-   "filhos": 351
-  },
-  {
-   "geracao": 1,
-   "sementes": 351,
-   "lotes": 346,
-   "filhos": 227
-  },
-  {
-   "geracao": 2,
-   "sementes": 227,
-   "lotes": 221,
-   "filhos": 154
-  },
-  {
-   "geracao": 3,
-   "sementes": 154,
-   "lotes": 152,
-   "filhos": 77
-  },
-  {
-   "geracao": 4,
-   "sementes": 77,
-   "lotes": 72,
-   "filhos": 51
-  },
-  {
-   "geracao": 5,
-   "sementes": 51,
-   "lotes": 49,
-   "filhos": 41
-  },
-  {
-   "geracao": 6,
-   "sementes": 41,
-   "lotes": 39,
-   "filhos": 32
-  },
-  {
-   "geracao": 7,
-   "sementes": 32,
-   "lotes": 28,
-   "filhos": 15
-  },
-  {
-   "geracao": 8,
-   "sementes": 15,
-   "lotes": 14,
-   "filhos": 24
-  },
-  {
-   "geracao": 9,
-   "sementes": 24,
-   "lotes": 21
-  }
- ],
- "lotes": 1587,
- "area_total_m2": 1212964.9,
+ "por_geracao": [],
+ "lotes": 1487,
+ "area_total_m2": 863101.3,
  "histograma_areas": {
-  "<125": 0,
-  "125-250": 0,
-  "250-500": 671,
-  "500-1000": 702,
-  "1000-2500": 154,
-  ">=2500": 60
+  "<125": 10,
+  "125-250": 432,
+  "250-500": 416,
+  "500-1000": 396,
+  "1000-2500": 216,
+  ">=2500": 17
+ },
+ "metricas_forma": {
+  "retangularidade_mediana": 1.0,
+  "convexidade_mediana": 1.0,
+  "vertices_mediano": 4.0,
+  "pct_alinhado_ate_15graus": 49.4,
+  "alinhamento_mediano_graus": 15.5,
+  "arestas_congeladas_total_eventos": 7675,
+  "lotes_com_aresta_congelada": 672
  },
  "validacao": {
   "sobreposicoes": 0,
@@ -124,5 +97,5 @@
   "lotes_sem_frente": 0,
   "area_corredores_via_aprox_m2": 1294058.0
  },
- "tempo_total_s": 638.5
+ "tempo_total_s": 1033.5
 }

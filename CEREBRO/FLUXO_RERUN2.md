@@ -174,8 +174,8 @@ desenhar quarteirão primeiro (grelhas por face, corte-bolo) foram reprovadas.
 - **Semeadura linear (estilo horta):** por POI Especial, uma fileira corre ao
   longo da via mais próxima, com as frentes encostadas na borda do corredor
   (`--semeadura-recuo-via-m`). O Especial **só demarca a zona propícia** (disco
-  de `--zona-especial-raio-m`, 250 m): dentro dela, slots equidistantes de
-  `--semeadura-passo-m` (15 m) a partir da entrada da corda da via na zona;
+  de `--zona-especial-raio-m`, 350 m): dentro dela, slots equidistantes de
+  `--semeadura-passo-m` (10 m) a partir da entrada da corda da via na zona;
   slot em posição proibida (declive/água/corredor/lote vizinho) é **pulado** —
   a próxima semente sai a 2×passo da anterior e a fileira volta ao passo
   padrão. Aceitação probabilística por declive: chance plena até
@@ -185,14 +185,14 @@ desenhar quarteirão primeiro (grelhas por face, corte-bolo) foram reprovadas.
   anterior desenha a rua emergente entre fileiras.
 - **Atributos da semente:** potencial de crescimento por **escala aleatória 1–100**
   (viés p/ lotes pequenos; **piso = `--potencial-piso-mult` (3) × lote padrão
-  residencial (125 m²) = 375 m²** nesta rodada): sorteio **1–75** → uniforme em
+  residencial (125 m²) = 187,5 m²** na rodada atual): sorteio **1–75** → uniforme em
   [piso, padrão×`--escala-tier1-mult` (5)=625]; **76–90** → uniforme em [piso,
   padrão×10 ou ×20 sorteado]; **91–100** → uniforme em [piso,
   `--potencial-max-m2` (50.000, teto absoluto de shopping grande)]. Os tetos
-  seguem ancorados no padrão residencial — só o piso sobe. O sorteio é gravado
-  no lote (`escala_sorteio`). **Formato raiz: só quadrado**
-  nesta rodada (`--formas quadrado`; retângulo/trapézio/triângulo seguem no
-  código, religáveis por parâmetro), com orientação sorteada; **frente** = a face
+  seguem ancorados no padrão residencial — só o piso mudou. O sorteio é gravado
+  no lote (`escala_sorteio`). **Formato raiz: retângulo predominante**
+  (`--prob-retangulo` 0,75 sobre `--formas quadrado,retangulo`; trapézio/
+  triângulo seguem no código, religáveis por parâmetro), com orientação sorteada; **frente** = a face
   mais curta do formato, rotacionada para apontar à via mais próxima (a
   identidade da frente é rastreada durante o crescimento).
 - **Crescimento por arestas:** a cada ciclo, cada aresta avança para fora por
@@ -204,12 +204,23 @@ desenhar quarteirão primeiro (grelhas por face, corte-bolo) foram reprovadas.
   ao esgotar `--ciclos-por-geracao`, ou ao ficar vários ciclos sem crescer contra
   vizinhos/elementos. Todos os líquenes crescem **em sincronia** por ciclo; as
   restrições são testadas contra a geometria do início do ciclo.
+- **Bloqueio progressivo do contorno (Opção 3, rodada [UPD-367]):** a cada ciclo
+  mede-se a fração do perímetro bloqueada (aresta cujo avanço tocaria corredor/
+  água/zona urbana/vizinho na distância exigida). A taxa de todas as arestas é
+  multiplicada por `(1 − fração bloqueada)`; se a fração atinge
+  `--bloqueio-limiar-congela` (default **0,5**), toda aresta parcialmente
+  bloqueada **congela definitivamente** (identidade por faixa de ângulo da
+  normal externa) e só as livres seguem, à taxa reduzida. O limiar é o botão de
+  deformidade: maior = mais deformação tolerada, menor = formas mais retas.
+  Cada lote grava `bloqueio_final`/`arestas_congeladas`, e o stats traz
+  `metricas_forma` (retangularidade/convexidade medianas, vértices, % alinhado
+  a ≤15° da via, alinhamento mediano).
 - **Regras de vizinhança (por par de faces que se encaram):** frente de qualquer
   líquido contra frente ou lateral alheia mantém `--dist-frente-m` (12 m) — esse vão
   **desenha as ruas locais**; lateral×lateral mantém só `--dist-lateral-m` (1 m).
   Contra vias/água valem os corredores/buffers acima para qualquer face. A rua
   emergente nasce do vão frente×frente, sem desenho prévio.
-- **Morte:** lote final com área < `--lote-min-m2` (**375 m²** nesta rodada,
+- **Morte:** lote final com área < `--lote-min-m2` (**187,5 m²** nesta rodada,
   alinhado ao piso do potencial) **desaparece** e libera o espaço para gerações
   seguintes — nenhuma semente nasce com potencial abaixo da morte.
 - **Reprodução:** a cada geração, todo sobrevivente (área ≥ lote mínimo) tenta
@@ -230,6 +241,28 @@ desenhar quarteirão primeiro (grelhas por face, corte-bolo) foram reprovadas.
   Saídas: `lots.json` (polígono, área, potencial, frente, endereços potenciais),
   `stats.json` (sementes/mortes por motivo, corredores, histograma de áreas,
   validações de sobreposição/corredor/água/frente), previews geral + recorte.
+
+### 8b. Jardineiro (modo alternativo de nascimento) — mesmo gerador, `--modo-lichen jardineiro|ambos`
+Em vez de semear ao redor de POIs, o jardineiro planta por **bolsos delimitados**
+(complemento dos corredores de via + buffers de água dentro da zona urbana;
+bolso menor que um lote padrão **nem é semeado**):
+- **Schema sorteado por bolso** (peso): `residencial_denso` [mín 100, alvo 200, máx 600 m²],
+  `residencial` [187,5/450/1.500], `comercial` [400/900/4.000], `publico_grandes`
+  [1.000/2.500/50.000]. Quantidade = área do bolso ÷ alvo (±15%); esporos de borda
+  recebem potencial até o máximo do schema (lotes grandes nas sobras irregulares).
+- **Plantio equidistante em fileiras**: grade orientada pelo retângulo mínimo do
+  bolso, linhas alternadas de frente (frente-para-fora/fundo-com-fundo); semente
+  encolhida ao espaçamento. Orientação é da fileira, não do ponto.
+- **Validação por prazo**: crescimento por `--ciclos-por-geracao` recalculado
+  (`--ciclos-validacao-min/max` 8–40, derivado da área mínima do schema); se
+  **qualquer** esporo ficar abaixo do mínimo do schema, o schema é eliminado e o
+  bolso é replantado com **metade dos lotes** (descida de densidade), até o limite
+  de `--tentativas-schema-max`. No limite, **1 líquen com potencial máximo** ocupa
+  o bolso inteiro (parque/praça/galpão/aeroporto) — nunca zera por eliminação.
+- **Mutação**: validado o schema, os esporos seguem crescendo `--ciclos-mutacao`
+  (30) limitados pelas regras clássicas (Opção 3 de bloqueio inclusa). O modo
+  `individual` (semeadura linear + reprodução) segue disponível por parâmetro;
+  `ambos` roda o jardineiro primeiro e o individual por cima.
 
 ### 9+. Depois dos lotes — tudo `Ativo=False` nesta rodada
 Nenhum destes é excluído; só não roda até o Mestre reativar, um a um:
@@ -258,5 +291,5 @@ Preview obrigatório por etapa antes de avançar.
 | Formigas comuns | 30 formigas, destinos 5–10, água máx. 50 m (parâmetro), decay 0,775, ciclos próprios (5) — rodada de malha aberta |
 | Formigas especiais | 30 formigas, 30 destinos em **3 áreas × 10** (distantes do nascimento, vizinho-mais-próximo dentro da área), passos ×2 das comuns, ciclos próprios (6), salto reto máximo 195 m, estilo de caminhada **C** (cruz reta H/V) — rodada de malha aberta |
 | Vias das formigas (etapa 8) | **largura 20 m** (comum) e **20 m** (especial), corredor = eixo ±10 m, restrição dura |
-| Lotes-líquen | só dentro da zona urbana (matriz da etapa 2); semeadura linear nos Especiais (fileiras na via mais próxima, passo 15 m, zona 250 m, distância mínima entre sementes 15 m, frente ancorada); **só quadrados**; potencial por escala 1–100 com piso 375 m² (3×padrão) e tetos ancorados (1–75: ≤625; 76–90: ≤1.250/2.500; 91–100: ≤50.000 m²); lote padrão 125 m², morte <375 m²; ciclos de crescimento 120/geração; reprodução 100 m/geração (≤250 m da via); frente×frente 12 m, lateral 1 m; crescimento por arestas c/ decaimento de declive |
+| Lotes-líquen | só dentro da zona urbana (matriz da etapa 2); semeadura linear nos Especiais (fileiras na via mais próxima, passo 10 m, zona 350 m, distância mínima entre sementes 15 m, frente ancorada); **retângulo predominante (75%)**; potencial por escala 1–100 com piso 187,5 m² (1,5×padrão) e tetos ancorados (1–75: ≤625; 76–90: ≤1.250/2.500; 91–100: ≤50.000 m²); lote padrão 125 m², morte <187,5 m²; ciclos de crescimento 120/geração c/ **Opção 3 de bloqueio (limiar 0,5)**; reprodução 100 m/geração (≤250 m da via); frente×frente 12 m, lateral 1 m; crescimento por arestas c/ decaimento de declive |
 | Depois dos lotes | tudo `Ativo=False` |

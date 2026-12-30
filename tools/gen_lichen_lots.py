@@ -229,7 +229,7 @@ def shape_points(forma, rng):
 
 def sortear_potencial(rng, args):
     """Escala aleatoria 1-100 (ordem do Mestre): vies p/ lotes pequenos.
-    Piso = lote_padrao * potencial_piso_mult (rodada atual: 3x = 375 m2);
+    Piso = lote_padrao * potencial_piso_mult (rodada atual: 1.5x = 187.5 m2);
     tetos ancorados no lote padrao residencial (leitura B): 1-75:
     U[piso, lote_padrao*tier1_mult]; 76-90: U[piso, lote_padrao*tier2_mult ou
     tier2_mult_alt sorteado]; 91-100: U[piso, potencial_max_m2]."""
@@ -245,8 +245,12 @@ def sortear_potencial(rng, args):
     return rng.uniform(base, max(teto, base)), roll
 
 
-def make_seed(point, rng, args, via_tree, via_lines):
-    forma = rng.choice(args.formas)
+def make_seed(point, rng, args, via_tree, via_lines, front_angle=None):
+    if "retangulo" in args.formas and rng.random() < args.prob_retangulo:
+        forma = "retangulo"
+    else:
+        resto = [f for f in args.formas if f != "retangulo"] or args.formas
+        forma = rng.choice(resto)
     potencial, roll = sortear_potencial(rng, args)
     pts = shape_points(forma, rng)
     poly0 = Polygon(pts)
@@ -264,9 +268,11 @@ def make_seed(point, rng, args, via_tree, via_lines):
     fdx, fdy = fb[0] - fa[0], fb[1] - fa[1]
     fln = math.hypot(fdx, fdy) or 1.0
     fnx, fny = fdy / fln, -fdx / fln  # normal externa da frente
-    # orienta a frente para a via mais proxima
+    # orienta a frente: angulo imposto (jardineiro, por fileira) ou via mais proxima
     ang = 0.0
-    if via_lines:
+    if front_angle is not None:
+        ang = front_angle - math.atan2(fny, fnx)
+    elif via_lines:
         idxs = via_tree.query(Point(point), predicate="nearest") if False else None
         # STRtree.nearest devolve indice(s)
         near = via_tree.nearest(Point(point))
@@ -289,7 +295,7 @@ def make_seed(point, rng, args, via_tree, via_lines):
     return {"poly": poly, "front": front, "potencial": potencial, "forma": forma,
             "escala_sorteio": roll,
             "semente": (float(point[0]), float(point[1])), "travado": 0, "bloqueado": False,
-            "filho": False, "frentes_redefinidas": 0}
+            "filho": False, "frentes_redefinidas": 0, "congeladas": set(), "bloqueio_final": 0.0}
 
 
 def clip_static(poly, tree, pieces):
@@ -304,11 +310,18 @@ def clip_static(poly, tree, pieces):
     return poly
 
 
-def closest_req(cand, neigh, front_cand, front_neigh, args):
+def closest_req(cand, neigh, front_cand, front_neigh, args, cache=None):
     pc, pn = nearest_points(cand, neigh)
     def edge_at(poly, pt, front):
-        for a, b in edges_of(poly_vertices(poly)):
-            if LineString([a, b]).distance(pt) < 1e-6:
+        key = id(poly)
+        if cache is not None and key in cache and cache[key][0] is poly:
+            segs = cache[key][1]
+        else:
+            segs = [(a, b, LineString([a, b])) for a, b in edges_of(poly_vertices(poly))]
+            if cache is not None:
+                cache[key] = (poly, segs)
+        for a, b, ls in segs:
+            if ls.distance(pt) < 1e-6:
                 return edge_is_front(a, b, front)
         return False
     if edge_at(cand, pc, front_cand) or edge_at(neigh, pn, front_neigh):
@@ -326,12 +339,15 @@ def grow_generation(seeds, fixed, args, slope, static_tree, static_pieces, via_t
         all_start = [l["poly"] for l in seeds] + fixed_polys
         all_fronts = [l["front"] for l in seeds] + [f["front"] for f in fixed]
         tree = STRtree(all_start)
+        edge_cache = {}
         pending = {}
         for si, l in enumerate(seeds):
             if l["bloqueado"] or l["poly"].area >= l["potencial"] * 0.999:
                 continue
             pts = poly_vertices(l["poly"])
-            deltas = []
+            # --- Opcao 3: bloqueio do perimetro -> taxa reduzida; >= limiar congela arestas bloqueadas
+            raw, bins, blocked_flags, edge_lens = [], [], [], []
+            perim = 0.0
             for a, b in edges_of(pts):
                 mx, my = (a[0] + b[0]) / 2.0, (a[1] + b[1]) / 2.0
                 ln = math.hypot(b[0] - a[0], b[1] - a[1]) or 1.0
@@ -339,7 +355,42 @@ def grow_generation(seeds, fixed, args, slope, static_tree, static_pieces, via_t
                 s = slope_at(slope, mx + nx * (args.passo_crescimento_m / 2 + 1),
                              my + ny * (args.passo_crescimento_m / 2 + 1))
                 fator = math.exp(-args.k_declive * max(0.0, s - args.declive_livre))
-                deltas.append(args.passo_crescimento_m * fator)
+                d = args.passo_crescimento_m * fator
+                raw.append(d)
+                edge_lens.append(ln)
+                perim += ln
+                bins.append(int(round(math.degrees(math.atan2(ny, nx)) / 10.0)) % 36)
+                bl = False
+                if d > 1e-9:
+                    seg = LineString([(a[0] + nx * d, a[1] + ny * d),
+                                      (b[0] + nx * d, b[1] + ny * d)])
+                    if len(static_tree.query(seg, predicate="intersects")):
+                        bl = True
+                    elif urban_poly is not None and not urban_poly.covers(
+                            Point(mx + nx * d, my + ny * d)):
+                        bl = True
+                    else:
+                        req_e = (args.dist_frente_m if edge_is_front(a, b, l["front"])
+                                 else args.dist_lateral_m)
+                        for ni in tree.query(seg, predicate="dwithin",
+                                             distance=args.dist_frente_m):
+                            ni = int(ni)
+                            if ni != si and seg.distance(all_start[ni]) < req_e:
+                                bl = True
+                                break
+                blocked_flags.append(bl)
+            fracao_bloq = (sum(edge_lens[i] for i in range(len(edge_lens)) if blocked_flags[i])
+                           / perim) if perim > 0 else 0.0
+            l["bloqueio_final"] = fracao_bloq
+            rate = max(0.0, min(1.0, 1.0 - fracao_bloq))
+            if fracao_bloq >= args.bloqueio_limiar_congela:
+                stats.setdefault("arestas_congeladas", 0)
+                for i in range(len(edge_lens)):
+                    if blocked_flags[i] and bins[i] not in l["congeladas"]:
+                        l["congeladas"].add(bins[i])
+                        stats["arestas_congeladas"] += 1
+            deltas = [0.0 if bins[i] in l["congeladas"] else raw[i] * rate
+                      for i in range(len(raw))]
             cand = offset_polygon(l["poly"], deltas)
             if cand is not None and cand.area > l["potencial"]:
                 cen = cand.centroid
@@ -353,14 +404,14 @@ def grow_generation(seeds, fixed, args, slope, static_tree, static_pieces, via_t
             if cand is not None and not cand.is_valid:
                 cand = largest_piece(cand.buffer(0))
             if cand is not None:
-                prox = tree.query(cand.buffer(args.dist_frente_m + args.passo_crescimento_m + 2),
-                                  predicate="intersects")
+                prox = tree.query(cand, predicate="dwithin",
+                                  distance=args.dist_frente_m + args.passo_crescimento_m + 2)
                 for ni in prox:
                     ni = int(ni)
                     if ni == si:
                         continue
                     neigh = all_start[ni]
-                    req = closest_req(cand, neigh, l["front"], all_fronts[ni], args)
+                    req = closest_req(cand, neigh, l["front"], all_fronts[ni], args, edge_cache)
                     if cand.distance(neigh) < req:
                         cand = largest_piece(safe_difference(cand, neigh.buffer(req, join_style=2)))
                         if cand is None:
@@ -380,7 +431,7 @@ def grow_generation(seeds, fixed, args, slope, static_tree, static_pieces, via_t
                 if (cb[2] < ab[0] - args.dist_frente_m or ab[2] < cb[0] - args.dist_frente_m
                         or cb[3] < ab[1] - args.dist_frente_m or ab[3] < cb[1] - args.dist_frente_m):
                     continue
-                req = closest_req(cand, apoly, seeds[si]["front"], seeds[asi]["front"], args)
+                req = closest_req(cand, apoly, seeds[si]["front"], seeds[asi]["front"], args, edge_cache)
                 if cand.distance(apoly) < req:
                     cand = largest_piece(safe_difference(cand, apoly.buffer(req, join_style=2)))
                     if cand is None:
@@ -454,17 +505,21 @@ def main():
                     help="sorteio 76-90 (metade): potencial U[lote_padrao, lote_padrao*mult]")
     ap.add_argument("--escala-tier2-mult-alt", type=float, default=20.0,
                     help="sorteio 76-90 (outra metade): potencial U[lote_padrao, lote_padrao*mult]")
-    ap.add_argument("--potencial-piso-mult", type=float, default=3.0,
-                    help="piso do potencial = lote_padrao * mult (rodada atual: 3x = 375 m2)")
-    ap.add_argument("--lote-min-m2", type=float, default=375.0,
-                    help="morte abaixo disto; rodada atual: 375 m2 = 3 lotes padrao")
+    ap.add_argument("--potencial-piso-mult", type=float, default=1.5,
+                    help="piso do potencial = lote_padrao * mult (rodada atual: 1.5x = 187.5 m2)")
+    ap.add_argument("--lote-min-m2", type=float, default=187.5,
+                    help="morte abaixo disto; rodada atual: 187.5 m2 = 1.5 lotes padrao")
+    ap.add_argument("--bloqueio-limiar-congela", type=float, default=0.5,
+                    help="Opcao 3: fracao bloqueada do perimetro a partir da qual arestas parcialmente bloqueadas congelam definitivamente")
+    ap.add_argument("--prob-retangulo", type=float, default=0.75,
+                    help="probabilidade de a forma raiz ser retangulo (se 'retangulo' estiver em --formas)")
     ap.add_argument("--lote-padrao-m2", type=float, default=125.0)
     ap.add_argument("--frente-minima-m", type=float, default=5.0)
     ap.add_argument("--dist-frente-m", type=float, default=12.0)
     ap.add_argument("--dist-lateral-m", type=float, default=1.0)
-    ap.add_argument("--semeadura-passo-m", type=float, default=15.0,
+    ap.add_argument("--semeadura-passo-m", type=float, default=10.0,
                     help="estilo horta: distancia constante entre sementes da mesma fileira linear")
-    ap.add_argument("--zona-especial-raio-m", type=float, default=250.0,
+    ap.add_argument("--zona-especial-raio-m", type=float, default=350.0,
                     help="POI Especial so referencia inicio/fim da zona propicia (disco deste raio em torno dele)")
     ap.add_argument("--semeadura-recuo-via-m", type=float, default=1.5,
                     help="folga da frente da semente ancorada ate a borda do corredor de via")
@@ -482,8 +537,16 @@ def main():
     ap.add_argument("--declive-livre", type=float, default=0.28)
     ap.add_argument("--k-declive", type=float, default=6.0)
     ap.add_argument("--k-semeadura", type=float, default=4.0)
-    ap.add_argument("--formas", nargs="+", default=["quadrado"],
-                    help="rodada atual: so quadradas (ordem do Mestre); demais formas seguem no codigo p/ religar por parametro")
+    ap.add_argument("--formas", nargs="+", default=["quadrado", "retangulo"],
+                    help="formas raiz disponiveis; retangulo com peso --prob-retangulo (rodada atual: predominante)")
+    ap.add_argument("--modo-lichen", choices=["individual", "jardineiro", "ambos"], default="jardineiro",
+                    help="individual=semeadura linear+reproducao; jardineiro=plantio por bolsos com schemas (etapa 8b); ambos=jardineiro primeiro, individual por cima")
+    ap.add_argument("--ciclos-validacao-min", type=int, default=8)
+    ap.add_argument("--ciclos-validacao-max", type=int, default=40)
+    ap.add_argument("--ciclos-mutacao", type=int, default=30,
+                    help="ciclos de crescimento das bordas apos o schema validar")
+    ap.add_argument("--tentativas-schema-max", type=int, default=6,
+                    help="maximo de tentativas por bolso descendo a densidade ate o liquen unico")
     args = ap.parse_args()
     if not args.ativo:
         log("etapa DESATIVADA (--no-ativo): nada gerado")
@@ -623,6 +686,198 @@ def main():
         index.add(lic["poly"])
         return lic
 
+    # --- JARDINEIRO (etapa 8b): plantio por bolsos delimitados com schemas ---
+    SCHEMAS_JARDINEIRO = [
+        {"nome": "residencial_denso", "min": 100.0, "alvo": 200.0, "max": 600.0, "peso": 3},
+        {"nome": "residencial", "min": 187.5, "alvo": 450.0, "max": 1500.0, "peso": 3},
+        {"nome": "comercial", "min": 400.0, "alvo": 900.0, "max": 4000.0, "peso": 2},
+        {"nome": "publico_grandes", "min": 1000.0, "alvo": 2500.0, "max": 50000.0, "peso": 1},
+    ]
+
+    def run_gardener():
+        import copy as _copy
+        from shapely.ops import unary_union
+        from shapely.affinity import rotate as shp_rotate
+        bolsos_uni = urban_poly.difference(unary_union(static_pieces))
+        geoms = []
+        pilha = [bolsos_uni]
+        while pilha:
+            g = pilha.pop()
+            if g is None or g.is_empty:
+                continue
+            if isinstance(g, Polygon):
+                geoms.append(g)
+            elif hasattr(g, "geoms"):
+                pilha.extend(list(g.geoms))
+        bolsos = [p for p in geoms if p.area >= args.lote_padrao_m2]
+        bolsos.sort(key=lambda p: (-p.area, p.centroid.x, p.centroid.y))
+        log(f"jardineiro: {len(bolsos)} bolsos >= {args.lote_padrao_m2:.0f} m2")
+        sobreviventes = []
+        jstats = {"bolsos": len(bolsos), "sementes_iniciais": 0, "tentativas": 0,
+                  "esquemas_eliminados": 0, "fallback_unico": 0, "vazios": 0,
+                  "sucesso_por_schema": {}}
+
+        def prazo_ciclos(area_min):
+            s_min = math.sqrt(area_min)
+            base = (s_min - 10.0) / (2.0 * args.passo_crescimento_m * 0.7) if s_min > 10.0 else 0.0
+            return int(min(args.ciclos_validacao_max,
+                           max(args.ciclos_validacao_min, math.ceil(base * 2.0))))
+
+        def crescer(seeds_list, ciclos, lote_min):
+            a2 = _copy.copy(args)
+            a2.ciclos_por_geracao = ciclos
+            a2.lote_min_m2 = lote_min
+            return grow_generation(seeds_list, list(sobreviventes), a2, slope, static_tree,
+                                   static_pieces, via_tree, via_lines, stats,
+                                   urban_poly=urban_poly)
+
+        def plantar(pocket, count, schema):
+            pts_front = []
+            s = math.sqrt(pocket.area / count) if count > 1 else math.sqrt(pocket.area)
+            if count == 1:
+                pts_front = [(pocket.representative_point(), None)]
+            else:
+                rect = pocket.minimum_rotated_rectangle
+                coords = list(rect.exterior.coords)[:-1]
+                ux, uy, best_ln = 1.0, 0.0, -1.0
+                for a, b in zip(coords, coords[1:] + coords[:1]):
+                    ln = math.hypot(b[0] - a[0], b[1] - a[1])
+                    if ln > best_ln:
+                        best_ln, ux, uy = ln, (b[0] - a[0]) / ln, (b[1] - a[1]) / ln
+                ang_u = math.degrees(math.atan2(uy, ux))
+                ca, sa = math.cos(math.radians(ang_u)), math.sin(math.radians(ang_u))
+                rot = shp_rotate(pocket, -ang_u, origin=(0, 0))
+                eroded = rot.buffer(-3.0)
+                if eroded.is_empty:
+                    eroded = rot
+                cand = []
+                for _ in range(25):
+                    minx, miny, maxx, maxy = eroded.bounds
+                    cand = []
+                    yy, row = miny + s / 2.0, 0
+                    while yy < maxy:
+                        xx = minx + s / 2.0
+                        while xx < maxx:
+                            if eroded.covers(Point(xx, yy)):
+                                cand.append((xx, yy, row))
+                            xx += s
+                        yy += s
+                        row += 1
+                    if len(cand) <= count:
+                        break
+                    s *= math.sqrt(len(cand) / count) * 1.05
+                vx, vy = -sa, ca
+                for xx, yy, row in cand:
+                    px = xx * ca - yy * sa
+                    py = xx * sa + yy * ca
+                    fang = math.atan2(vy, vx) if row % 2 == 0 else math.atan2(-vy, -vx)
+                    pts_front.append((Point(px, py), fang))
+                if len(pts_front) > count:
+                    stride = len(pts_front) / count
+                    pts_front = [pts_front[int(i * stride)] for i in range(count)]
+            seeds_p = []
+            for pt, fang in pts_front:
+                edge = count == 1 or pt.distance(pocket.exterior) < s * 0.75
+                if count == 1:
+                    pot = args.potencial_max_m2
+                elif edge:
+                    pot = schema["max"] * rng.uniform(0.7, 1.0)
+                else:
+                    pot = min(schema["max"], max(schema["min"],
+                                                 rng.uniform(schema["alvo"] * 0.85,
+                                                             schema["alvo"] * 1.3)))
+                lic = make_seed((pt.x, pt.y), rng, args, via_tree, via_lines, front_angle=fang)
+                if lic is None:
+                    continue
+                lic["potencial"] = pot
+                lic["schema"] = schema["nome"]
+                if count > 1:
+                    poly = lic["poly"]
+                    minx, miny, maxx, maxy = poly.bounds
+                    dmax = math.hypot(maxx - minx, maxy - miny)
+                    limite = s * 0.85
+                    if dmax > limite and dmax > 0:
+                        f = limite / dmax
+                        cen = poly.centroid
+                        poly = orient(Polygon([(cen.x + (x - cen.x) * f,
+                                                 cen.y + (y - cen.y) * f)
+                                                for x, y in poly_vertices(poly)]), sign=1.0)
+                        lic["poly"] = poly
+                        fr, _fl = find_front(poly, lic["front"])
+                        if fr is not None:
+                            lic["front"] = fr
+                cen = lic["poly"].centroid
+                if not urban_at(cen.x, cen.y):
+                    stats["rejeitadas_zona_urbana"] += 1
+                    continue
+                sl = slope_at(slope, cen.x, cen.y)
+                if rng.random() > math.exp(-args.k_semeadura * max(0.0, sl - args.declive_livre)):
+                    stats["rejeitadas_declive"] += 1
+                    continue
+                bad = False
+                for i in static_tree.query(lic["poly"], predicate="intersects"):
+                    if lic["poly"].intersection(static_pieces[int(i)]).area > 0.01:
+                        bad = True
+                        break
+                if bad or lic["poly"].difference(urban_poly).area > 0.01:
+                    continue
+                distmin = min(args.semente_dist_min_m, s * 0.6) if count > 1 else args.semente_dist_min_m
+                if any(lic["poly"].distance(o["poly"]) < distmin
+                       for o in seeds_p + sobreviventes):
+                    continue
+                seeds_p.append(lic)
+            return seeds_p
+
+        for bi, pocket in enumerate(bolsos):
+            schema = rng.choices(SCHEMAS_JARDINEIRO,
+                                 weights=[s["peso"] for s in SCHEMAS_JARDINEIRO])[0]
+            count0 = max(1, round(pocket.area / schema["alvo"] * rng.uniform(0.85, 1.15)))
+            counts = []
+            c = count0
+            while len(counts) < args.tentativas_schema_max:
+                counts.append(c)
+                if c == 1:
+                    break
+                c = max(1, c // 2)
+            sucesso = False
+            for ai, count in enumerate(counts):
+                if count == 1:
+                    schema_eff = {"nome": "unico", "min": args.lote_padrao_m2,
+                                  "alvo": pocket.area, "max": args.potencial_max_m2}
+                else:
+                    schema_eff = schema
+                seeds_p = plantar(pocket, count, schema_eff)
+                if ai == 0:
+                    jstats["sementes_iniciais"] += len(seeds_p)
+                jstats["tentativas"] += 1
+                if not seeds_p:
+                    continue
+                surv = crescer(seeds_p, prazo_ciclos(schema_eff["min"]), schema_eff["min"])
+                if len(surv) < len(seeds_p):
+                    jstats["esquemas_eliminados"] += 1
+                    continue
+                surv2 = crescer(surv, args.ciclos_mutacao, schema_eff["min"])
+                sobreviventes.extend(surv2)
+                jstats["sucesso_por_schema"][schema_eff["nome"]] = \
+                    jstats["sucesso_por_schema"].get(schema_eff["nome"], 0) + 1
+                if count == 1:
+                    jstats["fallback_unico"] += 1
+                sucesso = True
+                break
+            if not sucesso:
+                jstats["vazios"] += 1
+            if (bi + 1) % 50 == 0:
+                log(f"  jardineiro bolso {bi + 1}/{len(bolsos)} lotes={len(sobreviventes)}")
+        stats["jardineiro"] = jstats
+        log(f"jardineiro fim: bolsos={len(bolsos)} lotes={len(sobreviventes)} "
+            f"tentativas={jstats['tentativas']} eliminados={jstats['esquemas_eliminados']} "
+            f"unico={jstats['fallback_unico']} vazios={jstats['vazios']}")
+        return sobreviventes
+
+    gardener_surv = []
+    if args.modo_lichen in ("jardineiro", "ambos"):
+        gardener_surv = run_gardener()
+
     # --- semeadura inicial LINEAR (estilo horta) ---
     # Por POI Especial: a fileira corre ao longo da via mais proxima (segmento
     # mais perto), com as frentes encostadas na borda do corredor. O Especial
@@ -644,9 +899,11 @@ def main():
         return best
 
     index = SeedIndex()
+    for _l in gardener_surv:
+        index.add(_l["poly"])
     seeds = []
     stats["slots_rejeitados"] = 0
-    for poi in pois:
+    for poi in (pois if args.modo_lichen != "jardineiro" else []):
         px, py = [float(v) for v in poi["coordenada"]]
         sub = nearest_subsegment((px, py))
         if sub is None:
@@ -682,7 +939,7 @@ def main():
         f"({stats['slots_rejeitados']} slots pulados)")
 
     # --- geracoes de crescimento + reproducao ---
-    sobreviventes_all = []
+    sobreviventes_all = list(gardener_surv)
     stats["por_geracao"] = []
     current = seeds
     for gen in range(args.max_geracoes):
@@ -758,10 +1015,37 @@ def main():
             geom_out = largest_piece(geom_out.buffer(0)) or geom_out
             out_pts = [[round(float(x), 2), round(float(y), 2)] for x, y in geom_out.exterior.coords[:-1]]
             geom_out = Polygon(out_pts)
+        # metricas de forma/alinhamento (Rodada A)
+        try:
+            retang = poly.area / poly.minimum_rotated_rectangle.area
+        except Exception:
+            retang = 0.0
+        try:
+            convex = poly.area / poly.convex_hull.area
+        except Exception:
+            convex = 0.0
+        alinh_deg = None
+        if front is not None:
+            px, py, ux, uy = front
+            cen = poly.centroid
+            cand_normals = [(-uy, ux), (uy, -ux)]
+            onx, ony = max(cand_normals, key=lambda v: v[0] * (px - cen.x) + v[1] * (py - cen.y))
+            via_i = int(np.atleast_1d(via_tree.nearest(Point(px, py)))[0])
+            _, alvo_via = nearest_points(Point(px, py), via_lines[via_i])
+            vx, vy = alvo_via.x - px, alvo_via.y - py
+            if math.hypot(vx, vy) > 1e-6:
+                vn = math.hypot(vx, vy)
+                cosang = max(-1.0, min(1.0, (onx * vx + ony * vy) / vn))
+                alinh_deg = round(math.degrees(math.acos(cosang)), 1)
         lots.append({
             "id": f"LIQ{i:05d}", "forma": l["forma"], "pts": out_pts,
             "area_m2": round(poly.area, 1), "potencial_m2": round(l["potencial"], 1),
-            "escala_sorteio": l.get("escala_sorteio"),
+            "escala_sorteio": l.get("escala_sorteio"), "schema": l.get("schema", "individual"),
+            "retangularidade": round(retang, 3), "convexidade": round(convex, 3),
+            "vertices": len(poly_vertices(poly)),
+            "alinhamento_graus": alinh_deg,
+            "bloqueio_final": round(l.get("bloqueio_final", 0.0), 3),
+            "arestas_congeladas": len(l.get("congeladas", set())),
             "frente_pts": [[round(v, 1) for v in p] for p in fpts] if fpts else None,
             "frente_comprimento_m": round(flen, 1), "frentes_via": frentes_via,
             "enderecos_potenciais": enderecos,
@@ -821,8 +1105,10 @@ def main():
             "lote_padrao_m2", "frente_minima_m", "dist_frente_m", "dist_lateral_m",
             "semeadura_passo_m", "zona_especial_raio_m", "semeadura_recuo_via_m", "semeadura_dist_via_max_m", "semente_dist_min_m",
             "passo_crescimento_m", "ciclos_por_geracao", "max_geracoes", "raio_reproducao_m", "reproducao_dist_via_max_m",
-            "declive_livre", "k_declive", "k_semeadura", "formas"]},
-        "sementes_iniciais": len(seeds),
+            "declive_livre", "k_declive", "k_semeadura", "formas", "prob_retangulo", "bloqueio_limiar_congela", "tentativas_reproducao",
+            "modo_lichen", "ciclos_validacao_min", "ciclos_validacao_max", "ciclos_mutacao", "tentativas_schema_max"]},
+        "sementes_iniciais": len(seeds) if seeds else stats.get("jardineiro", {}).get("sementes_iniciais", 0),
+        "jardineiro": stats.get("jardineiro"),
         "slots_rejeitados": stats.get("slots_rejeitados", 0),
         "rejeitadas_declive": stats["rejeitadas_declive"],
         "rejeitadas_via": stats.get("rejeitadas_via", 0),
@@ -832,6 +1118,15 @@ def main():
         "lotes": len(lots),
         "area_total_m2": round(total_area, 1),
         "histograma_areas": hist,
+        "metricas_forma": {
+            "retangularidade_mediana": round(float(np.median([lt["retangularidade"] for lt in lots])), 3) if lots else None,
+            "convexidade_mediana": round(float(np.median([lt["convexidade"] for lt in lots])), 3) if lots else None,
+            "vertices_mediano": float(np.median([lt["vertices"] for lt in lots])) if lots else None,
+            "pct_alinhado_ate_15graus": round(100.0 * sum(1 for lt in lots if lt["alinhamento_graus"] is not None and lt["alinhamento_graus"] <= 15) / max(1, sum(1 for lt in lots if lt["alinhamento_graus"] is not None)), 1),
+            "alinhamento_mediano_graus": round(float(np.median([lt["alinhamento_graus"] for lt in lots if lt["alinhamento_graus"] is not None])), 1) if any(lt["alinhamento_graus"] is not None for lt in lots) else None,
+            "arestas_congeladas_total_eventos": stats.get("arestas_congeladas", 0),
+            "lotes_com_aresta_congelada": sum(1 for lt in lots if lt["arestas_congeladas"] > 0),
+        },
         "validacao": {
             "sobreposicoes": overlaps, "area_sobreposicao_m2": round(overlap_area, 1),
             "distancia_minima_entre_lotes_m": round(min_dist, 2) if min_dist != float("inf") else None,
@@ -923,3 +1218,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
