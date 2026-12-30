@@ -264,6 +264,24 @@ bolso menor que um lote padrão **nem é semeado**):
   `individual` (semeadura linear + reprodução) segue disponível por parâmetro;
   `ambos` roda o jardineiro primeiro e o individual por cima.
 
+### 8c. Recorte de quarteirões — mesmo gerador, `--modo-lichen recorte` (default atual)
+Substitui o nascimento por crescimento dentro de cada bolso por **subdivisão
+determinística** (sem ciclos de crescimento/espremedura):
+- **Ruas internas**: faixas de `--largura-rua-interna-m` (12 m) cortam o bolso
+  orientado pelo seu retângulo mínimo, espaçadas por
+  `--profundidade-quarteirao-m` (70 m) e `--comprimento-quarteirao-m` (140 m) —
+  o bolso vira **quarteirões** poligonais;
+- **Schema por quarteirão** (mesmos pesos/faixas do jardineiro): lotes em
+  fileiras de testada ao longo das ruas que limitam o quarteirão, pares
+  fundo-com-fundo com vão de rua (12 m) entre pares; frente/profundidade do lote
+  do alvo do schema (`--lote-profundidade-frente-ratio` 2,5);
+- **Sobras**: células clipadas pela borda irregular do quarteirão abaixo do
+  mínimo do schema são **absorvidas pelo vizinho** (mutação); quarteirão menor
+  que o mínimo vira lote único; lote com declive do centroide acima de
+  `--declive-max-lote` (0,6) é descartado. Sem crescimento por arestas nesta
+  etapa — geometria de recorte, portanto sem explosão de vértices nem formas
+  espremidas.
+
 ### 9+. Depois dos lotes — tudo `Ativo=False` nesta rodada
 Nenhum destes é excluído; só não roda até o Mestre reativar, um a um:
 - **Quarteirões derivados dos vãos** (ruas emergentes frente×frente + corredores de via) — a criar a partir dos lotes (`Ativo=False`).
@@ -291,5 +309,5 @@ Preview obrigatório por etapa antes de avançar.
 | Formigas comuns | 30 formigas, destinos 5–10, água máx. 50 m (parâmetro), decay 0,775, ciclos próprios (5) — rodada de malha aberta |
 | Formigas especiais | 30 formigas, 30 destinos em **3 áreas × 10** (distantes do nascimento, vizinho-mais-próximo dentro da área), passos ×2 das comuns, ciclos próprios (6), salto reto máximo 195 m, estilo de caminhada **C** (cruz reta H/V) — rodada de malha aberta |
 | Vias das formigas (etapa 8) | **largura 20 m** (comum) e **20 m** (especial), corredor = eixo ±10 m, restrição dura |
-| Lotes-líquen | só dentro da zona urbana (matriz da etapa 2); semeadura linear nos Especiais (fileiras na via mais próxima, passo 10 m, zona 350 m, distância mínima entre sementes 15 m, frente ancorada); **retângulo predominante (75%)**; potencial por escala 1–100 com piso 187,5 m² (1,5×padrão) e tetos ancorados (1–75: ≤625; 76–90: ≤1.250/2.500; 91–100: ≤50.000 m²); lote padrão 125 m², morte <187,5 m²; ciclos de crescimento 120/geração c/ **Opção 3 de bloqueio (limiar 0,5)**; reprodução 100 m/geração (≤250 m da via); frente×frente 12 m, lateral 1 m; crescimento por arestas c/ decaimento de declive |
+| Lotes-líquen | só dentro da zona urbana (matriz da etapa 2); **modo default `recorte` (8c)**: ruas internas de 12 m a cada 70×140 m recortam os bolsos em quarteirões subdivididos em lotes de testada (schema por quarteirão, sobras absorvidas); modos `jardineiro` (8b, plantio+crescimento) e `individual` (semeadura linear passo 10 m/zona 350 m, retângulo 75%, escala 1–100 piso 187,5 m², Opção 3 de bloqueio limiar 0,5, reprodução 100 m) seguem por parâmetro; lote padrão 125 m²; frente×frente 12 m, lateral 1 m |
 | Depois dos lotes | tudo `Ativo=False` |

@@ -37,65 +37,67 @@
   "prob_retangulo": 0.75,
   "bloqueio_limiar_congela": 0.5,
   "tentativas_reproducao": 40,
-  "modo_lichen": "jardineiro",
+  "modo_lichen": "recorte",
   "ciclos_validacao_min": 8,
   "ciclos_validacao_max": 40,
   "ciclos_mutacao": 30,
-  "tentativas_schema_max": 6
+  "tentativas_schema_max": 6,
+  "profundidade_quarteirao_m": 70.0,
+  "comprimento_quarteirao_m": 140.0,
+  "largura_rua_interna_m": 12.0,
+  "lote_profundidade_frente_ratio": 2.5,
+  "declive_max_lote": 0.6
  },
- "sementes_iniciais": 2913,
- "jardineiro": {
+ "sementes_iniciais": 0,
+ "jardineiro": null,
+ "recorte": {
   "bolsos": 199,
-  "sementes_iniciais": 2913,
-  "tentativas": 296,
-  "esquemas_eliminados": 81,
-  "fallback_unico": 14,
-  "vazios": 37,
-  "sucesso_por_schema": {
-   "residencial": 61,
-   "residencial_denso": 51,
-   "comercial": 31,
-   "publico_grandes": 5,
-   "unico": 14
+  "quarteiroes": 584,
+  "ruas_internas": 231,
+  "descartados_declive": 190,
+  "descartados_pequenos": 271,
+  "lotes_por_schema": {
+   "residencial": 1597,
+   "residencial_denso": 2781,
+   "comercial": 438,
+   "publico_grandes": 119,
+   "unico": 31
   }
  },
  "slots_rejeitados": 0,
- "rejeitadas_declive": 1255,
+ "rejeitadas_declive": 0,
  "rejeitadas_via": 0,
  "rejeitadas_zona_urbana": 0,
- "mortos": {
-  "abaixo_min": 487,
-  "sem_frente": 0
- },
+ "mortos": {},
  "por_geracao": [],
- "lotes": 1487,
- "area_total_m2": 863101.3,
+ "lotes": 4966,
+ "area_total_m2": 1883369.7,
  "histograma_areas": {
-  "<125": 10,
-  "125-250": 432,
-  "250-500": 416,
-  "500-1000": 396,
-  "1000-2500": 216,
-  ">=2500": 17
+  "<125": 122,
+  "125-250": 1229,
+  "250-500": 2753,
+  "500-1000": 703,
+  "1000-2500": 149,
+  ">=2500": 10
  },
  "metricas_forma": {
-  "retangularidade_mediana": 1.0,
+  "retangularidade_mediana": 0.992,
   "convexidade_mediana": 1.0,
   "vertices_mediano": 4.0,
-  "pct_alinhado_ate_15graus": 49.4,
-  "alinhamento_mediano_graus": 15.5,
-  "arestas_congeladas_total_eventos": 7675,
-  "lotes_com_aresta_congelada": 672
+  "pct_alinhado_ate_15graus": 19.8,
+  "alinhamento_mediano_graus": 91.3,
+  "arestas_congeladas_total_eventos": 0,
+  "lotes_com_aresta_congelada": 0
  },
  "validacao": {
   "sobreposicoes": 0,
   "area_sobreposicao_m2": 0.0,
-  "distancia_minima_entre_lotes_m": 1.0,
+  "distancia_minima_entre_lotes_m": 0.0,
   "lotes_com_intrusao_em_corredor_ou_buffer": 0,
   "area_em_corredor_ou_buffer_m2": 0.0,
   "lotes_fora_zona_urbana": 0,
   "lotes_sem_frente": 0,
   "area_corredores_via_aprox_m2": 1294058.0
  },
- "tempo_total_s": 1033.5
+ "tempo_total_s": 29.5
 }

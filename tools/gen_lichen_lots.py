@@ -539,8 +539,15 @@ def main():
     ap.add_argument("--k-semeadura", type=float, default=4.0)
     ap.add_argument("--formas", nargs="+", default=["quadrado", "retangulo"],
                     help="formas raiz disponiveis; retangulo com peso --prob-retangulo (rodada atual: predominante)")
-    ap.add_argument("--modo-lichen", choices=["individual", "jardineiro", "ambos"], default="jardineiro",
-                    help="individual=semeadura linear+reproducao; jardineiro=plantio por bolsos com schemas (etapa 8b); ambos=jardineiro primeiro, individual por cima")
+    ap.add_argument("--modo-lichen", choices=["individual", "jardineiro", "ambos", "recorte"], default="recorte",
+                    help="individual=semeadura linear+reproducao; jardineiro=plantio por bolsos com schemas (8b); recorte=ruas internas+quarteiroes subdivididos (8c); ambos=jardineiro primeiro, individual por cima")
+    ap.add_argument("--profundidade-quarteirao-m", type=float, default=70.0)
+    ap.add_argument("--comprimento-quarteirao-m", type=float, default=140.0)
+    ap.add_argument("--largura-rua-interna-m", type=float, default=12.0)
+    ap.add_argument("--lote-profundidade-frente-ratio", type=float, default=2.5,
+                    help="profundidade do lote / frente do lote no recorte")
+    ap.add_argument("--declive-max-lote", type=float, default=0.6,
+                    help="lote do recorte com declive medio do centroide acima disto e descartado")
     ap.add_argument("--ciclos-validacao-min", type=int, default=8)
     ap.add_argument("--ciclos-validacao-max", type=int, default=40)
     ap.add_argument("--ciclos-mutacao", type=int, default=30,
@@ -874,8 +881,197 @@ def main():
             f"unico={jstats['fallback_unico']} vazios={jstats['vazios']}")
         return sobreviventes
 
+    def run_recorte():
+        """Etapa 8c: ruas internas recortam cada bolso em quarteiroes; cada
+        quarteirao e subdividido em lotes por testada (schema por quarteirao)."""
+        from shapely.ops import unary_union
+        from shapely.affinity import rotate as shp_rotate
+        bolsos_uni = urban_poly.difference(unary_union(static_pieces))
+        geoms, pilha = [], [bolsos_uni]
+        while pilha:
+            g = pilha.pop()
+            if g is None or g.is_empty:
+                continue
+            if isinstance(g, Polygon):
+                geoms.append(g)
+            elif hasattr(g, "geoms"):
+                pilha.extend(list(g.geoms))
+        bolsos = [p for p in geoms if p.area >= args.lote_padrao_m2]
+        bolsos.sort(key=lambda p: (-p.area, p.centroid.x, p.centroid.y))
+        log(f"recorte: {len(bolsos)} bolsos >= {args.lote_padrao_m2:.0f} m2")
+        sobreviventes = []
+        rstats = {"bolsos": len(bolsos), "quarteiroes": 0, "ruas_internas": 0,
+                  "descartados_declive": 0, "descartados_pequenos": 0,
+                  "lotes_por_schema": {}}
+        W = args.largura_rua_interna_m
+
+        def faixa_ruas(minv, maxv, passo_bloco):
+            faixas = []
+            v = minv + passo_bloco
+            while v < maxv - 1.0:
+                faixas.append((v, min(v + W, maxv)))
+                v += passo_bloco + W
+            return faixas
+
+        for pocket in bolsos:
+            rect = pocket.minimum_rotated_rectangle
+            coords = list(rect.exterior.coords)[:-1]
+            ux, uy, best_ln = 1.0, 0.0, -1.0
+            for a, b in zip(coords, coords[1:] + coords[:1]):
+                ln = math.hypot(b[0] - a[0], b[1] - a[1])
+                if ln > best_ln:
+                    best_ln, ux, uy = ln, (b[0] - a[0]) / ln, (b[1] - a[1]) / ln
+            ang_u = math.degrees(math.atan2(uy, ux))
+            pocket_rot = shp_rotate(pocket, -ang_u, origin=(0, 0))
+            minx, miny, maxx, maxy = pocket_rot.bounds
+            ruas_rot = []
+            for y0, y1 in faixa_ruas(miny, maxy, args.profundidade_quarteirao_m):
+                ruas_rot.append(Polygon([(minx - 10, y0), (maxx + 10, y0),
+                                         (maxx + 10, y1), (minx - 10, y1)]))
+            for x0, x1 in faixa_ruas(minx, maxx, args.comprimento_quarteirao_m):
+                ruas_rot.append(Polygon([(x0, miny - 10), (x1, miny - 10),
+                                         (x1, maxy + 10), (x0, maxy + 10)]))
+            rstats["ruas_internas"] += len(ruas_rot)
+            blocos_rot = pocket_rot.difference(unary_union(ruas_rot)) if ruas_rot else pocket_rot
+            blocos = []
+            pilha = [blocos_rot]
+            while pilha:
+                g = pilha.pop()
+                if g is None or g.is_empty:
+                    continue
+                if isinstance(g, Polygon):
+                    if g.area >= args.lote_padrao_m2:
+                        blocos.append(g)
+                elif hasattr(g, "geoms"):
+                    pilha.extend(list(g.geoms))
+            rstats["quarteiroes"] += len(blocos)
+            for bloco_rot in blocos:
+                schema = rng.choices(SCHEMAS_JARDINEIRO,
+                                     weights=[s["peso"] for s in SCHEMAS_JARDINEIRO])[0]
+                if bloco_rot.area < schema["min"]:
+                    schema = {"nome": "unico", "min": args.lote_padrao_m2,
+                              "alvo": bloco_rot.area, "max": args.potencial_max_m2}
+                ratio = args.lote_profundidade_frente_ratio
+                front_alvo = math.sqrt(schema["alvo"] / ratio)
+                depth_alvo = front_alvo * ratio
+                bminx, bminy, bmaxx, bmaxy = bloco_rot.bounds
+                Wb, Hb = bmaxx - bminx, bmaxy - bminy
+                n_pares = max(1, int(round((Hb + W) / (2.0 * depth_alvo + W))))
+                row_depth = (Hb - (n_pares - 1) * W) / (2.0 * n_pares)
+                if row_depth < 4.0:
+                    n_pares = 1
+                    row_depth = Hb / 2.0
+                n_cols = max(1, int(round(Wb / front_alvo))) if Wb > 0 else 1
+                pesos = [rng.uniform(0.8, 1.2) for _ in range(n_cols)]
+                soma_p = sum(pesos) or 1.0
+                col_ws = [Wb * p / soma_p for p in pesos]
+                # celulas [fileira][coluna] -> poligono clipado no bloco
+                celulas = {}
+                frentes_guess = {}
+                y = bminy
+                linhas = []
+                for par in range(n_pares):
+                    linhas.append((y, y + row_depth))                    # inferior: frente -v
+                    linhas.append((y + row_depth, y + 2.0 * row_depth))  # superior: frente +v
+                    y += 2.0 * row_depth + W
+                for ri, (ry0, ry1) in enumerate(linhas):
+                    x = bminx
+                    for ci, cw in enumerate(col_ws):
+                        rect_cell = Polygon([(x, ry0), (x + cw, ry0), (x + cw, ry1), (x, ry1)])
+                        inter = rect_cell.intersection(bloco_rot)
+                        lot = largest_piece(inter)
+                        if lot is not None and not lot.is_empty:
+                            celulas[(ri, ci)] = lot
+                            fy = ry0 if ri % 2 == 0 else ry1
+                            frentes_guess[(ri, ci)] = (x + cw / 2.0, fy)
+                        x += cw
+                # celulas abaixo do minimo do schema: absorvidas pelo vizinho maior
+                mudou = True
+                while mudou:
+                    mudou = False
+                    pequenos = sorted([k for k, p in celulas.items() if p.area < schema["min"]],
+                                      key=lambda k: celulas[k].area)
+                    for k in pequenos:
+                        if k not in celulas:
+                            continue
+                        ri, ci = k
+                        viz = [(ri + dr, ci + dc) for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1))]
+                        viz = [v for v in viz if v in celulas]
+                        if not viz:
+                            del celulas[k]
+                            frentes_guess.pop(k, None)
+                            rstats["descartados_pequenos"] += 1
+                            mudou = True
+                            continue
+                        alvo_k = max(viz, key=lambda v: celulas[v].area)
+                        celulas[alvo_k] = celulas[alvo_k].union(celulas[k])
+                        if not celulas[alvo_k].is_valid:
+                            celulas[alvo_k] = largest_piece(celulas[alvo_k].buffer(0)) or celulas[alvo_k]
+                        del celulas[k]
+                        frentes_guess.pop(k, None)
+                        mudou = True
+                # volta ao sistema original e emite lotes
+                for (ri, ci), lot_rot in celulas.items():
+                    if lot_rot.area < schema["min"] * 0.5:
+                        rstats["descartados_pequenos"] += 1
+                        continue
+                    lot = shp_rotate(lot_rot, ang_u, origin=(0, 0))
+                    if isinstance(lot, MultiPolygon):
+                        lot = largest_piece(lot) or lot
+                    lot = orient(lot, sign=1.0)
+                    cen = lot.centroid
+                    if slope_at(slope, cen.x, cen.y) > args.declive_max_lote:
+                        rstats["descartados_declive"] += 1
+                        continue
+                    # frente: testada da fileira (guess da celula rotacionado de volta);
+                    # fallback = aresta mais longa; schema unico = aresta mais perto de uma via
+                    best_e, best_ln = None, -1.0
+                    for a, b in edges_of(poly_vertices(lot)):
+                        ln = math.hypot(b[0] - a[0], b[1] - a[1])
+                        if ln > best_ln:
+                            best_ln = ln
+                            best_e = ((a[0] + b[0]) / 2.0, (a[1] + b[1]) / 2.0,
+                                      (b[0] - a[0]) / ln, (b[1] - a[1]) / ln)
+                    if schema["nome"] == "unico":
+                        cand_e, cand_d = None, float("inf")
+                        for a, b in edges_of(poly_vertices(lot)):
+                            ln = math.hypot(b[0] - a[0], b[1] - a[1])
+                            if ln < args.frente_minima_m:
+                                continue
+                            mid = Point((a[0] + b[0]) / 2.0, (a[1] + b[1]) / 2.0)
+                            vi = int(np.atleast_1d(via_tree.nearest(mid))[0])
+                            dd = mid.distance(via_lines[vi])
+                            if dd < cand_d:
+                                cand_d = dd
+                                cand_e = (mid.x, mid.y, (b[0] - a[0]) / ln, (b[1] - a[1]) / ln)
+                        if cand_e is not None:
+                            best_e = cand_e
+                    elif (ri, ci) in frentes_guess:
+                        gmx, gmy = frentes_guess[(ri, ci)]
+                        ca_u = math.cos(math.radians(ang_u))
+                        sa_u = math.sin(math.radians(ang_u))
+                        guess = (gmx * ca_u - gmy * sa_u, gmx * sa_u + gmy * ca_u, ca_u, sa_u)
+                        found_f, _fl = find_front(lot, guess)
+                        if found_f is not None:
+                            best_e = found_f
+                    sobreviventes.append({
+                        "poly": lot, "front": best_e, "potencial": lot.area,
+                        "forma": "retangulo" if best_ln > 0 else "quadrado",
+                        "escala_sorteio": None, "schema": schema["nome"],
+                        "semente": (cen.x, cen.y), "travado": 0, "bloqueado": True,
+                        "filho": False, "frentes_redefinidas": 0,
+                        "congeladas": set(), "bloqueio_final": 0.0})
+                    rstats["lotes_por_schema"][schema["nome"]] = \
+                        rstats["lotes_por_schema"].get(schema["nome"], 0) + 1
+        stats["recorte"] = rstats
+        log(f"recorte fim: quarteiroes={rstats['quarteiroes']} lotes={len(sobreviventes)} "
+            f"desc_declive={rstats['descartados_declive']} desc_peq={rstats['descartados_pequenos']}")
+        return sobreviventes
+
     gardener_surv = []
-    if args.modo_lichen in ("jardineiro", "ambos"):
+    if args.modo_lichen == "recorte":
+        gardener_surv = run_recorte()
+    elif args.modo_lichen in ("jardineiro", "ambos"):
         gardener_surv = run_gardener()
 
     # --- semeadura inicial LINEAR (estilo horta) ---
@@ -903,7 +1099,7 @@ def main():
         index.add(_l["poly"])
     seeds = []
     stats["slots_rejeitados"] = 0
-    for poi in (pois if args.modo_lichen != "jardineiro" else []):
+    for poi in (pois if args.modo_lichen not in ("jardineiro", "recorte") else []):
         px, py = [float(v) for v in poi["coordenada"]]
         sub = nearest_subsegment((px, py))
         if sub is None:
@@ -1106,9 +1302,11 @@ def main():
             "semeadura_passo_m", "zona_especial_raio_m", "semeadura_recuo_via_m", "semeadura_dist_via_max_m", "semente_dist_min_m",
             "passo_crescimento_m", "ciclos_por_geracao", "max_geracoes", "raio_reproducao_m", "reproducao_dist_via_max_m",
             "declive_livre", "k_declive", "k_semeadura", "formas", "prob_retangulo", "bloqueio_limiar_congela", "tentativas_reproducao",
-            "modo_lichen", "ciclos_validacao_min", "ciclos_validacao_max", "ciclos_mutacao", "tentativas_schema_max"]},
+            "modo_lichen", "ciclos_validacao_min", "ciclos_validacao_max", "ciclos_mutacao", "tentativas_schema_max",
+            "profundidade_quarteirao_m", "comprimento_quarteirao_m", "largura_rua_interna_m", "lote_profundidade_frente_ratio", "declive_max_lote"]},
         "sementes_iniciais": len(seeds) if seeds else stats.get("jardineiro", {}).get("sementes_iniciais", 0),
         "jardineiro": stats.get("jardineiro"),
+        "recorte": stats.get("recorte"),
         "slots_rejeitados": stats.get("slots_rejeitados", 0),
         "rejeitadas_declive": stats["rejeitadas_declive"],
         "rejeitadas_via": stats.get("rejeitadas_via", 0),
