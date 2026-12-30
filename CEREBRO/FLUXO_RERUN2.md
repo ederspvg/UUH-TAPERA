@@ -280,7 +280,10 @@ determinística** (sem ciclos de crescimento/espremedura):
   que o mínimo vira lote único; lote com declive do centroide acima de
   `--declive-max-lote` (0,6) é descartado. Sem crescimento por arestas nesta
   etapa — geometria de recorte, portanto sem explosão de vértices nem formas
-  espremidas.
+  espremidas. A **frente** é derivada por adjacência real após a subdivisão:
+  menor aresta voltada para rua interna, corredor de avenida ou vão entre
+  fileiras (amostra 1 m fora da aresta, fora de qualquer lote); sem aresta
+  qualificada, maior aresta (contado em `recorte.frentes_sem_rua`).
 
 ### 9+. Depois dos lotes — tudo `Ativo=False` nesta rodada
 Nenhum destes é excluído; só não roda até o Mestre reativar, um a um:

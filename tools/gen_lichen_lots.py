@@ -945,6 +945,8 @@ def main():
                 elif hasattr(g, "geoms"):
                     pilha.extend(list(g.geoms))
             rstats["quarteiroes"] += len(blocos)
+            ruas_orig = [shp_rotate(r, ang_u, origin=(0, 0)) for r in ruas_rot]
+            candidatos_pocket = []
             for bloco_rot in blocos:
                 schema = rng.choices(SCHEMAS_JARDINEIRO,
                                      weights=[s["peso"] for s in SCHEMAS_JARDINEIRO])[0]
@@ -1010,7 +1012,7 @@ def main():
                         del celulas[k]
                         frentes_guess.pop(k, None)
                         mudou = True
-                # volta ao sistema original e emite lotes
+                # volta ao sistema original e coleta candidatos do bolso
                 for (ri, ci), lot_rot in celulas.items():
                     if lot_rot.area < schema["min"] * 0.5:
                         rstats["descartados_pequenos"] += 1
@@ -1023,46 +1025,65 @@ def main():
                     if slope_at(slope, cen.x, cen.y) > args.declive_max_lote:
                         rstats["descartados_declive"] += 1
                         continue
-                    # frente: testada da fileira (guess da celula rotacionado de volta);
-                    # fallback = aresta mais longa; schema unico = aresta mais perto de uma via
-                    best_e, best_ln = None, -1.0
+                    ca_u = math.cos(math.radians(ang_u))
+                    sa_u = math.sin(math.radians(ang_u))
+                    if schema["nome"] == "unico":
+                        dir_front = None
+                    elif ri % 2 == 0:
+                        dir_front = (sa_u, -ca_u)
+                    else:
+                        dir_front = (-sa_u, ca_u)
+                    candidatos_pocket.append((lot, schema["nome"], cen, dir_front))
+            # frente por adjacencia real: aresta voltada para rua interna, corredor
+            # de avenida ou vao entre fileiras (amostra 1 m fora da aresta)
+            if candidatos_pocket:
+                tree_pocket = STRtree([c[0] for c in candidatos_pocket])
+                for lot, nome_schema, cen, dir_front in candidatos_pocket:
+                    best_e, best_ln, best_score = None, -1.0, -2.0
+                    fallback_e, fallback_ln = None, -1.0
                     for a, b in edges_of(poly_vertices(lot)):
                         ln = math.hypot(b[0] - a[0], b[1] - a[1])
-                        if ln > best_ln:
+                        if ln > fallback_ln:
+                            fallback_ln = ln
+                            fallback_e = ((a[0] + b[0]) / 2.0, (a[1] + b[1]) / 2.0,
+                                          (b[0] - a[0]) / ln, (b[1] - a[1]) / ln)
+                        if ln < args.frente_minima_m:
+                            continue
+                        mx, my = (a[0] + b[0]) / 2.0, (a[1] + b[1]) / 2.0
+                        nx, ny = (b[1] - a[1]) / ln, -(b[0] - a[0]) / ln
+                        if nx * (mx - cen.x) + ny * (my - cen.y) < 0:
+                            nx, ny = -nx, -ny
+                        amostra = Point(mx + nx * 1.0, my + ny * 1.0)
+                        seg = LineString([a, b])
+                        dentro_lote = any(candidatos_pocket[int(i)][0].covers(amostra)
+                                          for i in tree_pocket.query(amostra, predicate="intersects"))
+                        if dentro_lote:
+                            continue
+                        eh_rua = (any(r.covers(amostra) for r in ruas_orig)
+                                  or len(static_tree.query(seg, predicate="intersects")) > 0
+                                  or pocket.covers(amostra))
+                        if not eh_rua:
+                            continue
+                        # frente residencial = MENOR aresta voltada para rua;
+                        # direcao da fileira so desempata
+                        score = nx * dir_front[0] + ny * dir_front[1] if dir_front is not None else 0.0
+                        if (best_e is None or ln < best_ln - 1e-9
+                                or (abs(ln - best_ln) < 1e-9 and score > best_score)):
+                            best_score = score
                             best_ln = ln
-                            best_e = ((a[0] + b[0]) / 2.0, (a[1] + b[1]) / 2.0,
-                                      (b[0] - a[0]) / ln, (b[1] - a[1]) / ln)
-                    if schema["nome"] == "unico":
-                        cand_e, cand_d = None, float("inf")
-                        for a, b in edges_of(poly_vertices(lot)):
-                            ln = math.hypot(b[0] - a[0], b[1] - a[1])
-                            if ln < args.frente_minima_m:
-                                continue
-                            mid = Point((a[0] + b[0]) / 2.0, (a[1] + b[1]) / 2.0)
-                            vi = int(np.atleast_1d(via_tree.nearest(mid))[0])
-                            dd = mid.distance(via_lines[vi])
-                            if dd < cand_d:
-                                cand_d = dd
-                                cand_e = (mid.x, mid.y, (b[0] - a[0]) / ln, (b[1] - a[1]) / ln)
-                        if cand_e is not None:
-                            best_e = cand_e
-                    elif (ri, ci) in frentes_guess:
-                        gmx, gmy = frentes_guess[(ri, ci)]
-                        ca_u = math.cos(math.radians(ang_u))
-                        sa_u = math.sin(math.radians(ang_u))
-                        guess = (gmx * ca_u - gmy * sa_u, gmx * sa_u + gmy * ca_u, ca_u, sa_u)
-                        found_f, _fl = find_front(lot, guess)
-                        if found_f is not None:
-                            best_e = found_f
+                            best_e = (mx, my, (b[0] - a[0]) / ln, (b[1] - a[1]) / ln)
+                    if best_e is None:
+                        best_e = fallback_e
+                        rstats["frentes_sem_rua"] = rstats.get("frentes_sem_rua", 0) + 1
                     sobreviventes.append({
                         "poly": lot, "front": best_e, "potencial": lot.area,
                         "forma": "retangulo" if best_ln > 0 else "quadrado",
-                        "escala_sorteio": None, "schema": schema["nome"],
+                        "escala_sorteio": None, "schema": nome_schema,
                         "semente": (cen.x, cen.y), "travado": 0, "bloqueado": True,
                         "filho": False, "frentes_redefinidas": 0,
                         "congeladas": set(), "bloqueio_final": 0.0})
-                    rstats["lotes_por_schema"][schema["nome"]] = \
-                        rstats["lotes_por_schema"].get(schema["nome"], 0) + 1
+                    rstats["lotes_por_schema"][nome_schema] = \
+                        rstats["lotes_por_schema"].get(nome_schema, 0) + 1
         stats["recorte"] = rstats
         log(f"recorte fim: quarteiroes={rstats['quarteiroes']} lotes={len(sobreviventes)} "
             f"desc_declive={rstats['descartados_declive']} desc_peq={rstats['descartados_pequenos']}")
