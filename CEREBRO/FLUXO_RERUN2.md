@@ -281,11 +281,17 @@ determinística** (sem ciclos de crescimento/espremedura):
   `--declive-max-lote` (0,6) é descartado. Sem crescimento por arestas nesta
   etapa — geometria de recorte, portanto sem explosão de vértices nem formas
   espremidas. A **frente** é derivada por adjacência real após a subdivisão:
-  cadeias colineares (testada inteira, ponta a ponta) voltadas para rua interna,
-  corredor de avenida ou vão entre fileiras (amostra 1 m fora, fora de qualquer
-  lote), com prioridade para a direção da fileira e depois a menor testada; sem
-  aresta qualificada, maior aresta (contado em `recorte.frentes_sem_rua`).
-  Células clipadas abaixo de 50% do alvo do schema são absorvidas pelo vizinho.
+  cadeias colineares (testada inteira, ponta a ponta) voltadas **só para rua ou
+  avenida de verdade** — rua interna do bolso, faixa de rua entre fileiras
+  (12 m) ou corredor de avenida (amostra 1 m fora, fora de qualquer lote). Vão
+  de divisa (fundos/paredes encostados) e vazio genérico do bolso **não**
+  qualificam. Prioridade: direção da fileira, depois menor testada; sem aresta
+  qualificada, a voltada para a rua mais próxima (contado em
+  `recorte.frentes_sem_rua`). Células clipadas abaixo de 50% do alvo do schema
+  são absorvidas pelo vizinho. Capacidade por tamanho: multiplicadores de
+  alvo/máx por schema (denso ×1, residencial ×1,5, comercial ×2, público ×3).
+  **Equipamento**: 1% dos bolsos (≥`--equipamento-min-m2`, sem furos, declive ok)
+  viram um único lote gigante do tamanho do bolso.
 
 ### 9+. Depois dos lotes — tudo `Ativo=False` nesta rodada
 Nenhum destes é excluído; só não roda até o Mestre reativar, um a um:

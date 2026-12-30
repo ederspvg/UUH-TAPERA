@@ -46,7 +46,9 @@
   "comprimento_quarteirao_m": 140.0,
   "largura_rua_interna_m": 12.0,
   "lote_profundidade_frente_ratio": 2.5,
-  "declive_max_lote": 0.6
+  "declive_max_lote": 0.6,
+  "equipamento_chance": 0.01,
+  "equipamento_min_m2": 20000.0
  },
  "sementes_iniciais": 0,
  "jardineiro": null,
@@ -54,16 +56,23 @@
   "bolsos": 199,
   "quarteiroes": 584,
   "ruas_internas": 231,
-  "descartados_declive": 185,
-  "descartados_pequenos": 325,
+  "descartados_declive": 211,
+  "descartados_pequenos": 26,
   "lotes_por_schema": {
-   "residencial": 1448,
-   "residencial_denso": 2781,
-   "comercial": 386,
-   "publico_grandes": 39,
-   "unico": 31
+   "residencial": 1259,
+   "residencial_denso": 2938,
+   "publico_grandes": 55,
+   "comercial": 292,
+   "unico": 50
   },
-  "frentes_sem_rua": 441
+  "equipamento_elegiveis": 32,
+  "selecao_schema": {
+   "residencial": 194,
+   "residencial_denso": 210,
+   "publico_grandes": 60,
+   "comercial": 120
+  },
+  "frentes_sem_rua": 364
  },
  "slots_rejeitados": 0,
  "rejeitadas_declive": 0,
@@ -71,22 +80,22 @@
  "rejeitadas_zona_urbana": 0,
  "mortos": {},
  "por_geracao": [],
- "lotes": 4685,
- "area_total_m2": 1760818.2,
+ "lotes": 4594,
+ "area_total_m2": 2039520.1,
  "histograma_areas": {
-  "<125": 122,
-  "125-250": 1122,
-  "250-500": 2616,
-  "500-1000": 721,
-  "1000-2500": 92,
-  ">=2500": 12
+  "<125": 196,
+  "125-250": 1230,
+  "250-500": 2049,
+  "500-1000": 837,
+  "1000-2500": 238,
+  ">=2500": 44
  },
  "metricas_forma": {
-  "retangularidade_mediana": 0.993,
+  "retangularidade_mediana": 0.983,
   "convexidade_mediana": 1.0,
   "vertices_mediano": 4.0,
-  "pct_alinhado_ate_15graus": 36.2,
-  "alinhamento_mediano_graus": 50.0,
+  "pct_alinhado_ate_15graus": 41.9,
+  "alinhamento_mediano_graus": 35.0,
   "arestas_congeladas_total_eventos": 0,
   "lotes_com_aresta_congelada": 0
  },
@@ -100,5 +109,5 @@
   "lotes_sem_frente": 0,
   "area_corredores_via_aprox_m2": 1294058.0
  },
- "tempo_total_s": 37.6
+ "tempo_total_s": 40.4
 }

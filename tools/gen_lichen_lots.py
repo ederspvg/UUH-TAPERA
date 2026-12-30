@@ -548,6 +548,10 @@ def main():
                     help="profundidade do lote / frente do lote no recorte")
     ap.add_argument("--declive-max-lote", type=float, default=0.6,
                     help="lote do recorte com declive medio do centroide acima disto e descartado")
+    ap.add_argument("--equipamento-chance", type=float, default=0.01,
+                    help="chance por bolso de virar lote unico gigante (equipamento)")
+    ap.add_argument("--equipamento-min-m2", type=float, default=20000.0,
+                    help="area minima do bolso p/ valer o sorteio de equipamento")
     ap.add_argument("--ciclos-validacao-min", type=int, default=8)
     ap.add_argument("--ciclos-validacao-max", type=int, default=40)
     ap.add_argument("--ciclos-mutacao", type=int, default=30,
@@ -606,6 +610,7 @@ def main():
     static_pieces += mask_to_polys(dist_water <= args.agua_dist_m)
     static_pieces += mask_to_polys((dist_lake <= args.lago_dist_m) & (~water) | lake_core)
     static_tree = STRtree(static_pieces)
+    via_piece_tree = STRtree(via_pieces)
     # Zona urbana como poligono proprio (NAO usar mask_to_polys(~urban): contornos
     # externos perdem o buraco e viram peca do mapa inteiro). Retangulo exato da
     # matriz quando ela e um retangulo cheio; senao, uniao dos contornos dela.
@@ -947,9 +952,29 @@ def main():
             rstats["quarteiroes"] += len(blocos)
             ruas_orig = [shp_rotate(r, ang_u, origin=(0, 0)) for r in ruas_rot]
             candidatos_pocket = []
+            faixas_fileira_rot = []
+            # equipamento: 1% por bolso vira lote unico gigante se qualificar
+            if pocket.area >= args.equipamento_min_m2 and not list(pocket.interiors):
+                rstats["equipamento_elegiveis"] = rstats.get("equipamento_elegiveis", 0) + 1
+            if (pocket.area >= args.equipamento_min_m2 and not list(pocket.interiors)
+                    and rng.random() < args.equipamento_chance):
+                cen_eq = pocket.centroid
+                if slope_at(slope, cen_eq.x, cen_eq.y) <= args.declive_max_lote:
+                    candidatos_pocket.append((orient(pocket, sign=1.0), "equipamento", cen_eq, None))
+                    rstats["equipamento_bolsos"] = rstats.get("equipamento_bolsos", 0) + 1
+                    blocos = []
+            CAP_MULT = {"residencial_denso": 1.0, "residencial": 1.5,
+                        "comercial": 2.0, "publico_grandes": 3.0}
             for bloco_rot in blocos:
-                schema = rng.choices(SCHEMAS_JARDINEIRO,
-                                     weights=[s["peso"] for s in SCHEMAS_JARDINEIRO])[0]
+                schema0 = rng.choices(SCHEMAS_JARDINEIRO,
+                                      weights=[s["peso"] for s in SCHEMAS_JARDINEIRO])[0]
+                rstats["selecao_schema"] = rstats.get("selecao_schema", {})
+                rstats["selecao_schema"][schema0["nome"]] = \
+                    rstats["selecao_schema"].get(schema0["nome"], 0) + 1
+                mult = CAP_MULT.get(schema0["nome"], 1.0)
+                schema = dict(schema0)
+                schema["alvo"] = schema0["alvo"] * mult
+                schema["max"] = schema0["max"] * mult
                 if bloco_rot.area < schema["min"]:
                     schema = {"nome": "unico", "min": args.lote_padrao_m2,
                               "alvo": bloco_rot.area, "max": args.potencial_max_m2}
@@ -975,6 +1000,11 @@ def main():
                 for par in range(n_pares):
                     linhas.append((y, y + row_depth))                    # inferior: frente -v
                     linhas.append((y + row_depth, y + 2.0 * row_depth))  # superior: frente +v
+                    if par < n_pares - 1:
+                        gy0 = y + 2.0 * row_depth
+                        faixas_fileira_rot.append(Polygon([
+                            (bminx - 10, gy0), (bmaxx + 10, gy0),
+                            (bmaxx + 10, gy0 + W), (bminx - 10, gy0 + W)]))
                     y += 2.0 * row_depth + W
                 for ri, (ry0, ry1) in enumerate(linhas):
                     x = bminx
@@ -999,10 +1029,14 @@ def main():
                     for k in pequenos:
                         if k not in celulas:
                             continue
+                        if celulas[k].area >= limiar_abs:
+                            continue
                         ri, ci = k
                         viz = [(ri + dr, ci + dc) for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1))]
                         viz = [v for v in viz if v in celulas]
                         if not viz:
+                            if celulas[k].area >= schema["min"]:
+                                continue
                             del celulas[k]
                             frentes_guess.pop(k, None)
                             rstats["descartados_pequenos"] += 1
@@ -1037,9 +1071,11 @@ def main():
                     else:
                         dir_front = (-sa_u, ca_u)
                     candidatos_pocket.append((lot, schema["nome"], cen, dir_front))
-            # frente por adjacencia real: cadeias colineares voltadas para rua interna,
-            # corredor de avenida ou vao entre fileiras (amostra 1 m fora da cadeia).
-            # Prioridade: alinhamento com a direcao da fileira; depois MENOR testada.
+            # frente SO para rua/avenida de verdade: rua interna do bolso, faixa de
+            # rua entre fileiras ou corredor de avenida. Vao de divisa (1 m, fundo
+            # com fundo, parede com parede) e vazio generico NAO qualificam.
+            ruas_todas = ruas_orig + [shp_rotate(r, ang_u, origin=(0, 0))
+                                      for r in faixas_fileira_rot]
             if candidatos_pocket:
                 tree_pocket = STRtree([c[0] for c in candidatos_pocket])
                 for lot, nome_schema, cen, dir_front in candidatos_pocket:
@@ -1076,7 +1112,7 @@ def main():
                         return p_ini, p_fim, tot
 
                     best_e, best_ln, best_score = None, -1.0, -2.0
-                    fallback_e, fallback_ln = None, -1.0
+                    fallback_e, fallback_ln, fallback_dist = None, -1.0, float("inf")
                     for idx_e, (a, b) in enumerate(eds):
                         p_ini, p_fim, ln = cadeia(idx_e)
                         if ln <= 0:
@@ -1084,9 +1120,17 @@ def main():
                         ux_c = (p_fim[0] - p_ini[0]) / ln
                         uy_c = (p_fim[1] - p_ini[1]) / ln
                         mx, my = (p_ini[0] + p_fim[0]) / 2.0, (p_ini[1] + p_fim[1]) / 2.0
-                        if ln > fallback_ln:
-                            fallback_ln = ln
-                            fallback_e = (mx, my, ux_c, uy_c)
+                        if ln >= args.frente_minima_m:
+                            _mid = Point(mx, my)
+                            _d_rua = min([r.distance(_mid) for r in ruas_todas],
+                                         default=float("inf"))
+                            _vi = int(np.atleast_1d(via_tree.nearest(_mid))[0])
+                            _d_rua = min(_d_rua, max(0.0, _mid.distance(via_lines[_vi]) - via_half[_vi]))
+                            if (_d_rua < fallback_dist - 1e-9
+                                    or (abs(_d_rua - fallback_dist) < 1e-9 and ln < fallback_ln)):
+                                fallback_dist = _d_rua
+                                fallback_ln = ln
+                                fallback_e = (mx, my, ux_c, uy_c)
                         if ln < args.frente_minima_m:
                             continue
                         nx, ny = uy_c, -ux_c
@@ -1098,9 +1142,8 @@ def main():
                                           for i in tree_pocket.query(amostra, predicate="intersects"))
                         if dentro_lote:
                             continue
-                        eh_rua = (any(r.covers(amostra) for r in ruas_orig)
-                                  or len(static_tree.query(seg, predicate="intersects")) > 0
-                                  or pocket.covers(amostra))
+                        eh_rua = (any(r.covers(amostra) for r in ruas_todas)
+                                  or len(via_piece_tree.query(amostra, predicate="intersects")) > 0)
                         if not eh_rua:
                             continue
                         # prioridade 1: alinhamento com a direcao da fileira;
@@ -1364,7 +1407,8 @@ def main():
             "passo_crescimento_m", "ciclos_por_geracao", "max_geracoes", "raio_reproducao_m", "reproducao_dist_via_max_m",
             "declive_livre", "k_declive", "k_semeadura", "formas", "prob_retangulo", "bloqueio_limiar_congela", "tentativas_reproducao",
             "modo_lichen", "ciclos_validacao_min", "ciclos_validacao_max", "ciclos_mutacao", "tentativas_schema_max",
-            "profundidade_quarteirao_m", "comprimento_quarteirao_m", "largura_rua_interna_m", "lote_profundidade_frente_ratio", "declive_max_lote"]},
+            "profundidade_quarteirao_m", "comprimento_quarteirao_m", "largura_rua_interna_m", "lote_profundidade_frente_ratio", "declive_max_lote",
+            "equipamento_chance", "equipamento_min_m2"]},
         "sementes_iniciais": len(seeds) if seeds else stats.get("jardineiro", {}).get("sementes_iniciais", 0),
         "jardineiro": stats.get("jardineiro"),
         "recorte": stats.get("recorte"),
