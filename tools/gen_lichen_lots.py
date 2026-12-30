@@ -77,6 +77,28 @@ def largest_piece(geom):
     return max(polys, key=lambda p: p.area)
 
 
+def safe_difference(a, b):
+    try:
+        return a.difference(b)
+    except Exception:
+        try:
+            return a.buffer(0).difference(b.buffer(0))
+        except Exception:
+            from shapely import make_valid
+            return largest_piece(make_valid(a).difference(make_valid(b)))
+
+
+def safe_intersection(a, b):
+    try:
+        return a.intersection(b)
+    except Exception:
+        try:
+            return a.buffer(0).intersection(b.buffer(0))
+        except Exception:
+            from shapely import make_valid
+            return largest_piece(make_valid(a).intersection(make_valid(b)))
+
+
 def poly_vertices(poly):
     coords = list(orient(poly, sign=1.0).exterior.coords)[:-1]
     return [(float(x), float(y)) for x, y in coords]
@@ -207,18 +229,20 @@ def shape_points(forma, rng):
 
 def sortear_potencial(rng, args):
     """Escala aleatoria 1-100 (ordem do Mestre): vies p/ lotes pequenos.
-    1-75: U[lote_padrao, lote_padrao*tier1_mult]; 76-90: U[lote_padrao,
-    lote_padrao*tier2_mult ou tier2_mult_alt sorteado]; 91-100: U[lote_padrao,
-    potencial_max_m2] (teto absoluto: shopping grande/aeroporto)."""
-    base = args.lote_padrao_m2
+    Piso = lote_padrao * potencial_piso_mult (rodada atual: 3x = 375 m2);
+    tetos ancorados no lote padrao residencial (leitura B): 1-75:
+    U[piso, lote_padrao*tier1_mult]; 76-90: U[piso, lote_padrao*tier2_mult ou
+    tier2_mult_alt sorteado]; 91-100: U[piso, potencial_max_m2]."""
+    padrao = args.lote_padrao_m2
+    base = padrao * args.potencial_piso_mult
     roll = rng.randint(1, 100)
     if roll <= 75:
-        teto = base * args.escala_tier1_mult
+        teto = padrao * args.escala_tier1_mult
     elif roll <= 90:
-        teto = base * (args.escala_tier2_mult if rng.random() < 0.5 else args.escala_tier2_mult_alt)
+        teto = padrao * (args.escala_tier2_mult if rng.random() < 0.5 else args.escala_tier2_mult_alt)
     else:
         teto = args.potencial_max_m2
-    return rng.uniform(base, teto), roll
+    return rng.uniform(base, max(teto, base)), roll
 
 
 def make_seed(point, rng, args, via_tree, via_lines):
@@ -274,7 +298,7 @@ def clip_static(poly, tree, pieces):
     for i in tree.query(poly, predicate="intersects"):
         piece = pieces[int(i)]
         if poly.intersects(piece):
-            poly = largest_piece(poly.difference(piece))
+            poly = largest_piece(safe_difference(poly, piece))
             if poly is None:
                 return None
     return poly
@@ -325,7 +349,7 @@ def grow_generation(seeds, fixed, args, slope, static_tree, static_pieces, via_t
             if cand is not None:
                 cand = clip_static(cand, static_tree, static_pieces)
             if cand is not None and urban_poly is not None and not cand.within(urban_poly):
-                cand = largest_piece(cand.intersection(urban_poly))
+                cand = largest_piece(safe_intersection(cand, urban_poly))
             if cand is not None and not cand.is_valid:
                 cand = largest_piece(cand.buffer(0))
             if cand is not None:
@@ -338,7 +362,7 @@ def grow_generation(seeds, fixed, args, slope, static_tree, static_pieces, via_t
                     neigh = all_start[ni]
                     req = closest_req(cand, neigh, l["front"], all_fronts[ni], args)
                     if cand.distance(neigh) < req:
-                        cand = largest_piece(cand.difference(neigh.buffer(req, join_style=2)))
+                        cand = largest_piece(safe_difference(cand, neigh.buffer(req, join_style=2)))
                         if cand is None:
                             break
             if cand is None or cand.area < l["poly"].area * 0.98:
@@ -358,7 +382,7 @@ def grow_generation(seeds, fixed, args, slope, static_tree, static_pieces, via_t
                     continue
                 req = closest_req(cand, apoly, seeds[si]["front"], seeds[asi]["front"], args)
                 if cand.distance(apoly) < req:
-                    cand = largest_piece(cand.difference(apoly.buffer(req, join_style=2)))
+                    cand = largest_piece(safe_difference(cand, apoly.buffer(req, join_style=2)))
                     if cand is None:
                         break
             if cand is None:
@@ -430,12 +454,15 @@ def main():
                     help="sorteio 76-90 (metade): potencial U[lote_padrao, lote_padrao*mult]")
     ap.add_argument("--escala-tier2-mult-alt", type=float, default=20.0,
                     help="sorteio 76-90 (outra metade): potencial U[lote_padrao, lote_padrao*mult]")
-    ap.add_argument("--lote-min-m2", type=float, default=125.0)
+    ap.add_argument("--potencial-piso-mult", type=float, default=3.0,
+                    help="piso do potencial = lote_padrao * mult (rodada atual: 3x = 375 m2)")
+    ap.add_argument("--lote-min-m2", type=float, default=375.0,
+                    help="morte abaixo disto; rodada atual: 375 m2 = 3 lotes padrao")
     ap.add_argument("--lote-padrao-m2", type=float, default=125.0)
     ap.add_argument("--frente-minima-m", type=float, default=5.0)
     ap.add_argument("--dist-frente-m", type=float, default=12.0)
     ap.add_argument("--dist-lateral-m", type=float, default=1.0)
-    ap.add_argument("--semeadura-passo-m", type=float, default=30.0,
+    ap.add_argument("--semeadura-passo-m", type=float, default=15.0,
                     help="estilo horta: distancia constante entre sementes da mesma fileira linear")
     ap.add_argument("--zona-especial-raio-m", type=float, default=250.0,
                     help="POI Especial so referencia inicio/fim da zona propicia (disco deste raio em torno dele)")
@@ -443,14 +470,15 @@ def main():
                     help="folga da frente da semente ancorada ate a borda do corredor de via")
     ap.add_argument("--semeadura-dist-via-max-m", type=float, default=60.0,
                     help="teto de distancia semente->borda do corredor na validacao da semente ancorada")
-    ap.add_argument("--semente-dist-min-m", type=float, default=30.0)
+    ap.add_argument("--semente-dist-min-m", type=float, default=15.0)
     ap.add_argument("--passo-crescimento-m", type=float, default=2.5)
-    ap.add_argument("--ciclos-por-geracao", type=int, default=60)
+    ap.add_argument("--ciclos-por-geracao", type=int, default=120)
     ap.add_argument("--max-geracoes", type=int, default=10)
-    ap.add_argument("--raio-reproducao-m", type=float, default=250.0)
+    ap.add_argument("--raio-reproducao-m", type=float, default=100.0,
+                    help="filho nasce ate esta distancia do pai (rodada atual: 100 m, aglomerado)")
     ap.add_argument("--reproducao-dist-via-max-m", type=float, default=250.0,
                     help="filho so nasce a ate esta distancia da borda do corredor da via mais proxima (impede migracao em cadeia p/ fora da malha)")
-    ap.add_argument("--tentativas-reproducao", type=int, default=20)
+    ap.add_argument("--tentativas-reproducao", type=int, default=40)
     ap.add_argument("--declive-livre", type=float, default=0.28)
     ap.add_argument("--k-declive", type=float, default=6.0)
     ap.add_argument("--k-semeadura", type=float, default=4.0)
@@ -789,7 +817,7 @@ def main():
         "seed": args.seed,
         "parametros": {k: getattr(args, k) for k in [
             "largura_via_formiga_comum_m", "largura_via_formiga_especial_m", "recuo_frente_via_m",
-            "agua_dist_m", "lago_dist_m", "potencial_max_m2", "escala_tier1_mult", "escala_tier2_mult", "escala_tier2_mult_alt", "lote_min_m2",
+            "agua_dist_m", "lago_dist_m", "potencial_piso_mult", "potencial_max_m2", "escala_tier1_mult", "escala_tier2_mult", "escala_tier2_mult_alt", "lote_min_m2",
             "lote_padrao_m2", "frente_minima_m", "dist_frente_m", "dist_lateral_m",
             "semeadura_passo_m", "zona_especial_raio_m", "semeadura_recuo_via_m", "semeadura_dist_via_max_m", "semente_dist_min_m",
             "passo_crescimento_m", "ciclos_por_geracao", "max_geracoes", "raio_reproducao_m", "reproducao_dist_via_max_m",

@@ -175,7 +175,7 @@ desenhar quarteirão primeiro (grelhas por face, corte-bolo) foram reprovadas.
   longo da via mais próxima, com as frentes encostadas na borda do corredor
   (`--semeadura-recuo-via-m`). O Especial **só demarca a zona propícia** (disco
   de `--zona-especial-raio-m`, 250 m): dentro dela, slots equidistantes de
-  `--semeadura-passo-m` (30 m) a partir da entrada da corda da via na zona;
+  `--semeadura-passo-m` (15 m) a partir da entrada da corda da via na zona;
   slot em posição proibida (declive/água/corredor/lote vizinho) é **pulado** —
   a próxima semente sai a 2×passo da anterior e a fileira volta ao passo
   padrão. Aceitação probabilística por declive: chance plena até
@@ -184,11 +184,13 @@ desenhar quarteirão primeiro (grelhas por face, corte-bolo) foram reprovadas.
   para a via mais próxima, e o afastamento frente×fundo em relação à fileira
   anterior desenha a rua emergente entre fileiras.
 - **Atributos da semente:** potencial de crescimento por **escala aleatória 1–100**
-  (viés p/ lotes pequenos; mínimo = lote padrão residencial `--lote-padrao-m2`,
-  125 m²): sorteio **1–75** → uniforme em [padrão, padrão×`--escala-tier1-mult`
-  (5)]; **76–90** → uniforme em [padrão, padrão×10 ou ×20 sorteado]; **91–100** →
-  uniforme em [padrão, `--potencial-max-m2` (teto absoluto de shopping grande)].
-  O sorteio é gravado no lote (`escala_sorteio`). **Formato raiz: só quadrado**
+  (viés p/ lotes pequenos; **piso = `--potencial-piso-mult` (3) × lote padrão
+  residencial (125 m²) = 375 m²** nesta rodada): sorteio **1–75** → uniforme em
+  [piso, padrão×`--escala-tier1-mult` (5)=625]; **76–90** → uniforme em [piso,
+  padrão×10 ou ×20 sorteado]; **91–100** → uniforme em [piso,
+  `--potencial-max-m2` (50.000, teto absoluto de shopping grande)]. Os tetos
+  seguem ancorados no padrão residencial — só o piso sobe. O sorteio é gravado
+  no lote (`escala_sorteio`). **Formato raiz: só quadrado**
   nesta rodada (`--formas quadrado`; retângulo/trapézio/triângulo seguem no
   código, religáveis por parâmetro), com orientação sorteada; **frente** = a face
   mais curta do formato, rotacionada para apontar à via mais próxima (a
@@ -207,10 +209,13 @@ desenhar quarteirão primeiro (grelhas por face, corte-bolo) foram reprovadas.
   **desenha as ruas locais**; lateral×lateral mantém só `--dist-lateral-m` (1 m).
   Contra vias/água valem os corredores/buffers acima para qualquer face. A rua
   emergente nasce do vão frente×frente, sem desenho prévio.
-- **Morte:** lote final com área < `--lote-min-m2` (vitrine: lote residencial padrão
-  de 125 m² parametrizável) **desaparece** e libera o espaço para gerações seguintes.
+- **Morte:** lote final com área < `--lote-min-m2` (**375 m²** nesta rodada,
+  alinhado ao piso do potencial) **desaparece** e libera o espaço para gerações
+  seguintes — nenhuma semente nasce com potencial abaixo da morte.
 - **Reprodução:** a cada geração, todo sobrevivente (área ≥ lote mínimo) tenta
-  semear um filho em ponto sorteado até `--raio-reproducao-m` (250 m) do seu
+  semear um filho em ponto sorteado até `--raio-reproducao-m` (**100 m** nesta
+  rodada — filho perto do pai, formando aglomerado contínuo em vez de ponto
+  solitário no miolo do bolso) do seu
   centróide; o ponto só vale se o entorno estiver vazio pelas regras de semente
   (distância mínima de outros líquenes, longe de vias/água, chance de declive) e
   a até `--reproducao-dist-via-max-m` (250 m) da borda do corredor da via mais
@@ -253,5 +258,5 @@ Preview obrigatório por etapa antes de avançar.
 | Formigas comuns | 30 formigas, destinos 5–10, água máx. 50 m (parâmetro), decay 0,775, ciclos próprios (5) — rodada de malha aberta |
 | Formigas especiais | 30 formigas, 30 destinos em **3 áreas × 10** (distantes do nascimento, vizinho-mais-próximo dentro da área), passos ×2 das comuns, ciclos próprios (6), salto reto máximo 195 m, estilo de caminhada **C** (cruz reta H/V) — rodada de malha aberta |
 | Vias das formigas (etapa 8) | **largura 20 m** (comum) e **20 m** (especial), corredor = eixo ±10 m, restrição dura |
-| Lotes-líquen | só dentro da zona urbana (matriz da etapa 2); semeadura linear nos Especiais (fileiras na via mais próxima, passo 30 m, zona 250 m, frente ancorada); **só quadrados**; potencial por escala 1–100 (1–75: ≤5×padrão; 76–90: ≤10×/20×padrão; 91–100: ≤50.000 m²); lote mínimo/padrão 125 m²; frente×frente 12 m, lateral 1 m; reprodução 250 m/geração ≤250 m da via; crescimento por arestas c/ decaimento de declive |
+| Lotes-líquen | só dentro da zona urbana (matriz da etapa 2); semeadura linear nos Especiais (fileiras na via mais próxima, passo 15 m, zona 250 m, distância mínima entre sementes 15 m, frente ancorada); **só quadrados**; potencial por escala 1–100 com piso 375 m² (3×padrão) e tetos ancorados (1–75: ≤625; 76–90: ≤1.250/2.500; 91–100: ≤50.000 m²); lote padrão 125 m², morte <375 m²; ciclos de crescimento 120/geração; reprodução 100 m/geração (≤250 m da via); frente×frente 12 m, lateral 1 m; crescimento por arestas c/ decaimento de declive |
 | Depois dos lotes | tudo `Ativo=False` |
