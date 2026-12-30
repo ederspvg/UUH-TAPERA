@@ -552,6 +552,10 @@ def main():
                     help="chance por bolso de virar lote unico gigante (equipamento)")
     ap.add_argument("--equipamento-min-m2", type=float, default=20000.0,
                     help="area minima do bolso p/ valer o sorteio de equipamento")
+    ap.add_argument("--miter-limite", type=float, default=2.5,
+                    help="razao maxima (distancia do vertice / meia-largura) do encontro miter nas quinas")
+    ap.add_argument("--miter-angulo-min-graus", type=float, default=10.0,
+                    help="angulo minimo do setor p/ gerar patch miter numa dobra/juncao")
     ap.add_argument("--ciclos-validacao-min", type=int, default=8)
     ap.add_argument("--ciclos-validacao-max", type=int, default=40)
     ap.add_argument("--ciclos-mutacao", type=int, default=30,
@@ -605,6 +609,109 @@ def main():
         via_lines.append(ls)
         via_half.append(half_e)
         via_pieces.append(ls.buffer(half_e))
+    # Patches miter: nas dobras/juncoes, estica a borda externa ate o encontro
+    # das duas bordas (limite --miter-limite x meia-largura), fechando a brecha
+    # entre corredores retos. O patch entra nos corredores ANTES do recorte:
+    # a cunha vira rua, a lasca some e a frente vizinha vira face reta p/ a via.
+    miter_patches = []
+    if args.miter_limite > 0:
+        def _unit(ax, ay):
+            n = math.hypot(ax, ay)
+            return (ax / n, ay / n) if n > 1e-9 else None
+        nos, grade = {}, {}
+        def _no(x, y):
+            gx, gy = int(x // 2.0), int(y // 2.0)
+            for dx in (-1, 0, 1):
+                for dy in (-1, 0, 1):
+                    for kk in grade.get((gx + dx, gy + dy), ()):
+                        if math.hypot(x - nos[kk][0], y - nos[kk][1]) <= 1.5:
+                            return kk
+            kk = len(nos)
+            nos[kk] = [x, y, []]
+            grade.setdefault((gx, gy), []).append(kk)
+            return kk
+        for li, ls in enumerate(via_lines):
+            r = via_half[li]
+            cs = list(ls.coords)
+            for vi, (x, y) in enumerate(cs):
+                kk = _no(x, y)
+                if vi > 0:
+                    u = _unit(cs[vi - 1][0] - x, cs[vi - 1][1] - y)
+                    if u:
+                        nos[kk][2].append((u[0], u[1], r))
+                if vi < len(cs) - 1:
+                    u = _unit(cs[vi + 1][0] - x, cs[vi + 1][1] - y)
+                    if u:
+                        nos[kk][2].append((u[0], u[1], r))
+        _vt = STRtree(via_lines)
+        for li, ls in enumerate(via_lines):
+            for (x, y) in (ls.coords[0], ls.coords[-1]):
+                p = Point(x, y)
+                for j in _vt.query(p.buffer(1.5)):
+                    j = int(j)
+                    if j == li:
+                        continue
+                    outra = via_lines[j]
+                    if p.distance(outra) > 1.0:
+                        continue
+                    if min(math.hypot(x - ox, y - oy) for ox, oy in outra.coords) <= 1.5:
+                        continue
+                    proj = outra.project(p)
+                    ip = outra.interpolate(proj)
+                    kk = _no(ip.x, ip.y)
+                    cs, acc = list(outra.coords), 0.0
+                    for a, b in zip(cs, cs[1:]):
+                        ln = math.hypot(b[0] - a[0], b[1] - a[1])
+                        if acc <= proj <= acc + ln:
+                            for vx, vy in (a, b):
+                                u = _unit(vx - ip.x, vy - ip.y)
+                                if u:
+                                    nos[kk][2].append((u[0], u[1], via_half[j]))
+                            break
+                        acc += ln
+                    u = _unit(x - ip.x, y - ip.y)
+                    if u:
+                        nos[kk][2].append((u[0], u[1], via_half[li]))
+                    break
+        for x, y, dirs in nos.values():
+            if len(dirs) < 2:
+                continue
+            unicos = {}
+            for ux, uy, r in dirs:
+                chave = (round(ux, 3), round(uy, 3))
+                if chave not in unicos or r > unicos[chave][2]:
+                    unicos[chave] = (ux, uy, r)
+            ds = sorted(unicos.values(), key=lambda d: math.atan2(d[1], d[0]))
+            if len(ds) < 2:
+                continue
+            for ii in range(len(ds)):
+                u1 = ds[ii]
+                u2 = ds[(ii + 1) % len(ds)]
+                delta = (math.atan2(u2[1], u2[0]) - math.atan2(u1[1], u1[0])) % (2 * math.pi)
+                if delta < math.radians(args.miter_angulo_min_graus) or delta >= math.pi - 1e-9:
+                    continue
+                n1 = (-u1[1], u1[0])
+                n2 = (u2[1], -u2[0])
+                r1, r2 = u1[2], u2[2]
+                rhs = (n2[0] * r2 - n1[0] * r1, n2[1] * r2 - n1[1] * r1)
+                det = u1[0] * (-u2[1]) - u1[1] * (-u2[0])
+                if abs(det) < 1e-9:
+                    continue
+                t = (rhs[0] * (-u2[1]) - rhs[1] * (-u2[0])) / det
+                q1 = (x + n1[0] * r1, y + n1[1] * r1)
+                q2 = (x + n2[0] * r2, y + n2[1] * r2)
+                mx, my = q1[0] + u1[0] * t, q1[1] + u1[1] * t
+                dist = math.hypot(mx - x, my - y)
+                teto = max(r1, r2) * args.miter_limite
+                if dist > teto:
+                    mx, my = x + (mx - x) * teto / dist, y + (my - y) * teto / dist
+                    dist = teto
+                if dist <= max(r1, r2) * 0.99:
+                    continue
+                patch = Polygon([(x, y), q1, (mx, my), q2])
+                if patch.is_valid and patch.area > 0.5:
+                    miter_patches.append(patch)
+    via_pieces = via_pieces + miter_patches
     via_tree = STRtree(via_lines)
     static_pieces = list(via_pieces)
     static_pieces += mask_to_polys(dist_water <= args.agua_dist_m)
@@ -623,8 +730,8 @@ def main():
     else:
         from shapely.ops import unary_union
         urban_poly = unary_union(mask_to_polys(urban))
-    log(f"corredores: comuns={n_comum_pieces} especiais={len(via_pieces) - n_comum_pieces} "
-        f"pecas_estaticas={len(static_pieces)} zona_urbana={int(urban.sum()) * 100} m2")
+    log(f"corredores: comuns={n_comum_pieces} especiais={len(via_pieces) - n_comum_pieces - len(miter_patches)} "
+        f"miter={len(miter_patches)} pecas_estaticas={len(static_pieces)} zona_urbana={int(urban.sum()) * 100} m2")
 
     # distancia ao eixo de via (grade 10 m) p/ frentes elegiveis (aprox. estatistica)
     via_raster = np.zeros(water.shape, dtype=np.uint8)
@@ -1408,10 +1515,12 @@ def main():
             "declive_livre", "k_declive", "k_semeadura", "formas", "prob_retangulo", "bloqueio_limiar_congela", "tentativas_reproducao",
             "modo_lichen", "ciclos_validacao_min", "ciclos_validacao_max", "ciclos_mutacao", "tentativas_schema_max",
             "profundidade_quarteirao_m", "comprimento_quarteirao_m", "largura_rua_interna_m", "lote_profundidade_frente_ratio", "declive_max_lote",
-            "equipamento_chance", "equipamento_min_m2"]},
+            "equipamento_chance", "equipamento_min_m2",
+            "miter_limite", "miter_angulo_min_graus"]},
         "sementes_iniciais": len(seeds) if seeds else stats.get("jardineiro", {}).get("sementes_iniciais", 0),
         "jardineiro": stats.get("jardineiro"),
         "recorte": stats.get("recorte"),
+        "miter_patches": len(miter_patches),
         "slots_rejeitados": stats.get("slots_rejeitados", 0),
         "rejeitadas_declive": stats["rejeitadas_declive"],
         "rejeitadas_via": stats.get("rejeitadas_via", 0),
@@ -1471,7 +1580,7 @@ def main():
         d.polygon([to_img(x, y) for x, y in p.exterior.coords], fill=(70, 130, 200))
     for ls in via_lines:
         pts = [to_img(x, y) for x, y in ls.coords]
-        d.line(pts, fill=(170, 170, 170), width=6)
+        d.line(pts, fill=(170, 170, 170), width=6, joint="curve")
     cores = [(240, 220, 150), (240, 180, 90), (230, 130, 70), (210, 90, 60), (190, 60, 120)]
     def cor_area(a):
         return cores[0] if a < 250 else cores[1] if a < 500 else cores[2] if a < 1000 else cores[3] if a < 2500 else cores[4]
@@ -1504,7 +1613,7 @@ def main():
             if p.intersects(Point(ox + 450, oy + 450).buffer(700)):
                 dc.polygon([to_crop(x, y) for x, y in p.exterior.coords], fill=(70, 130, 200))
         for ls in via_lines:
-            dc.line([to_crop(x, y) for x, y in ls.coords], fill=(170, 170, 170), width=max(2, int(20 * sc)))
+            dc.line([to_crop(x, y) for x, y in ls.coords], fill=(170, 170, 170), width=max(2, int(20 * sc)), joint="curve")
         for lt in lots:
             pts = [to_crop(x, y) for x, y in lt["pts"]]
             dc.polygon(pts, fill=cor_area(lt["area_m2"]), outline=(30, 30, 30))

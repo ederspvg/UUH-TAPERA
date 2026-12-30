@@ -291,7 +291,11 @@ determinística** (sem ciclos de crescimento/espremedura):
   são absorvidas pelo vizinho. Capacidade por tamanho: multiplicadores de
   alvo/máx por schema (denso ×1, residencial ×1,5, comercial ×2, público ×3).
   **Equipamento**: 1% dos bolsos (≥`--equipamento-min-m2`, sem furos, declive ok)
-  viram um único lote gigante do tamanho do bolso.
+  viram um único lote gigante do tamanho do bolso. **Quinas miter**: em cada
+  dobra/junção de corredores, a borda externa é esticada até o encontro das
+  duas bordas (triângulo miter, distância capada em `--miter-limite`×meia-largura),
+  fechando a brecha entre corredores retos **antes** do recorte — a cunha vira
+  rua, lascas de quina somem e a face vizinha vira frente reta para a via.
 
 ### 9+. Depois dos lotes — tudo `Ativo=False` nesta rodada
 Nenhum destes é excluído; só não roda até o Mestre reativar, um a um:
