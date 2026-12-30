@@ -153,6 +153,8 @@ def main():
     ap.add_argument("--perimetro", action=argparse.BooleanOptionalAction,
                     default=True,
                     help="experimento: rua de perimetro na borda urbana")
+    ap.add_argument("--preview-largura-escala", type=float, default=0.5,
+                    help="escala visual da largura das ruas no preview (so desenho)")
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
     os.makedirs(args.preview_dir, exist_ok=True)
@@ -518,6 +520,7 @@ def main():
             "frente_minima_m": args.frente_minima_m,
             "largura_avenida_m": larg_avenida,
             "largura_rua_interna_m": larg_rua_interna,
+            "preview_largura_escala": args.preview_largura_escala,
         },
         "resumo": {
             "lotes_total": len(disp),
@@ -636,6 +639,19 @@ def main():
                  "faixa_fileira": (170, 220, 255),
                  "perimetro": (255, 130, 0)}
 
+    # largura visual das ruas no preview: erode cada poligono dos dois
+    # lados (so representacao; a geometria dos dados nao muda)
+    ruas_preview = []
+    for r in ruas:
+        _delta = r["largura_m"] * (1.0 - args.preview_largura_escala) / 2.0
+        _polys = []
+        for p in r["polys"]:
+            g = p.buffer(-_delta) if _delta > 0 else p
+            if g.is_empty:
+                continue
+            _polys.extend([g] if isinstance(g, Polygon) else list(g.geoms))
+        ruas_preview.append((r["classe"], _polys))
+
     def desenha(w_px, ox, oy, scale):
         import cv2 as _cv2
         img = Image.new("RGB", (w_px, w_px), (18, 28, 20))
@@ -647,9 +663,9 @@ def main():
         # ruas PRIMEIRO (solidas, so nos vaos: fontes ja clipadas ao
         # nao-lote); lotes opacos por cima — rua nunca aparece sobre lote
         arr = np.asarray(img).astype(np.float32)
-        for r in ruas:
-            cor = np.array(cores_rua[r["classe"]], dtype=np.float32)
-            for p in r["polys"]:
+        for classe_r, polys_r in ruas_preview:
+            cor = np.array(cores_rua[classe_r], dtype=np.float32)
+            for p in polys_r:
                 m = np.zeros((w_px, w_px), np.uint8)
                 ext = np.array([T(x, y) for x, y in p.exterior.coords],
                                dtype=np.int32)
