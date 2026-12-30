@@ -310,7 +310,13 @@ desenhá-las: classifica a frente de cada lote pela fonte do outro lado
 rua e monta o **grafo** (nós por agrupamento ≤2 m das pontas dos eixos +
 arestas por classe com largura/comprimento/lotes de frente) em `streets.json`.
 **Emergente estrito**: nenhuma conexão inventada entre bolsos (componentes
-desconexos são medidos, não ligados). **Perímetro experimental**
+desconexos são medidos, não ligados). **Ruas nunca cruzam lotes por
+construção**: toda fonte é clipada ao complemento da união dos lotes (a rua
+só existe no vão entre lotes; sobreposição ruas×lotes = 0 fora o perímetro
+experimental), e as ruas do `streets.json` são **cadeias do grafo** (continuidade
+mais reta em cada nó), não fragmentos de fonte (esses ficam em
+`trechos_fonte`). Bolso-equipamento não exporta ruas internas (lote único
+não é subdividido). **Perímetro experimental**
 (`--perimetro/--no-perimetro`, default ligado): faixa de 12 m dentro da borda
 urbana; lote de borda sem outra rua ganha frente no anel pela maior cadeia
 sobre a linha da borda — se o preview reprovar, desliga-se só este item.

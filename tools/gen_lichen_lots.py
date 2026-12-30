@@ -1061,9 +1061,6 @@ def main():
                     pilha.extend(list(g.geoms))
             rstats["quarteiroes"] += len(blocos)
             ruas_orig = [shp_rotate(r, ang_u, origin=(0, 0)) for r in ruas_rot]
-            fontes_internas.extend(
-                g for g in (r.intersection(pocket) for r in ruas_orig)
-                if not g.is_empty)
             candidatos_pocket = []
             faixas_fileira_rot = []
             # equipamento: 1% por bolso vira lote unico gigante se qualificar
@@ -1076,6 +1073,12 @@ def main():
                     candidatos_pocket.append((orient(pocket, sign=1.0), "equipamento", cen_eq, None))
                     rstats["equipamento_bolsos"] = rstats.get("equipamento_bolsos", 0) + 1
                     blocos = []
+            if blocos:
+                # fontes da etapa 9 so nos bolsos subdivididos: bolso
+                # equipamento vira lote unico e nao tem ruas internas
+                fontes_internas.extend(
+                    g for g in (r.intersection(pocket) for r in ruas_orig)
+                    if not g.is_empty)
             CAP_MULT = {"residencial_denso": 1.0, "residencial": 1.5,
                         "comercial": 2.0, "publico_grandes": 3.0}
             for bloco_rot in blocos:

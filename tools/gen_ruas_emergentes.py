@@ -184,6 +184,19 @@ def main():
         ("rua_interna", polys_from_fontes(fontes.get("ruas_internas", []))),
         ("faixa_fileira", polys_from_fontes(fontes.get("faixas_fileira", []))),
     ]
+    # Ruas NUNCA cruzam lotes por construcao: toda fonte e clipada ao
+    # complemento da uniao dos lotes (a rua so existe no vao entre lotes).
+    pols = [Polygon(l["pts"]) for l in lots_raw]
+    _union_lotes = unary_union(pols)
+    def _clip_fora_lotes(polys):
+        out = []
+        for p in polys:
+            g = p.difference(_union_lotes)
+            if g.is_empty:
+                continue
+            out.extend([g] if isinstance(g, Polygon) else list(g.geoms))
+        return out
+    classes_fontes = [(c, _clip_fora_lotes(ps)) for c, ps in classes_fontes]
     trees = {}
     comp_of = {}
     ruas = []
@@ -210,7 +223,6 @@ def main():
                      "largura_m": args.perimetro_largura_m,
                      "polys": [perimetro_poly], "lotes": []})
 
-    pols = [Polygon(l["pts"]) for l in lots_raw]
     tree_lots = STRtree(pols)
 
     def amostra_fora(lot, poly):
@@ -407,6 +419,85 @@ def main():
     nos_out = [{"id": i, "x": round(float(x), 1), "y": round(float(y), 1),
                 "grau": grau[i]} for i, (x, y) in enumerate(nos_xy)]
 
+    # --- ruas como cadeias do grafo (continuidade mais reta em cada no) ---
+    adj = {i: [] for i in range(len(nos_xy))}
+    for ei, e in enumerate(arestas_out):
+        adj[e["de"]].append(ei)
+        adj[e["para"]].append(ei)
+    def _dir_no(ei, node):
+        e = arestas_out[ei]
+        outro = e["para"] if e["de"] == node else e["de"]
+        ax, ay = nos_xy[node]
+        bx, by = nos_xy[outro]
+        ln = math.hypot(bx - ax, by - ay) or 1.0
+        return ((bx - ax) / ln, (by - ay) / ln), outro
+    edge_of_lot = {}
+    for ei, e in enumerate(arestas_out):
+        for lid in e["lotes_frente"]:
+            edge_of_lot[lid] = ei
+    seg_arestas = [LineString([nos_xy[e["de"]], nos_xy[e["para"]]])
+                   for e in arestas_out]
+    for d in disp:
+        if d["disposicao"] != "com_rua":
+            continue
+        d["trecho_fonte"] = d["rua"]
+        if d["id"] in edge_of_lot:
+            d["aresta"] = edge_of_lot[d["id"]]
+            continue
+        (x1, y1), (x2, y2) = d["frente"]
+        mid = Point((x1 + x2) / 2.0, (y1 + y2) / 2.0)
+        cand = [(seg_arestas[ei].distance(mid), ei)
+                for ei, e in enumerate(arestas_out) if e["classe"] == d["classe"]]
+        d["aresta"] = min(cand)[1] if cand else None
+    visit = set()
+    cadeias = []
+    for ei0 in range(len(arestas_out)):
+        if ei0 in visit:
+            continue
+        chain = [ei0]
+        visit.add(ei0)
+        for saida, volta in (("para", "de"), ("de", "para")):
+            node = arestas_out[ei0][saida]
+            # direcao de travessia da aresta inicial rumo ao no de saida
+            prev = _dir_no(ei0, arestas_out[ei0][volta])[0]
+            while True:
+                cands = [j for j in adj[node] if j not in visit]
+                if not cands:
+                    break
+                melhor, melhor_dot, melhor_no = None, -2.0, None
+                for j in cands:
+                    dv, on = _dir_no(j, node)
+                    dot = dv[0] * prev[0] + dv[1] * prev[1]
+                    if dot > melhor_dot:
+                        melhor, melhor_dot, melhor_no = j, dot, on
+                if len(adj[node]) > 2 and melhor_dot < 0.5:
+                    break
+                chain.append(melhor)
+                visit.add(melhor)
+                prev = _dir_no(melhor, node)[0]
+                node = melhor_no
+        cadeias.append(chain)
+    aresta_rua = {}
+    ruas_chains = []
+    for ci, chain in enumerate(cadeias):
+        for ei in chain:
+            aresta_rua[ei] = ci
+        classes_c = [arestas_out[ei]["classe"] for ei in chain]
+        classe_c = max(set(classes_c), key=classes_c.count)
+        lots_c = sorted({lid for ei in chain
+                         for lid in arestas_out[ei]["lotes_frente"]})
+        ruas_chains.append({
+            "id": f"rua:{ci}", "classe": classe_c, "arestas": chain,
+            "comprimento_m": round(sum(
+                arestas_out[ei]["comprimento_m"] for ei in chain), 1),
+            "largura_m": round(float(max(
+                arestas_out[ei]["largura_m"] for ei in chain)), 1),
+            "lotes_frente": lots_c,
+        })
+    for d in disp:
+        if d["disposicao"] == "com_rua" and d.get("aresta") is not None:
+            d["rua"] = ruas_chains[aresta_rua[d["aresta"]]]["id"]
+
     # --- saidas ---
     ruas_out = []
     for r in ruas:
@@ -433,15 +524,18 @@ def main():
             "com_rua": cont["com_rua"], "perimetro_atribuidos": cont["perimetro"],
             "abandonados": cont["abandonado"], "absorvidos": cont["absorvido"],
             "residuais_impossiveis": 0,
-            "ruas": len(ruas_out), "nos": len(nos_out),
+            "ruas": len(ruas_chains), "trechos_fonte": len(ruas_out),
+            "nos": len(nos_out),
             "arestas": len(arestas_out),
             "componentes_grafo": None,
         },
-        "ruas": ruas_out,
+        "ruas": ruas_chains,
+        "trechos_fonte": ruas_out,
         "grafo": {"nos": nos_out, "arestas": arestas_out},
         "lotes": [{
             "id": d["id"], "disposicao": d["disposicao"],
             "classe_rua": d["classe"], "rua": d["rua"],
+            "trecho_fonte": d.get("trecho_fonte"),
             "porte": d["porte"], "absorvido_por": d["absorvido_por"],
             "frente_pts": d["frente"] if d["disposicao"] in (
                 "com_rua", "abandonado") else None,
@@ -536,11 +630,11 @@ def main():
         return cores_schema[0] if a < 250 else cores_schema[1] if a < 500 \
             else cores_schema[2] if a < 1000 else cores_schema[3] if a < 2500 \
             else cores_schema[4]
-    cores_rua = {"avenida_comum": (165, 165, 165),
-                 "avenida_especial": (215, 175, 70),
-                 "rua_interna": (35, 35, 35),
-                 "faixa_fileira": (95, 95, 95),
-                 "perimetro": (255, 140, 0)}
+    cores_rua = {"avenida_comum": (150, 150, 150),
+                 "avenida_especial": (230, 180, 60),
+                 "rua_interna": (255, 238, 170),
+                 "faixa_fileira": (170, 220, 255),
+                 "perimetro": (255, 130, 0)}
 
     def desenha(w_px, ox, oy, scale):
         import cv2 as _cv2
@@ -550,14 +644,11 @@ def main():
             return ((x - ox) * scale, (MAP_M - y - oy) * scale)
         for pts in agua_polys_img:
             d.polygon([T(x, y) for x, y in pts], fill=(70, 130, 200))
-        d.rectangle([T(ux0, uy1), T(ux1, uy0)], outline=(255, 230, 0), width=3)
-        for lid, (poly, dd) in finais.items():
-            d.polygon([T(x, y) for x, y in poly_vertices(poly)],
-                      fill=cor_area(poly.area), outline=(30, 30, 30))
-        # ruas por cima: mascara raster (exterior menos buracos), por classe
+        # ruas PRIMEIRO (solidas, so nos vaos: fontes ja clipadas ao
+        # nao-lote); lotes opacos por cima — rua nunca aparece sobre lote
         arr = np.asarray(img).astype(np.float32)
         for r in ruas:
-            cor = np.array(cores_rua[r["classe"]][::-1], dtype=np.uint8)
+            cor = np.array(cores_rua[r["classe"]], dtype=np.float32)
             for p in r["polys"]:
                 m = np.zeros((w_px, w_px), np.uint8)
                 ext = np.array([T(x, y) for x, y in p.exterior.coords],
@@ -568,9 +659,15 @@ def main():
                         [T(x, y) for x, y in hole.coords], dtype=np.int32)], 0)
                 sel = m > 0
                 if sel.any():
-                    arr[sel] = arr[sel] * 0.35 + cor[::-1].astype(np.float32) * 0.65
+                    arr[sel] = cor
         img = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8))
         d = ImageDraw.Draw(img)
+        for lid, (poly, dd) in finais.items():
+            _c = cor_area(poly.area)
+            d.polygon([T(x, y) for x, y in poly_vertices(poly)],
+                      fill=tuple(int(v * 0.65 + 85) for v in _c),
+                      outline=(30, 30, 30))
+        d.rectangle([T(ux0, uy1), T(ux1, uy0)], outline=(255, 230, 0), width=3)
         for lid, (poly, dd) in finais.items():
             if dd["disposicao"] == "abandonado":
                 pts = [T(x, y) for x, y in poly_vertices(poly)]
@@ -589,6 +686,7 @@ def main():
             px, py = T(x, y)
             if 0 <= px < w_px and 0 <= py < w_px:
                 d.ellipse([px - 2, py - 2, px + 2, py + 2], fill=(255, 255, 255))
+                d.ellipse([px - 1, py - 1, px + 1, py + 1], fill=(0, 0, 0))
         return img
 
     img = desenha(1500, 0.0, 0.0, 0.3)
