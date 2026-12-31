@@ -14,8 +14,8 @@
   "linha0": "norte"
  },
  "pixels_por_classe": {
-  "fora_da_zona_urbana": 16674069,
-  "agua": 3199941,
+  "fora_da_zona_urbana": 16562431,
+  "agua": 3185067,
   "vazio_urbano": 1266737,
   "avenida_comum": 813506,
   "avenida_especial": 442545,
@@ -28,26 +28,29 @@
   "lote_publico_grandes": 204096,
   "lote_unico": 10382,
   "lote_equipamento": 23570,
-  "lote_abandonado": 23967
+  "lote_abandonado": 23967,
+  "via_ferrea": 99219,
+  "lote_ferroviario": 27293
  },
  "validacao": {
   "soma_classes_bate_grade": true,
-  "area_lotes_vetor_m2": 2048445.1,
-  "pixels_lote_raster": 2074985,
+  "area_lotes_vetor_m2": 2074455.1,
+  "pixels_lote_raster": 2102278,
   "altura_min_m": -126.84,
   "altura_max_m": 398.17,
   "altura_media_m": 92.28
  },
  "fidelidade_vetor_x_pixel": {
-  "lote_area_raster_vs_vetor_media_pct": 5.28,
+  "lote_area_raster_vs_vetor_media_pct": 5.29,
   "lote_area_raster_vs_vetor_max_pct": 40.2,
-  "centroides_na_classe_certa": "4293/4331",
-  "frentes_com_rua_amostra_em_rua": "3874/4236",
+  "centroides_na_classe_certa": "4308/4346",
+  "frentes_com_rua_amostra_em_rua": "3874/4251",
   "sobreposicoes_primeira_pintura_px": {
    "agua->avenida_comum": 29095,
    "agua->avenida_especial": 6508,
    "agua->perimetro": 22814,
    "agua->lote_comercial": 92,
+   "agua->via_ferrea": 14874,
    "avenida_comum->avenida_especial": 207127,
    "avenida_comum->perimetro": 4883,
    "avenida_comum->lote_residencial_denso": 3574,
@@ -84,5 +87,5 @@
    "lote_abandonado->perimetro": 13
   }
  },
- "tempo_total_s": 7.7
+ "tempo_total_s": 4.5
 }

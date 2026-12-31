@@ -123,10 +123,26 @@
     75,
     60
    ]
+  },
+  "15": {
+   "nome": "via_ferrea",
+   "cor_rgb": [
+    215,
+    160,
+    60
+   ]
+  },
+  "16": {
+   "nome": "lote_ferroviario",
+   "cor_rgb": [
+    70,
+    70,
+    80
+   ]
   }
  },
  "rasters_id": {
-  "lote_id_1m_16bit.png": "valor = indice em lotes_pos_ruas.json + 1 (0 = nenhum lote)",
+  "lote_id_1m_16bit.png": "valor = indice em lotes_pos_ruas.json + 1 (estruturas do Ramal anexadas ao fim) (0 = nenhum lote)",
   "trecho_id_1m_16bit.png": "valor = indice em streets.json trechos_fonte + 1 (0 = nenhum trecho)",
   "trecho_para_rua.json": "trecho -> id da rua-cadeia da etapa 9"
  }

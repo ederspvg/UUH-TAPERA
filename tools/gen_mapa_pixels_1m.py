@@ -43,6 +43,8 @@ CLASSES = [
     (12, "lote_unico", (0, 185, 175)),
     (13, "lote_equipamento", (170, 50, 200)),
     (14, "lote_abandonado", (95, 75, 60)),
+    (15, "via_ferrea", (215, 160, 60)),
+    (16, "lote_ferroviario", (70, 70, 80)),
 ]
 CID = {nome: cid for cid, nome, _c in CLASSES}
 
@@ -61,7 +63,7 @@ def rasterize(classmap, polys_rings, value, first_cls=None, confusao=None):
 
     Com first_cls/confusao: audita sobreposicao — registra a primeira
     classe pintada por pixel e conta pixels onde outra classe sobrescreve
-    (par primeira->final em confusao, codigo primeira*16+final)."""
+    (par primeira->final em confusao, codigo primeira*32+final)."""
     for rings in polys_rings:
         if not rings:
             continue
@@ -90,8 +92,8 @@ def rasterize(classmap, polys_rings, value, first_cls=None, confusao=None):
             if confusao is not None:
                 conf = sel & (subf >= 0) & (subf != value)
                 if conf.any():
-                    codes = subf[conf].astype(int) * 16 + int(value)
-                    confusao[:] += np.bincount(codes, minlength=256)
+                    codes = subf[conf].astype(int) * 32 + int(value)
+                    confusao[:] += np.bincount(codes, minlength=1024)
         sub[m > 0] = value
 
 
@@ -132,6 +134,10 @@ def main():
     ap.add_argument("--perimetro", action=argparse.BooleanOptionalAction,
                     default=True)
     ap.add_argument("--perimetro-largura-m", type=float, default=12.0)
+    ap.add_argument("--ramal", default=os.path.join(
+        ROOT, "data", "rerun2", "ramal", "ramal.json"))
+    ap.add_argument("--no-ramal", action="store_true",
+                    help="desliga a camada do Ramal (etapa 9.6) no pixel")
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
     os.makedirs(args.preview_dir, exist_ok=True)
@@ -151,7 +157,7 @@ def main():
     cm[N - uy1:N - uy0, ux0:ux1] = CID["vazio_urbano"]
     # auditoria de sobreposicao na pintura (primeira classe por pixel)
     first_cls = np.full((N, N), -1, np.int8)
-    confusao = np.zeros(256, np.int64)
+    confusao = np.zeros(1024, np.int64)
 
     # agua: contornos da mascara 10 m suavizados (Chaikin) rasterizados a 1 m
     agua = (np.load(args.agua) > 0).astype(np.uint8)
@@ -187,6 +193,26 @@ def main():
     mask_ruas = np.isin(cm, [CID["avenida_comum"], CID["avenida_especial"],
                              CID["rua_interna"], CID["faixa_fileira"]])
 
+    # ramal (etapa 9.6): faixa antes dos lotes; estruturas entram ao fim
+    # da lista de lotes (indices de lote_id existentes preservados)
+    ramal = None
+    if not args.no_ramal and os.path.exists(args.ramal):
+        _r = json.load(open(args.ramal, encoding="utf-8"))
+        if _r.get("ativo"):
+            ramal = _r
+            for ring in ramal["faixa_poligono"]:
+                rasterize(cm, [[ring]], CID["via_ferrea"],
+                          first_cls, confusao)
+            for e in ramal["estruturas"]:
+                lots.append({
+                    "id": e["id"], "schema": "ferroviario",
+                    "area_m2": e["area_m2"], "pts": e["pts"],
+                    "frente_pts": e["frente_pts"],
+                    "classe_rua": "via_ferrea", "disposicao": "com_rua",
+                    "porte": e["tipo"],
+                })
+            log(f"ramal: faixa + {len(ramal['estruturas'])} estruturas")
+
     # lotes (pos-tratamentos da etapa 9)
     schema_cls = {
         "residencial_denso": "lote_residencial_denso",
@@ -195,6 +221,7 @@ def main():
         "publico_grandes": "lote_publico_grandes",
         "unico": "lote_unico",
         "equipamento": "lote_equipamento",
+        "ferroviario": "lote_ferroviario",
     }
     por_schema = {}
     for l in lots:
@@ -261,7 +288,7 @@ def main():
     front_ok = 0
     front_tot = 0
     ruas_cls = {CID["rua_interna"], CID["faixa_fileira"], CID["avenida_comum"],
-                CID["avenida_especial"], CID["perimetro"]}
+                CID["avenida_especial"], CID["perimetro"], CID["via_ferrea"]}
     for l in lots:
         poly = Polygon(l["pts"])
         c = poly.centroid
@@ -287,8 +314,8 @@ def main():
     from collections import Counter as _Counter
     _nomes_cls = {cid: nome for cid, nome, _c in CLASSES}
     sobreposicoes = {
-        f"{_nomes_cls[a // 16]}->{_nomes_cls[a % 16]}": int(v)
-        for a, v in enumerate(confusao) if v > 0 and a // 16 in _nomes_cls
+        f"{_nomes_cls[a // 32]}->{_nomes_cls[a % 32]}": int(v)
+        for a, v in enumerate(confusao) if v > 0 and a // 32 in _nomes_cls
     }
     fidelidade = {
         "lote_area_raster_vs_vetor_media_pct": round(
@@ -374,7 +401,8 @@ def main():
                     for cid, nome, cor in CLASSES},
         "rasters_id": {
             "lote_id_1m_16bit.png": "valor = indice em lotes_pos_ruas.json + 1 "
-                                    "(0 = nenhum lote)",
+                                    "(estruturas do Ramal anexadas ao fim)"
+                                    " (0 = nenhum lote)",
             "trecho_id_1m_16bit.png": "valor = indice em streets.json "
                                       "trechos_fonte + 1 (0 = nenhum trecho)",
             "trecho_para_rua.json": "trecho -> id da rua-cadeia da etapa 9",
@@ -462,6 +490,7 @@ def main():
     preview_janela(0, 0, N, 1500, "preview_pixel_1m.png", enriquecer=False)
     preview_janela(235, 3065, 900, 1080, "preview_pixel_zoom.png")
     preview_janela(1350, 2950, 700, 1080, "preview_pixel_leste.png")
+    preview_janela(1900, 2050, 600, 1080, "preview_pixel_ramal.png")
     # alta resolucao (3 px/m) da regiao circulada pelo Mestre (UPD-384),
     # mesma janela do preview_nomeacao_zoom_alta.png da etapa 9.5
     preview_janela(680, 1080, 440, 1320, "preview_pixel_zoom_alta.png")
