@@ -699,35 +699,63 @@ def main():
                     _out.extend(_pecas_linha(_sub))
                 return _out
             return []
+        # UPD-401 (correcao pos-print): deck por TRAVESSIA, nao por pedaco
+        # de aresta — os pedacos de todas as arestas da mesma classe sao
+        # fundidos (uniao das linhas) antes do buffer; sem isso cada
+        # segmento dentro do rio virava um quadrado solto com ponta reta
+        # no meio da agua. O recorte usa a agua COM folga (a mesma do clip
+        # das fontes), entao o deck encosta exatamente onde a rua em
+        # terra termina; travessia transversal <= ~200 m de agua crua.
+        _larg_por_classe = {}
         for _e in arestas_out:
-            _pts_e = _e.get("pts") or []
-            if len(_pts_e) < 2:
-                continue
-            _line = LineString([(float(x), float(y)) for x, y in _pts_e])
-            if _line.length < 10.0:
-                continue
-            for _pc in _pecas_linha(_line.intersection(_union_agua_raw)):
-                if _pc.length < 5.0 or _pc.length > 200.0:
+            _larg_por_classe[_e["classe"]] = float(_e["largura_m"])
+        for _cls_p, _larg_p in sorted(_larg_por_classe.items()):
+            _linhas_p = []
+            for _e in arestas_out:
+                if _e["classe"] != _cls_p:
                     continue
-                _d0 = _line.project(_pc.interpolate(0.0))
-                _d1 = _line.project(_pc.interpolate(_pc.length))
-                _antes = _line.interpolate(max(0.0, _d0 - 2.0))
-                _depois = _line.interpolate(min(_line.length, _d1 + 2.0))
-                if (_union_agua_raw.contains(_antes)
-                        or _union_agua_raw.contains(_depois)):
-                    continue  # corrida ao longo da margem, nao travessia
-                _deck = _pc.buffer(float(_e["largura_m"]) / 2.0,
-                                   cap_style=2).intersection(
-                                       _union_agua).difference(_union_lotes)
-                if _deck.is_empty or _deck.area < 20.0:
+                _pts_e = _e.get("pts") or []
+                if len(_pts_e) < 2:
                     continue
-                _pontes_geoms.append(_deck)
+                _line = LineString([(float(x), float(y)) for x, y in _pts_e])
+                if _line.length < 10.0:
+                    continue
+                for _pc in _pecas_linha(_line.intersection(_union_agua)):
+                    if _pc.length < 5.0 or _pc.length > 240.0:
+                        continue
+                    _d0 = _line.project(_pc.interpolate(0.0))
+                    _d1 = _line.project(_pc.interpolate(_pc.length))
+                    _antes = _line.interpolate(max(0.0, _d0 - 2.0))
+                    _depois = _line.interpolate(min(_line.length, _d1 + 2.0))
+                    if (_union_agua.contains(_antes)
+                            or _union_agua.contains(_depois)):
+                        continue  # corrida ao longo da margem, nao travessia
+                    # estende 35 m alem das margens: o deck encosta nas
+                    # fontes em terra (que param na borda da agua+folga)
+                    from shapely.ops import substring as _substring
+                    _linhas_p.append(_substring(
+                        _line, max(0.0, _d0 - 35.0),
+                        min(_line.length, _d1 + 35.0)))
+            if not _linhas_p:
+                continue
+            _deck = unary_union(_linhas_p).buffer(_larg_p / 2.0,
+                                                  cap_style=2).intersection(
+                                                      _union_agua.buffer(25.0)).difference(
+                                                          _union_lotes)
+            if _deck.is_empty:
+                continue
+            _partes_deck = list(_deck.geoms) if isinstance(
+                _deck, MultiPolygon) else [_deck]
+            for _pd in _partes_deck:
+                if _pd.area < 20.0:
+                    continue
+                _pontes_geoms.append(_pd)
                 pontes_out.append({
-                    "aresta": _e["id"], "classe": _e["classe"],
-                    "comprimento_m": round(float(_pc.length), 1),
-                    "largura_m": round(float(_e["largura_m"]), 1),
-                    "area_m2": round(float(_deck.area), 1),
-                    "poligono": rings_of(_deck),
+                    "aresta": None, "classe": _cls_p,
+                    "comprimento_m": round(float(_pd.length), 1),
+                    "largura_m": round(float(_larg_p), 1),
+                    "area_m2": round(float(_pd.area), 1),
+                    "poligono": rings_of(_pd),
                 })
 
     # --- saidas ---
