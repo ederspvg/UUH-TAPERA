@@ -108,6 +108,8 @@ def main():
         ROOT, "data", "rerun2", "pixel_map_1m", "mapa_classes_1m.png"))
     ap.add_argument("--legenda", default=os.path.join(
         ROOT, "data", "rerun2", "pixel_map_1m", "legenda.json"))
+    ap.add_argument("--selvagem", default=os.path.join(
+        ROOT, "data", "rerun2", "selvagem", "selvagem.json"))
     ap.add_argument("--altura", default=os.path.join(
         ROOT, "data", "rerun2", "terrain_tapera_altura.npy"))
     ap.add_argument("--agua", default=os.path.join(
@@ -128,6 +130,8 @@ def main():
     subsolo = json.load(open(args.subsolo, encoding="utf-8")) \
         if os.path.exists(args.subsolo) else {"niveis": [],
                                              "conexoes_verticais": []}
+    selvagem = json.load(open(args.selvagem, encoding="utf-8")) \
+        if os.path.exists(args.selvagem) else {"trilhas": [], "estruturas": []}
     legenda = json.load(open(args.legenda, encoding="utf-8"))
     cls_idx = np.array(Image.open(args.classes_png))
 
@@ -210,6 +214,19 @@ def main():
                      "n": e["origem_nome"], "t": e["origem_tipo"]}
                     for e in nv["entradas"]],
         })
+    selvagem_out = {
+        "trilhas": [{"n": t["nome"], "c": t["comprimento_m"],
+                     "g": t["desnivel_positivo_m"],
+                     "p": ipts(LineString(t["pts"]).simplify(
+                         5.0, preserve_topology=False).coords)}
+                    for t in selvagem.get("trilhas", [])],
+        "estruturas": [{"n": e["nome"], "t": e["tipo"], "q": e["quadrante"],
+                        "ct": [int(round(e["centro"][0])),
+                               int(round(e["centro"][1]))],
+                        "a": int(round(e["area_m2"])),
+                        "p": ipts(e["pts"])}
+                       for e in selvagem.get("estruturas", [])],
+    }
     conexoes = [{"x": int(round(c["x"])), "y": int(round(c["y"])),
                  "a": c["de_nivel"], "b": c["para_nivel"],
                  "sa": c["de_sistema"], "sb": c["para_sistema"]}
@@ -241,6 +258,7 @@ def main():
 
     dados = {"ruas": ruas, "lotes": lotes_out, "pois": pois,
              "bairros": bairros, "ramal": ramal_out,
+             "selvagem": selvagem_out,
              "niveis": niveis_out, "conexoes": conexoes, "hidro": hidro}
     bases = temas_base(cls_idx, legenda)
     dados["_bases"] = bases
@@ -321,6 +339,7 @@ canvas#map:active{cursor:grabbing}
 <label><input type="checkbox" id="L-bairros" checked> Bairros</label>
 <label><input type="checkbox" id="L-pois" checked> POIs canonicos</label>
 <label><input type="checkbox" id="L-ramal" checked> Ramal ferroviario</label>
+<label><input type="checkbox" id="L-selvagem" checked> Areas selvagens (Usina/bunkers/trilhas)</label>
 <h3>SUBSOLO</h3>
 <label><input type="checkbox" id="L-sub"> Mostrar subsolo</label>
 <select id="sub-nivel"></select>
@@ -352,6 +371,8 @@ function bbox(p){let a=1e18,b=-1e18,c=1e18,d=-1e18;for(const q of p){if(q[0]<a)a
 function prep(arr,keyPts){for(const f of arr){f._b=bbox(keyPts(f));}return arr;}
 prep(D.lotes,f=>f.p);prep(D.ruas,f=>f.p);prep(D.bairros,f=>[[f.r[0],f.r[1]],[f.r[2],f.r[3]]]);
 prep(D.ramal.estruturas,f=>f.p); if(D.ramal.faixa.length)D.ramal._fb=bbox(D.ramal.faixa);
+prep(D.selvagem.estruturas,f=>f.p);prep(D.selvagem.trilhas,f=>f.p);
+const CORES_SELV={usina_barragem:'#5f7396',usina_casa_forca:'#5f7396',usina_patio:'#5f7396',usina_vila:'#5f7396',usina_acesso:'#5f7396',bunker:'#737855',cabana_caca:'#9b6e4b',camping:'#78cdaa'};
 for(const nv of D.niveis){prep(nv.cam,f=>f.p);}
 const CORES_RUA={avenida_comum:'#8f8f8f',avenida_especial:'#e032aa',rua_interna:'#18c964',faixa_fileira:'#9fe000',perimetro:'#ff7800'};
 const CORES_LOTE={residencial_denso:'#c8b9eb',residencial:'#f5aac3',comercial:'#f04b37',publico_grandes:'#6e82be',unico:'#00b9af',equipamento:'#aa32c8',ferroviario:'#5a5a66'};
@@ -370,6 +391,9 @@ const hidroPath=mkMulti(D.hidro,true);
 const ramalFaixaPath=D.ramal.faixa.length?mkPath(D.ramal.faixa,true):null;
 const ramalEixoPath=D.ramal.eixo.length?mkPath(D.ramal.eixo.map(e=>[e[0],e[1]]),false):null;
 const ramalEstrPath=mkMulti(D.ramal.estruturas.map(e=>e.p),true);
+const selvTrilhaPath=mkMulti(D.selvagem.trilhas.map(t=>t.p),false);
+const selvEstrBatch={};
+for(const e of D.selvagem.estruturas){const k=e.t.startsWith('usina')?'usina':e.t;if(!selvEstrBatch[k])selvEstrBatch[k]={path:new Path2D(),fill:CORES_SELV[e.t]||CORES_SELV[k]||'#888'};const pa=selvEstrBatch[k].path;const p=e.p;pa.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length;i++)pa.lineTo(p[i][0],p[i][1]);pa.closePath();}
 for(const nv of D.niveis){nv._tun=mkMulti(nv.tun,false);nv._cam=mkMulti(nv.cam.map(c=>c.p),true);}
 function X(x){return (x-view.cx)*view.s+W/2;}
 function Y(y){return (view.cy-y)*view.s+H/2;}
@@ -401,11 +425,17 @@ function drawNow(){
    if(ramalEixoPath){ctx.strokeStyle='#fff';ctx.lineWidth=Math.max(2/view.s,2);ctx.stroke(ramalEixoPath);}
    ctx.fillStyle='#5a5a66';ctx.fill(ramalEstrPath);ctx.strokeStyle='#e032aa';ctx.lineWidth=Math.max(2/view.s,2);ctx.stroke(ramalEstrPath);
  }
+ if(L('L-selvagem')){
+   ctx.strokeStyle='#f5d76e';ctx.lineWidth=Math.max(3.6/view.s,1.6);ctx.stroke(selvTrilhaPath);
+   ctx.strokeStyle='rgba(0,0,0,.7)';ctx.lineWidth=Math.max(1.4/view.s,1.2);
+   for(const k in selvEstrBatch){ctx.fillStyle=selvEstrBatch[k].fill;ctx.fill(selvEstrBatch[k].path);ctx.stroke(selvEstrBatch[k].path);}
+ }
  if(L('L-sub'))drawSubsolo();
  ctx.restore();
  // rotulos em espaco de tela (sem shadowBlur: era o gargalo)
  if(L('L-bairros')&&view.s>0.16){ctx.font='600 13px system-ui';for(const b of D.bairros){if(!vis(b._b))continue;const a=X(b.ct[0])-ctx.measureText(b.n).width/2;ctx.strokeStyle='rgba(0,0,0,.65)';ctx.lineWidth=3;ctx.strokeText(b.n,a,Y(b.ct[1]));ctx.fillStyle='#fff';ctx.fillText(b.n,a,Y(b.ct[1]));}}
  if(L('L-ramal')&&view.s>0.5){ctx.font='11px system-ui';for(const e of D.ramal.estruturas){if(!vis(e._b))continue;ctx.fillStyle='#ffd7f2';ctx.fillText(e.n,X(e.ct[0])+4,Y(e.ct[1]));}}
+ if(L('L-selvagem')&&view.s>0.5){ctx.font='11px system-ui';for(const e of D.selvagem.estruturas){if(!vis(e._b))continue;const a=X(e.ct[0]),b=Y(e.ct[1]);if(a<-20||a>W||b<0||b>H)continue;ctx.fillStyle='#ffe9a8';ctx.fillText(e.n,a+4,b-3);}for(const t of D.selvagem.trilhas){if(!vis(t._b))continue;const m=t.p[t.p.length>>1];ctx.fillStyle='#f5d76e';ctx.fillText(t.n,X(m[0])+4,Y(m[1])-4);}}
  if(L('L-sub')&&view.s>0.3){ctx.font='600 12px system-ui';for(const i of niveisVisiveis()){const nv=D.niveis[i];ctx.fillStyle=PALETA_SUB[i%PALETA_SUB.length];ctx.fillText(nv.nome+' (z='+nv.z+')',X(nv.area[0])+6,Y(nv.area[3])-8);}}
  if(L('L-pois')&&view.s>0.22){for(const p of D.pois){const a=X(p.x),b=Y(p.y);if(a<-10||a>W+10||b<-10||b>H+10)continue;ctx.fillStyle='#ff00c8';ctx.beginPath();ctx.arc(a,b,4,0,7);ctx.fill();if(view.s>0.9){ctx.font='11px system-ui';ctx.fillStyle='#ff9ae6';ctx.fillText(p.n.slice(0,34),a+6,b-4);}}}
  if(L('L-ruas')&&view.s>0.55){ctx.font='11px system-ui';let nrot=0;for(const r of D.ruas){if(nrot>=140)break;if(!vis(r._b))continue;const a=X(r.pm[0]),b=Y(r.pm[1]);if(a<-20||a>W||b<0||b>H)continue;ctx.strokeStyle='rgba(0,0,0,.6)';ctx.lineWidth=3;ctx.strokeText(r.n,a+3,b-3);ctx.fillStyle='#fff';ctx.fillText(r.n,a+3,b-3);nrot++;}}
@@ -445,7 +475,7 @@ cv.addEventListener('dblclick',e=>zoomEm(e.offsetX,e.offsetY,1.6));
 function zoomEm(px,py,f){const [wx,wy]=inv(px,py);view.s=Math.min(8,Math.max(0.08,view.s*f));const [nx,ny]=inv(px,py);view.cx+=wx-nx;view.cy+=wy-ny;draw();}
 function enquadrar(){view.cx=2500;view.cy=2500;view.s=Math.min(W,H)/5050;draw();}
 EL('zin').onclick=()=>zoomEm(W/2,H/2,1.35);EL('zout').onclick=()=>zoomEm(W/2,H/2,1/1.35);EL('zreset').onclick=enquadrar;
-for(const id of ['L-base','L-relevo','L-hidro','L-lotes','L-ruas','L-bairros','L-pois','L-ramal','L-sub','L-sub-cam','L-sub-ent','L-sub-con'])L(id).onchange=draw;
+for(const id of ['L-base','L-relevo','L-hidro','L-lotes','L-ruas','L-bairros','L-pois','L-ramal','L-selvagem','L-sub','L-sub-cam','L-sub-ent','L-sub-con'])L(id).onchange=draw;
 for(const t of ['padrao','claro','noir']){EL('t-'+t).onclick=()=>{tema=t;for(const k of ['padrao','claro','noir'])EL('t-'+k).classList.toggle('on',k===t);draw();};}
 const sel=EL('sub-nivel');sel.innerHTML='<option value="all">Todos os niveis</option>'+D.niveis.map((n,i)=>'<option value="'+i+'">'+n.nome+' · z='+n.z+' ('+n.tipo+')</option>').join('');
 sel.value='1';sel.onchange=draw;
@@ -455,6 +485,8 @@ for(const r of D.ruas)indice.push({t:'Rua',n:r.n,s:sofa(r.n),x:r.pm[0],y:r.pm[1]
 for(const b of D.bairros)indice.push({t:'Bairro',n:b.n,s:sofa(b.n),x:b.ct[0],y:b.ct[1],z:0.45});
 for(const p of D.pois)indice.push({t:'POI',n:p.n,s:sofa(p.n)+' '+sofa(p.endc||p.end),x:p.x,y:p.y,z:2.2,extra:p.endc||p.end});
 for(const l of D.lotes){if(l.end)indice.push({t:'Endereco',n:l.end,s:sofa(l.end),x:l.ct[0],y:l.ct[1],z:2.2});}
+for(const e of D.selvagem.estruturas)indice.push({t:'Area selvagem',n:e.n,s:sofa(e.n+' '+e.t+' '+e.q+' usina bunker cabana camping'),x:e.ct[0],y:e.ct[1],z:1.4});
+for(const t of D.selvagem.trilhas){const m=t.p[t.p.length>>1];indice.push({t:'Trilha',n:t.n,s:sofa(t.n+' trilha'),x:m[0],y:m[1],z:0.5});}
 for(const nv of D.niveis){indice.push({t:'Subsolo',n:nv.nome+' (z='+nv.z+')',s:sofa(nv.nome+' '+nv.tipo+' subsolo'),x:(nv.area[0]+nv.area[2])/2|0,y:(nv.area[1]+nv.area[3])/2|0,z:0.6});
  for(const e of nv.ent)indice.push({t:'Entrada subsolo',n:e.n+' — '+nv.nome,s:sofa(e.n+' '+nv.nome),x:e.x,y:e.y,z:1.6});}
 const busca=EL('search'),res=EL('results');
@@ -482,6 +514,11 @@ function inspecionar(px,py){
   if(L('L-sub-cam'))for(const c of nv.cam){if(pip(c.p,x,y)){mostrar('<h3>Camara subterranea</h3><div class="row"><span class="k">Nivel:</span> '+nv.nome+' (z='+nv.z+')</div><div class="row"><span class="k">Sistema/tipo:</span> '+nv.sis+' / '+nv.tipo+'</div><div class="row"><span class="k">Forma:</span> '+c.f+'</div>');return;}}
  }}
  if(L('L-ramal'))for(const e of D.ramal.estruturas){if(pip(e.p,x,y)){mostrar('<h3>'+e.n+'</h3><div class="row"><span class="k">Tipo:</span> estrutura ferroviaria ('+e.t+')</div><div class="row"><span class="k">Centro:</span> x='+e.ct[0]+' m · y='+e.ct[1]+' m</div>');return;}}
+ if(L('L-selvagem')){
+   for(const e of D.selvagem.estruturas){if(pip(e.p,x,y)){mostrar('<h3>'+e.n+'</h3><div class="row"><span class="k">Tipo:</span> '+e.t+' · quadrante '+e.q+'</div><div class="row"><span class="k">Area:</span> '+e.a+' m²</div><div class="row"><span class="k">Centro:</span> x='+e.ct[0]+' m · y='+e.ct[1]+' m</div>');return;}}
+   let bt=null,bdt=1e18;for(const t of D.selvagem.trilhas){if(!vis(t._b))continue;for(let i=0;i<t.p.length-1;i++){const dd=distSeg(x,y,t.p[i],t.p[i+1]);if(dd<bdt){bdt=dd;bt=t;}}}
+   if(bt&&bdt<=Math.max(8/view.s,3)){mostrar('<h3>'+bt.n+'</h3><div class="row"><span class="k">Trilha de caminhada</span></div><div class="row"><span class="k">Comprimento:</span> '+Math.round(bt.c)+' m</div><div class="row"><span class="k">Desnivel positivo:</span> '+Math.round(bt.g)+' m</div>');return;}
+ }
  // lote primeiro (ponto dentro do poligono = resposta exata); o POI
  // por proximidade so vale fora de lote ou a <=10px do seu ponto
  if(L('L-lotes'))for(const l of D.lotes){if(vis(l._b)&&pip(l.p,x,y)){

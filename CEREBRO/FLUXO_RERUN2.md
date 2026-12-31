@@ -375,13 +375,35 @@ adicional (classes `via_ferrea`/`lote_ferroviario`, estruturas anexadas ao
 fim de `lote_id` preservando índices) e a 11 alinha as galerias de serviço
 a este corredor. Saídas: `ramal.json`, `lotes_ferroviarios.json`, `stats.json`.
 
+### 9.7 Áreas Selvagens Guiadas — `tools/gen_selvagem.py` · `Ativo=True`
+Camada de superfície **autorada** (mesmo padrão da 9.6) para os quadrantes
+**Nordeste e Sudeste** (x>2.600): **Usina Atlântica de superfície** na margem
+oeste do grande lago do leste — barragem, casa de força, pátio/subestação,
+vila operária (6 casas) e estrada de acesso desde o corredor do Ramal;
+**bunkers espalhados pela mata** (6 NE + 6 SE, dois com âncora canônica
+`CAM_BUNKER_NE`/`CAM_BUNKER_ENCOSTA_SE`); **trilhas de caminhada** roteadas
+por **A\* sobre a grade de terra de 10 m** (bloqueada pela água do artefato
+de 1 m; custo = declive) ligando Estação do Ramal → Usina → Serra do Mar →
+Circuito do Lago do Norte e a Trilha dos Bunkers da Encosta (Usina → os 3
+bunkers SE mais próximos → saída oeste); **áreas de camping** em claros
+planos perto de trilha/água e **cabanas de caça** junto às trilhas.
+Posicionamento por amostragem com rejeição (nunca em água, fora da zona
+urbana e da faixa do Ramal — sobreposição medida 0,0 m² nos dois —
+declive por tipo, espaçamento mínimo). A etapa 10 consome a camada
+(classes 17–21: `area_usina`, `bunker_superficie`, `trilha`, `camping`,
+`cabana_caca`; estruturas anexadas ao fim de `lote_id`) e a 12 a exibe
+como camada própria com clique/busca. Saídas: `selvagem.json`, `stats.json`,
+previews completo/NE/SE. Comprimentos de trilha incluem os contornos das
+cabeceiras dos braços do lago (rota em terra honesta, 0% do eixo em água).
+
 ### 10. Mapa de pixels 1 m (guia Godot) — `tools/gen_mapa_pixels_1m.py` · `Ativo=True`
 Rasteriza a planta congelada (lotes pós-tratamentos + trechos de rua da etapa 9,
 já clipados ao não-lote) em grade **5000×5000, 1 px = 1 m, linha 0 = norte**:
-`mapa_classes_1m.png` (paletizado, 17 classes em `legenda.json`: fora da zona,
+`mapa_classes_1m.png` (paletizado, 22 classes em `legenda.json`: fora da zona,
 água vetorizada suavizada dos contornos, vazio urbano, avenidas
 comum/especial, interna, faixa, perímetro experimental, lotes por
-schema/abandonado e `via_ferrea`/`lote_ferroviario` da etapa 9.6) e `mapa_altura_1m_16bit.png` **na mesma grade** (DEM de
+schema/abandonado, `via_ferrea`/`lote_ferroviario` da etapa 9.6 e
+`area_usina`/`bunker_superficie`/`trilha`/`camping`/`cabana_caca` da 9.7) e `mapa_altura_1m_16bit.png` **na mesma grade** (DEM de
 10 m subido por interpolação cúbica + detalhe procedural com seed,
 amplitude `--detalhe-amplitude-m`; plataforma básica por lote = mediana com
 transição `--transicao-plataforma-m` — o nivelamento fino segue etapa própria).
