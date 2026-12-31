@@ -18,7 +18,8 @@ import os
 import time
 
 import numpy as np
-from shapely.geometry import LineString, Polygon
+from shapely.geometry import LineString, MultiPolygon, Polygon
+from shapely.strtree import STRtree
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MAP_M = 5000.0
@@ -192,6 +193,39 @@ def main():
                          "pm": [int(round(r["ponto_medio"][0])),
                                 int(round(r["ponto_medio"][1]))],
                          "p": pts})
+    # UPD-394: poligonos-fonte das ruas (os mesmos do pixel), subtraidos dos
+    # lotes. O desenho antigo pintava tracos de 11/16 m centrados no eixo por
+    # cima dos lotes (vazava nas curvas/pontas e parecia "rua cortando lote");
+    # os poligonos reais so ocupam os vaos entre lotes, por construcao.
+    _lot_polys = [Polygon(l["pts"]) for l in lots]
+    _lot_tree = STRtree(_lot_polys)
+    ruas_poly = {}
+    for t in streets.get("trechos_fonte", []):
+        partes = []
+        for poly in t["poligono"]:
+            try:
+                g = Polygon(poly[0],
+                            [r for r in poly[1:] if len(r) >= 4])
+            except Exception:
+                continue
+            if not g.is_valid:
+                g = g.buffer(0)
+            for idx in _lot_tree.query(g):
+                if not g.is_empty:
+                    g = g.difference(_lot_polys[idx])
+            if g.is_empty:
+                continue
+            if isinstance(g, MultiPolygon):
+                partes.extend(g.geoms)
+            elif isinstance(g, Polygon):
+                partes.append(g)
+        aneis = []
+        for g in partes:
+            aneis.append(ipts(g.exterior.coords))
+            for ring in g.interiors:
+                aneis.append(ipts(ring.coords))
+        if aneis:
+            ruas_poly.setdefault(t["classe"], []).append(aneis)
     # lotes
     lotes_out = []
     for l in lots:
@@ -298,7 +332,8 @@ def main():
             hidro.append(pts_i)
     dem = np.load(args.altura)
 
-    dados = {"ruas": ruas, "lotes": lotes_out, "pois": pois,
+    dados = {"ruas": ruas, "ruas_poly": ruas_poly, "lotes": lotes_out,
+             "pois": pois,
              "bairros": bairros, "ramal": ramal_out,
              "selvagem": selvagem_out,
              "niveis": niveis_out, "conexoes": conexoes, "hidro": hidro}
@@ -446,8 +481,11 @@ function mkPath(p,close){const pa=new Path2D();p.forEach((q,i)=>i?pa.lineTo(q[0]
 function mkMulti(list,close){const pa=new Path2D();for(const p of list){p.forEach((q,i)=>i?pa.lineTo(q[0],q[1]):pa.moveTo(q[0],q[1]));if(close)pa.closePath();}return pa;}
 const lotesBatch={};
 for(const l of D.lotes){const k=l.disp==='abandonado'?'aband':l.s;if(!lotesBatch[k])lotesBatch[k]={path:new Path2D(),fill:k==='aband'?'#5f4b3c':(CORES_LOTE[l.s]||'#00b9af')};const pa=lotesBatch[k].path;const p=l.p;pa.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length;i++)pa.lineTo(p[i][0],p[i][1]);pa.closePath();}
-const ruasBatch={};
-for(const r of D.ruas){if(!ruasBatch[r.c])ruasBatch[r.c]=new Path2D();const pa=ruasBatch[r.c];const p=r.p;if(!p.length)continue;pa.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length;i++)pa.lineTo(p[i][0],p[i][1]);}
+// UPD-394: ruas desenhadas pelos poligonos-fonte (recortados aos lotes no
+// gerador), nao por tracos centrados no eixo — traco de 11/16 m vazava sobre
+// os lotes nas curvas/pontas e parecia rua cortando lote
+const ruasPolyBatch={};
+for(const c in D.ruas_poly){const pa=new Path2D();for(const aneis of D.ruas_poly[c])for(const ring of aneis){if(ring.length<3)continue;pa.moveTo(ring[0][0],ring[0][1]);for(let i=1;i<ring.length;i++)pa.lineTo(ring[i][0],ring[i][1]);pa.closePath();}ruasPolyBatch[c]=pa;}
 const hidroPath=mkMulti(D.hidro,true);
 const ramalFaixaPath=D.ramal.faixa.length?mkPath(D.ramal.faixa,true):null;
 const ramalEixoPath=D.ramal.eixo.length?mkPath(D.ramal.eixo.map(e=>[e[0],e[1]]),false):null;
@@ -482,7 +520,7 @@ function drawNow(){
  // vetor de 4.331 poligonos e a maior economia de frame no celular
  if(L('L-lotes')&&view.s>=0.35){ctx.globalAlpha=.55;for(const k in lotesBatch){ctx.fillStyle=lotesBatch[k].fill;ctx.fill(lotesBatch[k].path);}ctx.globalAlpha=1;}
  if(L('L-lotes')&&view.s>=0.35){ctx.strokeStyle='rgba(15,15,15,.28)';ctx.lineWidth=Math.max(0.7/view.s,1.2);for(const k in lotesBatch)ctx.stroke(lotesBatch[k].path);}
- if(L('L-ruas')){for(const c in ruasBatch){ctx.strokeStyle=CORES_RUA[c]||'#888';ctx.lineWidth=c.startsWith('avenida')?16:11;ctx.stroke(ruasBatch[c]);}}
+ if(L('L-ruas')){for(const c in ruasPolyBatch){ctx.fillStyle=CORES_RUA[c]||'#888';ctx.fill(ruasPolyBatch[c],'evenodd');}}
  if(L('L-bairros')){ctx.strokeStyle='#ffe600aa';ctx.lineWidth=Math.max(1.5/view.s,3);for(const b of D.bairros){if(!vis(b._b))continue;ctx.beginPath();ctx.rect(b.r[0],b.r[3],b.r[2]-b.r[0],-(b.r[3]-b.r[1]));ctx.stroke();}}
  if(L('L-ramal')){
    if(ramalFaixaPath){ctx.fillStyle='#d7a03c99';ctx.fill(ramalFaixaPath);ctx.strokeStyle='#d7a03c';ctx.lineWidth=Math.max(2/view.s,2);ctx.stroke(ramalFaixaPath);}
