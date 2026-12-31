@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CityGenMapPlan — Criador de Cidades</title>
+<style>
+  :root { --bg:#0f1419; --panel:#171e26; --line:#26303c; --txt:#d7dee8; --dim:#8fa0b3; --acc:#e8a13c; --ok:#57b96a; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--txt); }
+  header { padding:14px 20px; border-bottom:1px solid var(--line); display:flex; gap:16px; align-items:baseline; flex-wrap:wrap; }
+  header h1 { font-size:19px; margin:0; } header h1 b { color:var(--acc); }
+  header span { color:var(--dim); font-size:13px; }
+  nav.tabs { display:flex; gap:4px; padding:10px 20px 0; flex-wrap:wrap; }
+  nav.tabs button { background:var(--panel); color:var(--dim); border:1px solid var(--line); border-bottom:none;
+    border-radius:8px 8px 0 0; padding:9px 16px; cursor:pointer; font-size:14px; }
+  nav.tabs button.on { color:var(--acc); background:var(--panel); box-shadow:inset 0 -2px 0 var(--acc); }
+  main { margin:0 20px 20px; background:var(--panel); border:1px solid var(--line); border-radius:0 10px 10px 10px; padding:20px; }
+  section.tab { display:none; } section.tab.on { display:block; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:14px 22px; }
+  label.fld { display:block; }
+  label.fld span { display:block; font-size:13px; margin-bottom:5px; color:var(--txt); }
+  label.fld small { display:block; color:var(--dim); font-size:11px; margin-top:4px; line-height:1.35; }
+  input[type=text],input[type=number],input[type=range],select,textarea {
+    width:100%; background:#0d1218; color:var(--txt); border:1px solid var(--line);
+    border-radius:6px; padding:8px 10px; font-size:14px; }
+  textarea { min-height:110px; resize:vertical; }
+  input[type=checkbox] { width:20px; height:20px; accent-color:var(--acc); }
+  .chk { display:flex; gap:10px; align-items:center; }
+  .chk span { margin:0; }
+  .row { display:flex; gap:12px; flex-wrap:wrap; align-items:end; margin-top:16px; }
+  button.act { background:var(--acc); color:#181206; border:none; border-radius:8px;
+    padding:11px 22px; font-size:15px; font-weight:600; cursor:pointer; }
+  button.act:disabled { opacity:.45; cursor:wait; }
+  button.ghost { background:transparent; color:var(--txt); border:1px solid var(--line); }
+  #log { background:#0a0e13; border:1px solid var(--line); border-radius:8px; padding:12px;
+    font-family:ui-monospace,Consolas,monospace; font-size:12px; white-space:pre-wrap;
+    height:280px; overflow:auto; margin-top:16px; }
+  .cidades a { color:var(--acc); }
+  .ok { color:var(--ok); } .err { color:#e05c5c; }
+  .hint { color:var(--dim); font-size:12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>CityGen<b>MapPlan</b></h1>
+  <span>Ferramenta agnóstica de criação de cidades — o mesmo motor que gera Tapera, agora oficial e parametrizável.</span>
+</header>
+<nav class="tabs" id="tabs"></nav>
+<main id="main"></main>
+<script>
+let SCHEMA = null, current = {}, jobId = null;
+
+async function api(path, opts) {
+  const r = await fetch(path, opts);
+  const d = await r.json();
+  if (!r.ok) throw new Error(d.erro || r.status);
+  return d;
+}
+function fieldEl(f, v) {
+  const lab = document.createElement('label'); lab.className = 'fld';
+  lab.innerHTML = `<span>${f.rotulo}</span>`;
+  let inp;
+  if (f.tipo === 'bool') {
+    lab.classList.add('chk');
+    inp = document.createElement('input'); inp.type = 'checkbox'; inp.checked = !!v;
+    inp.onchange = () => current[f.chave] = inp.checked;
+    lab.appendChild(inp);
+  } else if (f.tipo === 'textarea') {
+    inp = document.createElement('textarea'); inp.value = v ?? '';
+    inp.oninput = () => current[f.chave] = inp.value;
+    lab.appendChild(inp);
+  } else if (f.tipo.startsWith('enum:')) {
+    inp = document.createElement('select');
+    f.tipo.slice(5).split(',').forEach(o => {
+      const op = document.createElement('option'); op.value = o; op.textContent = o;
+      if (o === String(v)) op.selected = true;
+      inp.appendChild(op);
+    });
+    inp.onchange = () => current[f.chave] = inp.value;
+    lab.appendChild(inp);
+  } else {
+    inp = document.createElement('input');
+    inp.type = (f.tipo === 'int' || f.tipo === 'float') ? 'number' : 'text';
+    inp.value = v ?? '';
+    if (f.min !== null) inp.min = f.min;
+    if (f.max !== null) inp.max = f.max;
+    if (f.tipo === 'float') inp.step = 'any';
+    inp.oninput = () => current[f.chave] = (f.tipo === 'text' ? inp.value :
+      (inp.value === '' ? inp.value : Number(inp.value)));
+    lab.appendChild(inp);
+  }
+  if (inp.tagName !== 'INPUT' || inp.type !== 'checkbox') lab.appendChild(inp);
+  const small = document.createElement('small'); small.textContent = f.ajuda || ''; lab.appendChild(small);
+  return lab;
+}
+function showTab(name) {
+  document.querySelectorAll('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
+  document.querySelectorAll('section.tab').forEach(s => s.classList.toggle('on', s.id === 'tab-' + name));
+}
+async function aiFill() {
+  const prov = document.getElementById('ai-prov').value;
+  const model = document.getElementById('ai-model').value;
+  const desc = current.descricao || '';
+  const msg = document.getElementById('ai-msg');
+  if (!desc.trim()) { msg.textContent = 'Escreva a descrição da cidade na aba Cidade.'; return; }
+  msg.textContent = 'Consultando a IA…';
+  try {
+    const r = await api('/api/ai/fill', { method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ provider: prov, model, descricao: desc, atuais: current }) });
+    Object.assign(current, r.parcial);
+    msg.innerHTML = '<span class="ok">Parâmetros preenchidos pela IA.</span> ' +
+      ((r.avisos || []).length ? 'Avisos: ' + r.avisos.join('; ') : '');
+    buildMain();
+  } catch (e) { msg.innerHTML = '<span class="err">' + e.message + '</span>'; }
+}
+async function loadModels() {
+  const prov = document.getElementById('ai-prov').value;
+  const sel = document.getElementById('ai-model');
+  sel.innerHTML = '';
+  try {
+    const r = await api('/api/ai/models?provider=' + prov);
+    (r.modelos || []).forEach(m => {
+      const o = document.createElement('option'); o.value = m; o.textContent = m; sel.appendChild(o);
+    });
+  } catch (e) { sel.innerHTML = '<option value="">(erro ao listar)</option>'; }
+}
+function execTab() {
+  const s = document.createElement('section'); s.className = 'tab'; s.id = 'tab-Execucao';
+  s.innerHTML = `
+    <p class="hint">Gera a cidade na pasta oficial <code>data/citygen/&lt;slug&gt;/</code>:
+    banco de dados <code>&lt;slug&gt;_database.json</code> e mapa interativo
+    <code>mapa_html/mapa-interativo-&lt;slug&gt;.html</code>, com todas as etapas.</p>
+    <div class="row">
+      <button class="act" id="btn-run">◆ Gerar cidade</button>
+      <button class="act ghost" id="btn-ai">✨ Preencher com IA</button>
+      <label class="fld" style="min-width:170px"><span>Provedor de IA</span>
+        <select id="ai-prov"><option value="local">Local (Ollama)</option>
+        <option value="openai">Web (OpenAI-compatível)</option><option value="gemini">Web (Gemini)</option></select></label>
+      <label class="fld" style="min-width:200px"><span>Modelo</span><select id="ai-model"></select></label>
+    </div>
+    <p id="ai-msg" class="hint"></p>
+    <div class="row"><div class="cidades" id="cidades"></div></div>
+    <div id="log"></div>`;
+  document.getElementById('main').appendChild(s);
+  document.getElementById('ai-prov').onchange = loadModels;
+  document.getElementById('btn-ai').onclick = aiFill;
+  document.getElementById('btn-run').onclick = runCity;
+  loadModels(); refreshCities();
+}
+async function refreshCities() {
+  try {
+    const r = await api('/api/cities');
+    const el = document.getElementById('cidades');
+    if (!el) return;
+    el.innerHTML = (r.cidades || []).length
+      ? '<b>Cidades geradas:</b> ' + r.cidades.map(c =>
+          `<a href="/artifacts/${c.slug}/mapa_html/${c.html}" target="_blank">${c.nome}</a>`).join(' · ')
+      : '<span class="hint">Nenhuma cidade gerada ainda.</span>';
+  } catch (e) {}
+}
+async function runCity() {
+  const btn = document.getElementById('btn-run'); const log = document.getElementById('log');
+  btn.disabled = true; log.textContent = 'Enviando configuração…';
+  try {
+    const r = await api('/api/run', { method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ config: current }) });
+    jobId = r.job;
+    const poll = async () => {
+      const st = await api('/api/status?job=' + jobId);
+      log.textContent = (st.log || []).join('\n');
+      log.scrollTop = log.scrollHeight;
+      if (st.estado === 'rodando') { setTimeout(poll, 1500); return; }
+      btn.disabled = false;
+      if (st.estado === 'concluido') {
+        log.textContent += '\n\n✔ Concluído. Banco: ' + st.database + '\nMapa: ' + st.html;
+        refreshCities();
+      } else {
+        log.textContent += '\n\n✘ Falhou: ' + (st.erro || '');
+      }
+    };
+    poll();
+  } catch (e) { btn.disabled = false; log.textContent = 'Erro: ' + e.message; }
+}
+function buildMain() {
+  const main = document.getElementById('main'); main.innerHTML = '';
+  const nav = document.getElementById('tabs'); nav.innerHTML = '';
+  SCHEMA.abas.forEach(tab => {
+    const b = document.createElement('button'); b.textContent = tab; b.dataset.tab = tab;
+    b.onclick = () => showTab(tab); nav.appendChild(b);
+    const s = document.createElement('section'); s.className = 'tab'; s.id = 'tab-' + tab;
+    const grid = document.createElement('div'); grid.className = 'grid';
+    SCHEMA.campos.filter(f => f.aba === tab).forEach(f => grid.appendChild(fieldEl(f, current[f.chave])));
+    s.appendChild(grid); main.appendChild(s);
+  });
+  execTab();
+  showTab(SCHEMA.abas[0]);
+}
+(async () => {
+  SCHEMA = await api('/api/schema');
+  current = { ...SCHEMA.padroes };
+  buildMain();
+})();
+</script>
+</body>
+</html>

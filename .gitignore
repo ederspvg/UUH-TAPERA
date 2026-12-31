@@ -37,3 +37,6 @@ tools/texture_catalog/texturas.db-journal
 # GF5: artefatos derivados por celula (schemas/GLBs regeneraveis deterministicos
 # via tools/gen_gf5_celula.py --bake; 83 MB por celula de 50 m — nunca versionar)
 data/gf5/
+
+data/citygen/*
+!data/citygen/.gitkeep

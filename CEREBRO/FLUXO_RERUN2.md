@@ -474,6 +474,27 @@ com subsolo+relevo em ~15 ms), relevo hipsométrico (verde→ocre→rocha)
 modulado por sombra, hidrografia suavizada por Chaikin. Saídas:
 `mapa-interativo-tapera.html`, `stats.json`.
 
+### 13. Local oficial, interface web e protocolo de agentes ([UPD-410])
+A ferramenta ganhou endereço oficial agnóstico em
+`tools/citygen_mapplan/` (pacote Python, só biblioteca padrão +
+os geradores existentes em `tools/gen_*.py`, chamados com caminhos
+explícitos por cidade). **Saída padrão de artefatos:**
+`data/citygen/<slug>/` — config, `<slug>_database.json` (manifesto +
+stats de todas as etapas), artefatos por etapa, previews e
+`mapa_html/mapa-interativo-<slug>.html`. `data/rerun2/` fica como
+histórico experimental de Tapera. A fonte única de parâmetros é
+`tools/citygen_mapplan/schema.py` (abas = seções da interface):
+**web** (`python -m tools.citygen_mapplan serve`) com abas por
+seção, preenchimento por IA local (Ollama) ou web (OpenAI/Gemini,
+modelos indicados na lista, chaves só por ambiente) que devolve
+JSON validado/clampado contra o schema; **CLI** (`run`, `schema`,
+`ai-fill`, `--plan`); **MCP** stdio mínimo (6 ferramentas enxutas)
+para agentes — protocolo completo em
+`CEREBRO/PROTOCOLO_CITYGEN_AGENTES.md`. Nada do pacote é carregado
+pelo jogo Godot (sem `res://`, sem autoload) — a ferramenta é um
+programa separado, futuro componente da engine de criação do
+Estúdio, e não conflita com a criação de UUH-TAPERA.
+
 ### 9+. Depois do mapa interativo — segue pendente
 - **Plataformas por lote/face** (nivelamento fino) — etapa própria posterior (`Ativo=False`); o pixel usa hoje só a plataforma básica por mediana.
 - **Tipos construtivos/footprints e promoção** do candidato — a reusar do citygen; o artefato final do CityGenMapPlan é o mapa de pixels + vetores + subsolo + HTML.
