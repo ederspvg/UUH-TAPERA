@@ -3,15 +3,18 @@
 <head>
 <meta charset="utf-8">
 <title>Tapera — Mapa Interativo (CityGenMapPlan)</title>
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{--bg:#1d2b23;--panel:#14201aee;--txt:#e8e4d8;--acc:#ffb347;--acc2:#37d67a}
 *{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font:14px/1.45 system-ui,Segoe UI,sans-serif;overflow:hidden}
-#app{position:relative;width:100%;height:100%}
-canvas#map{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
+#app{position:relative;width:100%;height:100dvh}
+canvas#map{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
 canvas#map:active{cursor:grabbing}
 .panel{position:absolute;background:var(--panel);border:1px solid #ffffff2a;border-radius:10px;padding:10px 12px;backdrop-filter:blur(3px)}
-#layers{left:10px;top:10px;width:228px;max-height:calc(100% - 130px);overflow:auto}
+#layers{left:calc(10px + env(safe-area-inset-left));top:calc(10px + env(safe-area-inset-top));width:228px;max-height:calc(100% - 130px);overflow:auto;z-index:30}
+#layers-toggle{display:none;width:100%;margin-bottom:6px;background:#0d1512;color:var(--txt);border:1px solid #ffffff33;border-radius:6px;padding:7px 10px;font-size:14px;cursor:pointer;text-align:left}
+#layers.collapsed{width:auto;padding:6px 8px}
+#layers.collapsed>*:not(#layers-toggle){display:none!important}
 #layers h3,#info h3{margin:0 0 6px;font-size:13px;color:var(--acc);letter-spacing:.04em}
 #layers label{display:block;padding:1px 0;cursor:pointer}
 #layers select{width:100%;margin:2px 0 6px;background:#0d1512;color:var(--txt);border:1px solid #ffffff33;border-radius:6px;padding:4px}
@@ -24,22 +27,32 @@ canvas#map:active{cursor:grabbing}
 #results div{padding:5px 8px;border-radius:6px;cursor:pointer}
 #results div:hover,#results div.sel{background:#ffffff1c}
 #results small{color:#b9bfae;display:block}
-#info{right:10px;top:10px;width:280px;max-height:60%;overflow:auto}
+#info{right:calc(10px + env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top));width:280px;max-height:60%;overflow:auto;z-index:25}
+html.mobile #info{left:8px;right:8px;top:auto;bottom:calc(8px + env(safe-area-inset-bottom));width:auto;max-height:38dvh;transform:translateY(135%);transition:transform .25s ease}
+html.mobile #info.show{transform:none}
+#info-close{position:absolute;top:6px;right:8px;width:30px;height:30px;border-radius:8px;border:1px solid #ffffff33;background:#0d1512;color:var(--txt);font-size:16px;cursor:pointer}
 #info .row{margin:3px 0}#info .k{color:#9fb3a4}
-#zoomctl{right:10px;bottom:64px;display:flex;flex-direction:column;gap:6px;padding:6px}
+#zoomctl{right:calc(10px + env(safe-area-inset-right));bottom:64px;display:flex;flex-direction:column;gap:6px;padding:6px;z-index:20}
 #zoomctl button{width:34px;height:34px;font-size:18px;background:#0d1512;color:var(--txt);border:1px solid #ffffff33;border-radius:8px;cursor:pointer}
-#coords{left:10px;bottom:10px;font-variant-numeric:tabular-nums}
-#scale{right:10px;bottom:10px;text-align:right}
+#coords{left:calc(10px + env(safe-area-inset-left));bottom:calc(10px + env(safe-area-inset-bottom));font-variant-numeric:tabular-nums}
+#scale{right:calc(10px + env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom));text-align:right}
 #scalebar{height:5px;border:1px solid var(--txt);border-top:none;margin-left:auto}
 #hint{left:50%;transform:translateX(-50%);bottom:10px;color:#cfe0cf;font-size:12px}
 @media(max-width:1150px){#searchbox{top:auto;bottom:56px}}
-@media(max-width:760px){#layers{width:178px}#info{width:220px}#hint{display:none}}
+@media(pointer:coarse){#zoomctl button{width:44px;height:44px;font-size:20px}#layers label{padding:6px 0}#search{padding:11px 12px;font-size:16px}#results div{padding:10px 8px}input[type=checkbox]{width:18px;height:18px;vertical-align:-3px}}
+html.mobile #layers-toggle{display:block}
+html.mobile #layers{width:min(258px,76vw);max-height:54dvh}
+html.mobile #searchbox{left:8px;right:8px;top:calc(54px + env(safe-area-inset-top));width:auto;transform:none;z-index:20}
+html.mobile #zoomctl{top:calc(118px + env(safe-area-inset-top));bottom:auto}
+html.mobile #coords{font-size:12px}
+html.mobile #hint{display:none}
 </style>
 </head>
 <body>
 <div id="app">
 <canvas id="map"></canvas>
 <div class="panel" id="layers">
+<button id="layers-toggle" type="button">Camadas &#9662;</button>
 <h3>TEMA</h3>
 <div class="tema"><button id="t-padrao" class="on">Padrao</button><button id="t-claro">Claro</button><button id="t-noir">Noir</button></div>
 <h3>CAMADAS</h3>
@@ -63,7 +76,7 @@ canvas#map:active{cursor:grabbing}
 <input id="search" placeholder="Buscar rua, bairro, POI ou endereco (sem acento)..." autocomplete="off">
 <div id="results"></div>
 </div>
-<div class="panel" id="info"><h3>INSPECIONAR</h3><div id="info-body">Clique num lote, rua, POI, estrutura do Ramal ou camara do subsolo.<br><br>Arraste para mover · roda = zoom · duplo clique = aproximar.</div></div>
+<div class="panel" id="info"><h3>INSPECIONAR</h3><button id="info-close" type="button" aria-label="Fechar">&times;</button><div id="info-body">Clique num lote, rua, POI, estrutura do Ramal ou camara do subsolo.<br><br>Arraste para mover · roda = zoom · duplo clique = aproximar.</div></div>
 <div class="panel" id="zoomctl"><button id="zin">+</button><button id="zout">−</button><button id="zreset" title="Enquadrar">&#8962;</button></div>
 <div class="panel" id="coords">x — · y —</div>
 <div class="panel" id="scale"><div id="scalebar"></div><span id="scalelab"></span></div>
@@ -75,8 +88,8 @@ const cv=document.getElementById('map'),ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1;
 const view={cx:2500,cy:2500,s:0.3};
 const imgs={};
-for(const k in D._bases){const im=new Image();im.src=D._bases[k];imgs[k]=im;}
-const hill=new Image();hill.src=D._relevo;
+for(const k in D._bases){const im=new Image();im.decoding='async';im.src=D._bases[k];imgs[k]=im;}
+const hill=new Image();hill.decoding='async';hill.src=D._relevo;
 let tema='padrao';
 const sofa=s=>(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase();
 function bbox(p){let a=1e18,b=-1e18,c=1e18,d=-1e18;for(const q of p){if(q[0]<a)a=q[0];if(q[0]>b)b=q[0];if(q[1]<c)c=q[1];if(q[1]>d)d=q[1];}return[a,c,b,d];}
@@ -112,8 +125,9 @@ function Y(y){return (view.cy-y)*view.s+H/2;}
 function inv(px,py){return [view.cx+(px-W/2)/view.s, view.cy-(py-H/2)/view.s];}
 function vis(b){return b && b[2]>view.cx-(W/2)/view.s-60 && b[0]<view.cx+(W/2)/view.s+60 && b[3]>view.cy-(H/2)/view.s-60 && b[1]<view.cy+(H/2)/view.s+60;}
 function pathOf(p){ctx.beginPath();p.forEach((q,i)=>{const a=X(q[0]),b=Y(q[1]);i?ctx.lineTo(a,b):ctx.moveTo(a,b);});}
-function resize(){const r=cv.getBoundingClientRect();DPR=Math.min(2,window.devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);draw();}
+function resize(){const r=cv.getBoundingClientRect();DPR=Math.min(2,window.devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);document.documentElement.classList.toggle('mobile',W<=760);draw();}
 window.addEventListener('resize',resize);
+if(window.visualViewport)window.visualViewport.addEventListener('resize',resize);
 let _sched=false;
 function draw(){if(_sched)return;_sched=true;requestAnimationFrame(()=>{_sched=false;drawNow();});}
 function drawNow(){
@@ -128,8 +142,10 @@ function drawNow(){
  ctx.save();
  ctx.translate(W/2,H/2);ctx.scale(view.s,-view.s);ctx.translate(-view.cx,-view.cy);
  if(L('L-hidro')){ctx.fillStyle='#3f8fe0';ctx.fill(hidroPath);}
- if(L('L-lotes')){ctx.globalAlpha=.55;for(const k in lotesBatch){ctx.fillStyle=lotesBatch[k].fill;ctx.fill(lotesBatch[k].path);}ctx.globalAlpha=1;}
- if(L('L-lotes')){ctx.strokeStyle='rgba(15,15,15,.28)';ctx.lineWidth=Math.max(0.7/view.s,1.2);for(const k in lotesBatch)ctx.stroke(lotesBatch[k].path);}
+ // abaixo de 0,35 px/m a base de classes ja mostra os lotes: pular o
+ // vetor de 4.331 poligonos e a maior economia de frame no celular
+ if(L('L-lotes')&&view.s>=0.35){ctx.globalAlpha=.55;for(const k in lotesBatch){ctx.fillStyle=lotesBatch[k].fill;ctx.fill(lotesBatch[k].path);}ctx.globalAlpha=1;}
+ if(L('L-lotes')&&view.s>=0.35){ctx.strokeStyle='rgba(15,15,15,.28)';ctx.lineWidth=Math.max(0.7/view.s,1.2);for(const k in lotesBatch)ctx.stroke(lotesBatch[k].path);}
  if(L('L-ruas')){for(const c in ruasBatch){ctx.strokeStyle=CORES_RUA[c]||'#888';ctx.lineWidth=c.startsWith('avenida')?16:11;ctx.stroke(ruasBatch[c]);}}
  if(L('L-bairros')){ctx.strokeStyle='#ffe600aa';ctx.lineWidth=Math.max(1.5/view.s,3);for(const b of D.bairros){if(!vis(b._b))continue;ctx.beginPath();ctx.rect(b.r[0],b.r[3],b.r[2]-b.r[0],-(b.r[3]-b.r[1]));ctx.stroke();}}
  if(L('L-ramal')){
@@ -171,22 +187,50 @@ function drawSubsolo(){
   for(const c of D.conexoes){const ia=D.niveis.findIndex(n=>n.sis===c.sa&&n.z===c.a),ib=D.niveis.findIndex(n=>n.sis===c.sb&&n.z===c.b);if(!conj.has(ia)&&!conj.has(ib))continue;ctx.beginPath();ctx.arc(c.x,c.y,Math.max(6/view.s,9),0,7);ctx.stroke();}
  }
 }
-// pan/zoom
-let drag=null,moved=false;
-cv.addEventListener('pointerdown',e=>{drag={x:e.offsetX,y:e.offsetY};moved=false;cv.setPointerCapture(e.pointerId);});
+// pan/zoom (mouse + toque; pinch com 2 dedos no smartphone)
+let drag=null,moved=false,pinch=null;
+const pointers=new Map();
+cv.addEventListener('pointerdown',e=>{
+ pointers.set(e.pointerId,{x:e.offsetX,y:e.offsetY});
+ try{cv.setPointerCapture(e.pointerId);}catch(_e){}
+ if(pointers.size===2){
+   const pts=[...pointers.values()];
+   pinch={d:Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y),
+          mx:(pts[0].x+pts[1].x)/2,my:(pts[0].y+pts[1].y)/2};
+   drag=null;moved=true;
+ }else if(pointers.size===1){drag={x:e.offsetX,y:e.offsetY};moved=false;}
+});
 cv.addEventListener('pointermove',e=>{
  const [wx,wy]=inv(e.offsetX,e.offsetY);
  EL('coords').textContent='x '+Math.round(wx)+' m · y '+Math.round(wy)+' m';
+ if(pointers.has(e.pointerId))pointers.set(e.pointerId,{x:e.offsetX,y:e.offsetY});
+ if(pinch&&pointers.size===2){
+   const pts=[...pointers.values()];
+   const nd=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
+   const mx=(pts[0].x+pts[1].x)/2,my=(pts[0].y+pts[1].y)/2;
+   if(nd>10&&pinch.d>10)zoomEm(mx,my,nd/pinch.d);
+   pinch={d:nd,mx,my};moved=true;return;
+ }
  if(!drag)return;const dx=e.offsetX-drag.x,dy=e.offsetY-drag.y;
  if(Math.abs(dx)+Math.abs(dy)>3)moved=true;
  view.cx-=dx/view.s;view.cy+=dy/view.s;drag={x:e.offsetX,y:e.offsetY};draw();
 });
-cv.addEventListener('pointerup',e=>{const wasMoved=moved;drag=null;if(!wasMoved)inspecionar(e.offsetX,e.offsetY);});
+function soltaPonteiro(e){
+ const eraUm=pointers.size===1;
+ pointers.delete(e.pointerId);
+ if(pointers.size<2)pinch=null;
+ if(eraUm){const wasMoved=moved;drag=null;if(!wasMoved)inspecionar(e.offsetX,e.offsetY);}
+ else if(pointers.size===1){const p=[...pointers.values()][0];drag={x:p.x,y:p.y};}
+}
+cv.addEventListener('pointerup',soltaPonteiro);
+cv.addEventListener('pointercancel',soltaPonteiro);
 cv.addEventListener('wheel',e=>{e.preventDefault();const f=e.deltaY<0?1.13:1/1.13;zoomEm(e.offsetX,e.offsetY,f);},{passive:false});
 cv.addEventListener('dblclick',e=>zoomEm(e.offsetX,e.offsetY,1.6));
 function zoomEm(px,py,f){const [wx,wy]=inv(px,py);view.s=Math.min(8,Math.max(0.08,view.s*f));const [nx,ny]=inv(px,py);view.cx+=wx-nx;view.cy+=wy-ny;draw();}
 function enquadrar(){view.cx=2500;view.cy=2500;view.s=Math.min(W,H)/5050;draw();}
 EL('zin').onclick=()=>zoomEm(W/2,H/2,1.35);EL('zout').onclick=()=>zoomEm(W/2,H/2,1/1.35);EL('zreset').onclick=enquadrar;
+EL('layers-toggle').onclick=()=>EL('layers').classList.toggle('collapsed');
+EL('info-close').onclick=()=>{EL('info').classList.remove('show');EL('info-body').innerHTML='Clique num lote, rua, POI, estrutura do Ramal ou camara do subsolo.';};
 for(const id of ['L-base','L-relevo','L-hidro','L-lotes','L-ruas','L-bairros','L-pois','L-ramal','L-selvagem','L-sub','L-sub-cam','L-sub-ent','L-sub-con'])L(id).onchange=draw;
 for(const t of ['padrao','claro','noir']){EL('t-'+t).onclick=()=>{tema=t;for(const k of ['padrao','claro','noir'])EL('t-'+k).classList.toggle('on',k===t);draw();};}
 const sel=EL('sub-nivel');sel.innerHTML='<option value="all">Todos os niveis</option>'+D.niveis.map((n,i)=>'<option value="'+i+'">'+n.nome+' · z='+n.z+' ('+n.tipo+')</option>').join('');
@@ -205,13 +249,13 @@ const busca=EL('search'),res=EL('results');
 busca.addEventListener('input',()=>{
  const q=sofa(busca.value.trim());res.innerHTML='';if(q.length<2)return;
  const hits=indice.filter(h=>h.s.includes(q)).slice(0,30);
- for(const h of hits){const d=document.createElement('div');d.innerHTML='<b></b><small></small>';d.querySelector('b').textContent=h.t+': '+h.n;d.querySelector('small').textContent=h.extra||'';d.onclick=()=>{view.cx=h.x;view.cy=h.y;view.s=Math.max(view.s,h.z);res.innerHTML='';draw();};res.appendChild(d);}
+ for(const h of hits){const d=document.createElement('div');d.innerHTML='<b></b><small></small>';d.querySelector('b').textContent=h.t+': '+h.n;d.querySelector('small').textContent=h.extra||'';d.onclick=()=>{view.cx=h.x;view.cy=h.y;view.s=Math.max(view.s,h.z);res.innerHTML='';drawNow();inspecionar(W/2,H/2);};res.appendChild(d);}
  if(!hits.length)res.innerHTML='<div>Nada encontrado.</div>';
 });
 // inspecao por clique
 function pip(poly,x,y){let inside=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const xi=poly[i][0],yi=poly[i][1],xj=poly[j][0],yj=poly[j][1];if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))inside=!inside;}return inside;}
 function distSeg(px,py,a,b){const dx=b[0]-a[0],dy=b[1]-a[1];const L2=dx*dx+dy*dy||1;let t=((px-a[0])*dx+(py-a[1])*dy)/L2;t=Math.max(0,Math.min(1,t));return Math.hypot(px-(a[0]+t*dx),py-(a[1]+t*dy));}
-function mostrar(h){EL('info-body').innerHTML=h;}
+function mostrar(h){EL('info-body').innerHTML=h;EL('info').classList.add('show');}
 function endCompleto(rua,num,bairro,nome){
  let s=rua?(num!=null?rua+', '+num:rua+' (sem numero)'):'(sem rua)';
  if(bairro)s+=' — '+bairro;
@@ -240,6 +284,7 @@ function inspecionar(px,py){
  mostrar('<div class="row"><span class="k">Ponto:</span> x='+Math.round(x)+' m · y='+Math.round(y)+' m</div><div class="row">Sem feicao clicavel aqui nesta escala/camada.</div>');
 }
 resize();enquadrar();
+if(document.documentElement.classList.contains('mobile'))EL('layers').classList.add('collapsed');
 imgs.padrao.onload=draw;hill.onload=draw;
 </script>
 </body>
