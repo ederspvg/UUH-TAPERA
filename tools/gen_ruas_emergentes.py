@@ -816,40 +816,20 @@ def main():
             # contato com a fonte em terra nas DUAS extremidades do
             # trecho sobre a agua (e dos dois lados da largura dele);
             # lasca de margem so encosta em terra ao longo de um lado.
-            _land_fonte_cls = unary_union(_fontes_cls).difference(
-                _union_agua_smooth)
-            def _coords_de(_g):
-                _acc = []
-                if hasattr(_g, "geoms"):
-                    for _s in _g.geoms:
-                        _acc.extend(_coords_de(_s))
-                elif hasattr(_g, "exterior"):
-                    _acc.extend(list(_g.exterior.coords))
-                    for _r in _g.interiors:
-                        _acc.extend(list(_r.coords))
-                elif hasattr(_g, "coords"):
-                    _acc.extend(list(_g.coords))
-                return _acc
             def _transversal_real(_pd):
-                _contact = _pd.buffer(2.0).intersection(_land_fonte_cls)
-                _cpts = np.array(_coords_de(_contact), dtype=float)
-                if len(_cpts) < 2:
-                    return False
-                _ecoords = np.array(list(_pd.exterior.coords), dtype=float)
-                _cen = _ecoords.mean(axis=0)
-                _cov = np.cov((_ecoords - _cen).T)
-                _vals, _vecs = np.linalg.eigh(_cov)
-                _major = _vecs[:, int(np.argmax(_vals))]
-                _minor = np.array([-_major[1], _major[0]])
-                _p_part = (_ecoords - _cen)
-                _maj_span = float(np.ptp(_p_part @ _major)) or 1.0
-                _min_span = float(np.ptp(_p_part @ _minor)) or 1.0
-                _p_cont = (_cpts - _cen)
-                _cont_min = _p_cont @ _minor
-                _cont_maj = _p_cont @ _major
-                return bool(float(_cont_min.min()) < -0.20 * _min_span
-                           and float(_cont_min.max()) > 0.20 * _min_span
-                           and float(np.ptp(_cont_maj)) > 0.35 * _maj_span)
+                # UPD-407: o EIXO precisa navegar na agua suavizada
+                # junto da parte (cunha de curva/margem tangencia com
+                # 0 m de eixo na agua; travessia real tem 24-500 m).
+                _best = 0.0
+                for _ln in _linhas_p:
+                    if _ln.distance(_pd) > 15.0:
+                        continue
+                    _inter = _ln.intersection(_union_agua_smooth)
+                    for _pc in _pecas_linha(_inter):
+                        _seg = _pc.intersection(_pd.buffer(15.0))
+                        for _ps in _pecas_linha(_seg):
+                            _best = max(_best, float(_ps.length))
+                return _best >= 12.0
             for _pd in _partes_deck:
                 if _pd.area < 20.0:
                     continue
