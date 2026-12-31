@@ -42,10 +42,10 @@ def b64_png(img):
 PADRAO_PALETTE = {
     "fora_da_zona_urbana": (38, 51, 42), "agua": (0, 114, 178),
     "vazio_urbano": (157, 179, 138), "avenida_comum": (110, 110, 110),
-    "avenida_especial": (204, 121, 167), "rua_interna": (0, 158, 115),
+    "avenida_especial": (176, 58, 122), "rua_interna": (53, 160, 111),
     "faixa_fileira": (240, 228, 66), "perimetro": (230, 120, 0),
     "lote_residencial_denso": (195, 178, 224),
-    "lote_residencial": (242, 184, 198), "lote_comercial": (214, 69, 51),
+    "lote_residencial": (245, 203, 167), "lote_comercial": (214, 69, 51),
     "lote_publico_grandes": (127, 163, 200), "lote_unico": (196, 139, 60),
     "lote_equipamento": (126, 79, 163), "lote_abandonado": (107, 79, 58),
     "via_ferrea": (176, 125, 43), "lote_ferroviario": (74, 74, 82),
@@ -435,8 +435,8 @@ prep(D.ramal.estruturas,f=>f.p); if(D.ramal.faixa.length)D.ramal._fb=bbox(D.rama
 prep(D.selvagem.estruturas,f=>f.p);prep(D.selvagem.trilhas,f=>f.p);
 const CORES_SELV={usina_barragem:'#3e6b8c',usina_casa_forca:'#3e6b8c',usina_patio:'#3e6b8c',usina_vila:'#3e6b8c',usina_acesso:'#3e6b8c',bunker:'#7a8450',cabana_caca:'#8a5a33',camping:'#7fd1ae'};
 for(const nv of D.niveis){prep(nv.cam,f=>f.p);}
-const CORES_RUA={avenida_comum:'#6e6e6e',avenida_especial:'#cc79a7',rua_interna:'#009e73',faixa_fileira:'#f0e442',perimetro:'#e67800'};
-const CORES_LOTE={residencial_denso:'#c3b2e0',residencial:'#f2b8c6',comercial:'#d64533',publico_grandes:'#7fa3c8',unico:'#c48b3c',equipamento:'#7e4fa3',ferroviario:'#4a4a52'};
+const CORES_RUA={avenida_comum:'#6e6e6e',avenida_especial:'#b03a7a',rua_interna:'#35a06f',faixa_fileira:'#f0e442',perimetro:'#e67800'};
+const CORES_LOTE={residencial_denso:'#c3b2e0',residencial:'#f5cba7',comercial:'#d64533',publico_grandes:'#7fa3c8',unico:'#c48b3c',equipamento:'#7e4fa3',ferroviario:'#4a4a52'};
 const PALETA_SUB=['#ff5a3c','#ff9628','#ffc83c','#78dc78','#00dcd2','#509cff','#a06eff','#dc5ac8','#ff5aa0','#c8c8c8','#ff7878','#ffb45a','#aaaaaa'];
 const EL=id=>document.getElementById(id);const L=id=>EL(id).checked;
 // lotes de Path2D por camada (UPD-388: desenho vetorial por ponto em JS a
@@ -515,7 +515,7 @@ function drawNow(){
  if(L('L-ramal')&&view.s>0.5){for(const e of D.ramal.estruturas){if(nEstr>=18)break;if(!vis(e._b))continue;if(tryLabel(e.n,X(e.ct[0])+4,Y(e.ct[1]),'#ffd7f2','11px system-ui'))nEstr++;}}
  if(L('L-selvagem')&&view.s>0.5){for(const e of D.selvagem.estruturas){if(nEstr>=18)break;if(!vis(e._b))continue;const a=X(e.ct[0]),b=Y(e.ct[1]);if(a<-20||a>W||b<0||b>H)continue;if(tryLabel(e.n,a+4,b-3,'#ffe9a8','11px system-ui'))nEstr++;}for(const t of D.selvagem.trilhas){if(!vis(t._b))continue;const m=t.p[t.p.length>>1];tryLabel(t.n,X(m[0])+4,Y(m[1])-4,'#f5d76e','11px system-ui');}}
  if(L('L-sub')&&view.s>0.3){for(const i of niveisVisiveis()){const nv=D.niveis[i];tryLabel(nv.nome+' (z='+nv.z+')',X(nv.area[0])+6,Y(nv.area[3])-8,PALETA_SUB[i%PALETA_SUB.length],'600 12px system-ui');}}
- if(L('L-pois')&&view.s>0.22){for(const p of D.pois){const a=X(p.x),b=Y(p.y);if(a<-10||a>W+10||b<-10||b>H+10)continue;ctx.fillStyle='#ff00c8';ctx.beginPath();ctx.arc(a,b,3.5,0,7);ctx.fill();}
+ if(L('L-pois')&&view.s>0.22){for(const p of D.pois){const a=X(p.x),b=Y(p.y);if(a<-10||a>W+10||b<-10||b>H+10)continue;ctx.fillStyle='#ff2e88';ctx.strokeStyle='#fff';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(a,b,3.5,0,7);ctx.fill();ctx.stroke();}
    if(view.s>1.15){const cand=D.pois.filter(p=>{const a=X(p.x),b=Y(p.y);return a>=-10&&a<=W+10&&b>=-10&&b<=H+10;}).sort((a2,b2)=>Math.hypot(a2.x-view.cx,a2.y-view.cy)-Math.hypot(b2.x-view.cx,b2.y-view.cy));let np2=0;for(const p of cand){if(np2>=12)break;if(tryLabel(p.n.slice(0,34),X(p.x)+6,Y(p.y)-4,'#ff9ae6','11px system-ui'))np2++;}}}
  if(L('L-ruas')&&view.s>0.55){const prio={avenida_especial:0,avenida_comum:1,rua_interna:2,faixa_fileira:3,perimetro:4};const cand=D.ruas.filter(r=>vis(r._b)).sort((a2,b2)=>(prio[a2.c]??9)-(prio[b2.c]??9));let nrot=0;for(const r of cand){if(nrot>=28)break;const a=X(r.pm[0]),b=Y(r.pm[1]);if(a<-20||a>W||b<0||b>H)continue;if(tryLabel(r.n,a+3,b-3,'#fff','11px system-ui'))nrot++;}}
  if(L('L-lotes')&&view.s>2.2){let nnum=0;for(const l of D.lotes){if(nnum>=220)break;if(!vis(l._b)||l.num==null)continue;if(tryLabel(String(l.num),X(l.ct[0])-5,Y(l.ct[1])+3,'#111','10px system-ui','rgba(255,255,255,.75)'))nnum++;}}
