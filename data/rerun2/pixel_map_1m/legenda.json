@@ -139,10 +139,50 @@
     70,
     80
    ]
+  },
+  "17": {
+   "nome": "area_usina",
+   "cor_rgb": [
+    95,
+    115,
+    150
+   ]
+  },
+  "18": {
+   "nome": "bunker_superficie",
+   "cor_rgb": [
+    115,
+    120,
+    85
+   ]
+  },
+  "19": {
+   "nome": "trilha",
+   "cor_rgb": [
+    240,
+    205,
+    110
+   ]
+  },
+  "20": {
+   "nome": "camping",
+   "cor_rgb": [
+    120,
+    205,
+    135
+   ]
+  },
+  "21": {
+   "nome": "cabana_caca",
+   "cor_rgb": [
+    155,
+    110,
+    75
+   ]
   }
  },
  "rasters_id": {
-  "lote_id_1m_16bit.png": "valor = indice em lotes_pos_ruas.json + 1 (estruturas do Ramal anexadas ao fim) (0 = nenhum lote)",
+  "lote_id_1m_16bit.png": "valor = indice em lotes_pos_ruas.json + 1 (estruturas do Ramal/selvagem anexadas ao fim) (0 = nenhum lote)",
   "trecho_id_1m_16bit.png": "valor = indice em streets.json trechos_fonte + 1 (0 = nenhum trecho)",
   "trecho_para_rua.json": "trecho -> id da rua-cadeia da etapa 9"
  }

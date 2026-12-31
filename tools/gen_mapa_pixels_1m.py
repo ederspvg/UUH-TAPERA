@@ -45,6 +45,11 @@ CLASSES = [
     (14, "lote_abandonado", (95, 75, 60)),
     (15, "via_ferrea", (215, 160, 60)),
     (16, "lote_ferroviario", (70, 70, 80)),
+    (17, "area_usina", (95, 115, 150)),
+    (18, "bunker_superficie", (115, 120, 85)),
+    (19, "trilha", (240, 205, 110)),
+    (20, "camping", (120, 205, 135)),
+    (21, "cabana_caca", (155, 110, 75)),
 ]
 CID = {nome: cid for cid, nome, _c in CLASSES}
 
@@ -138,6 +143,10 @@ def main():
         ROOT, "data", "rerun2", "ramal", "ramal.json"))
     ap.add_argument("--no-ramal", action="store_true",
                     help="desliga a camada do Ramal (etapa 9.6) no pixel")
+    ap.add_argument("--selvagem", default=os.path.join(
+        ROOT, "data", "rerun2", "selvagem", "selvagem.json"))
+    ap.add_argument("--no-selvagem", action="store_true",
+                    help="desliga as areas selvagens (etapa 9.7) no pixel")
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
     os.makedirs(args.preview_dir, exist_ok=True)
@@ -213,6 +222,29 @@ def main():
                 })
             log(f"ramal: faixa + {len(ramal['estruturas'])} estruturas")
 
+    # areas selvagens (etapa 9.7): estruturas viram lotes ao fim da lista
+    # (lote_id preserva indices); trilhas/campings pintam apos os lotes
+    selvagem = None
+    if not args.no_selvagem and os.path.exists(args.selvagem):
+        _s = json.load(open(args.selvagem, encoding="utf-8"))
+        if _s.get("ativo"):
+            selvagem = _s
+            _mapa_schema = {"bunker": "selvagem_bunker",
+                            "cabana_caca": "selvagem_cabana"}
+            for e in selvagem["estruturas"]:
+                sch = ("selvagem_usina" if e["tipo"].startswith("usina")
+                       else _mapa_schema.get(e["tipo"]))
+                if sch is None:
+                    continue  # camping: area de classe, nao lote
+                lots.append({
+                    "id": e["id"], "schema": sch, "area_m2": e["area_m2"],
+                    "pts": e["pts"], "frente_pts": None,
+                    "classe_rua": "trilha", "disposicao": "com_rua",
+                    "porte": e["tipo"],
+                })
+            log(f"selvagem: {len(selvagem['estruturas'])} estruturas, "
+                f"{len(selvagem['trilhas'])} trilhas")
+
     # lotes (pos-tratamentos da etapa 9)
     schema_cls = {
         "residencial_denso": "lote_residencial_denso",
@@ -222,6 +254,9 @@ def main():
         "unico": "lote_unico",
         "equipamento": "lote_equipamento",
         "ferroviario": "lote_ferroviario",
+        "selvagem_usina": "area_usina",
+        "selvagem_bunker": "bunker_superficie",
+        "selvagem_cabana": "cabana_caca",
     }
     por_schema = {}
     for l in lots:
@@ -231,6 +266,15 @@ def main():
     for nome, lst in por_schema.items():
         rasterize(cm, lst, CID[nome], first_cls, confusao)
     log(f"lotes pintados: {len(lots)}")
+
+    if selvagem is not None:
+        for t in selvagem["trilhas"]:
+            rasterize(cm, [[t["poligono"]]], CID["trilha"],
+                      first_cls, confusao)
+        camps = [[e["pts"]] for e in selvagem["estruturas"]
+                 if e["tipo"] == "camping"]
+        if camps:
+            rasterize(cm, camps, CID["camping"], first_cls, confusao)
 
     if args.perimetro:
         w = int(round(args.perimetro_largura_m))
@@ -401,8 +445,8 @@ def main():
                     for cid, nome, cor in CLASSES},
         "rasters_id": {
             "lote_id_1m_16bit.png": "valor = indice em lotes_pos_ruas.json + 1 "
-                                    "(estruturas do Ramal anexadas ao fim)"
-                                    " (0 = nenhum lote)",
+                                    "(estruturas do Ramal/selvagem anexadas "
+                                    "ao fim) (0 = nenhum lote)",
             "trecho_id_1m_16bit.png": "valor = indice em streets.json "
                                       "trechos_fonte + 1 (0 = nenhum trecho)",
             "trecho_para_rua.json": "trecho -> id da rua-cadeia da etapa 9",
@@ -491,6 +535,8 @@ def main():
     preview_janela(235, 3065, 900, 1080, "preview_pixel_zoom.png")
     preview_janela(1350, 2950, 700, 1080, "preview_pixel_leste.png")
     preview_janela(1900, 2050, 600, 1080, "preview_pixel_ramal.png")
+    preview_janela(2700, 300, 2200, 1080, "preview_pixel_selvagem_se.png")
+    preview_janela(2700, 2600, 2200, 1080, "preview_pixel_selvagem_ne.png")
     # alta resolucao (3 px/m) da regiao circulada pelo Mestre (UPD-384),
     # mesma janela do preview_nomeacao_zoom_alta.png da etapa 9.5
     preview_janela(680, 1080, 440, 1320, "preview_pixel_zoom_alta.png")

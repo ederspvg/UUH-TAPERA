@@ -1,0 +1,56 @@
+{
+ "etapa": "areas selvagens guiadas (CityGenMapPlan etapa 9.7)",
+ "seed": 20261228,
+ "ativo": true,
+ "resumo": {
+  "trilhas": 4,
+  "comprimento_trilhas_m": 56152.6,
+  "estruturas": 40,
+  "por_tipo": {
+   "usina_barragem": 1,
+   "usina_casa_forca": 1,
+   "usina_patio": 1,
+   "usina_vila": 6,
+   "usina_acesso": 1,
+   "bunker": 12,
+   "cabana_caca": 8,
+   "camping": 10
+  },
+  "por_quadrante": {
+   "SE": 25,
+   "NE": 15
+  }
+ },
+ "trilhas_detalhe": [
+  {
+   "nome": "Trilha da Estacao ao Lago da Usina",
+   "comprimento_m": 1849.5,
+   "desnivel_positivo_m": 30.8,
+   "fracao_em_agua": 0.0
+  },
+  {
+   "nome": "Trilha da Serra do Mar",
+   "comprimento_m": 14836.7,
+   "desnivel_positivo_m": 1303.2,
+   "fracao_em_agua": 0.0
+  },
+  {
+   "nome": "Circuito do Lago do Norte",
+   "comprimento_m": 10739.7,
+   "desnivel_positivo_m": 1019.5,
+   "fracao_em_agua": 0.0
+  },
+  {
+   "nome": "Trilha dos Bunkers da Encosta",
+   "comprimento_m": 28726.7,
+   "desnivel_positivo_m": 2336.2,
+   "fracao_em_agua": 0.0
+  }
+ ],
+ "validacao": {
+  "sobreposicao_com_zona_urbana_m2": 0.0,
+  "sobreposicao_com_faixa_ramal_m2": 0.0,
+  "estruturas_em_agua": []
+ },
+ "tempo_total_s": 15.4
+}
