@@ -21,7 +21,7 @@ import time
 import cv2
 import numpy as np
 from PIL import Image, ImageDraw
-from shapely.geometry import Polygon
+from shapely.geometry import LineString, Polygon, Point
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 N = 5000
@@ -56,8 +56,12 @@ def to_px(pts):
                     dtype=np.int32)
 
 
-def rasterize(classmap, polys_rings, value):
-    """Pinta poligonos (lista de [exterior, buracos...]) via bbox."""
+def rasterize(classmap, polys_rings, value, first_cls=None, confusao=None):
+    """Pinta poligonos (lista de [exterior, buracos...]) via bbox.
+
+    Com first_cls/confusao: audita sobreposicao — registra a primeira
+    classe pintada por pixel e conta pixels onde outra classe sobrescreve
+    (par primeira->final em confusao, codigo primeira*16+final)."""
     for rings in polys_rings:
         if not rings:
             continue
@@ -78,6 +82,16 @@ def rasterize(classmap, polys_rings, value):
             if len(hp) >= 3:
                 cv2.fillPoly(m, [hp + off], 0)
         sub = classmap[y0:y1 + 1, x0:x1 + 1]
+        if first_cls is not None:
+            subf = first_cls[y0:y1 + 1, x0:x1 + 1]
+            sel = m > 0
+            novo = sel & (subf < 0)
+            subf[novo] = value
+            if confusao is not None:
+                conf = sel & (subf >= 0) & (subf != value)
+                if conf.any():
+                    codes = subf[conf].astype(int) * 16 + int(value)
+                    confusao[:] += np.bincount(codes, minlength=256)
         sub[m > 0] = value
 
 
@@ -135,6 +149,9 @@ def main():
     cm = np.full((N, N), CID["fora_da_zona_urbana"], np.uint8)
     # dentro da zona urbana: vazio urbano base
     cm[N - uy1:N - uy0, ux0:ux1] = CID["vazio_urbano"]
+    # auditoria de sobreposicao na pintura (primeira classe por pixel)
+    first_cls = np.full((N, N), -1, np.int8)
+    confusao = np.zeros(256, np.int64)
 
     # agua: contornos da mascara 10 m suavizados (Chaikin) rasterizados a 1 m
     agua = (np.load(args.agua) > 0).astype(np.uint8)
@@ -151,7 +168,7 @@ def main():
             flat = [(float(p[0][0]), float(p[0][1])) for p in approx]
             flat = chaikin(flat, 2)
             agua_rings.append([[ [x, y] for x, y in flat ]])
-    rasterize(cm, agua_rings, CID["agua"])
+    rasterize(cm, agua_rings, CID["agua"], first_cls, confusao)
     log(f"agua: {len(agua_rings)} contornos")
 
     # ruas por classe (ordem de prioridade de pintura: faixa < interna <
@@ -165,7 +182,7 @@ def main():
     for classe in ordem_ruas:
         lst = por_classe.get(classe, [])
         if lst:
-            rasterize(cm, lst, CID[classe])
+            rasterize(cm, lst, CID[classe], first_cls, confusao)
             log(f"rua {classe}: {len(lst)} trechos")
     mask_ruas = np.isin(cm, [CID["avenida_comum"], CID["avenida_especial"],
                              CID["rua_interna"], CID["faixa_fileira"]])
@@ -185,7 +202,7 @@ def main():
                 else schema_cls.get(l["schema"], "lote_unico"))
         por_schema.setdefault(nome, []).append([l["pts"]])
     for nome, lst in por_schema.items():
-        rasterize(cm, lst, CID[nome])
+        rasterize(cm, lst, CID[nome], first_cls, confusao)
     log(f"lotes pintados: {len(lots)}")
 
     if args.perimetro:
@@ -195,11 +212,91 @@ def main():
                      (ux1 - w, uy1 - w), (ux0 + w, uy1 - w)]))
         rings_anel = [[[ [x, y] for x, y in ring.coords] ]
                       for ring in [anel.exterior] + list(anel.interiors)]
-        rasterize(cm, [rings_anel[0]] + [[r] for r in rings_anel[1:]]
-                  if False else [[rings_anel[0][0], rings_anel[1][0]]],
-                  CID["perimetro"])
+        rasterize(cm, [[rings_anel[0][0], rings_anel[1][0]]],
+                  CID["perimetro"], first_cls, confusao)
 
     cont_por_classe = {nome: int((cm == cid).sum()) for cid, nome, _c in CLASSES}
+
+    # ---------- rasters de identidade (1 px = no maximo 1 lote / 1 trecho) ----------
+    lote_id = np.zeros((N, N), np.uint16)
+    for ii, l in enumerate(lots):
+        rasterize(lote_id, [[l["pts"]]], ii + 1)
+    trecho_id = np.zeros((N, N), np.uint16)
+    for classe in ordem_ruas:
+        for ti, t in enumerate(trechos):
+            if t["classe"] == classe:
+                rasterize(trecho_id, t["poligono"], ti + 1)
+    # trecho -> rua-cadeia (centroide do trecho -> aresta mais proxima)
+    nos_g = {n["id"]: (float(n["x"]), float(n["y"]))
+             for n in streets["grafo"]["nos"]}
+    seg_arestas = []
+    for e in streets["grafo"]["arestas"]:
+        seg_arestas.append(LineString([nos_g[e["de"]], nos_g[e["para"]]]))
+    from shapely.strtree import STRtree as _ST
+    tree_seg = _ST(seg_arestas)
+    aresta_rua_map = {}
+    for r in streets["ruas"]:
+        for ei in r["arestas"]:
+            aresta_rua_map[ei] = r["id"]
+    trecho_para_rua = {}
+    for ti, t in enumerate(trechos):
+        if not t["poligono"] or not t["poligono"][0]:
+            continue
+        ring0 = t["poligono"][0][0]
+        cx = sum(p[0] for p in ring0) / len(ring0)
+        cy = sum(p[1] for p in ring0) / len(ring0)
+        j = int(tree_seg.nearest(Point(cx, cy)))
+        trecho_para_rua[str(ti)] = aresta_rua_map.get(j)
+
+    # ---------- fidelidade vetor x pixel ----------
+    bc = np.bincount(lote_id.ravel(), minlength=len(lots) + 1)
+    diffs = []
+    for ii, l in enumerate(lots):
+        vet = float(l["area_m2"])
+        if vet > 0:
+            diffs.append(abs(int(bc[ii + 1]) - vet) / vet)
+    cent_ok = 0
+    front_ok = 0
+    front_tot = 0
+    ruas_cls = {CID["rua_interna"], CID["faixa_fileira"], CID["avenida_comum"],
+                CID["avenida_especial"], CID["perimetro"]}
+    for l in lots:
+        poly = Polygon(l["pts"])
+        c = poly.centroid
+        col = min(N - 1, max(0, int(round(c.x))))
+        row = min(N - 1, max(0, int(round(N - c.y))))
+        esperado = (CID["lote_abandonado"] if l.get("disposicao") == "abandonado"
+                    else CID[schema_cls.get(l["schema"], "lote_unico")])
+        if int(cm[row, col]) == esperado:
+            cent_ok += 1
+        if l.get("frente_pts") and l.get("disposicao") == "com_rua":
+            (x1, y1), (x2, y2) = l["frente_pts"]
+            mx, my = (x1 + x2) / 2.0, (y1 + y2) / 2.0
+            dx, dy = x2 - x1, y2 - y1
+            ln = math.hypot(dx, dy) or 1.0
+            nx, ny = dy / ln, -dx / ln
+            if nx * (mx - c.x) + ny * (my - c.y) < 0:
+                nx, ny = -nx, -ny
+            scol = min(N - 1, max(0, int(round(mx + nx))))
+            srow = min(N - 1, max(0, int(round(N - (my + ny)))))
+            front_tot += 1
+            if int(cm[srow, scol]) in ruas_cls:
+                front_ok += 1
+    from collections import Counter as _Counter
+    _nomes_cls = {cid: nome for cid, nome, _c in CLASSES}
+    sobreposicoes = {
+        f"{_nomes_cls[a // 16]}->{_nomes_cls[a % 16]}": int(v)
+        for a, v in enumerate(confusao) if v > 0 and a // 16 in _nomes_cls
+    }
+    fidelidade = {
+        "lote_area_raster_vs_vetor_media_pct": round(
+            100.0 * float(np.mean(diffs)), 2) if diffs else None,
+        "lote_area_raster_vs_vetor_max_pct": round(
+            100.0 * float(np.max(diffs)), 2) if diffs else None,
+        "centroides_na_classe_certa": f"{cent_ok}/{len(lots)}",
+        "frentes_com_rua_amostra_em_rua": f"{front_ok}/{front_tot}",
+        "sobreposicoes_primeira_pintura_px": sobreposicoes,
+    }
 
     # ---------- mapa de altura 1 m (mesma grade) ----------
     dem10 = np.load(args.altura).astype(np.float32)
@@ -256,6 +353,15 @@ def main():
     img_p.save(os.path.join(args.out, "mapa_classes_1m.png"))
     Image.fromarray(enc).save(
         os.path.join(args.out, "mapa_altura_1m_16bit.png"))
+    Image.fromarray(lote_id).save(
+        os.path.join(args.out, "lote_id_1m_16bit.png"))
+    Image.fromarray(trecho_id).save(
+        os.path.join(args.out, "trecho_id_1m_16bit.png"))
+    with open(os.path.join(args.out, "trecho_para_rua.json"), "w",
+              encoding="utf-8") as f:
+        json.dump({"descricao": "indice do trecho em streets.json "
+                                "trechos_fonte -> id da rua-cadeia",
+                   "mapa": trecho_para_rua}, f, ensure_ascii=False)
     legenda = {
         "descricao": "grade 5000x5000, 1 px = 1 m, linha 0 = norte, coluna 0 = oeste",
         "altura_decodifica": "altura_m = pixel_16bit / 100 + altura_min_m",
@@ -264,6 +370,13 @@ def main():
         "classes": {str(cid): {"nome": nome,
                                "cor_rgb": list(cor)}
                     for cid, nome, cor in CLASSES},
+        "rasters_id": {
+            "lote_id_1m_16bit.png": "valor = indice em lotes_pos_ruas.json + 1 "
+                                    "(0 = nenhum lote)",
+            "trecho_id_1m_16bit.png": "valor = indice em streets.json "
+                                      "trechos_fonte + 1 (0 = nenhum trecho)",
+            "trecho_para_rua.json": "trecho -> id da rua-cadeia da etapa 9",
+        },
     }
     with open(os.path.join(args.out, "legenda.json"), "w",
               encoding="utf-8") as f:
@@ -293,6 +406,7 @@ def main():
             "altura_max_m": round(hmax, 2),
             "altura_media_m": round(float(h1.mean()), 2),
         },
+        "fidelidade_vetor_x_pixel": fidelidade,
         "tempo_total_s": round(time.time() - t0, 1),
     }
     with open(os.path.join(args.out, "stats.json"), "w", encoding="utf-8") as f:

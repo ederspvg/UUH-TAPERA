@@ -328,6 +328,17 @@ disposição por lote), `lotes_pos_ruas.json` (geometria pós-tratamentos),
 `stats.json`; previews com **tudo visível** (lotes por baixo, ruas por classe
 por cima, nós brancos, abandonados em magenta, absorvidos tracejados):
 
+### 9.5 Nomeação — `tools/gen_nomeacao.py` · `Ativo=True`
+Nomeia a planta da etapa 9 de forma **agnóstica** (qualquer projeto): bairros
+em células de 500 m da zona urbana, ruas-cadeia com pools genéricos de nomes
+(pré-fixados por classe) e lotes numerados ao longo da rua (ímpar/par por
+lado, pela projeção da frente no eixo da cadeia; abandonados entram pela
+cadeia mais próxima ≤30 m). **Adaptador canônico opcional e separável**
+(`--pois-canonicos`, default o mapa do jogo): POIs externos (id/nome/
+coordenada) ligados a lotes por distância + compatibilidade de schema por
+palavra-chave genérica, exclusivos, sem travar lugar; sem arquivo, roda só
+a nomeação genérica. Saídas: `nomeacao.json`, `lotes_nomeados.json`, `stats.json`.
+
 ### 10. Mapa de pixels 1 m (guia Godot) — `tools/gen_mapa_pixels_1m.py` · `Ativo=True`
 Rasteriza a planta congelada (lotes pós-tratamentos + trechos de rua da etapa 9,
 já clipados ao não-lote) em grade **5000×5000, 1 px = 1 m, linha 0 = norte**:
@@ -340,7 +351,14 @@ amplitude `--detalhe-amplitude-m`; plataforma básica por lote = mediana com
 transição `--transicao-plataforma-m` — o nivelamento fino segue etapa própria).
 Decodificação da altura em `legenda.json` (`m = pixel/100 + altura_min_m`).
 O vetor continua fonte da verdade; o pixel é guia derivado (splat do
-Terrain3D + conferência), nunca substitui o vetor.
+Terrain3D + conferência), nunca substitui o vetor. **Identidade exata**:
+rasters `lote_id_1m_16bit.png`/`trecho_id_1m_16bit.png` na mesma grade
+(1 px = no máximo 1 lote/trecho; `trecho_para_rua.json` liga trecho à
+cadeia) e **auditoria de sobreposição na pintura** no `stats.json`
+(primeira classe × classe final por pixel; ruas×lotes vetorial = 0 pelo
+clip da etapa 9, resíduos são artefato de borda ±1 px + prioridades
+declaradas) com conferência vetor×pixel (área raster×vetor por lote,
+centroide na classe certa, amostra da frente em rua).
 
 ### 9+. Depois das ruas — tudo `Ativo=False` nesta rodada
 Nenhum destes é excluído; só não roda até o Mestre reativar, um a um:
