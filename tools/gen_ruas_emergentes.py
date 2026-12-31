@@ -635,8 +635,8 @@ def main():
             else cores_schema[4]
     cores_rua = {"avenida_comum": (150, 150, 150),
                  "avenida_especial": (230, 180, 60),
-                 "rua_interna": (255, 238, 170),
-                 "faixa_fileira": (170, 220, 255),
+                 "rua_interna": (0, 235, 90),
+                 "faixa_fileira": (0, 200, 70),
                  "perimetro": (255, 130, 0)}
 
     # largura visual das ruas no preview: erode cada poligono dos dois
@@ -711,6 +711,8 @@ def main():
     crop.save(os.path.join(args.preview_dir, "preview_ruas_zoom.png"))
     borda_img = desenha(1080, 400.0, 400.0, 1.08)
     borda_img.save(os.path.join(args.preview_dir, "preview_ruas_borda.png"))
+    leste_img = desenha(1080, 1350.0, 2950.0, 1080.0 / 700.0)
+    leste_img.save(os.path.join(args.preview_dir, "preview_ruas_leste.png"))
     log(f"previews em {args.preview_dir} tempo={time.time() - t0:.0f}s")
 
 
