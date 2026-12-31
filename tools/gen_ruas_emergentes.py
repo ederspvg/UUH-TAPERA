@@ -714,6 +714,41 @@ def main():
         # no meio da agua. O recorte usa a agua COM folga (a mesma do clip
         # das fontes), entao o deck encosta exatamente onde a rua em
         # terra termina; travessia transversal <= ~200 m de agua crua.
+        # UPD-405: a agua do deck e a MESMA suavizada do pixel (approx +
+        # Chaikin da etapa 10) — sem isso o deck nascia deslocado do
+        # contorno azul e so as bordas dele apareciam sobre a agua.
+        def _chaikin_fech(pts, iters=2):
+            pts = list(pts)
+            for _ in range(iters):
+                _out = []
+                for _a, _b in zip(pts, pts[1:] + pts[:1]):
+                    _out.append((0.75 * _a[0] + 0.25 * _b[0],
+                                 0.75 * _a[1] + 0.25 * _b[1]))
+                    _out.append((0.25 * _a[0] + 0.75 * _b[0],
+                                 0.25 * _a[1] + 0.75 * _b[1]))
+                pts = _out
+            return pts
+        _smooth_polys = []
+        try:
+            import cv2 as _cv2_p
+            for _gp in _wpolys:
+                _coords = [(float(x), float(y))
+                           for x, y in list(_gp.exterior.coords)[:-1]]
+                if len(_coords) < 6:
+                    continue
+                _arr = np.array(_coords, dtype=np.float32).reshape(-1, 1, 2)
+                _ap = _cv2_p.approxPolyDP(_arr, 15.0, True)
+                _flat = [(float(p[0][0]), float(p[0][1])) for p in _ap]
+                if len(_flat) >= 3:
+                    _sp = Polygon(_chaikin_fech(_flat, 2))
+                    if not _sp.is_valid:
+                        _sp = _sp.buffer(0)
+                    if not _sp.is_empty:
+                        _smooth_polys.append(_sp)
+        except Exception:
+            _smooth_polys = []
+        _union_agua_smooth = (unary_union(_smooth_polys)
+                              if _smooth_polys else _union_agua_raw)
         _larg_por_classe = {}
         for _e in arestas_out:
             _larg_por_classe[_e["classe"]] = float(_e["largura_m"])
@@ -757,11 +792,11 @@ def main():
             if not _fontes_cls:
                 continue
             _fonte_agua = unary_union(_fontes_cls).intersection(
-                _union_agua_raw)
+                _union_agua_smooth)
             if _fonte_agua.is_empty:
                 continue
             _deck = _fonte_agua.intersection(
-                unary_union(_linhas_p).buffer(_larg_p / 2.0 + 2.0,
+                unary_union(_linhas_p).buffer(_larg_p / 2.0 + 5.0,
                                               cap_style=2))
             if _deck.is_empty:
                 continue

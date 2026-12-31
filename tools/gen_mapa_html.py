@@ -223,7 +223,6 @@ def main():
     except Exception:
         _union_agua_html = Polygon()
     ruas_poly = {}
-    pontes_fonte_poly = []
     for t in streets.get("trechos_fonte", []):
         partes = []
         for poly in t["poligono"]:
@@ -237,8 +236,8 @@ def main():
             for idx in _lot_tree.query(g):
                 if not g.is_empty:
                     g = g.difference(_lot_polys[idx])
-            # UPD-403: a agua NAO subtrai a fonte (a rua cruza o rio);
-            # o trecho sobre a agua e coletado como ponte (abaixo).
+            # UPD-403/405: a agua NAO subtrai a fonte (a rua cruza o rio);
+            # ponte desenhada = so os decks transversais da etapa 9.
             if g.is_empty:
                 continue
             if isinstance(g, MultiPolygon):
@@ -250,20 +249,6 @@ def main():
             aneis.append(ipts(g.exterior.coords))
             for ring in g.interiors:
                 aneis.append(ipts(ring.coords))
-            # UPD-403: deck = fonte ∩ agua crua, so sobre a agua (sem
-            # extensao de margem): e o trecho que o pixel pinta ponte.
-            if not _union_agua_html.is_empty:
-                _inter_p = g.intersection(_union_agua_html)
-                _partes_inter = []
-                if isinstance(_inter_p, MultiPolygon):
-                    _partes_inter = list(_inter_p.geoms)
-                elif isinstance(_inter_p, Polygon) and not _inter_p.is_empty:
-                    _partes_inter = [_inter_p]
-                for _gp2 in _partes_inter:
-                    aneis_p2 = [ipts(_gp2.exterior.coords)]
-                    for _ring_p2 in _gp2.interiors:
-                        aneis_p2.append(ipts(_ring_p2.coords))
-                    pontes_fonte_poly.append(aneis_p2)
         if aneis:
             ruas_poly.setdefault(t["classe"], []).append(aneis)
     # UPD-401: pontes sao decks sobre a agua (etapa 9): aqui so subtraem
@@ -291,7 +276,6 @@ def main():
                     aneis_p.append(ipts(_ring_p.coords))
         if aneis_p:
             pontes_poly.append(aneis_p)
-    pontes_poly.extend(pontes_fonte_poly)
     # lotes
     lotes_out = []
     for l in lots:

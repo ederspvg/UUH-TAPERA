@@ -17,8 +17,8 @@
   "fora_da_zona_urbana": 16373169,
   "agua": 3254624,
   "vazio_urbano": 1325849,
-  "rua": 1509763,
-  "ponte": 51884,
+  "rua": 1542247,
+  "ponte": 19400,
   "lote_residencial_denso": 756952,
   "lote_residencial": 683489,
   "lote_comercial": 519611,
@@ -41,9 +41,9 @@
   "altura_min_m": -126.84,
   "altura_max_m": 398.17,
   "altura_media_m": 92.27,
-  "rua_px_sobre_agua10m": 21974,
-  "rua_px_sobre_agua_desenhada": 0,
-  "ponte_px_repintura_rua_x_agua": 45385,
+  "rua_px_sobre_agua10m": 45185,
+  "rua_px_sobre_agua_desenhada": 32484,
+  "ponte_px_repintura_rua_x_agua": 12901,
   "pontes_deck_etapa9": 43
  },
  "fidelidade_vetor_x_pixel": {
@@ -53,11 +53,11 @@
   "frentes_com_rua_amostra_em_rua": "3937/4294",
   "sobreposicoes_primeira_pintura_px": {
    "agua->rua": 24600,
-   "agua->ponte": 7679,
+   "agua->ponte": 9385,
    "agua->via_ferrea": 14647,
    "agua->area_usina": 3891,
    "agua->trilha": 44,
-   "rua->ponte": 4192,
+   "rua->ponte": 4244,
    "rua->lote_residencial_denso": 24880,
    "rua->lote_residencial": 21672,
    "rua->lote_comercial": 16140,
@@ -81,5 +81,5 @@
    "trilha->camping": 6
   }
  },
- "tempo_total_s": 4.8
+ "tempo_total_s": 8.9
 }

@@ -306,13 +306,21 @@ def main():
         if camps:
             rasterize(cm, camps, CID["camping"], first_cls, confusao)
 
-    # UPD-403 (ordem do Mestre): a rua cruza a agua sem clip; onde o pixel
-    # de rua cai sobre o pixel de agua desenhado, a classe vira PONTE
-    # (banco de dados do pixel indica ponte ali, nao asfalto no rio).
-    _mask_ponte_repintura = (cm == CID["rua"]) & _agua_snapshot
+    # UPD-405 (prints do Mestre): ponte SO em travessia transversal. A
+    # repintura rua∩agua e limitada a vizinhanca (15 m) dos decks da
+    # etapa 9 (travessias do eixo com terra dos dois lados) — lasca
+    # longitudinal ao longo de margem/lagoa segue RUA (margem do
+    # corredor sobre o contorno suavizado), nao ponte.
+    _deck_mask = np.zeros((N, N), np.uint8)
+    if _pontes_px:
+        rasterize(_deck_mask,
+                  [_poly for p in _pontes_px for _poly in p["poligono"]], 1)
+    _deck_dil = cv2.dilate(_deck_mask, cv2.getStructuringElement(
+        cv2.MORPH_ELLIPSE, (31, 31))) > 0
+    _mask_ponte_repintura = (cm == CID["rua"]) & _agua_snapshot & _deck_dil
     _n_ponte_repintura = int(_mask_ponte_repintura.sum())
     cm[_mask_ponte_repintura] = CID["ponte"]
-    log(f"ponte (repintura rua x agua): {_n_ponte_repintura} px")
+    log(f"ponte (repintura travessias): {_n_ponte_repintura} px")
 
     mask_ruas = cm == CID["rua"]
     cont_por_classe = {nome: int((cm == cid).sum()) for cid, nome, _c in CLASSES}
