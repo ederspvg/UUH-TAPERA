@@ -35,13 +35,14 @@ NOMES_BAIRRO = [
     "Alto Alegre", "Jardim Central", "Vila Sao Jose", "Jardim Horizonte",
     "Vila União", "Jardim das Flores",
 ]
-# Decisao do Mestre (2026-12-31, UPD-398): o Casarao Abandonado do Morro
-# Velho foi fixado no lote LIQ01624 (2.030 m2, plato a 86,5 m — terreno
-# alto com espaco p/ jardim/quintal) e a celula-bairro desse lote
-# (Jardim Primavera, concentra lotes altos) renomeada Morro Velho.
-# Overrides explicitos do adaptador; o nucleo agnostico nao os conhece.
-PIN_POI_LOTE = {"LOC_NW_CASARAO": "LIQ01624"}
-RENOMEAR_BAIRRO_POR_LOTE = {"LIQ01624": "Morro Velho"}
+# Decisao do Mestre (UPD-398/399): Casarao do Morro Velho em lote ALTO e
+# de tamanho adequado — por REGRA (nao por id de lote, que muda a cada
+# layout): o bairro Morro Velho e a celula de maior mediana de elevacao
+# dos lotes, e o casarao cai no melhor lote dela (vizinhas se preciso)
+# com area na faixa de 3-6 lotes comuns (mediana residencial da geracao),
+# schema compativel e o maior elevacao; faixa alarga por passos se vazia.
+CASARAO_FAIXA_MULT = (3.0, 6.0)
+CASARAO_ALARGAMENTOS = (1.0, 1.5, 2.5, 4.0)
 CORES_NOME = [
     "Palmeiras", "Jabuticaba", "Ipês", "Cedro", "Araucaria", "Mangueira",
     "Jacaranda", "Sibipiruna", "Figueira", "Paineira", "Abacateiro",
@@ -235,11 +236,30 @@ def main():
             gy += 500.0
         gx += 500.0
     bairro_por_id = {b["id"]: b for b in bairros}
-    # UPD-398: renomeacao de celula por decisao (lote-ancora -> nome novo)
-    for _lid_rn, _nome_novo in RENOMEAR_BAIRRO_POR_LOTE.items():
-        _bid_rn = celula_do_lote.get(_lid_rn)
-        if _bid_rn and _bid_rn in bairro_por_id:
-            bairro_por_id[_bid_rn]["nome"] = _nome_novo
+    # UPD-399: Morro Velho = celula (com >=20 lotes) de maior mediana de
+    # elevacao dos lotes (centroide no DEM); desempate pela ordem da celula.
+    bid_morro_velho = None
+    _dem_mv = None
+    if os.path.exists(args.altura):
+        _dem_mv = np.load(args.altura)
+    def _elev_mv(x, y):
+        if _dem_mv is None:
+            return 0.0
+        return float(_dem_mv[min(499, max(0, int((MAP_M - y) // 10.0))),
+                              min(499, max(0, int(x // 10.0)))])
+    if _dem_mv is not None:
+        _melhor_med = None
+        for _b_mv in bairros:
+            if len(_b_mv["lotes"]) < 20:
+                continue
+            _med_mv = float(np.median(
+                [_elev_mv(cen[_lid_mv].x, cen[_lid_mv].y)
+                 for _lid_mv in _b_mv["lotes"]]))
+            if _melhor_med is None or _med_mv > _melhor_med:
+                _melhor_med = _med_mv
+                bid_morro_velho = _b_mv["id"]
+        if bid_morro_velho:
+            bairro_por_id[bid_morro_velho]["nome"] = "Morro Velho"
 
     # ---------- nomes das ruas (cadeias) ----------
     combos = [f"{c} {s}" for c in CORES_NOME for s in SOBRENOMES]
@@ -440,18 +460,96 @@ def main():
             out.sort()
             return out
 
-        # pre-passe UPD-398: pins por decisao do Mestre (poi_id -> lote_id),
-        # registrados antes de qualquer ligacao generica
-        for pi, poi in enumerate(pois):
-            _lid_pin = PIN_POI_LOTE.get(poi.get("id"))
-            if _lid_pin and eh_superficie(poi) and _lid_pin in por_lote \
-                    and _lid_pin not in lote_usado:
-                _px, _py = poi_point(poi)
-                _cc = cen[_lid_pin]
-                registra(pi, _lid_pin,
-                         round(float(Point(_px, _py).distance(_cc)), 1),
-                         True, (_px, _py))
-                ligados[-1]["fixado_por_decisao"] = True
+        # pre-passe UPD-399: Casarao do Morro Velho POR REGRA (lote alto,
+        # 3-6 lotes comuns) na celula Morro Velho (maior mediana de
+        # elevacao) — antes de qualquer ligacao generica; faixa alarga
+        # por passos e o escopo abre p/ vizinhas/todas se preciso.
+        _pi_cas = next((i for i, p in enumerate(pois)
+                        if p.get("id") == "LOC_NW_CASARAO"
+                        and eh_superficie(p)), None)
+        if _pi_cas is not None and bid_morro_velho:
+            _poi_cas = pois[_pi_cas]
+            _cat_c, _ace_c, _mn_c, _mx_c = regra_tamanho(_poi_cas)
+            _areas_res = [float(l["area_m2"]) for l in lotes_out
+                          if l["schema"] == "residencial"]
+            _med_res = float(np.median(_areas_res)) if _areas_res else \
+                float(np.median([float(l["area_m2"]) for l in lotes_out]))
+            _rect_mv = bairro_por_id[bid_morro_velho]["celula_m"]
+            _viz_mv = set()
+            for _b_v in bairros:
+                if _b_v["id"] == bid_morro_velho:
+                    continue
+                _r = _b_v["celula_m"]
+                _dx = max(0.0, max(_rect_mv[0] - _r[2], _r[0] - _rect_mv[2]))
+                _dy = max(0.0, max(_rect_mv[1] - _r[3], _r[1] - _rect_mv[3]))
+                if (_dx * _dx + _dy * _dy) ** 0.5 <= 500.0:
+                    _viz_mv.add(_b_v["id"])
+            _escopos_cas = [
+                ("celula_morro_velho",
+                 [l for l in lotes_out if l["bairro_id"] == bid_morro_velho]),
+                ("celula_e_vizinhas",
+                 [l for l in lotes_out if l["bairro_id"] == bid_morro_velho
+                  or l["bairro_id"] in _viz_mv]),
+                ("todas", list(lotes_out)),
+            ]
+            _px_c, _py_c = poi_point(_poi_cas)
+            _feito_cas = False
+            # bairro primeiro, faixa depois (UPD-399): na celula Morro
+            # Velho alarga a faixa antes de sair dela; vizinhas so com a
+            # faixa certa ou alargada; o mapa todo e o ultimo recurso.
+            _ordem_cas = [
+                (_escopos_cas[0], 1.0),
+                (_escopos_cas[1], 1.0),
+                (_escopos_cas[0], 1.5), (_escopos_cas[0], 2.5),
+                (_escopos_cas[0], 4.0),
+                (_escopos_cas[1], 1.5), (_escopos_cas[1], 2.5),
+                (_escopos_cas[1], 4.0),
+                (_escopos_cas[2], 1.0), (_escopos_cas[2], 1.5),
+                (_escopos_cas[2], 2.5), (_escopos_cas[2], 4.0),
+            ]
+            for (_nome_esc, _lots_esc), _mult_c in _ordem_cas:
+                if _feito_cas:
+                    break
+                if True:
+                    _lo_c = CASARAO_FAIXA_MULT[0] * _med_res / _mult_c
+                    _hi_c = CASARAO_FAIXA_MULT[1] * _med_res * _mult_c
+                    _cands_c = [
+                        l for l in _lots_esc
+                        if l["id"] not in lote_usado
+                        and float(l["area_m2"]) >= _mn_c
+                        and _lo_c <= float(l["area_m2"]) <= _hi_c
+                        and (_ace_c is None or l["schema"] in _ace_c)]
+                    if not _cands_c:
+                        continue
+                    if _mult_c == 1.0:
+                        _esc_lot = max(
+                            _cands_c,
+                            key=lambda l: (elev_em(cen[l["id"]].x,
+                                                   cen[l["id"]].y),
+                                           float(l["area_m2"])))
+                    else:
+                        _centro_c = float(np.sqrt(
+                            CASARAO_FAIXA_MULT[0] * CASARAO_FAIXA_MULT[1])
+                            * _med_res)
+                        _esc_lot = min(
+                            _cands_c,
+                            key=lambda l: (
+                                abs(float(np.log(
+                                    float(l["area_m2"]) / _centro_c))),
+                                -elev_em(cen[l["id"]].x, cen[l["id"]].y)))
+                    registra(_pi_cas, _esc_lot["id"],
+                             round(float(Point(_px_c, _py_c).distance(
+                                 cen[_esc_lot["id"]])), 1),
+                             True, (_px_c, _py_c))
+                    ligados[-1]["fixado_por_decisao"] = True
+                    ligados[-1]["regra_casarao"] = {
+                        "mediana_residencial_m2": round(_med_res, 1),
+                        "faixa_m2": [round(_lo_c, 1), round(_hi_c, 1)],
+                        "escopo": _nome_esc,
+                        "bairro_alvo": bid_morro_velho,
+                    }
+                    _feito_cas = True
+                    break
         # passe 1: lugares de superficie (tamanho duro, estagios)
         for pi, poi in enumerate(pois):
             if pi in poi_usado or not eh_superficie(poi):

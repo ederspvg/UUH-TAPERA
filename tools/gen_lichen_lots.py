@@ -1629,9 +1629,18 @@ def main():
     try:
         from shapely.ops import unary_union as _uu_fontes
         def _rings_fontes(g):
+            # UPD-399: so componentes poligonais viram aneis (uniao pode
+            # trazer componente linear degenerado, ex. sem avenidas
+            # especiais a fonte especial = so patches miter)
             out = []
-            geoms = [g] if isinstance(g, Polygon) else (
-                list(g.geoms) if hasattr(g, "geoms") else [])
+            geoms = []
+            _pilha = [g]
+            while _pilha:
+                _g = _pilha.pop()
+                if isinstance(_g, Polygon):
+                    geoms.append(_g)
+                elif hasattr(_g, "geoms"):
+                    _pilha.extend(_g.geoms)
             for pg in geoms:
                 if pg.is_empty:
                     continue
@@ -1645,9 +1654,12 @@ def main():
         fontes_ruas = {
             "avenidas_comuns": _rings_fontes(
                 _uu_fontes(via_pieces[:n_comum_pieces] + miter_patches)),
+            # UPD-399: sem corredores especiais a fonte especial e vazia
+            # (os patches miter sao das avenidas comuns; inclui-los aqui
+            # recriaria corredores especiais fantasmas na etapa 9)
             "avenidas_especiais": _rings_fontes(_uu_fontes(
                 via_pieces[n_comum_pieces:n_comum_pieces + _n_esp_fontes]
-                + miter_patches)),
+                + miter_patches)) if _n_esp_fontes > 0 else [],
             "miter": _rings_fontes(_uu_fontes(miter_patches)) if miter_patches else [],
             "ruas_internas": _rings_fontes(_uu_fontes(
                 stats.get("fontes_ruas_internas", [])))

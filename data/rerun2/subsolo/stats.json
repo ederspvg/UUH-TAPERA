@@ -4,10 +4,10 @@
  "ativo": true,
  "resumo": {
   "niveis": 13,
-  "tuneis_total_m": 217908.8,
+  "tuneis_total_m": 217899.9,
   "camaras_total": 394,
-  "entradas_total": 95,
-  "conexoes_verticais": 31
+  "entradas_total": 99,
+  "conexoes_verticais": 27
  },
  "por_nivel": [
   {
@@ -23,8 +23,8 @@
    "tuneis_segmentos": 22,
    "comprimento_tuneis_m": 45000.0,
    "camaras": 60,
-   "area_camaras_m2": 2360.1,
-   "entradas_superficie": 32
+   "area_camaras_m2": 2164.8,
+   "entradas_superficie": 35
   },
   {
    "nome": "Coletores de Esgoto",
@@ -39,8 +39,8 @@
    "tuneis_segmentos": 22,
    "comprimento_tuneis_m": 45000.0,
    "camaras": 60,
-   "area_camaras_m2": 2361.6,
-   "entradas_superficie": 28
+   "area_camaras_m2": 2264.0,
+   "entradas_superficie": 29
   },
   {
    "nome": "Galerias de Servico do Ramal",
@@ -63,15 +63,15 @@
    "nivel": -2,
    "tipo": "criptas",
    "area": [
-    177.2,
-    635.4,
-    977.2,
-    1435.4
+    434.6,
+    1541.2,
+    1234.6,
+    2341.2
    ],
    "tuneis_segmentos": 5,
    "comprimento_tuneis_m": 6020.0,
    "camaras": 20,
-   "area_camaras_m2": 798.6,
+   "area_camaras_m2": 796.7,
    "entradas_superficie": 4
   },
   {
@@ -79,13 +79,13 @@
    "nivel": -1,
    "tipo": "porao",
    "area": [
-    983.8,
-    1372.6,
-    1583.8,
-    1972.6
+    1503.7,
+    2503.2,
+    2103.7,
+    3103.2
    ],
    "tuneis_segmentos": 3,
-   "comprimento_tuneis_m": 2456.1,
+   "comprimento_tuneis_m": 2461.2,
    "camaras": 6,
    "area_camaras_m2": 690.8,
    "entradas_superficie": 3
@@ -95,10 +95,10 @@
    "nivel": -2,
    "tipo": "bunker",
    "area": [
-    908.8,
-    1297.6,
-    1658.8,
-    2047.6
+    1428.7,
+    2428.2,
+    2178.7,
+    3178.2
    ],
    "tuneis_segmentos": 4,
    "comprimento_tuneis_m": 5010.0,
@@ -127,15 +127,15 @@
    "nivel": -3,
    "tipo": "catacumbas",
    "area": [
-    327.2,
-    785.4,
-    2077.2,
-    1735.4
+    584.6,
+    1691.2,
+    2334.6,
+    2641.2
    ],
    "tuneis_segmentos": 10,
    "comprimento_tuneis_m": 17960.0,
    "camaras": 35,
-   "area_camaras_m2": 2082.8,
+   "area_camaras_m2": 2198.8,
    "entradas_superficie": 4
   },
   {
@@ -143,15 +143,15 @@
    "nivel": -8,
    "tipo": "catacumbas",
    "area": [
-    327.2,
-    785.4,
-    2077.2,
-    1735.4
+    584.6,
+    1691.2,
+    2334.6,
+    2641.2
    ],
    "tuneis_segmentos": 10,
    "comprimento_tuneis_m": 17960.0,
    "camaras": 35,
-   "area_camaras_m2": 2425.1,
+   "area_camaras_m2": 2462.3,
    "entradas_superficie": 4
   },
   {
@@ -159,15 +159,15 @@
    "nivel": -12,
    "tipo": "catacumbas",
    "area": [
-    327.2,
-    785.4,
-    2077.2,
-    1735.4
+    584.6,
+    1691.2,
+    2334.6,
+    2641.2
    ],
    "tuneis_segmentos": 10,
-   "comprimento_tuneis_m": 17646.9,
+   "comprimento_tuneis_m": 17632.9,
    "camaras": 35,
-   "area_camaras_m2": 1723.7,
+   "area_camaras_m2": 1915.4,
    "entradas_superficie": 4
   },
   {
@@ -222,5 +222,5 @@
  "validacao": {
   "pontos_tunel_fora_da_area": 0
  },
- "tempo_total_s": 4.3
+ "tempo_total_s": 1.9
 }

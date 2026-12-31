@@ -1,0 +1,119 @@
+{
+ "etapa": "formigas especiais (FLUXO_RERUN2 etapa 7)",
+ "seed": 20261228,
+ "ativo": true,
+ "agentes": 30,
+ "ciclos": 6,
+ "destinos_por_rota": 30,
+ "areas_por_rota": 3,
+ "destinos_por_area": 10,
+ "area_raio_max_m": 600.0,
+ "areas_separacao_min_m": 1500.0,
+ "passos_total": 48000,
+ "estilo_caminhada": "C",
+ "pernas_por_estilo": {
+  "C": 5400,
+  "D": 0
+ },
+ "salto_max_m": 195.0,
+ "conexao_avenida_max_m": 450.0,
+ "tolerancia_angulo_graus": 10.0,
+ "regras": {
+  "salto_especial_sem_cruzar_avenida_comum": true,
+  "salto_conector_sem_cruzar_agua": true,
+  "agua_so_transitando_pela_avenida_comum": true,
+  "pares_rejeitados_cruzando_avenida": 269,
+  "pares_rejeitados_cruzando_agua": 22
+ },
+ "especiais": 154,
+ "especiais_sem_conexao_avenida": 0,
+ "totais": {
+  "alcancados": 5177,
+  "atribuidos": 5400,
+  "nao_atribuidos": 0,
+  "teto_passos": 0,
+  "sem_caminho": 223,
+  "passos": 273957,
+  "areas_escolhidas": 540
+ },
+ "por_tipo": {
+  "conector": {
+   "segmentos": 235,
+   "km_unicos": 11.32,
+   "km_rodado": 462.87
+  },
+  "avenida_comum": {
+   "segmentos": 914,
+   "km_unicos": 40.98,
+   "km_rodado": 2191.79
+  },
+  "especial": {
+   "segmentos": 27,
+   "km_unicos": 3.54,
+   "km_rodado": 59.55
+  }
+ },
+ "destinos_espalhamento": {
+  "amostras": 180,
+  "menor_par_min_m": 82.5,
+  "menor_par_media_m": 83.0
+ },
+ "ciclos_detalhe": [
+  {
+   "ciclo": 0,
+   "alcancados": 859,
+   "atribuidos": 900,
+   "nao_atribuidos": 0,
+   "sem_caminho": 41,
+   "teto_passos": 0,
+   "passos": 44866
+  },
+  {
+   "ciclo": 1,
+   "alcancados": 859,
+   "atribuidos": 900,
+   "nao_atribuidos": 0,
+   "sem_caminho": 41,
+   "teto_passos": 0,
+   "passos": 45711
+  },
+  {
+   "ciclo": 2,
+   "alcancados": 870,
+   "atribuidos": 900,
+   "nao_atribuidos": 0,
+   "sem_caminho": 30,
+   "teto_passos": 0,
+   "passos": 46977
+  },
+  {
+   "ciclo": 3,
+   "alcancados": 864,
+   "atribuidos": 900,
+   "nao_atribuidos": 0,
+   "sem_caminho": 36,
+   "teto_passos": 0,
+   "passos": 45863
+  },
+  {
+   "ciclo": 4,
+   "alcancados": 869,
+   "atribuidos": 900,
+   "nao_atribuidos": 0,
+   "sem_caminho": 31,
+   "teto_passos": 0,
+   "passos": 45884
+  },
+  {
+   "ciclo": 5,
+   "alcancados": 856,
+   "atribuidos": 900,
+   "nao_atribuidos": 0,
+   "sem_caminho": 44,
+   "teto_passos": 0,
+   "passos": 44656
+  }
+ ],
+ "ciclo_atual": 5,
+ "tempo_s": 10.5
+}

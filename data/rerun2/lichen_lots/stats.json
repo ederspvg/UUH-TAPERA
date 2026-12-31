@@ -55,54 +55,54 @@
  "sementes_iniciais": 0,
  "jardineiro": null,
  "recorte": {
-  "bolsos": 199,
-  "quarteiroes": 580,
-  "ruas_internas": 231,
-  "descartados_declive": 170,
-  "descartados_pequenos": 30,
+  "bolsos": 156,
+  "quarteiroes": 542,
+  "ruas_internas": 211,
+  "descartados_declive": 129,
+  "descartados_pequenos": 28,
   "lotes_por_schema": {
-   "residencial": 1001,
-   "residencial_denso": 2969,
-   "publico_grandes": 55,
-   "comercial": 362,
-   "unico": 41,
+   "residencial": 1064,
+   "residencial_denso": 2655,
+   "comercial": 295,
+   "publico_grandes": 58,
+   "unico": 33,
    "equipamento": 1
   },
-  "equipamento_elegiveis": 32,
   "selecao_schema": {
-   "residencial": 187,
-   "residencial_denso": 199,
-   "publico_grandes": 62,
-   "comercial": 128
+   "residencial": 144,
+   "residencial_denso": 182,
+   "comercial": 108,
+   "publico_grandes": 59
   },
-  "frentes_sem_rua": 279,
-  "borda_sem_rua_absorvidos": 79,
+  "frentes_sem_rua": 269,
+  "equipamento_elegiveis": 25,
   "equipamento_bolsos": 1,
+  "borda_sem_rua_absorvidos": 68,
   "borda_sem_rua_descartados": 1
  },
- "miter_patches": 2067,
+ "miter_patches": 1678,
  "slots_rejeitados": 0,
  "rejeitadas_declive": 0,
  "rejeitadas_via": 0,
  "rejeitadas_zona_urbana": 0,
  "mortos": {},
  "por_geracao": [],
- "lotes": 4429,
- "area_total_m2": 2048434.9,
+ "lotes": 4106,
+ "area_total_m2": 2258051.0,
  "histograma_areas": {
-  "<125": 204,
-  "125-250": 1226,
-  "250-500": 1964,
-  "500-1000": 692,
-  "1000-2500": 290,
-  ">=2500": 53
+  "<125": 121,
+  "125-250": 942,
+  "250-500": 2024,
+  "500-1000": 728,
+  "1000-2500": 229,
+  ">=2500": 62
  },
  "metricas_forma": {
-  "retangularidade_mediana": 0.983,
+  "retangularidade_mediana": 0.998,
   "convexidade_mediana": 1.0,
   "vertices_mediano": 4.0,
-  "pct_alinhado_ate_15graus": 45.0,
-  "alinhamento_mediano_graus": 27.8,
+  "pct_alinhado_ate_15graus": 40.6,
+  "alinhamento_mediano_graus": 38.9,
   "arestas_congeladas_total_eventos": 0,
   "lotes_com_aresta_congelada": 0
  },
@@ -114,7 +114,7 @@
   "area_em_corredor_ou_buffer_m2": 0.0,
   "lotes_fora_zona_urbana": 0,
   "lotes_sem_frente": 0,
-  "area_corredores_via_aprox_m2": 1294084.0
+  "area_corredores_via_aprox_m2": 1047198.0
  },
- "tempo_total_s": 32.4
+ "tempo_total_s": 8.6
 }
