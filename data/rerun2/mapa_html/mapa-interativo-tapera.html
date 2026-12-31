@@ -252,7 +252,10 @@ function enquadrar(){view.cx=2500;view.cy=2500;view.s=Math.min(W,H)/5050;draw();
 EL('zin').onclick=()=>zoomEm(W/2,H/2,1.35);EL('zout').onclick=()=>zoomEm(W/2,H/2,1/1.35);EL('zreset').onclick=enquadrar;
 EL('layers-toggle').onclick=()=>EL('layers').classList.toggle('collapsed');
 EL('info-close').onclick=()=>{EL('info').classList.remove('show');EL('info-body').innerHTML='Clique num lote, rua, POI, estrutura do Ramal ou camara do subsolo.';};
-for(const id of ['L-base','L-relevo','L-hidro','L-lotes','L-ruas','L-bairros','L-pois','L-ramal','L-selvagem','L-sub','L-sub-cam','L-sub-ent','L-sub-con'])L(id).onchange=draw;
+// UPD-393: era L(id).onchange — L() devolve o booleano .checked, entao o
+// handler caia num primitivo e os filtros nunca redesenhavam (so o tema,
+// que usa EL(), atualizava o mapa)
+for(const id of ['L-base','L-relevo','L-hidro','L-lotes','L-ruas','L-bairros','L-pois','L-ramal','L-selvagem','L-sub','L-sub-cam','L-sub-ent','L-sub-con'])EL(id).addEventListener('change',draw);
 for(const t of ['padrao','claro','noir']){EL('t-'+t).onclick=()=>{tema=t;for(const k of ['padrao','claro','noir'])EL('t-'+k).classList.toggle('on',k===t);draw();};}
 const sel=EL('sub-nivel');sel.innerHTML='<option value="all">Todos os niveis</option>'+D.niveis.map((n,i)=>'<option value="'+i+'">'+n.nome+' · z='+n.z+' ('+n.tipo+')</option>').join('');
 sel.value='1';sel.onchange=draw;
