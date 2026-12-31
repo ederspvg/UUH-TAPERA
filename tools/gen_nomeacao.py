@@ -53,17 +53,45 @@ SOBRENOMES = [
     "Escobar", "Fonseca", "Grimaldi", "Haddad", "Iravo", "Junqueira",
     "Kowalski", "Lacerda",
 ]
-# Adaptador canonico (generico): palavra-chave no id/nome -> schemas aceitos.
+# Adaptador canonico (generico): palavra-chave no id/nome -> schemas
+# aceitos + tamanho minimo de lote esperado para o TIPO de lugar
+# (auditoria UPD-388: POI grande ligado a lote de 125 m2 nao vale;
+# sem lote do tamanho compativel, fica sem lote com motivo, nunca
+# forcado). maxsoft: acima disso o lote e grande demais p/ o tipo
+# (penalidade de score, nao corte duro).
 REGRAS_POI = [
-    (("RODOVIARIA", "TERMINAL RODOVIARIO"), {"equipamento", "publico_grandes"}),
-    (("BIBLIOTECA", "ESCOLA", "PREFEITURA", "HOSPITAL", "MUSEU", "TEATRO",
-      "CEMITERIO", "IGREJA", "ESTADIO", "QUARTEL", "Delegacia".upper()),
-     {"publico_grandes", "equipamento"}),
-    (("MERCADO", "EMPORIO", "LOJA", "COMERCIO", "FARMACIA", "FERRAGENS"),
-     {"comercial"}),
-    (("BAR", "RESTAURANTE", "LANCHONETE", "CAFE"), {"comercial"}),
-    (("HOTEL", "ALBERGUE", "POUSADA"), {"comercial", "publico_grandes"}),
+    (("CEMITERIO",), {"publico_grandes", "equipamento"}, 6000.0, None),
+    (("ESTADIO",), {"equipamento", "publico_grandes"}, 10000.0, None),
+    (("RODOVIARIA", "TERMINAL RODOVIARIO"),
+     {"publico_grandes", "equipamento"}, 4000.0, None),
+    (("SHOPPING",), {"publico_grandes", "equipamento", "comercial"},
+     4000.0, None),
+    (("USINA",), {"publico_grandes", "equipamento"}, 6000.0, None),
+    (("PARQUE",), {"publico_grandes", "equipamento", "unico"}, 5000.0, None),
+    (("HOSPITAL",), {"publico_grandes", "equipamento"}, 3000.0, None),
+    (("CASARAO",), {"publico_grandes", "residencial"}, 2000.0, None),
+    (("IGREJA", "CAPELA", "TEMPLO"),
+     {"publico_grandes", "unico", "residencial"}, 1800.0, None),
+    (("ESCOLA",), {"publico_grandes"}, 2000.0, None),
+    (("PREFEITURA", "QUARTEL", "DELEGACIA", "MUSEU", "TEATRO", "BIBLIOTECA"),
+     {"publico_grandes"}, 2000.0, None),
+    (("FABRICA", "GALPAO", "OFICINA", "ESTACAO"),
+     {"publico_grandes", "equipamento", "comercial"}, 1500.0, None),
+    (("HOTEL", "ALBERGUE", "POUSADA", "MOTEL"),
+     {"comercial", "publico_grandes"}, 1000.0, 5000.0),
+    (("MERCADO", "EMPORIO"), {"comercial", "publico_grandes"}, 1000.0, 4000.0),
+    (("COMERCIO", "LOJA", "FARMACIA", "FERRAGENS", "BAR", "RESTAURANTE",
+      "LANCHONETE", "CAFE", "MERCEARIA", "PADARIA", "LOTERICA", "FLIPERAMA"),
+     {"comercial"}, 150.0, 3500.0),
 ]
+# POI de superficie (o lugar) x acesso/feature subterranea: so o lugar
+# tem tamanho minimo duro; acesso usa o lote-endereco mais proximo.
+SUB_PREFIXOS = ("AC_", "SUB_", "CAM_", "EST_", "ESCADARIA_", "USI_")
+FEATURE_WORDS = ("ZELADOR", "CORETO", "BUEIRO", "ESCADARIA", "RELOGIO",
+                 "QUADRA", "LAGO", "MIRANTE", "VESTIARIO", "PORTARIA",
+                 "ACESSO", "BOCA DE LOBO", "TUNEL", "PORAO", "BUNKER",
+                 "CRIPTA", "CASA DO", "TORRE")
+RAIZES_CLUSTER = ("CEMITERIO", "CASARAO", "USINA")
 
 
 def log(msg):
@@ -101,12 +129,32 @@ def walk_pois(obj, out):
             walk_pois(v, out)
 
 
+def _txt_poi(poi):
+    return sem_acento(str(poi.get("id", "")) + " " + str(poi.get("nome", "")))
+
+
 def schemas_aceitos(poi):
-    txt = sem_acento(str(poi.get("id", "")) + " " + str(poi.get("nome", "")))
-    for chaves, schemas in REGRAS_POI:
+    txt = _txt_poi(poi)
+    for chaves, schemas, _mn, _mx in REGRAS_POI:
         if any(sem_acento(ch) in txt for ch in chaves):
             return schemas
     return None
+
+
+def eh_superficie(poi):
+    pid = str(poi.get("id", "")).upper()
+    return not pid.startswith(SUB_PREFIXOS)
+
+
+def regra_tamanho(poi):
+    """(categoria, schemas, area_min, area_max_soft) p/ o POI."""
+    txt = _txt_poi(poi)
+    if not eh_superficie(poi) or any(f in txt for f in FEATURE_WORDS):
+        return ("acesso_feature", None, 120.0, None)
+    for chaves, schemas, mn, mx in REGRAS_POI:
+        if any(sem_acento(ch) in txt for ch in chaves):
+            return ("/".join(chaves)[:28], schemas, mn, mx)
+    return ("geral", None, 150.0, None)
 
 
 def main():
@@ -123,6 +171,12 @@ def main():
         ROOT, "GDD-UUH-TAPERA", "mapa-level-design-tapera.json"),
                     help="JSON canonico externo (adaptador); vazio desliga")
     ap.add_argument("--poi-raio-m", type=float, default=600.0)
+    ap.add_argument("--altura", default=os.path.join(
+        ROOT, "data", "rerun2", "terrain_tapera_altura.npy"),
+                    help="DEM 10 m (preferencia de aclive p/ POI MORRO)")
+    ap.add_argument("--subsolo", default=os.path.join(
+        ROOT, "data", "rerun2", "subsolo", "subsolo.json"),
+                    help="ancora da Usina (margem do lago, etapa 11)")
     ap.add_argument("--out", default=os.path.join(
         ROOT, "data", "rerun2", "nomeacao"))
     ap.add_argument("--preview-dir", default=os.path.join(
@@ -275,8 +329,9 @@ def main():
         bid = celula_do_lote.get(l["id"])
         num = numero.get(l["id"])
         endereco = None
-        if rid and num is not None:
-            endereco = f"{nome_por_rua[rid]}, {num}"
+        if rid:
+            endereco = (f"{nome_por_rua[rid]}, {num}" if num is not None
+                        else f"{nome_por_rua[rid]} (sem numero)")
             if bid:
                 endereco += f" — {bairro_por_id[bid]['nome']}"
         lotes_out.append({
@@ -291,46 +346,161 @@ def main():
         })
 
     # ---------- adaptador: POIs canonicos (opcional, externo) ----------
+    # Passe 1 (superficie): tamanho minimo DURO por tipo de lugar,
+    # estagios de raio 600/2000/4000 com penalidade de distancia alem
+    # do primeiro estagio, schema compativel forte (+1200 se incomp.),
+    # penalidade p/ lote grande demais p/ o tipo e bonus de elevacao
+    # p/ POI de MORRO (aclive). Passe 2 (acessos/sub): clusters por raiz
+    # (CEMITERIO/CASARAO ancoram no lote principal do lugar; USINA
+    # ancora na margem do lago da etapa 11 — fora da malha, sem lote).
     ligados, sem_lote = [], []
     if args.pois_canonicos and os.path.exists(args.pois_canonicos):
         mapa = json.load(open(args.pois_canonicos, encoding="utf-8"))
         pois = []
         walk_pois(mapa, pois)
+        dem = np.load(args.altura) if os.path.exists(args.altura) else None
+
+        def elev_em(x, y):
+            if dem is None:
+                return 0.0
+            r = min(499, max(0, int((MAP_M - y) // 10.0)))
+            c = min(499, max(0, int(x // 10.0)))
+            return float(dem[r, c])
+
+        margem_usina = None
+        if os.path.exists(args.subsolo):
+            try:
+                _sub = json.load(open(args.subsolo, encoding="utf-8"))
+                _m = _sub.get("ancoras", {}).get("usina_margem_lago")
+                if _m:
+                    margem_usina = (float(_m[0]), float(_m[1]))
+            except Exception:
+                margem_usina = None
         pts_lot = [cen[l["id"]] for l in lotes_out]
         tree_c = STRtree(pts_lot)
-        cand_all = []
-        for pi, poi in enumerate(pois):
-            px, py = poi_point(poi)
-            p = Point(px, py)
-            aceitos = schemas_aceitos(poi)
-            for j in tree_c.query(p.buffer(args.poi_raio_m)):
-                lot = lotes_out[int(j)]
-                dist = p.distance(cen[lot["id"]])
-                comp = aceitos is None or lot["schema"] in aceitos \
-                    or lot["disposicao"] == "abandonado"
-                score = dist + (0.0 if comp else 300.0)
-                cand_all.append((score, pi, lot["id"], round(dist, 1), comp))
-        cand_all.sort()
-        poi_usado, lote_usado = set(), set()
         por_lote = {l["id"]: l for l in lotes_out}
-        for score, pi, lid, dist, comp in cand_all:
-            if pi in poi_usado or lid in lote_usado:
-                continue
+        poi_usado, lote_usado = set(), set()
+        motivo = {}
+
+        def registra(pi, lid, dist, comp, centro_ref):
+            poi = pois[pi]
+            lot = por_lote[lid]
             poi_usado.add(pi)
             lote_usado.add(lid)
-            poi = pois[pi]
-            por_lote[lid]["poi_canonico"] = poi.get("nome")
+            lot["poi_canonico"] = poi.get("nome")
+            cat, _sch, mn, _mx = regra_tamanho(poi)
+            end = lot["endereco"]
             ligados.append({
                 "poi_id": poi.get("id"), "poi_nome": poi.get("nome"),
                 "lote_id": lid, "distancia_m": dist, "compativel": bool(comp),
-                "endereco": por_lote[lid]["endereco"],
+                "endereco": end,
+                "endereco_completo":
+                    (f"{end} ({poi.get('nome')})" if end else poi.get("nome")),
+                "lote_area_m2": round(float(lot["area_m2"]), 1),
+                "categoria_tamanho": cat,
+                "tamanho_min_esperado_m2": mn,
+                "compativel_tamanho": bool(lot["area_m2"] >= mn),
+                "elevacao_lote_m": round(elev_em(cen[lid].x, cen[lid].y), 1),
+                "centro_referencia": [round(float(centro_ref[0]), 1),
+                                      round(float(centro_ref[1]), 1)],
             })
+
+        def candidatos(pi, centro, raio, area_min):
+            p = Point(centro[0], centro[1])
+            _cat, aceitos, _mn, mx = regra_tamanho(pois[pi])
+            txt = _txt_poi(pois[pi])
+            out = []
+            for j in tree_c.query(p.buffer(raio)):
+                lot = lotes_out[int(j)]
+                if lot["id"] in lote_usado or lot["area_m2"] < area_min:
+                    continue
+                cc = cen[lot["id"]]
+                dist = p.distance(cc)
+                comp = aceitos is None or lot["schema"] in aceitos \
+                    or lot["disposicao"] == "abandonado"
+                score = dist + max(0.0, dist - args.poi_raio_m) * 1.0 \
+                    + (0.0 if comp else 1200.0)
+                if mx is not None and lot["area_m2"] > mx:
+                    score += (lot["area_m2"] - mx) * 0.05
+                if "MORRO" in txt:
+                    score -= elev_em(cc.x, cc.y) * 3.0
+                out.append((score, lot["id"], round(dist, 1), comp))
+            out.sort()
+            return out
+
+        # passe 1: lugares de superficie (tamanho duro, estagios)
+        for pi, poi in enumerate(pois):
+            if not eh_superficie(poi):
+                continue
+            _cat, _sch, mn, _mx = regra_tamanho(poi)
+            if "USINA" in _txt_poi(poi):
+                motivo[pi] = "ancora_lago_fora_da_malha_urbana"
+                continue
+            px, py = poi_point(poi)
+            achou = False
+            for raio in (args.poi_raio_m, 2000.0, 4000.0):
+                cands = candidatos(pi, (px, py), raio, mn)
+                # exclusivo global: so aceita se o lote ainda nao saiu
+                # p/ outro POI de superficie de score menor — a ordem de
+                # varredura e por estagio; conflitos raros caem no passe 2
+                livres = [c for c in cands if c[1] not in lote_usado]
+                if livres:
+                    _s, lid, dist, comp = livres[0]
+                    registra(pi, lid, dist, comp, (px, py))
+                    achou = True
+                    break
+            if not achou:
+                motivo[pi] = ("sem_lote_de_tamanho_compativel" if mn > 150.0
+                              else "sem_lote_no_raio")
+        # ancora principal por raiz (lote do lugar ja ligado)
+        centro_raiz = {}
+        lig_por_id = {l["poi_id"]: l for l in ligados}
+        for raiz in RAIZES_CLUSTER:
+            for poi in pois:
+                if eh_superficie(poi) and raiz in _txt_poi(poi) \
+                        and poi.get("id") in lig_por_id:
+                    lid = lig_por_id[poi.get("id")]["lote_id"]
+                    centro_raiz[raiz] = (cen[lid].x, cen[lid].y)
+                    break
+        # passe 2: acessos/features subterraneas ancorados no cluster
+        for pi, poi in enumerate(pois):
+            if eh_superficie(poi):
+                continue
+            txt = _txt_poi(poi)
+            centro = None
+            fora_malha = False
+            for raiz in RAIZES_CLUSTER:
+                if raiz in txt:
+                    if raiz == "USINA" and margem_usina is not None:
+                        centro = margem_usina
+                        fora_malha = True
+                    elif raiz in centro_raiz:
+                        centro = centro_raiz[raiz]
+                    break
+            if centro is None:
+                centro = poi_point(poi)
+            achou = False
+            for raio in (600.0, 1500.0):
+                cands = candidatos(pi, centro, raio, 120.0)
+                livres = [c for c in cands if c[1] not in lote_usado]
+                if livres:
+                    _s, lid, dist, comp = livres[0]
+                    if fora_malha and dist > 1000.0:
+                        break  # nao forca lote urbano longe da barragem
+                    registra(pi, lid, dist, comp, centro)
+                    achou = True
+                    break
+            if not achou:
+                motivo[pi] = ("ancora_lago_fora_da_malha_urbana" if fora_malha
+                              else "sem_lote_no_raio")
         for pi, poi in enumerate(pois):
             if pi not in poi_usado:
                 sem_lote.append({"poi_id": poi.get("id"),
-                                 "poi_nome": poi.get("nome")})
+                                 "poi_nome": poi.get("nome"),
+                                 "motivo": motivo.get(pi, "sem_lote_no_raio")})
         log(f"POIs canonicos: {len(pois)} lidos, {len(ligados)} ligados, "
-            f"{len(sem_lote)} sem lote no raio")
+            f"{len(sem_lote)} sem lote (motivos: "
+            f"{ {m: sum(1 for s in sem_lote if s['motivo'] == m) for m in set(s['motivo'] for s in sem_lote)} })")
     else:
         log("POIs canonicos: nenhum arquivo (modo agnostico puro)")
 
@@ -364,6 +534,11 @@ def main():
             "lotes_sem_numero": sum(1 for l in lotes_out if l["numero"] is None),
             "pois_canonicos_ligados": len(ligados),
             "pois_sem_lote": len(sem_lote),
+            "pois_sem_lote_por_motivo": {
+                m: sum(1 for s in sem_lote if s["motivo"] == m)
+                for m in sorted(set(s.get("motivo", "?") for s in sem_lote))},
+            "pois_superficie_abaixo_do_minimo": sum(
+                1 for l in ligados if not l["compativel_tamanho"]),
         },
         "tempo_total_s": round(time.time() - t0, 1),
     }

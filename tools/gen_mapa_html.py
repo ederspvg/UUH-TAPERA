@@ -18,7 +18,7 @@ import os
 import time
 
 import numpy as np
-from shapely.geometry import LineString
+from shapely.geometry import LineString, Polygon
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MAP_M = 5000.0
@@ -51,14 +51,14 @@ def temas_base(cls_idx, legenda):
                 elif nome == "vazio_urbano":
                     c = (206, 216, 181)
                 else:
-                    c = tuple(int(v * 0.55 + 255 * 0.45) for v in cor)
+                    c = tuple(int(v * 0.62 + 255 * 0.38) for v in cor)
             else:
                 if nome == "fora_da_zona_urbana":
                     c = (11, 15, 13)
                 elif nome == "vazio_urbano":
                     c = (29, 37, 29)
                 else:
-                    c = tuple(int(v * 0.45 + 18 * 0.55) for v in cor)
+                    c = tuple(int(v * 0.62 + 18 * 0.38) for v in cor)
             lut[cid] = c
         from PIL import Image
         temas[tema] = b64_png(Image.fromarray(lut[sub]))
@@ -76,11 +76,17 @@ def hillshade_png(dem):
           + math.sin(alt) * np.sin(slope) * np.cos(az - aspect))
     sh = np.clip(sh, 0, 1)
     lo, hi = np.nanpercentile(sh, 2), np.nanpercentile(sh, 98)
-    v = (np.clip((sh - lo) / max(hi - lo, 1e-9), 0, 1) * 255).astype(np.uint8)
-    # rampa quente: sombra marrom-escura -> cume claro
-    img = np.dstack([np.clip(v * 0.45 + 70, 0, 255),
-                     np.clip(v * 0.38 + 58, 0, 255),
-                     np.clip(v * 0.30 + 44, 0, 255)]).astype(np.uint8)
+    f_sh = 0.5 + 0.65 * np.clip((sh - lo) / max(hi - lo, 1e-9), 0, 1)
+    # hipsometria: verde (planicie) -> ocre -> marrom -> rocha/pico claro,
+    # modulada pela sombra do relevo
+    elo, ehi = np.nanpercentile(dem, 3), np.nanpercentile(dem, 97)
+    t = np.clip((dem - elo) / max(ehi - elo, 1e-9), 0, 1).ravel()
+    stops_x = [0.0, 0.35, 0.62, 0.84, 1.0]
+    stops = [(96, 128, 84), (170, 168, 112), (158, 116, 78),
+             (130, 102, 98), (240, 238, 230)]
+    chans = [np.interp(t, stops_x, [c[i] for c in stops]) for i in range(3)]
+    img = np.dstack([np.clip(c.reshape(dem.shape) * f_sh, 0, 255)
+                     for c in chans]).astype(np.uint8)
     return b64_png(Image.fromarray(img))
 
 
@@ -143,13 +149,15 @@ def main():
     # lotes
     lotes_out = []
     for l in lots:
-        xs = [p[0] for p in l["pts"]]; ys = [p[1] for p in l["pts"]]
+        # ponto representativo GARANTIDO dentro do poligono (a media de
+        # vertices caia no lote vizinho em lote nao-convexo - UPD-388)
+        rp = Polygon(l["pts"]).representative_point()
         lotes_out.append({
             "id": l["id"], "s": l["schema"], "a": int(round(l["area_m2"])),
             "num": l["numero"], "rua": l["rua_nome"],
             "bairro": l["bairro_nome"], "end": l["endereco"],
             "poi": l["poi_canonico"], "disp": l["disposicao"],
-            "ct": [int(round(sum(xs) / len(xs))), int(round(sum(ys) / len(ys)))],
+            "ct": [int(round(rp.x)), int(round(rp.y))],
             "p": ipts(l["pts"]),
         })
     by_id = {l["id"]: l for l in lotes_out}
@@ -157,9 +165,18 @@ def main():
     for li in nomeacao["pois_canonicos_ligados"]:
         lot = by_id.get(li["lote_id"])
         if lot:
+            rua_p = lot["rua"]
+            endc = (f"{rua_p}, {lot['num']}" if lot["num"] is not None
+                    else (f"{rua_p} (sem numero)" if rua_p else "(sem rua)"))
+            if lot["bairro"]:
+                endc += f" — {lot['bairro']}"
+            endc += f" ({li['poi_nome']})"
             pois.append({"n": li["poi_nome"], "id": li["poi_id"],
-                         "end": li["endereco"], "x": lot["ct"][0],
-                         "y": lot["ct"][1], "lote": li["lote_id"]})
+                         "end": li["endereco"], "endc": endc,
+                         "num": lot["num"], "rua": lot["rua"],
+                         "bairro": lot["bairro"],
+                         "x": lot["ct"][0], "y": lot["ct"][1],
+                         "lote": li["lote_id"]})
     bairros = [{"n": b["nome"], "r": [int(round(v)) for v in b["celula_m"]],
                 "ct": [int(round(b["centro"][0])), int(round(b["centro"][1]))]}
                for b in nomeacao["bairros"]]
@@ -203,12 +220,23 @@ def main():
                                     cv2.CHAIN_APPROX_SIMPLE)
     hidro = []
     for c in contornos:
-        approx = cv2.approxPolyDP(c, 4.0, True)
-        pts = [[int(round(float(p[0][0]) * 10 + 5)),
-                int(round(MAP_M - float(p[0][1]) * 10 - 5))]
+        approx = cv2.approxPolyDP(c, 1.5, True)
+        pts = [(float(p[0][0]) * 10 + 5, MAP_M - float(p[0][1]) * 10 - 5)
                for p in approx]
-        if len(pts) >= 4:
-            hidro.append(pts)
+        # Chaikin fechado x2: lago/rio organicos, nao poligono facetado
+        for _ in range(2):
+            if len(pts) < 4:
+                break
+            out = []
+            for i in range(len(pts)):
+                a = pts[i]
+                b = pts[(i + 1) % len(pts)]
+                out.append((0.75 * a[0] + 0.25 * b[0], 0.75 * a[1] + 0.25 * b[1]))
+                out.append((0.25 * a[0] + 0.75 * b[0], 0.25 * a[1] + 0.75 * b[1]))
+            pts = out
+        pts_i = [[int(round(x)), int(round(y))] for x, y in pts]
+        if len(pts_i) >= 4:
+            hidro.append(pts_i)
     dem = np.load(args.altura)
 
     dados = {"ruas": ruas, "lotes": lotes_out, "pois": pois,
@@ -329,6 +357,20 @@ const CORES_RUA={avenida_comum:'#8f8f8f',avenida_especial:'#e032aa',rua_interna:
 const CORES_LOTE={residencial_denso:'#c8b9eb',residencial:'#f5aac3',comercial:'#f04b37',publico_grandes:'#6e82be',unico:'#00b9af',equipamento:'#aa32c8',ferroviario:'#5a5a66'};
 const PALETA_SUB=['#ff5a3c','#ff9628','#ffc83c','#78dc78','#00dcd2','#509cff','#a06eff','#dc5ac8','#ff5aa0','#c8c8c8','#ff7878','#ffb45a','#aaaaaa'];
 const EL=id=>document.getElementById(id);const L=id=>EL(id).checked;
+// lotes de Path2D por camada (UPD-388: desenho vetorial por ponto em JS a
+// cada frame era o gargalo do filtro/pan; Path2D nativo + transformacao
+// de mundo torna o redesenho instantaneo)
+function mkPath(p,close){const pa=new Path2D();p.forEach((q,i)=>i?pa.lineTo(q[0],q[1]):pa.moveTo(q[0],q[1]));if(close)pa.closePath();return pa;}
+function mkMulti(list,close){const pa=new Path2D();for(const p of list){p.forEach((q,i)=>i?pa.lineTo(q[0],q[1]):pa.moveTo(q[0],q[1]));if(close)pa.closePath();}return pa;}
+const lotesBatch={};
+for(const l of D.lotes){const k=l.disp==='abandonado'?'aband':l.s;if(!lotesBatch[k])lotesBatch[k]={path:new Path2D(),fill:k==='aband'?'#5f4b3c':(CORES_LOTE[l.s]||'#00b9af')};const pa=lotesBatch[k].path;const p=l.p;pa.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length;i++)pa.lineTo(p[i][0],p[i][1]);pa.closePath();}
+const ruasBatch={};
+for(const r of D.ruas){if(!ruasBatch[r.c])ruasBatch[r.c]=new Path2D();const pa=ruasBatch[r.c];const p=r.p;if(!p.length)continue;pa.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length;i++)pa.lineTo(p[i][0],p[i][1]);}
+const hidroPath=mkMulti(D.hidro,true);
+const ramalFaixaPath=D.ramal.faixa.length?mkPath(D.ramal.faixa,true):null;
+const ramalEixoPath=D.ramal.eixo.length?mkPath(D.ramal.eixo.map(e=>[e[0],e[1]]),false):null;
+const ramalEstrPath=mkMulti(D.ramal.estruturas.map(e=>e.p),true);
+for(const nv of D.niveis){nv._tun=mkMulti(nv.tun,false);nv._cam=mkMulti(nv.cam.map(c=>c.p),true);}
 function X(x){return (x-view.cx)*view.s+W/2;}
 function Y(y){return (view.cy-y)*view.s+H/2;}
 function inv(px,py){return [view.cx+(px-W/2)/view.s, view.cy-(py-H/2)/view.s];}
@@ -336,46 +378,56 @@ function vis(b){return b && b[2]>view.cx-(W/2)/view.s-60 && b[0]<view.cx+(W/2)/v
 function pathOf(p){ctx.beginPath();p.forEach((q,i)=>{const a=X(q[0]),b=Y(q[1]);i?ctx.lineTo(a,b):ctx.moveTo(a,b);});}
 function resize(){const r=cv.getBoundingClientRect();DPR=Math.min(2,window.devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);draw();}
 window.addEventListener('resize',resize);
-function draw(){
+let _sched=false;
+function draw(){if(_sched)return;_sched=true;requestAnimationFrame(()=>{_sched=false;drawNow();});}
+function drawNow(){
+ ctx.setTransform(DPR,0,0,DPR,0,0);
  ctx.clearRect(0,0,W,H);
  ctx.fillStyle=tema==='claro'?'#e9e5d3':(tema==='noir'?'#0b0f0d':'#1e2d24');ctx.fillRect(0,0,W,H);
  const bx=X(0),by=Y(5000),bw=5000*view.s;
  if(L('L-base')&&imgs[tema].complete)ctx.drawImage(imgs[tema],bx,by,bw,bw);
  if(L('L-relevo')&&hill.complete){ctx.globalAlpha=.55;ctx.drawImage(hill,bx,by,bw,bw);ctx.globalAlpha=1;}
  ctx.lineJoin='round';
- if(L('L-hidro')){ctx.fillStyle='#3f8fe0';ctx.strokeStyle='#3f8fe0';for(const p of D.hidro){pathOf(p);ctx.closePath();ctx.fill();}}
- if(L('L-lotes')){for(const l of D.lotes){if(!vis(l._b))continue;pathOf(l.p);ctx.closePath();ctx.fillStyle=l.disp==='abandonado'?'#5f4b3c':(CORES_LOTE[l.s]||'#00b9af');ctx.globalAlpha=l.disp==='abandonado'?0.9:0.85;ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle='#14141455';ctx.lineWidth=0.6;ctx.stroke();}}
- if(L('L-ruas')){for(const r of D.ruas){if(!vis(r._b))continue;pathOf(r.p);ctx.strokeStyle=CORES_RUA[r.c]||'#888';ctx.lineWidth=Math.max(1,(r.c.startsWith('avenida')?15:11)*view.s);ctx.stroke();}}
- if(L('L-bairros')){ctx.font='600 13px system-ui';for(const b of D.bairros){if(!vis(b._b))continue;ctx.strokeStyle='#ffe600aa';ctx.lineWidth=1.5;ctx.strokeRect(X(b.r[0]),Y(b.r[3]),(b.r[2]-b.r[0])*view.s,(b.r[3]-b.r[1])*view.s);if(view.s>0.16){ctx.fillStyle='#fff';ctx.shadowColor='#000';ctx.shadowBlur=3;ctx.fillText(b.n,X(b.ct[0])-ctx.measureText(b.n).width/2,Y(b.ct[1]));ctx.shadowBlur=0;}}}
+ // mundo (metros, y para cima via escala negativa)
+ ctx.save();
+ ctx.translate(W/2,H/2);ctx.scale(view.s,-view.s);ctx.translate(-view.cx,-view.cy);
+ if(L('L-hidro')){ctx.fillStyle='#3f8fe0';ctx.fill(hidroPath);}
+ if(L('L-lotes')){ctx.globalAlpha=.55;for(const k in lotesBatch){ctx.fillStyle=lotesBatch[k].fill;ctx.fill(lotesBatch[k].path);}ctx.globalAlpha=1;}
+ if(L('L-lotes')){ctx.strokeStyle='rgba(15,15,15,.28)';ctx.lineWidth=Math.max(0.7/view.s,1.2);for(const k in lotesBatch)ctx.stroke(lotesBatch[k].path);}
+ if(L('L-ruas')){for(const c in ruasBatch){ctx.strokeStyle=CORES_RUA[c]||'#888';ctx.lineWidth=c.startsWith('avenida')?16:11;ctx.stroke(ruasBatch[c]);}}
+ if(L('L-bairros')){ctx.strokeStyle='#ffe600aa';ctx.lineWidth=Math.max(1.5/view.s,3);for(const b of D.bairros){if(!vis(b._b))continue;ctx.beginPath();ctx.rect(b.r[0],b.r[3],b.r[2]-b.r[0],-(b.r[3]-b.r[1]));ctx.stroke();}}
  if(L('L-ramal')){
-   if(D.ramal.faixa.length){pathOf(D.ramal.faixa);ctx.closePath();ctx.fillStyle='#d7a03c99';ctx.fill();ctx.strokeStyle='#d7a03c';ctx.stroke();}
-   ctx.strokeStyle='#fff';ctx.lineWidth=Math.max(1,1.5*view.s);pathOf(D.ramal.eixo.map(e=>[e[0],e[1]]));ctx.stroke();
-   for(const e of D.ramal.estruturas){if(!vis(e._b))continue;pathOf(e.p);ctx.closePath();ctx.fillStyle='#5a5a66';ctx.fill();ctx.strokeStyle='#e032aa';ctx.lineWidth=Math.max(1,2*view.s);ctx.stroke();if(view.s>0.5){ctx.font='11px system-ui';ctx.fillStyle='#ffd7f2';ctx.fillText(e.n,X(e.ct[0])+4,Y(e.ct[1]));}}
+   if(ramalFaixaPath){ctx.fillStyle='#d7a03c99';ctx.fill(ramalFaixaPath);ctx.strokeStyle='#d7a03c';ctx.lineWidth=Math.max(2/view.s,2);ctx.stroke(ramalFaixaPath);}
+   if(ramalEixoPath){ctx.strokeStyle='#fff';ctx.lineWidth=Math.max(2/view.s,2);ctx.stroke(ramalEixoPath);}
+   ctx.fillStyle='#5a5a66';ctx.fill(ramalEstrPath);ctx.strokeStyle='#e032aa';ctx.lineWidth=Math.max(2/view.s,2);ctx.stroke(ramalEstrPath);
  }
  if(L('L-sub'))drawSubsolo();
+ ctx.restore();
+ // rotulos em espaco de tela (sem shadowBlur: era o gargalo)
+ if(L('L-bairros')&&view.s>0.16){ctx.font='600 13px system-ui';for(const b of D.bairros){if(!vis(b._b))continue;const a=X(b.ct[0])-ctx.measureText(b.n).width/2;ctx.strokeStyle='rgba(0,0,0,.65)';ctx.lineWidth=3;ctx.strokeText(b.n,a,Y(b.ct[1]));ctx.fillStyle='#fff';ctx.fillText(b.n,a,Y(b.ct[1]));}}
+ if(L('L-ramal')&&view.s>0.5){ctx.font='11px system-ui';for(const e of D.ramal.estruturas){if(!vis(e._b))continue;ctx.fillStyle='#ffd7f2';ctx.fillText(e.n,X(e.ct[0])+4,Y(e.ct[1]));}}
+ if(L('L-sub')&&view.s>0.3){ctx.font='600 12px system-ui';for(const i of niveisVisiveis()){const nv=D.niveis[i];ctx.fillStyle=PALETA_SUB[i%PALETA_SUB.length];ctx.fillText(nv.nome+' (z='+nv.z+')',X(nv.area[0])+6,Y(nv.area[3])-8);}}
  if(L('L-pois')&&view.s>0.22){for(const p of D.pois){const a=X(p.x),b=Y(p.y);if(a<-10||a>W+10||b<-10||b>H+10)continue;ctx.fillStyle='#ff00c8';ctx.beginPath();ctx.arc(a,b,4,0,7);ctx.fill();if(view.s>0.9){ctx.font='11px system-ui';ctx.fillStyle='#ff9ae6';ctx.fillText(p.n.slice(0,34),a+6,b-4);}}}
- // rotulos de ruas
- if(L('L-ruas')&&view.s>0.55){ctx.font='11px system-ui';for(const r of D.ruas){if(!vis(r._b))continue;const a=X(r.pm[0]),b=Y(r.pm[1]);if(a<-20||a>W||b<0||b>H)continue;ctx.fillStyle='#fff';ctx.shadowColor='#000';ctx.shadowBlur=3;ctx.fillText(r.n,a+3,b-3);ctx.shadowBlur=0;}}
+ if(L('L-ruas')&&view.s>0.55){ctx.font='11px system-ui';let nrot=0;for(const r of D.ruas){if(nrot>=140)break;if(!vis(r._b))continue;const a=X(r.pm[0]),b=Y(r.pm[1]);if(a<-20||a>W||b<0||b>H)continue;ctx.strokeStyle='rgba(0,0,0,.6)';ctx.lineWidth=3;ctx.strokeText(r.n,a+3,b-3);ctx.fillStyle='#fff';ctx.fillText(r.n,a+3,b-3);nrot++;}}
  if(L('L-lotes')&&view.s>1.4){ctx.font='10px system-ui';for(const l of D.lotes){if(!vis(l._b)||l.num==null)continue;ctx.fillStyle='#111';ctx.fillText(l.num,X(l.ct[0])-5,Y(l.ct[1])+3);}}
- // escala
  const alvo=140/view.s;const cand=[5000,2000,1000,500,200,100,50,20,10,5,2,1];let m=cand.find(c=>c<=alvo)||1;
  EL('scalebar').style.width=(m*view.s)+'px';EL('scalelab').textContent=m>=1000?(m/1000)+' km':m+' m';
 }
 function niveisVisiveis(){const v=EL('sub-nivel').value;return v==='all'?D.niveis.map((_,i)=>i):[parseInt(v)];}
 function drawSubsolo(){
+ // chamado dentro da transformacao de mundo (metros, y para cima)
  const sel=niveisVisiveis();
  for(const i of sel){const nv=D.niveis[i];const cor=PALETA_SUB[i%PALETA_SUB.length];
-  ctx.strokeStyle=cor;ctx.lineWidth=1.4;ctx.strokeRect(X(nv.area[0]),Y(nv.area[3]),(nv.area[2]-nv.area[0])*view.s,(nv.area[3]-nv.area[1])*view.s);
-  if(L('L-sub-cam'))for(const c of nv.cam){if(!vis(c._b))continue;pathOf(c.p);ctx.closePath();ctx.fillStyle=cor;ctx.globalAlpha=.85;ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle='#0008';ctx.lineWidth=.6;ctx.stroke();}
-  ctx.strokeStyle=cor;ctx.lineWidth=Math.max(1,2.4*view.s);
-  for(const t of nv.tun){pathOf(t);ctx.stroke();}
-  if(L('L-sub-ent'))for(const e of nv.ent){const a=X(e.x),b=Y(e.y);if(a<-8||a>W+8||b<-8||b>H+8)continue;ctx.fillStyle='#ffff00';ctx.beginPath();ctx.arc(a,b,4.5,0,7);ctx.fill();ctx.strokeStyle='#000';ctx.lineWidth=1;ctx.stroke();}
+  ctx.strokeStyle=cor;ctx.lineWidth=Math.max(1.4/view.s,2);
+  ctx.beginPath();ctx.rect(nv.area[0],nv.area[3],nv.area[2]-nv.area[0],-(nv.area[3]-nv.area[1]));ctx.stroke();
+  if(L('L-sub-cam')){ctx.fillStyle=cor;ctx.globalAlpha=.85;ctx.fill(nv._cam);ctx.globalAlpha=1;}
+  ctx.strokeStyle=cor;ctx.lineWidth=Math.max(2.2/view.s,1.8);ctx.stroke(nv._tun);
+  if(L('L-sub-ent')){ctx.fillStyle='#ffff00';ctx.strokeStyle='#000';ctx.lineWidth=Math.max(1/view.s,1.5);
+   for(const e of nv.ent){ctx.beginPath();ctx.arc(e.x,e.y,Math.max(4.5/view.s,7),0,7);ctx.fill();ctx.stroke();}}
  }
- if(L('L-sub-con')){const conj=new Set(sel);ctx.strokeStyle='#fff';ctx.lineWidth=1.6;
-  D.niveis.forEach((nv,i)=>{nv._idx=i;});
-  for(const c of D.conexoes){const ia=D.niveis.findIndex(n=>n.sis===c.sa&&n.z===c.a),ib=D.niveis.findIndex(n=>n.sis===c.sb&&n.z===c.b);if(!conj.has(ia)&&!conj.has(ib))continue;const a=X(c.x),b=Y(c.y);if(a<-10||a>W+10||b<-10||b>H+10)continue;ctx.beginPath();ctx.arc(a,b,6,0,7);ctx.stroke();}
+ if(L('L-sub-con')){const conj=new Set(sel);ctx.strokeStyle='#fff';ctx.lineWidth=Math.max(1.6/view.s,2);
+  for(const c of D.conexoes){const ia=D.niveis.findIndex(n=>n.sis===c.sa&&n.z===c.a),ib=D.niveis.findIndex(n=>n.sis===c.sb&&n.z===c.b);if(!conj.has(ia)&&!conj.has(ib))continue;ctx.beginPath();ctx.arc(c.x,c.y,Math.max(6/view.s,9),0,7);ctx.stroke();}
  }
- if(view.s>0.3){ctx.font='600 12px system-ui';for(const i of sel){const nv=D.niveis[i];ctx.fillStyle=PALETA_SUB[i%PALETA_SUB.length];ctx.fillText(nv.nome+' (z='+nv.z+')',X(nv.area[0])+6,Y(nv.area[3])-8);}}
 }
 // pan/zoom
 let drag=null,moved=false;
@@ -401,8 +453,10 @@ sel.value='1';sel.onchange=draw;
 const indice=[];
 for(const r of D.ruas)indice.push({t:'Rua',n:r.n,s:sofa(r.n),x:r.pm[0],y:r.pm[1],z:1.2});
 for(const b of D.bairros)indice.push({t:'Bairro',n:b.n,s:sofa(b.n),x:b.ct[0],y:b.ct[1],z:0.45});
-for(const p of D.pois)indice.push({t:'POI',n:p.n,s:sofa(p.n)+' '+sofa(p.end),x:p.x,y:p.y,z:2.2,extra:p.end});
+for(const p of D.pois)indice.push({t:'POI',n:p.n,s:sofa(p.n)+' '+sofa(p.endc||p.end),x:p.x,y:p.y,z:2.2,extra:p.endc||p.end});
 for(const l of D.lotes){if(l.end)indice.push({t:'Endereco',n:l.end,s:sofa(l.end),x:l.ct[0],y:l.ct[1],z:2.2});}
+for(const nv of D.niveis){indice.push({t:'Subsolo',n:nv.nome+' (z='+nv.z+')',s:sofa(nv.nome+' '+nv.tipo+' subsolo'),x:(nv.area[0]+nv.area[2])/2|0,y:(nv.area[1]+nv.area[3])/2|0,z:0.6});
+ for(const e of nv.ent)indice.push({t:'Entrada subsolo',n:e.n+' — '+nv.nome,s:sofa(e.n+' '+nv.nome),x:e.x,y:e.y,z:1.6});}
 const busca=EL('search'),res=EL('results');
 busca.addEventListener('input',()=>{
  const q=sofa(busca.value.trim());res.innerHTML='';if(q.length<2)return;
@@ -414,16 +468,26 @@ busca.addEventListener('input',()=>{
 function pip(poly,x,y){let inside=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const xi=poly[i][0],yi=poly[i][1],xj=poly[j][0],yj=poly[j][1];if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))inside=!inside;}return inside;}
 function distSeg(px,py,a,b){const dx=b[0]-a[0],dy=b[1]-a[1];const L2=dx*dx+dy*dy||1;let t=((px-a[0])*dx+(py-a[1])*dy)/L2;t=Math.max(0,Math.min(1,t));return Math.hypot(px-(a[0]+t*dx),py-(a[1]+t*dy));}
 function mostrar(h){EL('info-body').innerHTML=h;}
+function endCompleto(rua,num,bairro,nome){
+ let s=rua?(num!=null?rua+', '+num:rua+' (sem numero)'):'(sem rua)';
+ if(bairro)s+=' — '+bairro;
+ if(nome)s+=' ('+nome+')';
+ return s;
+}
 function inspecionar(px,py){
  const [x,y]=inv(px,py);
+ const pxM=10/view.s; // limiar de clique em pixels de tela, nao metros fixos
  if(L('L-sub')){for(const i of niveisVisiveis()){const nv=D.niveis[i];
-  for(const e of nv.ent){if(Math.hypot(e.x-x,e.y-y)<Math.max(8,10/view.s)){mostrar('<h3>Entrada de superficie</h3><div class="row"><span class="k">Nivel:</span> '+nv.nome+' (z='+nv.z+', faixa '+nv.zf.join(' a ')+')</div><div class="row"><span class="k">Tipo:</span> '+nv.tipo+'</div><div class="row"><span class="k">Origem:</span> '+e.t+' — '+e.n+'</div>');return;}}
+  for(const e of nv.ent){if(Math.hypot(e.x-x,e.y-y)<=pxM){mostrar('<h3>Entrada de superficie</h3><div class="row"><span class="k">Nivel:</span> '+nv.nome+' (z='+nv.z+', faixa '+nv.zf.join(' a ')+')</div><div class="row"><span class="k">Tipo:</span> '+nv.tipo+'</div><div class="row"><span class="k">Origem:</span> '+e.t+' — '+e.n+'</div>');return;}}
   if(L('L-sub-cam'))for(const c of nv.cam){if(pip(c.p,x,y)){mostrar('<h3>Camara subterranea</h3><div class="row"><span class="k">Nivel:</span> '+nv.nome+' (z='+nv.z+')</div><div class="row"><span class="k">Sistema/tipo:</span> '+nv.sis+' / '+nv.tipo+'</div><div class="row"><span class="k">Forma:</span> '+c.f+'</div>');return;}}
  }}
  if(L('L-ramal'))for(const e of D.ramal.estruturas){if(pip(e.p,x,y)){mostrar('<h3>'+e.n+'</h3><div class="row"><span class="k">Tipo:</span> estrutura ferroviaria ('+e.t+')</div><div class="row"><span class="k">Centro:</span> x='+e.ct[0]+' m · y='+e.ct[1]+' m</div>');return;}}
- if(L('L-pois')){let bp=null,bd=1e18;for(const p of D.pois){const d=Math.hypot(p.x-x,p.y-y);if(d<bd){bd=d;bp=p;}}if(bp&&bd<Math.max(15,18/view.s)){mostrar('<h3>'+bp.n+'</h3><div class="row"><span class="k">POI canonico:</span> '+bp.id+'</div><div class="row"><span class="k">Endereco:</span> '+(bp.end||'—')+'</div><div class="row"><span class="k">Lote:</span> '+bp.lote+'</div>');return;}}
- if(L('L-lotes'))for(const l of D.lotes){if(vis(l._b)&&pip(l.p,x,y)){mostrar('<h3>Lote '+(l.num??'')+'</h3><div class="row"><span class="k">Endereco:</span> '+(l.end||'—')+'</div><div class="row"><span class="k">Bairro:</span> '+(l.bairro||'—')+'</div><div class="row"><span class="k">Schema:</span> '+l.s+'</div><div class="row"><span class="k">Area:</span> '+l.a+' m²</div><div class="row"><span class="k">Disposicao:</span> '+l.disp+'</div>'+(l.poi?'<div class="row"><span class="k">POI canonico:</span> '+l.poi+'</div>':'')+'<div class="row"><span class="k">ID:</span> '+l.id+'</div>');return;}}
- if(L('L-ruas')){let br=null,bd=1e18;for(const r of D.ruas){if(!vis(r._b))continue;for(let i=0;i<r.p.length-1;i++){const d=distSeg(x,y,r.p[i],r.p[i+1]);if(d<bd){bd=d;br=r;}}}if(br&&bd<Math.max(9,14/view.s)){mostrar('<h3>'+br.n+'</h3><div class="row"><span class="k">Classe:</span> '+br.c+'</div><div class="row"><span class="k">Ponto medio:</span> x='+br.pm[0]+' m · y='+br.pm[1]+' m</div>');return;}}
+ // lote primeiro (ponto dentro do poligono = resposta exata); o POI
+ // por proximidade so vale fora de lote ou a <=10px do seu ponto
+ if(L('L-lotes'))for(const l of D.lotes){if(vis(l._b)&&pip(l.p,x,y)){
+   mostrar('<h3>Lote '+(l.num??'')+(l.poi?' — '+l.poi:'')+'</h3><div class="row"><span class="k">Endereco completo:</span> '+endCompleto(l.rua,l.num,l.bairro,l.poi)+'</div><div class="row"><span class="k">Bairro:</span> '+(l.bairro||'—')+'</div><div class="row"><span class="k">Schema:</span> '+l.s+'</div><div class="row"><span class="k">Area:</span> '+l.a+' m²</div><div class="row"><span class="k">Disposicao:</span> '+l.disp+'</div>'+(l.poi?'<div class="row"><span class="k">Lugar canonico:</span> '+l.poi+'</div>':'')+'<div class="row"><span class="k">ID:</span> '+l.id+'</div>');return;}}
+ if(L('L-pois')){let bp=null,bd=1e18;for(const p of D.pois){const d=Math.hypot(p.x-x,p.y-y);if(d<bd){bd=d;bp=p;}}if(bp&&bd<=pxM){mostrar('<h3>'+bp.n+'</h3><div class="row"><span class="k">Endereco completo:</span> '+endCompleto(bp.rua,bp.num,bp.bairro,bp.n)+'</div><div class="row"><span class="k">POI canonico:</span> '+bp.id+'</div><div class="row"><span class="k">Lote:</span> '+bp.lote+'</div>');return;}}
+ if(L('L-ruas')){let br=null,bd=1e18;for(const r of D.ruas){if(!vis(r._b))continue;for(let i=0;i<r.p.length-1;i++){const d=distSeg(x,y,r.p[i],r.p[i+1]);if(d<bd){bd=d;br=r;}}}if(br&&bd<=Math.max(8/view.s,3)){mostrar('<h3>'+br.n+'</h3><div class="row"><span class="k">Classe:</span> '+br.c+'</div><div class="row"><span class="k">Ponto medio:</span> x='+br.pm[0]+' m · y='+br.pm[1]+' m</div>');return;}}
  mostrar('<div class="row"><span class="k">Ponto:</span> x='+Math.round(x)+' m · y='+Math.round(y)+' m</div><div class="row">Sem feicao clicavel aqui nesta escala/camada.</div>');
 }
 resize();enquadrar();

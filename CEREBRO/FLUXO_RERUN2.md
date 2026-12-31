@@ -346,7 +346,17 @@ cadeia mais próxima ≤30 m). **Adaptador canônico opcional e separável**
 (`--pois-canonicos`, default o mapa do jogo): POIs externos (id/nome/
 coordenada) ligados a lotes por distância + compatibilidade de schema por
 palavra-chave genérica, exclusivos, sem travar lugar; sem arquivo, roda só
-a nomeação genérica. Saídas: `nomeacao.json`, `lotes_nomeados.json`, `stats.json`.
+a nomeação genérica. **Tamanho mínimo duro por tipo de lugar** (cemitério/
+estádio/usina ≥6.000–10.000 m²; igreja/escola/prefeitura ≥1.800–2.000 m²;
+comércio ≥150 m² com teto suave — nunca forçar lote pequeno p/ lugar
+grande: sem lote compatível, fica sem lote com motivo), estágios de raio
+600→2.000→4.000 m, penalidade p/ lote grande demais p/ o tipo, bônus de
+elevação (DEM `--altura`) p/ POI de MORRO, e dois passes: lugar de
+superfície × acessos/subterrâneos ancorados no cluster do lugar
+(USINA ancora na margem do lago da etapa 11, fora da malha). Cada ligado
+carrega `endereco_completo` = `número — bairro (lugar canônico)`, área do
+lote, categoria de tamanho e elevação. Saídas: `nomeacao.json`,
+`lotes_nomeados.json`, `stats.json`.
 
 ### 9.6 Ramal Ferroviário Guiado — `tools/gen_ramal.py` · `Ativo=True`
 Ferrovia histórica **autorada** (não emergente): eixo projetado a **leste
@@ -417,9 +427,15 @@ coordenadas, **3 temas** (Padrão/Claro/Noir sobre a base de classes da
 etapa 10), camadas comutáveis (base, relevo sombreado do DEM,
 hidrografia vetorial, lotes, ruas, bairros, POIs canônicos, Ramal e
 **subsolo por nível** com túneis/câmaras/entradas/conexões), **busca sem
-acentos e parcial** por rua, bairro, POI e endereço completo (lote
-numerado) e clique para inspecionar lote/rua/POI/estrutura/câmara com
-seus dados. Saídas: `mapa-interativo-tapera.html`, `stats.json`.
+acentos e parcial** por rua, bairro, POI, endereço completo (lote
+numerado) e entradas/sistemas do subsolo, e clique para inspecionar
+(polígono primeiro, limiares em pixels de tela; ponto de referência do
+lote = ponto representativo garantido dentro do polígono) com endereço
+completo `rua, número — bairro (lugar canônico)`. Renderização: `Path2D`
+pré-montados por camada/classe + transform de mundo + rAF (frame completo
+com subsolo+relevo em ~15 ms), relevo hipsométrico (verde→ocre→rocha)
+modulado por sombra, hidrografia suavizada por Chaikin. Saídas:
+`mapa-interativo-tapera.html`, `stats.json`.
 
 ### 9+. Depois do mapa interativo — segue pendente
 - **Plataformas por lote/face** (nivelamento fino) — etapa própria posterior (`Ativo=False`); o pixel usa hoje só a plataforma básica por mediana.
