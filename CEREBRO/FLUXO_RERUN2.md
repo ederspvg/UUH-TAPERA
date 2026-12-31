@@ -309,6 +309,15 @@ desenhá-las: classifica a frente de cada lote pela fonte do outro lado
 (avenida especial/comum, interna, faixa, perímetro), agrupa em componentes de
 rua e monta o **grafo** (nós por agrupamento ≤2 m das pontas dos eixos +
 arestas por classe com largura/comprimento/lotes de frente) em `streets.json`.
+**Arestas são polilinhas fiéis** (`pts` em cada aresta): avenida = eixo
+inteiro da fonte; rua interna/faixa = ramos do **esqueleto do polígono da
+fonte** (thinning 1 m, ramos entre junções/pontas, recortados ao polígono)
+— grade da quadra vira vários ramos conectados, nunca uma reta única
+([UPD-384]: a reta do retângulo rotacionado e a corda de-para da avenida
+cortavam lotes no grafo/preview, medido 5.173,9 m + 5.255,7 m dentro de
+lotes; corrigido → 4,5 m residuais de lascas fonte×lote final, perímetro
+experimental fora). Consumidores (atribuição de frente, nomeação, mapeamento
+trecho→cadeia da etapa 10) leem `pts`, nunca só o par de-para.
 **Emergente estrito**: nenhuma conexão inventada entre bolsos (componentes
 desconexos são medidos, não ligados). **Ruas nunca cruzam lotes por
 construção**: toda fonte é clipada ao complemento da união dos lotes (a rua

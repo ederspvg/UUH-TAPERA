@@ -185,6 +185,13 @@ def main():
     nome_por_rua = {}
     nos = {n["id"]: (float(n["x"]), float(n["y"]))
            for n in streets["grafo"]["nos"]}
+
+    def pts_aresta(e):
+        # polilinha fiel da aresta (avenida inteira / ramo de esqueleto);
+        # o par de-para sozinho era corda reta que cortava lotes (UPD-384)
+        if e.get("pts"):
+            return [(float(x), float(y)) for x, y in e["pts"]]
+        return [nos[e["de"]], nos[e["para"]]]
     for i, r in enumerate(streets["ruas"]):
         if r["classe"] == "perimetro":
             nome = "Anel Perimetral"
@@ -196,8 +203,7 @@ def main():
         pts = []
         for ei in r["arestas"]:
             e = streets["grafo"]["arestas"][ei]
-            pts.append(nos[e["de"]])
-            pts.append(nos[e["para"]])
+            pts.extend(pts_aresta(e))
         mid = (sum(p[0] for p in pts) / len(pts),
                sum(p[1] for p in pts) / len(pts)) if pts else (0.0, 0.0)
         ruas_nomeadas.append({
@@ -216,7 +222,7 @@ def main():
             aresta_rua[ei] = r["id"]
     segs = []
     for e in streets["grafo"]["arestas"]:
-        segs.append(LineString([nos[e["de"]], nos[e["para"]]]))
+        segs.append(LineString(pts_aresta(e)))
     tree_seg = STRtree(segs)
     disp_rua = {}
     for d in streets["lotes"]:
@@ -241,8 +247,7 @@ def main():
         pts = []
         for ei in chain["arestas"]:
             e = streets["grafo"]["arestas"][ei]
-            pts.append(nos[e["de"]])
-            pts.append(nos[e["para"]])
+            pts.extend(pts_aresta(e))
         arr = np.array(pts, dtype=float)
         ctr = arr.mean(axis=0)
         cov = np.cov((arr - ctr).T)
@@ -382,25 +387,55 @@ def main():
                     "faixa_fileira": (0, 200, 70),
                     "perimetro": (255, 120, 0)}
     por_id_lote = {l["id"]: l for l in lotes_out}
+    # preview desenha os POLIGONOS das fontes (trechos_fonte), nao a linha
+    # do grafo: linha de 12 m sobre esqueleto pintava sobre lotes onde o
+    # poligono e mais largo que a faixa (UPD-384); poligono+rastro de lote
+    # por cima = rua so aparece no vao, como na etapa 9
+    trechos_poly = []
+    for t in streets["trechos_fonte"]:
+        for rings in t["poligono"]:
+            if not rings:
+                continue
+            try:
+                pg = Polygon(rings[0], holes=rings[1:] or None)
+            except Exception:
+                continue
+            if pg.is_valid and not pg.is_empty:
+                trechos_poly.append((t["classe"], pg))
     def desenha(w_px, ox, oy, scale, rotulos=True):
+        import cv2 as _cv2
         img = Image.new("RGB", (w_px, w_px), (18, 28, 20))
-        d = ImageDraw.Draw(img)
         def T(x, y):
             return ((x - ox) * scale, (MAP_M - y - oy) * scale)
+        x_lo, x_hi = ox, ox + w_px / scale
+        y_hi, y_lo = MAP_M - oy, MAP_M - oy - w_px / scale
+        arr = np.asarray(img).astype(np.float32)
+        for classe_t, pg in trechos_poly:
+            b = pg.bounds
+            if b[2] < x_lo or b[0] > x_hi or b[3] < y_lo or b[1] > y_hi:
+                continue
+            cor = np.array(cores_cadeia[classe_t], dtype=np.float32)
+            subs = [pg] if isinstance(pg, Polygon) else list(pg.geoms)
+            for sub in subs:
+                m = np.zeros((w_px, w_px), np.uint8)
+                ext = np.array([T(x, y) for x, y in sub.exterior.coords],
+                               dtype=np.int32)
+                _cv2.fillPoly(m, [ext], 1)
+                for hole in sub.interiors:
+                    hp = np.array([T(x, y) for x, y in hole.coords],
+                                  dtype=np.int32)
+                    _cv2.fillPoly(m, [hp], 0)
+                arr[m > 0] = cor
+        img = Image.fromarray(arr.astype(np.uint8))
+        d = ImageDraw.Draw(img)
         for l in lotes_out:
             d.polygon([T(float(x), float(y)) for x, y in l["pts"]],
                       fill=cor_area(l["area_m2"]), outline=(30, 30, 30))
-        for r in ruas_nomeadas:
-            cor = cores_cadeia[r["classe"]]
-            for ei in r["arestas"]:
-                e = streets["grafo"]["arestas"][ei]
-                d.line([T(*nos[e["de"]]), T(*nos[e["para"]])], fill=cor,
-                       width=max(1, int(12 * scale)))
         for l in lotes_out:
             if l.get("frente_pts"):
                 (x1, y1), (x2, y2) = l["frente_pts"]
                 d.line([T(float(x1), float(y1)), T(float(x2), float(y2))],
-                       fill=(255, 255, 0), width=max(1, int(3 * scale)))
+                       fill=(255, 255, 0), width=max(1, int(round(scale))))
         if rotulos:
             for b in bairros:
                 cx, cy = b["centro"]
@@ -433,6 +468,10 @@ def main():
         os.path.join(args.preview_dir, "preview_nomeacao.png"))
     desenha(1080, 235.0, 3065.0, 1.2).save(
         os.path.join(args.preview_dir, "preview_nomeacao_zoom.png"))
+    # alta resolucao (3 px/m) da regiao circulada pelo Mestre (UPD-384):
+    # mesma janela do preview_pixel_zoom_alta.png da etapa 10
+    desenha(1320, 680.0, 3480.0, 3.0).save(
+        os.path.join(args.preview_dir, "preview_nomeacao_zoom_alta.png"))
     log(f"previews em {args.preview_dir} tempo={time.time() - t0:.0f}s")
 
 

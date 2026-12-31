@@ -114,6 +114,143 @@ def nodes_cluster(pontos):
     return nos, ids
 
 
+def _thinning(mask):
+    """Zhang-Suen vetorizado (numpy): esqueleto 1px dentro da mascara."""
+    img = (mask > 0).astype(np.uint8)
+
+    def viz(im):
+        p = np.pad(im, 1)
+        return (p[:-2, 1:-1], p[:-2, 2:], p[1:-1, 2:], p[2:, 2:],
+                p[2:, 1:-1], p[2:, :-2], p[1:-1, :-2], p[:-2, :-2])
+
+    changed = True
+    while changed:
+        changed = False
+        for passo in (0, 1):
+            p2, p3, p4, p5, p6, p7, p8, p9 = viz(img)
+            b = p2 + p3 + p4 + p5 + p6 + p7 + p8 + p9
+            seq = [p2, p3, p4, p5, p6, p7, p8, p9, p2]
+            a = np.zeros_like(b)
+            for i in range(8):
+                a = a + ((seq[i] == 0) & (seq[i + 1] == 1)).astype(np.uint8)
+            if passo == 0:
+                c1 = (p2 * p4 * p6 == 0)
+                c2 = (p4 * p6 * p8 == 0)
+            else:
+                c1 = (p2 * p4 * p8 == 0)
+                c2 = (p2 * p6 * p8 == 0)
+            deleta = (img == 1) & (b >= 2) & (b <= 6) & (a == 1) & c1 & c2
+            if deleta.any():
+                img[deleta] = 0
+                changed = True
+    return img
+
+
+def skeleton_branches(poly, res=1.0):
+    """Ramos do esqueleto do poligono em metros (linhas dentro dele).
+
+    Rasteriza a 1 m, afina (Zhang-Suen) e traca os ramos pixel-a-pixel
+    entre pontas/juncoes; cada ramo vira polilinha simplificada (<=1 m).
+    Polygon de grade vira varios ramos conectados, nunca uma reta so.
+    """
+    import cv2
+    x0 = math.floor(poly.bounds[0] / res) * res - 2 * res
+    y0 = math.floor(poly.bounds[1] / res) * res - 2 * res
+    x1 = math.ceil(poly.bounds[2] / res) * res + 2 * res
+    y1 = math.ceil(poly.bounds[3] / res) * res + 2 * res
+    w = int(round((x1 - x0) / res)) + 1
+    h = int(round((y1 - y0) / res)) + 1
+
+    def to_px(pts):
+        return np.array([[round((float(x) - x0) / res),
+                          round((float(y) - y0) / res)] for x, y in pts],
+                        dtype=np.int32)
+
+    mask = np.zeros((h, w), np.uint8)
+    ext = to_px([(float(x), float(y)) for x, y in poly.exterior.coords])
+    if len(ext) >= 3:
+        cv2.fillPoly(mask, [ext], 1)
+    for ring in poly.interiors:
+        hp = to_px([(float(x), float(y)) for x, y in ring.coords])
+        if len(hp) >= 3:
+            cv2.fillPoly(mask, [hp], 0)
+    skel = _thinning(mask)
+    pix = set(map(tuple, np.argwhere(skel > 0)))  # (r, c)
+    if not pix:
+        c = poly.centroid
+        return [[(c.x, c.y), (c.x, c.y)]]
+    viz8 = [(dr, dc) for dr in (-1, 0, 1) for dc in (-1, 0, 1)
+            if (dr, dc) != (0, 0)]
+
+    def vizinhos(p):
+        # diagonal so conta sem pixel ortogonal intermediario: evita
+        # grau falso em escada (pixel de quina tocando os dois vizinhos)
+        out = []
+        for dr, dc in viz8:
+            q = (p[0] + dr, p[1] + dc)
+            if q not in pix:
+                continue
+            if dr != 0 and dc != 0 and ((p[0] + dr, p[1]) in pix
+                                       or (p[0], p[1] + dc) in pix):
+                continue
+            out.append(q)
+        return out
+
+    grau = {p: len(vizinhos(p)) for p in pix}
+    especiais = {p for p in pix if grau[p] != 2}
+    ramos = []
+    vistos = set()
+
+    def anda(inicio, proximo):
+        caminho = [inicio, proximo]
+        vistos.add(frozenset((inicio, proximo)))
+        prev, cur = inicio, proximo
+        while grau.get(cur, 0) == 2:
+            nxt = [q for q in vizinhos(cur) if q != prev]
+            if not nxt:
+                break
+            q = nxt[0]
+            vistos.add(frozenset((cur, q)))
+            caminho.append(q)
+            prev, cur = cur, q
+            if cur == caminho[0]:
+                break
+        return caminho
+
+    for s in especiais:
+        for nb in vizinhos(s):
+            if frozenset((s, nb)) not in vistos:
+                ramos.append(anda(s, nb))
+    for p in list(pix):  # ciclos puros (anel sem ponta/juncao)
+        for nb in vizinhos(p):
+            if frozenset((p, nb)) not in vistos:
+                ramos.append(anda(p, nb))
+    out = []
+    for caminho in ramos:
+        pts_m = [(x0 + c * res, y0 + r * res) for r, c in caminho]
+        candidatas = [pts_m]
+        if len(pts_m) >= 3:
+            simp = LineString(pts_m).simplify(1.0, preserve_topology=False)
+            if not simp.is_empty and simp.length > 0:
+                # recorta ao poligono: quina simplificada nunca sai da fonte
+                inter = simp.intersection(poly)
+                partes = []
+                if type(inter).__name__ == "MultiLineString":
+                    partes = [g for g in inter.geoms if g.length > 0]
+                elif type(inter).__name__ == "LineString" and inter.length > 0:
+                    partes = [inter]
+                candidatas = [[(float(x), float(y)) for x, y in g.coords]
+                              for g in partes] or [pts_m]
+        for pts_c in candidatas:
+            comp = sum(math.hypot(pts_c[i + 1][0] - pts_c[i][0],
+                                   pts_c[i + 1][1] - pts_c[i][1])
+                       for i in range(len(pts_c) - 1))
+            if comp < 3.0 and len(ramos) > 1:
+                continue  # esporao/blob de juncao: nos a <=2 m fundem no cluster
+            out.append(pts_c)
+    return out or [[(poly.centroid.x, poly.centroid.y)] * 2]
+
+
 def porte_por_tamanho(area):
     if area >= 20000:
         return "equipamento"
@@ -358,6 +495,7 @@ def main():
         pts_nos.append(cs[0])
         pts_nos.append(cs[-1])
         arestas.append({"classe": classe, "de_pt": cs[0], "no_pt": cs[-1],
+                        "pts": [tuple(map(float, p)) for p in cs],
                         "compr": ls.length, "largura": larg_avenida,
                         "lotes": []})
     for d in disp:
@@ -371,25 +509,17 @@ def main():
         if classe.startswith("avenida"):
             continue
         for p in polys:
-            r = p.minimum_rotated_rectangle
-            cs = list(r.exterior.coords)[:-1]
-            lados = [(cs[i], cs[(i + 1) % len(cs)]) for i in range(len(cs))]
-            a, b = max(lados, key=lambda s: math.hypot(
-                s[1][0] - s[0][0], s[1][1] - s[0][1]))
-            mx1 = ((a[0] + b[0]) / 2.0, (a[1] + b[1]) / 2.0)
-            # extremos: pontos medios dos lados curtos (perpendiculares)
-            outros = [c for c in cs if c not in (a, b)]
-            if len(outros) >= 2:
-                p1 = ((outros[0][0] + outros[1][0]) / 2.0,
-                      (outros[0][1] + outros[1][1]) / 2.0)
-                p2 = ((a[0] + b[0]) / 2.0, (a[1] + b[1]) / 2.0)
-            else:
-                p1, p2 = a, b
-            pts_nos.append(p1)
-            pts_nos.append(p2)
-            arestas.append({"classe": classe, "de_pt": p1, "no_pt": p2,
-                            "compr": math.hypot(p2[0] - p1[0], p2[1] - p1[1]),
-                            "largura": larg_rua_interna, "lotes": []})
+            # esqueleto fiel dentro do poligono: grade/L/anel viram ramos
+            # entre juncoes/pontas (a reta do retangulo rotacionado antigo
+            # cortava lotes quando o poligono nao era uma faixa unica)
+            for pts_ramo in skeleton_branches(p):
+                p1, p2 = pts_ramo[0], pts_ramo[-1]
+                pts_nos.append(p1)
+                pts_nos.append(p2)
+                arestas.append({"classe": classe, "de_pt": p1, "no_pt": p2,
+                                "pts": pts_ramo,
+                                "compr": LineString(pts_ramo).length,
+                                "largura": larg_rua_interna, "lotes": []})
     if perimetro_poly is not None:
         cantos = [(ux0, uy0), (ux1, uy0), (ux1, uy1), (ux0, uy1)]
         w2 = args.perimetro_largura_m / 2.0
@@ -400,6 +530,7 @@ def main():
             pts_nos.append(centros[(i + 1) % 4])
             arestas.append({"classe": "perimetro", "de_pt": centros[i],
                             "no_pt": centros[(i + 1) % 4],
+                            "pts": [centros[i], centros[(i + 1) % 4]],
                             "compr": math.hypot(
                                 centros[i][0] - centros[(i + 1) % 4][0],
                                 centros[i][1] - centros[(i + 1) % 4][1]),
@@ -414,6 +545,8 @@ def main():
         grau[no] += 1
         arestas_out.append({
             "id": k, "classe": e["classe"], "de": de, "para": no,
+            "pts": [[round(float(x), 1), round(float(y), 1)]
+                    for x, y in e.get("pts", [e["de_pt"], e["no_pt"]])],
             "comprimento_m": round(float(e["compr"]), 1),
             "largura_m": round(float(e["largura"]), 1),
             "lotes_frente": e["lotes"],
@@ -427,17 +560,27 @@ def main():
         adj[e["de"]].append(ei)
         adj[e["para"]].append(ei)
     def _dir_no(ei, node):
+        # direcao de saida do no ao longo da polilinha guardada (pts)
         e = arestas_out[ei]
         outro = e["para"] if e["de"] == node else e["de"]
-        ax, ay = nos_xy[node]
-        bx, by = nos_xy[outro]
+        pts_e = e["pts"]
+        if e["de"] == node and len(pts_e) >= 2:
+            (ax, ay), (bx, by) = pts_e[0], pts_e[1]
+            if (ax, ay) == (bx, by) and len(pts_e) >= 3:
+                bx, by = pts_e[2]
+        elif len(pts_e) >= 2:
+            (bx, by), (ax, ay) = pts_e[-2], pts_e[-1]
+        else:
+            ax, ay = nos_xy[node]
+            bx, by = nos_xy[outro]
         ln = math.hypot(bx - ax, by - ay) or 1.0
         return ((bx - ax) / ln, (by - ay) / ln), outro
     edge_of_lot = {}
     for ei, e in enumerate(arestas_out):
         for lid in e["lotes_frente"]:
             edge_of_lot[lid] = ei
-    seg_arestas = [LineString([nos_xy[e["de"]], nos_xy[e["para"]]])
+    seg_arestas = [LineString(e["pts"]) if e.get("pts") else
+                   LineString([nos_xy[e["de"]], nos_xy[e["para"]]])
                    for e in arestas_out]
     for d in disp:
         if d["disposicao"] != "com_rua":

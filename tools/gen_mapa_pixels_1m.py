@@ -231,7 +231,9 @@ def main():
              for n in streets["grafo"]["nos"]}
     seg_arestas = []
     for e in streets["grafo"]["arestas"]:
-        seg_arestas.append(LineString([nos_g[e["de"]], nos_g[e["para"]]]))
+        # polilinha guardada (avenida inteira/ramo); de-para era corda (UPD-384)
+        seg_arestas.append(LineString(e["pts"]) if e.get("pts") else
+                           LineString([nos_g[e["de"]], nos_g[e["para"]]]))
     from shapely.strtree import STRtree as _ST
     tree_seg = _ST(seg_arestas)
     aresta_rua_map = {}
@@ -460,6 +462,9 @@ def main():
     preview_janela(0, 0, N, 1500, "preview_pixel_1m.png", enriquecer=False)
     preview_janela(235, 3065, 900, 1080, "preview_pixel_zoom.png")
     preview_janela(1350, 2950, 700, 1080, "preview_pixel_leste.png")
+    # alta resolucao (3 px/m) da regiao circulada pelo Mestre (UPD-384),
+    # mesma janela do preview_nomeacao_zoom_alta.png da etapa 9.5
+    preview_janela(680, 1080, 440, 1320, "preview_pixel_zoom_alta.png")
     log(f"previews em {args.preview_dir} tempo={time.time() - t0:.0f}s")
 
 
