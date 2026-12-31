@@ -288,8 +288,11 @@ def main():
     ap.add_argument("--frente-minima-m", type=float, default=5.0)
     ap.add_argument("--perimetro-largura-m", type=float, default=12.0)
     ap.add_argument("--perimetro", action=argparse.BooleanOptionalAction,
-                    default=True,
-                    help="experimento: rua de perimetro na borda urbana")
+                    default=False,
+                    help="experimento UPD-374: rua de perimetro na borda "
+                         "urbana; DESLIGADO por padrao na UPD-409 (nunca "
+                         "foi decisao do Mestre; servia ~1 lote e cruzava "
+                         "larguras de agua acima do permitido)")
     ap.add_argument("--preview-largura-escala", type=float, default=0.5,
                     help="escala visual da largura das ruas no preview (so desenho)")
     args = ap.parse_args()

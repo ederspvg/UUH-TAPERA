@@ -4,7 +4,7 @@
  "parametros": {
   "detalhe_amplitude_m": 0.35,
   "transicao_plataforma_m": 15.0,
-  "perimetro": true,
+  "perimetro": false,
   "perimetro_largura_m": 12.0
  },
  "grade": {
@@ -14,18 +14,18 @@
   "linha0": "norte"
  },
  "pixels_por_classe": {
-  "fora_da_zona_urbana": 16373169,
-  "agua": 3254799,
-  "vazio_urbano": 1326237,
-  "rua": 1517437,
-  "ponte": 43647,
-  "lote_residencial_denso": 756952,
-  "lote_residencial": 683489,
+  "fora_da_zona_urbana": 16375792,
+  "agua": 3277464,
+  "vazio_urbano": 1374478,
+  "rua": 1468651,
+  "ponte": 18904,
+  "lote_residencial_denso": 757488,
+  "lote_residencial": 683491,
   "lote_comercial": 519611,
   "lote_publico_grandes": 205908,
   "lote_unico": 12587,
   "lote_equipamento": 0,
-  "lote_abandonado": 29056,
+  "lote_abandonado": 28518,
   "via_ferrea": 98868,
   "lote_ferroviario": 26761,
   "area_usina": 25171,
@@ -41,40 +41,40 @@
   "altura_min_m": -126.84,
   "altura_max_m": 398.17,
   "altura_media_m": 92.27,
-  "rua_px_sobre_agua10m": 27964,
-  "rua_px_sobre_agua_desenhada": 3603,
-  "ponte_px_repintura_rua_x_agua": 43647,
+  "rua_px_sobre_agua10m": 26837,
+  "rua_px_sobre_agua_desenhada": 5681,
+  "ponte_px_repintura_rua_x_agua": 18904,
   "ponte_componentes_por_criterio": {
-   "topologico": 37,
+   "topologico": 24,
    "deck_eixo": 1,
-   "terminal": 1
+   "terminal": 1,
+   "largos_rejeitados": 1
   },
-  "pontes_deck_etapa9": 12
+  "pontes_deck_etapa9": 4
  },
  "fidelidade_vetor_x_pixel": {
-  "lote_area_raster_vs_vetor_media_pct": 4.99,
+  "lote_area_raster_vs_vetor_media_pct": 5.03,
   "lote_area_raster_vs_vetor_max_pct": 42.86,
-  "centroides_na_classe_certa": "4420/4437",
-  "frentes_com_rua_amostra_em_rua": "3937/4294",
+  "centroides_na_classe_certa": "4421/4438",
+  "frentes_com_rua_amostra_em_rua": "3937/4293",
   "sobreposicoes_primeira_pintura_px": {
    "agua->rua": 24600,
    "agua->via_ferrea": 14647,
    "agua->area_usina": 3891,
    "agua->trilha": 44,
-   "rua->lote_residencial_denso": 24880,
-   "rua->lote_residencial": 21672,
+   "rua->lote_residencial_denso": 24896,
+   "rua->lote_residencial": 21668,
    "rua->lote_comercial": 16140,
    "rua->lote_publico_grandes": 6360,
    "rua->lote_unico": 1366,
-   "rua->lote_abandonado": 140,
+   "rua->lote_abandonado": 127,
    "rua->trilha": 7537,
-   "lote_residencial_denso->lote_abandonado": 3917,
-   "lote_residencial_denso->trilha": 1544,
-   "lote_residencial->lote_abandonado": 450,
+   "lote_residencial_denso->lote_abandonado": 3863,
+   "lote_residencial_denso->trilha": 1589,
+   "lote_residencial->lote_abandonado": 483,
    "lote_residencial->trilha": 2857,
    "lote_comercial->trilha": 676,
    "lote_publico_grandes->trilha": 574,
-   "lote_abandonado->trilha": 45,
    "via_ferrea->area_usina": 187,
    "via_ferrea->trilha": 207,
    "lote_ferroviario->area_usina": 329,
@@ -84,5 +84,5 @@
    "trilha->camping": 6
   }
  },
- "tempo_total_s": 21.7
+ "tempo_total_s": 15.5
 }

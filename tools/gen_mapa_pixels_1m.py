@@ -143,7 +143,7 @@ def main():
     ap.add_argument("--detalhe-amplitude-m", type=float, default=0.35)
     ap.add_argument("--transicao-plataforma-m", type=float, default=15.0)
     ap.add_argument("--perimetro", action=argparse.BooleanOptionalAction,
-                    default=True)
+                    default=False)
     ap.add_argument("--perimetro-largura-m", type=float, default=12.0)
     ap.add_argument("--ramal", default=os.path.join(
         ROOT, "data", "rerun2", "ramal", "ramal.json"))
@@ -341,17 +341,24 @@ def main():
         _comp_win = _comp[_y0:_y1, _x0:_x1]
         _dil = cv2.dilate(_comp_win.astype(np.uint8), _kern3) > 0
         _tocadas = {int(v) for v in np.unique(_llab[_dil & _land_win])} - {0}
+        _dist = cv2.distanceTransform(
+            (~_land_win).astype(np.uint8), cv2.DIST_L2, 5)
+        _far = float(_dist[_comp_win].max()) if _comp_win.any() else 0.0
+        _tem_deck = bool(_deck_mask is not None and _deck_mask[_comp].any())
+        # UPD-409: teto de largura — travessia estimada (2×dist. máx. à
+        # terra) acima de 70 m sem deck do eixo nao vira ponte: rua
+        # cruzando agua larga demais e artefato de fonte/extracao, nao
+        # ponte (o permitido das formigas e 50 m; os 70 dao a folga de
+        # travessia diagonal — o anel do perimetro cruzava 100-500 m).
         _crit = None
-        if len(_tocadas) >= 2:
+        if _far * 2.0 > 70.0 and not _tem_deck:
+            _ponte_crit["largos_rejeitados"] = _ponte_crit.get("largos_rejeitados", 0) + 1
+        elif len(_tocadas) >= 2:
             _crit = "topologico"
-        elif _deck_mask is not None and _deck_mask[_comp].any():
+        elif _tem_deck:
             _crit = "deck_eixo"
-        else:
-            _dist = cv2.distanceTransform(
-                (~_land_win).astype(np.uint8), cv2.DIST_L2, 5)
-            _far = float(_dist[_comp_win].max()) if _comp_win.any() else 0.0
-            if _far >= 18.0:
-                _crit = "terminal"
+        elif _far >= 18.0:
+            _crit = "terminal"
         if _crit:
             # UPD-408b: componente pode fundir travessia + trecho ao
             # longo da margem; so o NUCLEO espesso (abertura 9x9 =

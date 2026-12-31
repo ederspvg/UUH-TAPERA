@@ -2,7 +2,7 @@
  "etapa": "ruas emergentes (CityGenMapPlan etapa 9)",
  "seed": 20261228,
  "parametros": {
-  "perimetro": true,
+  "perimetro": false,
   "perimetro_largura_m": 12.0,
   "frente_minima_m": 5.0,
   "largura_avenida_m": 20.0,
@@ -12,19 +12,19 @@
  "resumo": {
   "lotes_total": 4517,
   "com_rua": 4278,
-  "perimetro_atribuidos": 1,
-  "abandonados": 113,
-  "absorvidos": 125,
+  "perimetro_atribuidos": 0,
+  "abandonados": 115,
+  "absorvidos": 124,
   "residuais_impossiveis": 0,
-  "ruas": 438,
-  "trechos_fonte": 143,
-  "nos": 1083,
-  "arestas": 1168,
-  "componentes_grafo": 140,
+  "ruas": 437,
+  "trechos_fonte": 142,
+  "nos": 1079,
+  "arestas": 1164,
+  "componentes_grafo": 139,
   "fontes_sobre_lotes_m2": 0.0,
-  "fontes_sobre_agua_m2": 37348.61,
-  "fontes_sobre_agua10m_m2": 87304.93,
-  "pontes": 12,
+  "fontes_sobre_agua_m2": 16693.27,
+  "fontes_sobre_agua10m_m2": 63205.74,
+  "pontes": 4,
   "pontes_sobre_lotes_m2": 0.0
  },
  "por_classe_frentes": {
@@ -32,8 +32,8 @@
   "avenida_especial": 0,
   "rua_interna": 2971,
   "faixa_fileira": 0,
-  "perimetro": 1,
-  "null": 238
+  "perimetro": 0,
+  "null": 239
  },
  "validacao": {
   "disposicoes_coincidem_total": true,
@@ -42,5 +42,5 @@
   "area_sobreposicao_perimetro_x_lotes_m2": 0.0,
   "nos_grau0": 0
  },
- "tempo_total_s": 10.9
+ "tempo_total_s": 5.8
 }
