@@ -35,6 +35,13 @@ NOMES_BAIRRO = [
     "Alto Alegre", "Jardim Central", "Vila Sao Jose", "Jardim Horizonte",
     "Vila União", "Jardim das Flores",
 ]
+# Decisao do Mestre (2026-12-31, UPD-398): o Casarao Abandonado do Morro
+# Velho foi fixado no lote LIQ01624 (2.030 m2, plato a 86,5 m — terreno
+# alto com espaco p/ jardim/quintal) e a celula-bairro desse lote
+# (Jardim Primavera, concentra lotes altos) renomeada Morro Velho.
+# Overrides explicitos do adaptador; o nucleo agnostico nao os conhece.
+PIN_POI_LOTE = {"LOC_NW_CASARAO": "LIQ01624"}
+RENOMEAR_BAIRRO_POR_LOTE = {"LIQ01624": "Morro Velho"}
 CORES_NOME = [
     "Palmeiras", "Jabuticaba", "Ipês", "Cedro", "Araucaria", "Mangueira",
     "Jacaranda", "Sibipiruna", "Figueira", "Paineira", "Abacateiro",
@@ -228,6 +235,11 @@ def main():
             gy += 500.0
         gx += 500.0
     bairro_por_id = {b["id"]: b for b in bairros}
+    # UPD-398: renomeacao de celula por decisao (lote-ancora -> nome novo)
+    for _lid_rn, _nome_novo in RENOMEAR_BAIRRO_POR_LOTE.items():
+        _bid_rn = celula_do_lote.get(_lid_rn)
+        if _bid_rn and _bid_rn in bairro_por_id:
+            bairro_por_id[_bid_rn]["nome"] = _nome_novo
 
     # ---------- nomes das ruas (cadeias) ----------
     combos = [f"{c} {s}" for c in CORES_NOME for s in SOBRENOMES]
@@ -428,9 +440,21 @@ def main():
             out.sort()
             return out
 
+        # pre-passe UPD-398: pins por decisao do Mestre (poi_id -> lote_id),
+        # registrados antes de qualquer ligacao generica
+        for pi, poi in enumerate(pois):
+            _lid_pin = PIN_POI_LOTE.get(poi.get("id"))
+            if _lid_pin and eh_superficie(poi) and _lid_pin in por_lote \
+                    and _lid_pin not in lote_usado:
+                _px, _py = poi_point(poi)
+                _cc = cen[_lid_pin]
+                registra(pi, _lid_pin,
+                         round(float(Point(_px, _py).distance(_cc)), 1),
+                         True, (_px, _py))
+                ligados[-1]["fixado_por_decisao"] = True
         # passe 1: lugares de superficie (tamanho duro, estagios)
         for pi, poi in enumerate(pois):
-            if not eh_superficie(poi):
+            if pi in poi_usado or not eh_superficie(poi):
                 continue
             _cat, _sch, mn, _mx = regra_tamanho(poi)
             if "USINA" in _txt_poi(poi):
