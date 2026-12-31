@@ -328,12 +328,26 @@ disposição por lote), `lotes_pos_ruas.json` (geometria pós-tratamentos),
 `stats.json`; previews com **tudo visível** (lotes por baixo, ruas por classe
 por cima, nós brancos, abandonados em magenta, absorvidos tracejados):
 
+### 10. Mapa de pixels 1 m (guia Godot) — `tools/gen_mapa_pixels_1m.py` · `Ativo=True`
+Rasteriza a planta congelada (lotes pós-tratamentos + trechos de rua da etapa 9,
+já clipados ao não-lote) em grade **5000×5000, 1 px = 1 m, linha 0 = norte**:
+`mapa_classes_1m.png` (paletizado, 15 classes em `legenda.json`: fora da zona,
+água vetorizada suavizada dos contornos, vazio urbano, avenidas
+comum/especial, interna, faixa, perímetro experimental, lotes por
+schema/abandonado) e `mapa_altura_1m_16bit.png` **na mesma grade** (DEM de
+10 m subido por interpolação cúbica + detalhe procedural com seed,
+amplitude `--detalhe-amplitude-m`; plataforma básica por lote = mediana com
+transição `--transicao-plataforma-m` — o nivelamento fino segue etapa própria).
+Decodificação da altura em `legenda.json` (`m = pixel/100 + altura_min_m`).
+O vetor continua fonte da verdade; o pixel é guia derivado (splat do
+Terrain3D + conferência), nunca substitui o vetor.
+
 ### 9+. Depois das ruas — tudo `Ativo=False` nesta rodada
 Nenhum destes é excluído; só não roda até o Mestre reativar, um a um:
 - **Plataformas por lote** — sub-algoritmo a criar/portar ao candidato (`Ativo=False`).
 - **Nomeação** (bairros → ruas → lotes) — a criar (`Ativo=False`).
 - **Tipos por lote, religação de POIs, validação e promoção** do candidato — a criar/reusar do citygen (`Ativo=False`).
-- **Pintura raster 1 m + mapa em camadas** — `tools/gen_rerun_raster.py` (`--ativo` default `False`); continua última etapa do fluxo.
+- **Pintura raster 1 m + mapa em camadas** — guia básico implementado na etapa 10; camadas subterrâneas/convertidas seguem para depois (`tools/gen_rerun_raster.py` legado aposentado como fonte).
 
 ## Rastreabilidade (todas as etapas)
 

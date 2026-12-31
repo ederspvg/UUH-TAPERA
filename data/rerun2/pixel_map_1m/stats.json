@@ -1,0 +1,42 @@
+{
+ "etapa": "mapa de pixels 1 m (CityGenMapPlan etapa 10)",
+ "seed": 20261228,
+ "parametros": {
+  "detalhe_amplitude_m": 0.35,
+  "transicao_plataforma_m": 15.0,
+  "perimetro": true,
+  "perimetro_largura_m": 12.0
+ },
+ "grade": {
+  "largura_px": 5000,
+  "altura_px": 5000,
+  "px_por_metro": 1,
+  "linha0": "norte"
+ },
+ "pixels_por_classe": {
+  "fora_da_zona_urbana": 16674069,
+  "agua": 3199941,
+  "vazio_urbano": 1266737,
+  "avenida_comum": 813506,
+  "avenida_especial": 442545,
+  "rua_interna": 396745,
+  "faixa_fileira": 0,
+  "perimetro": 131472,
+  "lote_residencial_denso": 735657,
+  "lote_residencial": 564628,
+  "lote_comercial": 512685,
+  "lote_publico_grandes": 204096,
+  "lote_unico": 10382,
+  "lote_equipamento": 23570,
+  "lote_abandonado": 23967
+ },
+ "validacao": {
+  "soma_classes_bate_grade": true,
+  "area_lotes_vetor_m2": 2048445.1,
+  "pixels_lote_raster": 2074985,
+  "altura_min_m": -126.84,
+  "altura_max_m": 398.17,
+  "altura_media_m": 92.28
+ },
+ "tempo_total_s": 3.6
+}
