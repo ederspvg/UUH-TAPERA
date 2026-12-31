@@ -1,0 +1,226 @@
+{
+ "etapa": "subsolo emergente (CityGenMapPlan etapa 11)",
+ "seed": 20261228,
+ "ativo": true,
+ "resumo": {
+  "niveis": 13,
+  "tuneis_total_m": 217876.8,
+  "camaras_total": 394,
+  "entradas_total": 77,
+  "conexoes_verticais": 29
+ },
+ "por_nivel": [
+  {
+   "nome": "Galerias Pluviais (superficie)",
+   "nivel": -1,
+   "tipo": "esgoto",
+   "area": [
+    500.0,
+    500.0,
+    2000.0,
+    4500.0
+   ],
+   "tuneis_segmentos": 22,
+   "comprimento_tuneis_m": 45000.0,
+   "camaras": 60,
+   "area_camaras_m2": 2167.7,
+   "entradas_superficie": 31
+  },
+  {
+   "nome": "Coletores de Esgoto",
+   "nivel": -2,
+   "tipo": "esgoto",
+   "area": [
+    500.0,
+    500.0,
+    2000.0,
+    4500.0
+   ],
+   "tuneis_segmentos": 22,
+   "comprimento_tuneis_m": 45000.0,
+   "camaras": 60,
+   "area_camaras_m2": 2265.3,
+   "entradas_superficie": 27
+  },
+  {
+   "nome": "Galerias de Servico do Ramal",
+   "nivel": -2,
+   "tipo": "galeria_ramal",
+   "area": [
+    2030.0,
+    450.0,
+    2700.0,
+    4600.0
+   ],
+   "tuneis_segmentos": 5,
+   "comprimento_tuneis_m": 8816.5,
+   "camaras": 25,
+   "area_camaras_m2": 919.5,
+   "entradas_superficie": 9
+  },
+  {
+   "nome": "Criptas Profundas do Cemiterio",
+   "nivel": -2,
+   "tipo": "criptas",
+   "area": [
+    772.6,
+    3241.3,
+    1572.6,
+    4041.3
+   ],
+   "tuneis_segmentos": 5,
+   "comprimento_tuneis_m": 6020.0,
+   "camaras": 20,
+   "area_camaras_m2": 785.2,
+   "entradas_superficie": 1
+  },
+  {
+   "nome": "Porao do Casarao",
+   "nivel": -1,
+   "tipo": "porao",
+   "area": [
+    721.7,
+    721.2,
+    1321.7,
+    1321.2
+   ],
+   "tuneis_segmentos": 3,
+   "comprimento_tuneis_m": 2460.5,
+   "camaras": 6,
+   "area_camaras_m2": 557.4,
+   "entradas_superficie": 1
+  },
+  {
+   "nome": "Bunker Secreto do Casarao",
+   "nivel": -2,
+   "tipo": "bunker",
+   "area": [
+    646.7,
+    646.2,
+    1396.7,
+    1396.2
+   ],
+   "tuneis_segmentos": 4,
+   "comprimento_tuneis_m": 5010.0,
+   "camaras": 12,
+   "area_camaras_m2": 1629.5,
+   "entradas_superficie": 1
+  },
+  {
+   "nome": "Porao da Casa de Maquina n7 & Cofre",
+   "nivel": -1,
+   "tipo": "laboratorio",
+   "area": [
+    1874.2,
+    2403.6,
+    2474.2,
+    3003.6
+   ],
+   "tuneis_segmentos": 3,
+   "comprimento_tuneis_m": 4320.0,
+   "camaras": 15,
+   "area_camaras_m2": 4037.6,
+   "entradas_superficie": 1
+  },
+  {
+   "nome": "Catacumbas — Niveis Superiores",
+   "nivel": -3,
+   "tipo": "catacumbas",
+   "area": [
+    922.6,
+    3391.3,
+    2672.6,
+    4341.3
+   ],
+   "tuneis_segmentos": 10,
+   "comprimento_tuneis_m": 17955.0,
+   "camaras": 35,
+   "area_camaras_m2": 2198.1,
+   "entradas_superficie": 1
+  },
+  {
+   "nome": "Catacumbas — Niveis Medios",
+   "nivel": -8,
+   "tipo": "catacumbas",
+   "area": [
+    922.6,
+    3391.3,
+    2672.6,
+    4341.3
+   ],
+   "tuneis_segmentos": 10,
+   "comprimento_tuneis_m": 17955.0,
+   "camaras": 35,
+   "area_camaras_m2": 2372.5,
+   "entradas_superficie": 1
+  },
+  {
+   "nome": "Catacumbas — Niveis Profundos",
+   "nivel": -12,
+   "tipo": "catacumbas",
+   "area": [
+    922.6,
+    3391.3,
+    2672.6,
+    4341.3
+   ],
+   "tuneis_segmentos": 10,
+   "comprimento_tuneis_m": 17620.5,
+   "camaras": 35,
+   "area_camaras_m2": 1823.8,
+   "entradas_superficie": 1
+  },
+  {
+   "nome": "Usina Atlantica — Subniveis Tecnicos",
+   "nivel": -3,
+   "tipo": "usina",
+   "area": [
+    3132.0,
+    535.0,
+    4632.0,
+    1935.0
+   ],
+   "tuneis_segmentos": 8,
+   "comprimento_tuneis_m": 15960.0,
+   "camaras": 31,
+   "area_camaras_m2": 8693.2,
+   "entradas_superficie": 1
+  },
+  {
+   "nome": "Usina Atlantica — Instalacoes da Ditadura",
+   "nivel": -20,
+   "tipo": "usina",
+   "area": [
+    3132.0,
+    535.0,
+    4632.0,
+    1935.0
+   ],
+   "tuneis_segmentos": 8,
+   "comprimento_tuneis_m": 15960.0,
+   "camaras": 30,
+   "area_camaras_m2": 9279.9,
+   "entradas_superficie": 1
+  },
+  {
+   "nome": "Usina Atlantica — Setores Profundos Selados",
+   "nivel": -38,
+   "tipo": "usina",
+   "area": [
+    3132.0,
+    535.0,
+    4632.0,
+    1935.0
+   ],
+   "tuneis_segmentos": 8,
+   "comprimento_tuneis_m": 15799.3,
+   "camaras": 30,
+   "area_camaras_m2": 8951.3,
+   "entradas_superficie": 1
+  }
+ ],
+ "validacao": {
+  "pontos_tunel_fora_da_area": 0
+ },
+ "tempo_total_s": 0.7
+}
