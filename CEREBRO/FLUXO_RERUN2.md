@@ -44,7 +44,9 @@ por classe de vazão.
   de vazão dos rios), interpolado linearmente: **0 = deserto árido** (sem
   nascentes, sem chuva, sem escavação, sem lagos/rios), **100 = dilúvio**
   (chuva 1,5/nascente, nascentes desde 130 m, escavação máxima, limiares
-  baixos). Rodada atual: **30** (rodada [UPD-365], cadeia inteira refeita desde a hidrografia).
+  baixos). Rodada atual: **35** (cadeia inteira refeita desde a hidrografia,
+  [UPD-403]; esquema: chuva 0,525, nascentes ≥214,5 m, carve 0,35/teto 2,1 —
+  água 13,31%, rios ≈26 km).
 Saídas: `<prefixo>_altura.npy`, `_agua.npy`,
 `_umidade.npy`, `_meta.json` (com faixas medidas por código) + previews
 (hillshade, declive) via `--preview`.
@@ -322,7 +324,14 @@ trecho→cadeia da etapa 10) leem `pts`, nunca só o par de-para.
 desconexos são medidos, não ligados). **Ruas nunca cruzam lotes por
 construção**: toda fonte é clipada ao complemento da união dos lotes (a rua
 só existe no vão entre lotes; sobreposição ruas×lotes = 0 fora o perímetro
-experimental), e as ruas do `streets.json` são **cadeias do grafo** (continuidade
+experimental). **Água não clipa fonte ([UPD-403], ordem do Mestre):** as
+fontes cruzam a água inteiras (as formigas já limitam a travessia pela
+largura na etapa 6); onde a rua cruza a água, a travessia transversal vira
+**ponte** — deck = própria fonte ∩ água crua nas travessias do eixo
+(campo `pontes` do `streets.json`, sem extensão sobre as margens), classe
+própria no pixel (a etapa 10 repinta todo pixel de rua sobre a água
+desenhada como `ponte`) e desenho marrom no HTML. Lote continua sendo
+recorte duro das fontes (rua×lote = 0,0 m²). E as ruas do `streets.json` são **cadeias do grafo** (continuidade
 mais reta em cada nó), não fragmentos de fonte (esses ficam em
 `trechos_fonte`). Bolso-equipamento não exporta ruas internas (lote único
 não é subdividido). **Perímetro experimental**
@@ -389,7 +398,13 @@ bunkers SE mais próximos → saída oeste); **áreas de camping** em claros
 planos perto de trilha/água e **cabanas de caça** junto às trilhas.
 Posicionamento por amostragem com rejeição (nunca em água, fora da zona
 urbana e da faixa do Ramal — sobreposição medida 0,0 m² nos dois —
-declive por tipo, espaçamento mínimo). A etapa 10 consome a camada
+declive por tipo, espaçamento mínimo). **Usina por estrangulamento
+([UPD-404]):** a barragem é plantada na boca de uma baía do lago —
+busca determinística da corda mais curta sobre a água entre pontas de
+terra (reservatório de um lado, terra útil a jusante do outro) — com a
+casa de força encostada no pé a jusante, o pátio/subestação ao lado e a
+estrada de acesso cruzando a crista até a outra margem; o sítio sai em
+`ancoras.usina_barragem`/`stats.usina_sitio`. A etapa 10 consome a camada
 (classes 17–21: `area_usina`, `bunker_superficie`, `trilha`, `camping`,
 `cabana_caca`; estruturas anexadas ao fim de `lote_id`) e a 12 a exibe
 como camada própria com clique/busca. Saídas: `selvagem.json`, `stats.json`,
@@ -474,7 +489,7 @@ Preview obrigatório por etapa antes de avançar.
 
 | Parâmetro | Valor |
 |---|---|
-| Relevo | último CSV do Mestre, anel de borda 500 m, nascentes ≥130 m, **hidro-forca 30** (0=deserto … 100=dilúvio, esquema interno por valor) |
+| Relevo | último CSV do Mestre, anel de borda 500 m, nascentes ≥130 m, **hidro-forca 35** (0=deserto … 100=dilúvio, esquema interno por valor) |
 | Mapa urbano | 10×10, Linha 2 Coluna 2 → Linha 9 Coluna 4 |
 | Zonas proibidas | `Ativo=False` |
 | POIs comuns | 9 tipos, mínimo 9, máximo 16 por tipo; 75/20/5/0 por classe |

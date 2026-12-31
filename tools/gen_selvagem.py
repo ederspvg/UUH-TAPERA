@@ -3,8 +3,10 @@
 
 Camada de superficie autorada para os quadrantes Nordeste e Sudeste,
 no mesmo padrao do Ramal (etapa 9.6): Usina Atlantica de superficie
-na margem oeste do grande lago do leste (perto da agua, longe da
-cidade), bunkers espalhados pela mata, trilhas de caminhada ligando
+com a barragem FECHANDO a boca de uma baia do grande lago do leste
+(corda mais curta sobre a agua, pontas em terra, reservatorio de um
+lado e casa de forca no pe a jusante — UPD-404), bunkers espalhados
+pela mata, trilhas de caminhada ligando
 estacao do Ramal, Usina, lagos e bunkers, areas de camping em claros
 planos perto das trilhas/agua e cabanas de caca junto as trilhas.
 Posicionamento por amostragem com rejeicao (nunca em agua, fora da
@@ -191,6 +193,10 @@ def main():
     margem_x = float(linha_agua.min())
     margem_y = MAP_M - cy_row
     log(f"Usina: margem oeste do lago em x={margem_x:.0f} y={margem_y:.0f}")
+    # ponto do Ramal mais proximo da Usina (acesso + vies de sitio)
+    est_pt = min(ramal.get("eixo", [{"x": 2250.0, "y": 2475.0}]),
+                 key=lambda e: math.hypot(e["x"] - 2250.0, e["y"] - 2475.0),
+                 default={"x": 2250.0, "y": 2475.0})
 
     estruturas = []
 
@@ -208,43 +214,176 @@ def main():
         return reg
 
     # ---------- complexo da Usina (superficie) ----------
-    def coloca_usina(nome, comp, prof, cx, cy, ang=0.0):
-        for shift in range(0, 601, 40):
-            poly = rect_poly(cx - shift, cy, comp, prof, ang)
-            if not poly.is_valid:
-                poly = poly.buffer(0)
-            if em_terra(poly, 0.05) and poly.bounds[0] > ux1 + 20:
-                return poly
-        return rect_poly(cx - 600, cy, comp, prof, ang)
+    # UPD-404 (referencias do Mestre): a barragem NAO e um retangulo
+    # plantado em terra ao lado do lago — ela FECHA a boca de uma baia:
+    # corda mais curta sobre a agua entre duas pontas de terra, com o
+    # reservatorio (lago) de um lado e, encostados no pe a jusante, a
+    # casa de forca e o patio/subestacao; a estrada cruza a crista.
+    # Busca deterministica no contorno do componente do lago.
+    _cent_lago = (float(cen[melhor][0]), MAP_M - float(cen[melhor][1]))
 
-    barragem = coloca_usina("Barragem da Usina Atlantica", 34.0, 330.0,
-                            margem_x - 22.0, margem_y, math.pi / 2)
+    def _water_pt(x, y):
+        _xi, _yi = int(round(x)), int(round(MAP_M - y))
+        return bool(0 <= _xi < 5000 and 0 <= _yi < 5000
+                    and lab[_yi, _xi] == melhor)
+
+    def _land_frac(cx, cy, r):
+        _xi, _yi = int(round(cx)), int(round(MAP_M - cy))
+        _x0, _x1 = max(0, _xi - r), min(5000, _xi + r + 1)
+        _y0, _y1 = max(0, _yi - r), min(5000, _yi + r + 1)
+        _sub = lab[_y0:_y1, _x0:_x1]
+        return float((_sub != melhor).mean()) if _sub.size else 0.0
+
+    _comp_u8 = (lab == melhor).astype(np.uint8)
+    _cnts, _ = cv2.findContours(_comp_u8, cv2.RETR_EXTERNAL,
+                                cv2.CHAIN_APPROX_NONE)
+    _cnt = max(_cnts, key=cv2.contourArea)[:, 0, :]
+    _pts_margem = []
+    for _i in range(0, len(_cnt), 12):
+        _x, _y = float(_cnt[_i][0]), MAP_M - float(_cnt[_i][1])
+        if _x < _cent_lago[0] - 250.0:
+            _pts_margem.append((_x, _y))
+    _sitio = None
+    for _ia in range(len(_pts_margem)):
+        _ax, _ay = _pts_margem[_ia]
+        for _ib in range(_ia + 1, len(_pts_margem)):
+            _bx, _by = _pts_margem[_ib]
+            _L = math.hypot(_bx - _ax, _by - _ay)
+            if _L < 130.0 or _L > 380.0:
+                continue
+            _mx, _my = (_ax + _bx) / 2.0, (_ay + _by) / 2.0
+            if not _water_pt(_mx, _my):
+                continue
+            _ok = 0
+            for _t in range(25):
+                _s = _t / 24.0
+                if _water_pt(_ax + (_bx - _ax) * _s, _ay + (_by - _ay) * _s):
+                    _ok += 1
+            if _ok / 25.0 < 0.85:
+                continue
+            _ux, _uy = (_bx - _ax) / _L, (_by - _ay) / _L
+            _nx, _ny = -_uy, _ux
+            if _nx * (_cent_lago[0] - _mx) + _ny * (_cent_lago[1] - _my) < 0:
+                _nx, _ny = -_nx, -_ny
+            if not _water_pt(_mx + _nx * 150.0, _my + _ny * 150.0):
+                continue
+            _jx, _jy = _mx - _nx * 95.0, _my - _ny * 95.0
+            _jf = _land_frac(_jx, _jy, 45)
+            if _jf < 0.80:
+                continue
+            _ea = (_ax - _ux * 28.0, _ay - _uy * 28.0)
+            _eb = (_bx + _ux * 28.0, _by + _uy * 28.0)
+            if _water_pt(*_ea) or _water_pt(*_eb):
+                continue
+            _ef = min(_land_frac(_ea[0], _ea[1], 28),
+                      _land_frac(_eb[0], _eb[1], 28))
+            if _ef < 0.55:
+                continue
+            if faixa_union is not None:
+                _d_ramal = Point(_mx, _my).distance(faixa_union)
+            else:
+                _d_ramal = math.hypot(_mx - est_pt["x"], _my - est_pt["y"])
+            _score = _L - 120.0 * _jf - 60.0 * _ef + 0.25 * _d_ramal
+            if _sitio is None or _score < _sitio[0]:
+                _sitio = (_score, _mx, _my, _ux, _uy, _nx, _ny, _L, _ea, _eb)
+    if _sitio is not None:
+        _, _mx, _my, _ux, _uy, _nx, _ny, _Ldam, _ea, _eb = _sitio
+        _sitio_info = {"metodo": "corda_mais_curta_boca_de_baia",
+                       "ponto_medio": [round(_mx, 1), round(_my, 1)],
+                       "extremidades_terra": [[round(_ea[0], 1), round(_ea[1], 1)],
+                                              [round(_eb[0], 1), round(_eb[1], 1)]],
+                       "comprimento_corda_m": round(_Ldam, 1)}
+    else:
+        log("AVISO: sem boca de baia viavel; barragem na margem oeste (fallback)")
+        _mx, _my, _ux, _uy, _nx, _ny, _Ldam = margem_x - 12.0, margem_y, 0.0, 1.0, 1.0, 0.0, 330.0
+        _ea = (_mx, _my - _Ldam / 2.0)
+        _eb = (_mx, _my + _Ldam / 2.0)
+        _sitio_info = {"metodo": "fallback_margem_oeste",
+                       "ponto_medio": [round(_mx, 1), round(_my, 1)],
+                       "comprimento_corda_m": round(_Ldam, 1)}
+    log(f"Usina (UPD-404): barragem no estrangulamento x={_mx:.0f} y={_my:.0f} "
+        f"corda={_Ldam:.0f}m metodo={_sitio_info['metodo']}")
+    _ang = math.atan2(_uy, _ux)
+    _dx, _dy = -_nx, -_ny  # jusante (afasta do reservatorio)
+    barragem = rect_poly(_mx, _my, _Ldam + 56.0, 26.0, _ang)
+    if not barragem.is_valid:
+        barragem = barragem.buffer(0)
+    _usina_polys = [barragem]
     registra("USINA_BARRAGEM", "Barragem da Usina Atlantica", "usina_barragem",
-             "SE", barragem, {"poi_canonico": "INFRA_USINA_ATLANTICA"})
-    casa_forca = coloca_usina("Casa de Forca da Usina Atlantica", 64.0, 32.0,
-                              margem_x - 95.0, margem_y - 40.0)
+             "SE", barragem,
+             {"poi_canonico": "INFRA_USINA_ATLANTICA",
+              "sitio": _sitio_info})
+
+    def _coloca_rel(comp, prof, downs, lats, dist_min=2.0):
+        for _down in downs:
+            for _lat in lats:
+                _cx = _mx + _ux * _lat + _dx * _down
+                _cy = _my + _uy * _lat + _dy * _down
+                _poly = rect_poly(_cx, _cy, comp, prof, _ang)
+                if not _poly.is_valid:
+                    _poly = _poly.buffer(0)
+                _b = _poly.bounds
+                if _b[0] < 10 or _b[1] < 10 or _b[2] > 4990 or _b[3] > 4990:
+                    continue
+                if not em_terra(_poly, 0.05) or not fora_proibido(_poly, 0.0):
+                    continue
+                if all(_poly.distance(_q) >= dist_min for _q in _usina_polys):
+                    _usina_polys.append(_poly)
+                    return _poly
+        return None
+
+    def _lats_ordem(vals, alvo):
+        return sorted(vals, key=lambda v: abs(v - alvo))
+
+    # casa de forca: encostada no pe da barragem, a jusante
+    _lats_cf = _lats_ordem([float(v) for v in range(-160, 161, 40)][:9],
+                           _ux * (est_pt["x"] - _mx) + _uy * (est_pt["y"] - _my) * 0.0)
+    casa_forca = _coloca_rel(90.0, 34.0, [float(v) for v in range(34, 230, 12)],
+                             _lats_cf)
+    if casa_forca is None:
+        casa_forca = rect_poly(_mx + _dx * 34.0, _my + _dy * 34.0, 90.0, 34.0, _ang)
+        _usina_polys.append(casa_forca)
     registra("USINA_CASA_FORCA", "Casa de Forca da Usina Atlantica",
              "usina_casa_forca", "SE", casa_forca,
              {"poi_canonico": "INFRA_USINA_ATLANTICA"})
-    patio = coloca_usina("Patio e Subestacao da Usina", 95.0, 55.0,
-                         margem_x - 190.0, margem_y + 85.0)
+    # patio/subestacao: ao lado da casa de forca, mais a jusante
+    _lat_est = _ux * (est_pt["x"] - _mx) + _uy * (est_pt["y"] - _my)
+    patio = _coloca_rel(95.0, 55.0, [float(v) for v in range(95, 310, 12)],
+                        _lats_ordem([float(v) for v in range(-200, 201, 40)],
+                                    _lat_est))
+    if patio is None:
+        patio = rect_poly(_mx + _dx * 120.0, _my + _dy * 120.0, 95.0, 55.0, _ang)
+        _usina_polys.append(patio)
     registra("USINA_PATIO", "Patio e Subestacao da Usina Atlantica",
              "usina_patio", "SE", patio, {"poi_canonico": "LOC_SE_USINA"})
+    # vila operaria: fileiras a jusante, alinhadas ao eixo da barragem
     for vi in range(6):
-        vx = margem_x - 300.0 - (vi % 3) * 34.0
-        vy = margem_y - 190.0 + (vi // 3) * 52.0
-        poly = coloca_usina(f"Casa da Vila Operaria {vi + 1}", 16.0, 12.0, vx, vy)
+        _down0 = 175.0 + (vi // 3) * 58.0
+        _lat0 = -75.0 + (vi % 3) * 75.0
+        poly = _coloca_rel(16.0, 12.0,
+                           [_down0 + 14.0 * k for k in range(8)],
+                           _lats_ordem([_lat0 + float(v) for v in range(-60, 61, 20)],
+                                       _lat0),
+                           dist_min=6.0)
+        if poly is None:
+            poly = rect_poly(_mx + _ux * _lat0 + _dx * _down0,
+                             _my + _uy * _lat0 + _dy * _down0, 16.0, 12.0, _ang)
+            _usina_polys.append(poly)
         registra(f"USINA_VILA_{vi + 1}", f"Casa da Vila Operaria {vi + 1} (Usina)",
                  "usina_vila", "SE", poly,
                  {"poi_canonico": "INFRA_USINA_ATLANTICA", "indice": vi + 1})
-    # acesso: do corredor do Ramal ate o patio
-    est_pt = min(ramal.get("eixo", [{"x": 2250.0, "y": 2475.0}]),
-                 key=lambda e: math.hypot(e["x"] - 2250.0, e["y"] - 2475.0),
-                 default={"x": 2250.0, "y": 2475.0})
-    acesso_wp = [(est_pt["x"], est_pt["y"]), (2750.0, 2150.0), (3050.0, 1750.0),
-                 (patio.centroid.x, patio.centroid.y)]
-    acesso_wp = [ponto_terra(x, y) for x, y in acesso_wp]
-    acesso_line = LineString(chaikin_aberta(acesso_wp, 2))
+    # acesso: ramal -> patio -> casa de forca -> crista da barragem -> outra margem
+    _longe = _ea if math.hypot(_ea[0] - est_pt["x"], _ea[1] - est_pt["y"]) >= \
+        math.hypot(_eb[0] - est_pt["x"], _eb[1] - est_pt["y"]) else _eb
+    _meio_ac = ((est_pt["x"] + patio.centroid.x) / 2.0,
+                (est_pt["y"] + patio.centroid.y) / 2.0)
+    acesso_wp = [(est_pt["x"], est_pt["y"]),
+                 ponto_terra(*_meio_ac),
+                 (patio.centroid.x, patio.centroid.y),
+                 (casa_forca.centroid.x, casa_forca.centroid.y),
+                 (_mx, _my),
+                 _longe]
+    acesso_line = LineString(chaikin_aberta(acesso_wp, 1))
     acesso_poly = acesso_line.buffer(5.0, resolution=2)
     if isinstance(acesso_poly, MultiPolygon):
         acesso_poly = max(acesso_poly.geoms, key=lambda p: p.area)
@@ -310,14 +449,19 @@ def main():
                 log(f"AVISO: bunker {quad} #{bi + 1} nao coube em lugar valido")
 
     # ---------- trilhas ----------
+    _cf = (casa_forca.centroid.x, casa_forca.centroid.y)
     trilhas_def = [
         ("TRA_01", "Trilha da Estacao ao Lago da Usina",
-         [(est_pt["x"], est_pt["y"]), (2620.0, 2120.0), (2980.0, 1760.0),
-          (3220.0, 1440.0), (casa_forca.centroid.x, casa_forca.centroid.y)]),
+         [(est_pt["x"], est_pt["y"]),
+          ponto_terra(est_pt["x"] + 180.0, est_pt["y"] - 120.0),
+          ponto_terra(_cf[0] - 240.0, _cf[1] - 80.0),
+          _cf]),
         ("TRA_02", "Trilha da Serra do Mar",
-         [(casa_forca.centroid.x, casa_forca.centroid.y), (3260.0, 1950.0),
-          (3220.0, 2620.0), (3340.0, 3320.0), (3540.0, 4040.0),
-          (3600.0, 4380.0)]),
+         [_cf,
+          ponto_terra(_cf[0] - 40.0, _cf[1] + 320.0),
+          ponto_terra(_cf[0] + 90.0, min(4850.0, _cf[1] + 750.0)),
+          ponto_terra(_cf[0] + 180.0, min(4900.0, _cf[1] + 1250.0)),
+          ponto_terra(_cf[0] + 240.0, min(4950.0, _cf[1] + 1900.0))]),
         ("TRA_03", "Circuito do Lago do Norte",
          [(2720.0, 4350.0), (2950.0, 4780.0), (3400.0, 4900.0),
           (3950.0, 4820.0), (4500.0, 4520.0), (4600.0, 4120.0),
@@ -566,7 +710,8 @@ def main():
                        "campings_ne": args.campings_ne,
                        "campings_se": args.campings_se,
                        "largura_trilha_m": 3.6},
-        "ancoras": {"usina_margem_lago": [round(margem_x, 1), round(margem_y, 1)]},
+        "ancoras": {"usina_margem_lago": [round(_mx, 1), round(_my, 1)],
+                    "usina_barragem": _sitio_info},
         "trilhas": trilhas,
         "estruturas": estruturas,
     }
@@ -589,6 +734,7 @@ def main():
             "por_tipo": dict(Counter(e["tipo"] for e in estruturas)),
             "por_quadrante": dict(Counter(e["quadrante"] for e in estruturas)),
         },
+        "usina_sitio": _sitio_info,
         "trilhas_detalhe": [{"nome": t["nome"],
                              "comprimento_m": t["comprimento_m"],
                              "desnivel_positivo_m": t["desnivel_positivo_m"],
@@ -599,7 +745,11 @@ def main():
             "sobreposicao_com_faixa_ramal_m2": round(float(ov_ramal), 2),
             "estruturas_em_agua": [{"id": e["id"], "fracao": e["fracao_em_agua"]}
                                    for e in estruturas
-                                   if e["fracao_em_agua"] > 0.05],
+                                   if e["fracao_em_agua"] > 0.05
+                                   and e["tipo"] != "usina_barragem"],
+            "barragens_sobre_agua": [{"id": e["id"], "fracao_em_agua": e["fracao_em_agua"]}
+                                     for e in estruturas
+                                     if e["tipo"] == "usina_barragem"],
         },
         "tempo_total_s": round(time.time() - t0, 1),
     }

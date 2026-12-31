@@ -291,8 +291,8 @@ def main():
                       for ring in [anel.exterior] + list(anel.interiors)]
         rasterize(cm, [[rings_anel[0][0], rings_anel[1][0]]],
                   CID["rua"], None, None)
-        cm[_agua_snapshot & (cm == CID["rua"])] = CID["agua"]
-        cm[_agua10_up & (cm == CID["rua"])] = CID["agua"]
+        # UPD-403: sem repor agua sobre o anel — a repintura rua∩agua ->
+        # ponte (abaixo, apos os lotes) cobre o anel como cobre as fontes
     for nome, lst in por_schema.items():
         rasterize(cm, lst, CID[nome], first_cls, confusao)
     log(f"lotes pintados: {len(lots)}")
@@ -305,6 +305,14 @@ def main():
                  if e["tipo"] == "camping"]
         if camps:
             rasterize(cm, camps, CID["camping"], first_cls, confusao)
+
+    # UPD-403 (ordem do Mestre): a rua cruza a agua sem clip; onde o pixel
+    # de rua cai sobre o pixel de agua desenhado, a classe vira PONTE
+    # (banco de dados do pixel indica ponte ali, nao asfalto no rio).
+    _mask_ponte_repintura = (cm == CID["rua"]) & _agua_snapshot
+    _n_ponte_repintura = int(_mask_ponte_repintura.sum())
+    cm[_mask_ponte_repintura] = CID["ponte"]
+    log(f"ponte (repintura rua x agua): {_n_ponte_repintura} px")
 
     mask_ruas = cm == CID["rua"]
     cont_por_classe = {nome: int((cm == cid).sum()) for cid, nome, _c in CLASSES}
@@ -508,6 +516,10 @@ def main():
             "altura_max_m": round(hmax, 2),
             "altura_media_m": round(float(h1.mean()), 2),
             "rua_px_sobre_agua10m": _rua_x_agua,
+            "rua_px_sobre_agua_desenhada": int(
+                ((cm == CID["rua"]) & _agua_snapshot).sum()),
+            "ponte_px_repintura_rua_x_agua": _n_ponte_repintura,
+            "pontes_deck_etapa9": len(_pontes_px),
         },
         "fidelidade_vetor_x_pixel": fidelidade,
         "tempo_total_s": round(time.time() - t0, 1),

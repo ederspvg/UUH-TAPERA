@@ -331,6 +331,8 @@ def main():
     # geometria de rua. Agua = poligonos da mascara 10 m com folga de 7 m.
     pols = [Polygon(l["pts"]) for l in lots_raw]
     _union_lotes = unary_union(pols)
+    if not _union_lotes.is_valid:
+        _union_lotes = _union_lotes.buffer(0)
     _union_agua = Polygon()
     _union_agua_raw = Polygon()
     try:
@@ -354,11 +356,18 @@ def main():
     except Exception as _ex9:
         print(f"[RUAS9] AVISO agua nao carregada ({_ex9}); clip so de lotes")
     def _clip_fora_lotes(polys):
+        # UPD-403 (ordem do Mestre, revoga o clip da UPD-397): fonte de rua
+        # cruza a agua SEM clip — so o lote recorta a fonte. Onde a rua
+        # cruzar a agua, o pixel pinta ponte (etapa 10) e o HTML desenha o
+        # deck (fontes ∩ agua); nunca se amputa a rua na margem.
         out = []
         for p in polys:
-            g = p.difference(_union_lotes)
-            if not _union_agua.is_empty:
-                g = g.difference(_union_agua)
+            if not p.is_valid:
+                p = p.buffer(0)
+            try:
+                g = p.difference(_union_lotes)
+            except Exception:
+                g = p.buffer(0).difference(_union_lotes.buffer(0))
             if g.is_empty:
                 continue
             out.extend([g] if isinstance(g, Polygon) else list(g.geoms))
@@ -386,10 +395,9 @@ def main():
     if args.perimetro and args.perimetro_largura_m > 0:
         perimetro_poly = urban_poly.difference(
             urban_poly.buffer(-args.perimetro_largura_m))
-        # UPD-397: o anel-fonte tambem so existe nos vaos (nao-lote, nao-agua)
+        # UPD-403: o anel-fonte tambem so e clipado pelos lotes (a agua nao
+        # corta o anel; o trecho sobre ela vira ponte no pixel/HTML)
         perimetro_poly = perimetro_poly.difference(_union_lotes)
-        if not _union_agua.is_empty:
-            perimetro_poly = perimetro_poly.difference(_union_agua)
         ruas.append({"id": "perimetro:0", "classe": "perimetro",
                      "largura_m": args.perimetro_largura_m,
                      "polys": [perimetro_poly], "lotes": []})
@@ -738,14 +746,35 @@ def main():
                         min(_line.length, _d1 + 35.0)))
             if not _linhas_p:
                 continue
-            _deck = unary_union(_linhas_p).buffer(_larg_p / 2.0,
-                                                  cap_style=2).intersection(
-                                                      _union_agua.buffer(25.0)).difference(
-                                                          _union_lotes)
+            # UPD-403: o deck e a PROPRIA fonte sobre a agua (fontes ∩
+            # agua crua), selecionada pelos pedacos transversais do eixo.
+            # Sem extensao alem da margem e sem buffer sobre terra: ponte
+            # so existe onde a rua esta sobre a agua, na largura da rua.
+            _fontes_cls = [p for (_cc, _ps) in classes_fontes
+                           if _cc == _cls_p for p in _ps]
+            if _cls_p == "perimetro" and perimetro_poly is not None:
+                _fontes_cls = [perimetro_poly]
+            if not _fontes_cls:
+                continue
+            _fonte_agua = unary_union(_fontes_cls).intersection(
+                _union_agua_raw)
+            if _fonte_agua.is_empty:
+                continue
+            _deck = _fonte_agua.intersection(
+                unary_union(_linhas_p).buffer(_larg_p / 2.0 + 2.0,
+                                              cap_style=2))
             if _deck.is_empty:
                 continue
-            _partes_deck = list(_deck.geoms) if isinstance(
-                _deck, MultiPolygon) else [_deck]
+            def _so_polys(_g):
+                if isinstance(_g, Polygon):
+                    return [_g] if not _g.is_empty else []
+                if hasattr(_g, "geoms"):
+                    _acc = []
+                    for _sub in _g.geoms:
+                        _acc.extend(_so_polys(_sub))
+                    return _acc
+                return []
+            _partes_deck = _so_polys(_deck)
             for _pd in _partes_deck:
                 if _pd.area < 20.0:
                     continue
@@ -792,11 +821,17 @@ def main():
             "nos": len(nos_out),
             "arestas": len(arestas_out),
             "componentes_grafo": None,
-            # UPD-397: auditoria elemento x elemento das fontes (meta: 0)
+            # UPD-403: fontes cruzam a agua por desenho (a ponte nasce
+            # ai); a auditoria mede a area fonte ∩ agua crua, que deve
+            # coincidir com os decks das travessias transversais.
             "fontes_sobre_lotes_m2": round(float(
                 unary_union(_fontes_todas).intersection(
                     _union_lotes).area), 2) if _fontes_todas else 0.0,
             "fontes_sobre_agua_m2": round(float(
+                unary_union(_fontes_todas).intersection(
+                    _union_agua_raw).area), 2) if (
+                _fontes_todas and not _union_agua_raw.is_empty) else 0.0,
+            "fontes_sobre_agua10m_m2": round(float(
                 unary_union(_fontes_todas).intersection(
                     _union_agua).area), 2) if (
                 _fontes_todas and not _union_agua.is_empty) else 0.0,

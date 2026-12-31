@@ -1647,14 +1647,37 @@ def main():
                     geoms.append(_g)
                 elif hasattr(_g, "geoms"):
                     _pilha.extend(_g.geoms)
+            def _so_polys(_g):
+                if isinstance(_g, Polygon):
+                    return [_g] if not _g.is_empty else []
+                return [q for q in getattr(_g, "geoms", [])
+                        if isinstance(q, Polygon) and not q.is_empty]
+            def _aneis_round(_p):
+                return [[[round(float(x), 2), round(float(y), 2)]
+                         for x, y in _r.coords]
+                        for _r in [_p.exterior] + list(_p.interiors)]
             for pg in geoms:
                 if pg.is_empty:
                     continue
-                rings = []
-                for ring in [pg.exterior] + list(pg.interiors):
-                    rings.append([[round(float(x), 2), round(float(y), 2)]
-                                  for x, y in ring.coords])
-                out.append(rings)
+                # UPD-403: valida DEPOIS do arredondamento a 2 casas — o
+                # round pode fechar uma lasca sub-centimetrica sobre si
+                # mesma (anel auto-tocado, invalido p/ GEOS na etapa 9).
+                # Se o anel arredondado for invalido, saneia com buffer(0)
+                # sobre o ARREDONDADO e re-exporta; persistindo, descarta.
+                _cands = _so_polys(pg) if pg.is_valid else _so_polys(pg.buffer(0))
+                for _pf in _cands:
+                    _rings = _aneis_round(_pf)
+                    _chk = Polygon(_rings[0],
+                                   [r for r in _rings[1:] if len(r) >= 4])
+                    if _chk.is_valid:
+                        out.append(_rings)
+                        continue
+                    for _qf in _so_polys(_chk.buffer(0)):
+                        _rings2 = _aneis_round(_qf)
+                        _chk2 = Polygon(_rings2[0],
+                                        [r for r in _rings2[1:] if len(r) >= 4])
+                        if _chk2.is_valid:
+                            out.append(_rings2)
             return out
         _n_esp_fontes = len(via_pieces) - len(miter_patches) - n_comum_pieces
         fontes_ruas = {

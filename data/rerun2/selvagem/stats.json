@@ -4,7 +4,7 @@
  "ativo": true,
  "resumo": {
   "trilhas": 4,
-  "comprimento_trilhas_m": 56152.6,
+  "comprimento_trilhas_m": 27503.4,
   "estruturas": 40,
   "por_tipo": {
    "usina_barragem": 1,
@@ -21,36 +21,65 @@
    "NE": 15
   }
  },
+ "usina_sitio": {
+  "metodo": "corda_mais_curta_boca_de_baia",
+  "ponto_medio": [
+   3118.5,
+   2184.0
+  ],
+  "extremidades_terra": [
+   [
+    3141.8,
+    2277.2
+   ],
+   [
+    3095.2,
+    2090.8
+   ]
+  ],
+  "comprimento_corda_m": 136.1
+ },
  "trilhas_detalhe": [
   {
    "nome": "Trilha da Estacao ao Lago da Usina",
-   "comprimento_m": 1849.5,
-   "desnivel_positivo_m": 30.8,
+   "comprimento_m": 1109.4,
+   "desnivel_positivo_m": 40.1,
    "fracao_em_agua": 0.0
   },
   {
    "nome": "Trilha da Serra do Mar",
-   "comprimento_m": 14836.7,
-   "desnivel_positivo_m": 1303.2,
+   "comprimento_m": 13745.2,
+   "desnivel_positivo_m": 1391.0,
    "fracao_em_agua": 0.0
   },
   {
    "nome": "Circuito do Lago do Norte",
-   "comprimento_m": 10739.7,
-   "desnivel_positivo_m": 1019.5,
+   "comprimento_m": 10437.4,
+   "desnivel_positivo_m": 1010.5,
    "fracao_em_agua": 0.0
   },
   {
    "nome": "Trilha dos Bunkers da Encosta",
-   "comprimento_m": 28726.7,
-   "desnivel_positivo_m": 2336.2,
+   "comprimento_m": 2211.4,
+   "desnivel_positivo_m": 195.6,
    "fracao_em_agua": 0.0
   }
  ],
  "validacao": {
   "sobreposicao_com_zona_urbana_m2": 0.0,
   "sobreposicao_com_faixa_ramal_m2": 0.0,
-  "estruturas_em_agua": []
+  "estruturas_em_agua": [
+   {
+    "id": "USINA_ACESSO",
+    "fracao": 0.061
+   }
+  ],
+  "barragens_sobre_agua": [
+   {
+    "id": "USINA_BARRAGEM",
+    "fracao_em_agua": 0.602
+   }
+  ]
  },
- "tempo_total_s": 15.4
+ "tempo_total_s": 15.5
 }
