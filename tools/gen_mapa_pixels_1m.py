@@ -28,21 +28,21 @@ N = 5000
 CELL10 = 10.0
 
 CLASSES = [
-    (0, "fora_da_zona_urbana", (24, 38, 28)),
-    (1, "agua", (70, 130, 200)),
-    (2, "vazio_urbano", (52, 66, 48)),
-    (3, "avenida_comum", (150, 150, 150)),
-    (4, "avenida_especial", (230, 180, 60)),
+    (0, "fora_da_zona_urbana", (30, 45, 35)),
+    (1, "agua", (60, 130, 210)),
+    (2, "vazio_urbano", (105, 125, 95)),
+    (3, "avenida_comum", (165, 165, 165)),
+    (4, "avenida_especial", (225, 50, 170)),
     (5, "rua_interna", (0, 235, 90)),
-    (6, "faixa_fileira", (0, 200, 70)),
-    (7, "perimetro", (255, 130, 0)),
-    (8, "lote_residencial_denso", (240, 220, 150)),
-    (9, "lote_residencial", (240, 180, 90)),
-    (10, "lote_comercial", (230, 130, 70)),
-    (11, "lote_publico_grandes", (210, 90, 60)),
-    (12, "lote_unico", (190, 60, 120)),
-    (13, "lote_equipamento", (170, 40, 170)),
-    (14, "lote_abandonado", (120, 40, 90)),
+    (6, "faixa_fileira", (170, 230, 0)),
+    (7, "perimetro", (255, 120, 0)),
+    (8, "lote_residencial_denso", (200, 185, 235)),
+    (9, "lote_residencial", (245, 170, 195)),
+    (10, "lote_comercial", (240, 75, 55)),
+    (11, "lote_publico_grandes", (110, 130, 190)),
+    (12, "lote_unico", (0, 185, 175)),
+    (13, "lote_equipamento", (170, 50, 200)),
+    (14, "lote_abandonado", (95, 75, 60)),
 ]
 CID = {nome: cid for cid, nome, _c in CLASSES}
 

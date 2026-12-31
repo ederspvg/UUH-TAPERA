@@ -156,6 +156,7 @@
 | [UPD-376] | 2026-12-30 | Etapa 9: largura visual das ruas no preview ajustável (`--preview-largura-escala`, default 0,5) | gen_ruas_emergentes (preview) | Só representação (erosão simétrica dos polígonos de rua no desenho); dados inalterados; previews completo+zoom conferidos com ruas finas |
 | [UPD-377] | 2026-12-30 | Etapa 9: ruas dos quarteirões em verde vivo no preview (+ zoom da borda leste circulada pelo Mestre) | gen_ruas_emergentes (preview) | Rua interna/faixa em verde chamativo (não se confunde com as frentes amarelas); novo `preview_ruas_leste.png`; dados inalterados |
 | [UPD-378] | 2026-12-30 | CityGenMapPlan etapa 10: mapa de pixels 5000×5000 (classes + altura 16 bits na mesma grade, guia Godot) | gen_mapa_pixels_1m (novo) | Push dos UPD-372..377 executado antes; classes somam 25.000.000 px (lotes raster 2.074.985 vs vetor 2.048.445 m², +1,3% de borda); altura −126,84…398,17 m (DEM 10 m subido + detalhe seed + plataforma básica por lote); previews completo+zoom+leste conferidos |
+| [UPD-379] | 2026-12-30 | Etapa 10: paleta categórica nova (sem rampa amarela; cada classe com cor própria) | gen_mapa_pixels_1m (paleta) | Avenida especial magenta (era dourada = confundia com lote residencial); lotes: lavanda/rosa/vermelho/ardósia/teal/roxo/marrom-abandonado; só cores — contagens idênticas; previews conferidos |
 
 ### [UPD-001] Seção 0 Caso A não se confirmou — CEREBRO/ nunca foi commitado; bootstrap refeito como Caso B
 * **Data:** 2026-12-14 | **Tarefa:** Seção 0 (AMBIENTE-GAME-DEV.MD)
@@ -903,6 +904,12 @@
 * **Ajuste Aplicado (Arquivos):** `tools/gen_terrain_grid.py`: escavação e acumulação final roteadas no **DEM preenchido** (priority-flood — todo caminho desce contínuo até lago/sangria/borda); escavação (acc−10, teto 4,5 m, fator 0,7) em 3 ciclos sobre esses caminhos; máscara de rio por classe de vazão (núcleo acc>60; dilata 1 em >300; dilata 2 em >1000) gravada em `_agua.npy` e no preview como máscara cheia.
 * **Validação Pós-Ajuste:** acc máx nas células L: 1019 → **16649** (drenagem contínua de fato); eixo de rio ≈ **79 km** (7892 células-núcleo a 10 m, contra 790 cel./~8 km antes); água total 3,48 km² em rede conectada (maior componente 2,5 km² = rios ligando lagos/lagoas, esperado). Hillshade conferido: rede dendríticaNow das nascentes nos maciços M, pelos vales A, até os 5 lagos L e pelas sangrias ao rim. Resíduo declarado: trechos longos e retos em áreas planas (o preenchimento com épsilon gera escoamento em linha reta sobre plateau — a vetorização da pintura a 1 m suaviza na derivação dos polígonos de água).
 * **Impacto no Projeto Original / Regra Preventiva:** Rio é caminho de fluxo no DEM preenchido, nunca linha desenhada à mão — nascente só em M, caminho contínuo garantido pelo preenchimento. Próximo exato segue o passo 2 (formigas c/ feromônio de travessia — a rede de água vira custo/obstáculo ponderado, não parede) após conferência do Mestre. Push aguarda aprovação explícita do Mestre Éder.
+
+### [UPD-379] Etapa 10: paleta categórica nova — sem rampa amarela, cada classe com cor própria
+
+* **Data:** 2026-12-30 | **Tarefa:** pedido do Mestre (“as cores não estão boas, principalmente as escalas de amarela; mude para ficar claro o que é cada coisa”).
+* **Ajuste:** nova paleta em `CLASSES` (`gen_mapa_pixels_1m.py`) — sem gradiente amarelo-laranja: água azul, vazio sálvia, av. comum cinza, **av. especial magenta** (antes dourada, idêntica ao lote residencial), rua interna verde vivo, faixa lima, perímetro laranja; lotes: residencial denso lavanda, residencial rosa, comercial vermelho, público ardósia-azul, único teal, equipamento roxo, abandonado marrom-escuro. Só cores: contagens por classe idênticas às do [UPD-378].
+* **Validação:** previews **completo + zoom** regenerados e conferidos — cada classe distinguível de relance.
 
 ### [UPD-378] CityGenMapPlan etapa 10: mapa de pixels 5000×5000 — classes + altura na mesma grade (guia para a Godot)
 
