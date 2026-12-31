@@ -348,13 +348,30 @@ coordenada) ligados a lotes por distância + compatibilidade de schema por
 palavra-chave genérica, exclusivos, sem travar lugar; sem arquivo, roda só
 a nomeação genérica. Saídas: `nomeacao.json`, `lotes_nomeados.json`, `stats.json`.
 
+### 9.6 Ramal Ferroviário Guiado — `tools/gen_ramal.py` · `Ativo=True`
+Ferrovia histórica **autorada** (não emergente): eixo projetado a **leste
+da zona urbana** — próximo da cidade, **sem invadi-la** (faixa mínima x =
+borda leste + ~177 m; sobreposição com o retângulo urbano e com os lotes
+urbanos medida **0,0 m²**). Traçado por âncoras suavizado (Chaikin), perfil
+altimétrico do DEM com grade registrada, pontes onde o eixo cruza água e
+estruturas tipadas com footprint fora da zona urbana — Estação Velha e
+plataformas (acesso a pé desde a borda), pátio/oficinas, Casas de Máquina
+nº 1–7 realocadas ao longo do corredor, fábrica desativada, torre de
+vigia, caixa d'água e 3 núcleos de alojamento. Coordenadas canônicas dos
+POIs ferroviários são âncoras aproximadas: o desvio de realocação de cada
+estrutura vai ao dado (`desvio_da_ancora_m`). Emenda lateral: lotes urbanos
+não são tocados nem renumerados; a etapa 10 consome o Ramal como camada
+adicional (classes `via_ferrea`/`lote_ferroviario`, estruturas anexadas ao
+fim de `lote_id` preservando índices) e a 11 alinha as galerias de serviço
+a este corredor. Saídas: `ramal.json`, `lotes_ferroviarios.json`, `stats.json`.
+
 ### 10. Mapa de pixels 1 m (guia Godot) — `tools/gen_mapa_pixels_1m.py` · `Ativo=True`
 Rasteriza a planta congelada (lotes pós-tratamentos + trechos de rua da etapa 9,
 já clipados ao não-lote) em grade **5000×5000, 1 px = 1 m, linha 0 = norte**:
-`mapa_classes_1m.png` (paletizado, 15 classes em `legenda.json`: fora da zona,
+`mapa_classes_1m.png` (paletizado, 17 classes em `legenda.json`: fora da zona,
 água vetorizada suavizada dos contornos, vazio urbano, avenidas
 comum/especial, interna, faixa, perímetro experimental, lotes por
-schema/abandonado) e `mapa_altura_1m_16bit.png` **na mesma grade** (DEM de
+schema/abandonado e `via_ferrea`/`lote_ferroviario` da etapa 9.6) e `mapa_altura_1m_16bit.png` **na mesma grade** (DEM de
 10 m subido por interpolação cúbica + detalhe procedural com seed,
 amplitude `--detalhe-amplitude-m`; plataforma básica por lote = mediana com
 transição `--transicao-plataforma-m` — o nivelamento fino segue etapa própria).
@@ -369,12 +386,44 @@ clip da etapa 9, resíduos são artefato de borda ±1 px + prioridades
 declaradas) com conferência vetor×pixel (área raster×vetor por lote,
 centroide na classe certa, amostra da frente em rua).
 
-### 9+. Depois das ruas — tudo `Ativo=False` nesta rodada
-Nenhum destes é excluído; só não roda até o Mestre reativar, um a um:
-- **Plataformas por lote** — sub-algoritmo a criar/portar ao candidato (`Ativo=False`).
-- **Nomeação** (bairros → ruas → lotes) — a criar (`Ativo=False`).
-- **Tipos por lote, religação de POIs, validação e promoção** do candidato — a criar/reusar do citygen (`Ativo=False`).
-- **Pintura raster 1 m + mapa em camadas** — guia básico implementado na etapa 10; camadas subterrâneas/convertidas seguem para depois (`tools/gen_rerun_raster.py` legado aposentado como fonte).
+### 11. Subsolo Emergente — `tools/gen_subsolo.py` · `Ativo=True`
+Gera **somente os estratos canônicos** de Tapera (um nível representativo
+por estrato, faixa `z` canônica guardada no dado): esgoto/galerias `-1/-2`
+sob a zona urbana, galerias de serviço do Ramal `-2` sob o corredor da
+9.6, criptas do Cemitério `-2`, porão `-1` e bunker `-2` do Casarão, porão
+da CM7 `-1`, Catacumbas `-3/-8/-12` (a partir do Cemitério, estendendo-se
+para leste) e Usina Atlântica `-3/-20/-38` na margem oeste do grande lago
+do leste (Serra do Mar). **Cada nível tem área própria** `[x0,y0,x1,y1]`
+(único parâmetro de domínio; não se limita à malha urbana), estilo de
+caminhada das formigas (`ortogonal` para esgoto/catacumbas/instalações,
+`reto` para ramal/porão, `natural` para o estrato profundo das
+Catacumbas), orçamento de comprimento por área, túneis simplificados e
+recortados à área, câmaras por tipo com tamanhos de jogo (criptas
+6×4–15×8 m; bunker 8×6–20×12 m; laboratório/Usina 10×8–30×20 m; salão de
+turbinas 40×25 m; formas retangulares ou irregulares por origem),
+entradas de superfície ancoradas em POIs ligados/estruturas do Ramal/
+bocas de lobo (nós do grafo) e **conexões verticais** entre níveis quando
+túneis se aproximam (≤30 m, pares canônicos de ligação com limiar maior).
+Coordenadas canônicas são aproximações realocadas com lógica e âncoras
+registradas no `subsolo.json`. Saídas: `subsolo.json`, `stats.json`,
+previews completo/cidade/catacumbas/usina. Resíduo declarado: agentes
+concentram traçado espiralado perto das sementes (comportamento do
+caminhar, não geometria de engenharia).
+
+### 12. Mapa Interativo HTML — `tools/gen_mapa_html.py` · `Ativo=True`
+Artefato final de conferência: **HTML único autônomo** (sem CDN) estilo
+Google Maps sobre a planta congelada — pan/zoom próprios com escala e
+coordenadas, **3 temas** (Padrão/Claro/Noir sobre a base de classes da
+etapa 10), camadas comutáveis (base, relevo sombreado do DEM,
+hidrografia vetorial, lotes, ruas, bairros, POIs canônicos, Ramal e
+**subsolo por nível** com túneis/câmaras/entradas/conexões), **busca sem
+acentos e parcial** por rua, bairro, POI e endereço completo (lote
+numerado) e clique para inspecionar lote/rua/POI/estrutura/câmara com
+seus dados. Saídas: `mapa-interativo-tapera.html`, `stats.json`.
+
+### 9+. Depois do mapa interativo — segue pendente
+- **Plataformas por lote/face** (nivelamento fino) — etapa própria posterior (`Ativo=False`); o pixel usa hoje só a plataforma básica por mediana.
+- **Tipos construtivos/footprints e promoção** do candidato — a reusar do citygen; o artefato final do CityGenMapPlan é o mapa de pixels + vetores + subsolo + HTML.
 
 ## Rastreabilidade (todas as etapas)
 
@@ -397,3 +446,6 @@ Preview obrigatório por etapa antes de avançar.
 | Vias das formigas (etapa 8) | **largura 20 m** (comum) e **20 m** (especial), corredor = eixo ±10 m, restrição dura |
 | Lotes-líquen | só dentro da zona urbana (matriz da etapa 2); **modo default `recorte` (8c)**: ruas internas de 12 m a cada 70×140 m recortam os bolsos em quarteirões subdivididos em lotes de testada (schema por quarteirão, sobras absorvidas); modos `jardineiro` (8b, plantio+crescimento) e `individual` (semeadura linear passo 10 m/zona 350 m, retângulo 75%, escala 1–100 piso 187,5 m², Opção 3 de bloqueio limiar 0,5, reprodução 100 m) seguem por parâmetro; lote padrão 125 m²; frente×frente 12 m, lateral 1 m |
 | Depois dos lotes | tudo `Ativo=False` |
+| Ramal (9.6) | guiado a leste da zona urbana, faixa 24 m, sem invadir o retângulo urbano |
+| Subsolo (11) | só estratos canônicos, área própria por nível, estilos ortogonal/reto/natural |
+| HTML (12) | autônomo, 3 temas, camadas + busca de endereços + seletor de nível |
