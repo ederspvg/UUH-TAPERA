@@ -547,7 +547,11 @@ function drawNow(){
    ctx.fillStyle=cor;ctx.fillText(txt,x,y);
    return true;
  }
- if(L('L-bairros')&&view.s>0.16){ctx.font='600 13px system-ui';for(const b of D.bairros){if(!vis(b._b))continue;const w=ctx.measureText(b.n).width;tryLabel(b.n,X(b.ct[0])-w/2,Y(b.ct[1]),'#fff','600 13px system-ui');}}
+ // pontos de POI ocupam territorio ANTES de qualquer rotulo (incl. o
+  // numero do lote, desenhado no mesmo ponto ct): nenhum elemento
+  // informativo pode ser pintado sobre um ponto (UPD-396)
+  if(L('L-pois')&&view.s>0.22){for(const p of D.pois){const a=X(p.x),b=Y(p.y);if(a<-10||a>W+10||b<-10||b>H+10)continue;labelRects.push({x1:a-5,y1:b-5,x2:a+5,y2:b+5});}}
+  if(L('L-bairros')&&view.s>0.16){ctx.font='600 13px system-ui';for(const b of D.bairros){if(!vis(b._b))continue;const w=ctx.measureText(b.n).width;tryLabel(b.n,X(b.ct[0])-w/2,Y(b.ct[1]),'#fff','600 13px system-ui');}}
  let nEstr=0;
  if(L('L-ramal')&&view.s>0.5){for(const e of D.ramal.estruturas){if(nEstr>=18)break;if(!vis(e._b))continue;if(tryLabel(e.n,X(e.ct[0])+4,Y(e.ct[1]),'#ffd7f2','11px system-ui'))nEstr++;}}
  if(L('L-selvagem')&&view.s>0.5){for(const e of D.selvagem.estruturas){if(nEstr>=18)break;if(!vis(e._b))continue;const a=X(e.ct[0]),b=Y(e.ct[1]);if(a<-20||a>W||b<0||b>H)continue;if(tryLabel(e.n,a+4,b-3,'#ffe9a8','11px system-ui'))nEstr++;}for(const t of D.selvagem.trilhas){if(!vis(t._b))continue;const m=t.p[t.p.length>>1];tryLabel(t.n,X(m[0])+4,Y(m[1])-4,'#f5d76e','11px system-ui');}}
