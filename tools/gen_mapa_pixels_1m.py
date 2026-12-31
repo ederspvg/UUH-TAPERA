@@ -27,29 +27,33 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 N = 5000
 CELL10 = 10.0
 
+# Paleta categorica de alto contraste (UPD-391, critica do Mestre):
+# matizes separados + luminancias distintas por familia (lotes claros
+# vs vias saturadas escuras vs agua azul), estilo Okabe-Ito. A mesma
+# paleta e a base dos 3 temas do HTML.
 CLASSES = [
-    (0, "fora_da_zona_urbana", (30, 45, 35)),
-    (1, "agua", (60, 130, 210)),
-    (2, "vazio_urbano", (105, 125, 95)),
-    (3, "avenida_comum", (165, 165, 165)),
-    (4, "avenida_especial", (225, 50, 170)),
-    (5, "rua_interna", (0, 235, 90)),
-    (6, "faixa_fileira", (170, 230, 0)),
-    (7, "perimetro", (255, 120, 0)),
-    (8, "lote_residencial_denso", (200, 185, 235)),
-    (9, "lote_residencial", (245, 170, 195)),
-    (10, "lote_comercial", (240, 75, 55)),
-    (11, "lote_publico_grandes", (110, 130, 190)),
-    (12, "lote_unico", (0, 185, 175)),
-    (13, "lote_equipamento", (170, 50, 200)),
-    (14, "lote_abandonado", (95, 75, 60)),
-    (15, "via_ferrea", (215, 160, 60)),
-    (16, "lote_ferroviario", (70, 70, 80)),
-    (17, "area_usina", (95, 115, 150)),
-    (18, "bunker_superficie", (115, 120, 85)),
-    (19, "trilha", (240, 205, 110)),
-    (20, "camping", (120, 205, 135)),
-    (21, "cabana_caca", (155, 110, 75)),
+    (0, "fora_da_zona_urbana", (38, 51, 42)),
+    (1, "agua", (0, 114, 178)),
+    (2, "vazio_urbano", (157, 179, 138)),
+    (3, "avenida_comum", (110, 110, 110)),
+    (4, "avenida_especial", (204, 121, 167)),
+    (5, "rua_interna", (0, 158, 115)),
+    (6, "faixa_fileira", (240, 228, 66)),
+    (7, "perimetro", (230, 120, 0)),
+    (8, "lote_residencial_denso", (195, 178, 224)),
+    (9, "lote_residencial", (242, 184, 198)),
+    (10, "lote_comercial", (214, 69, 51)),
+    (11, "lote_publico_grandes", (127, 163, 200)),
+    (12, "lote_unico", (196, 139, 60)),
+    (13, "lote_equipamento", (126, 79, 163)),
+    (14, "lote_abandonado", (107, 79, 58)),
+    (15, "via_ferrea", (176, 125, 43)),
+    (16, "lote_ferroviario", (74, 74, 82)),
+    (17, "area_usina", (62, 107, 140)),
+    (18, "bunker_superficie", (122, 132, 80)),
+    (19, "trilha", (245, 197, 66)),
+    (20, "camping", (127, 209, 174)),
+    (21, "cabana_caca", (138, 90, 51)),
 ]
 CID = {nome: cid for cid, nome, _c in CLASSES}
 

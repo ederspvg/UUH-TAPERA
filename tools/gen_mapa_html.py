@@ -34,31 +34,73 @@ def b64_png(img):
     return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
 
 
+# Paleta categorica PADRAO (UPD-391): mesma do pixel (classes), matizes
+# separados + luminancias distintas por familia. Claro/Noir derivam por
+# HLS preservando matiz+saturacao (sem lavagem uniforme que fundia as
+# classes): claro clareia lotes/fundos e mantem vias escuras; noir
+# escurece mantendo a separacao de matiz.
+PADRAO_PALETTE = {
+    "fora_da_zona_urbana": (38, 51, 42), "agua": (0, 114, 178),
+    "vazio_urbano": (157, 179, 138), "avenida_comum": (110, 110, 110),
+    "avenida_especial": (204, 121, 167), "rua_interna": (0, 158, 115),
+    "faixa_fileira": (240, 228, 66), "perimetro": (230, 120, 0),
+    "lote_residencial_denso": (195, 178, 224),
+    "lote_residencial": (242, 184, 198), "lote_comercial": (214, 69, 51),
+    "lote_publico_grandes": (127, 163, 200), "lote_unico": (196, 139, 60),
+    "lote_equipamento": (126, 79, 163), "lote_abandonado": (107, 79, 58),
+    "via_ferrea": (176, 125, 43), "lote_ferroviario": (74, 74, 82),
+    "area_usina": (62, 107, 140), "bunker_superficie": (122, 132, 80),
+    "trilha": (245, 197, 66), "camping": (127, 209, 174),
+    "cabana_caca": (138, 90, 51),
+}
+_LINHAS = {"avenida_comum", "avenida_especial", "rua_interna",
+           "faixa_fileira", "perimetro", "via_ferrea", "trilha"}
+
+
+def _hls(cor, dl=None, lmin=None, lmax=None):
+    import colorsys
+    h, l, s = colorsys.rgb_to_hls(cor[0] / 255, cor[1] / 255, cor[2] / 255)
+    if dl is not None:
+        l = l + dl
+    if lmin is not None:
+        l = max(l, lmin)
+    if lmax is not None:
+        l = min(l, lmax)
+    l = min(0.96, max(0.03, l))
+    r, g, b = colorsys.hls_to_rgb(h, l, s)
+    return (int(round(r * 255)), int(round(g * 255)), int(round(b * 255)))
+
+
 def temas_base(cls_idx, legenda):
-    cores = {int(k): tuple(v["cor_rgb"]) for k, v in legenda["classes"].items()}
     nomes = {int(k): v["nome"] for k, v in legenda["classes"].items()}
     sub = cls_idx[::2, ::2]
     temas = {}
     for tema in ("padrao", "claro", "noir"):
         lut = np.zeros((256, 3), np.uint8)
-        for cid, cor in cores.items():
-            nome = nomes[cid]
+        for cid, nome in nomes.items():
+            base = PADRAO_PALETTE.get(nome, (128, 128, 128))
             if tema == "padrao":
-                c = cor
+                c = base
             elif tema == "claro":
                 if nome == "fora_da_zona_urbana":
                     c = (233, 229, 211)
                 elif nome == "vazio_urbano":
-                    c = (206, 216, 181)
+                    c = (214, 222, 196)
+                elif nome in _LINHAS:
+                    c = _hls(base, dl=-0.06, lmin=0.18)
+                elif nome == "agua":
+                    c = _hls(base, dl=0.14)
                 else:
-                    c = tuple(int(v * 0.62 + 255 * 0.38) for v in cor)
+                    c = _hls(base, lmin=0.72)
             else:
                 if nome == "fora_da_zona_urbana":
-                    c = (11, 15, 13)
+                    c = (12, 16, 13)
                 elif nome == "vazio_urbano":
-                    c = (29, 37, 29)
+                    c = (34, 42, 32)
+                elif nome in _LINHAS:
+                    c = _hls(base, dl=0.10, lmin=0.42)
                 else:
-                    c = tuple(int(v * 0.62 + 18 * 0.38) for v in cor)
+                    c = _hls(base, dl=-0.16, lmin=0.14)
             lut[cid] = c
         from PIL import Image
         temas[tema] = b64_png(Image.fromarray(lut[sub]))
@@ -316,8 +358,6 @@ canvas#map:active{cursor:grabbing}
 #results div:hover,#results div.sel{background:#ffffff1c}
 #results small{color:#b9bfae;display:block}
 #info{right:calc(10px + env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top));width:280px;max-height:60%;overflow:auto;z-index:25}
-html.mobile #info{left:8px;right:8px;top:auto;bottom:calc(8px + env(safe-area-inset-bottom));width:auto;max-height:38dvh;transform:translateY(135%);transition:transform .25s ease}
-html.mobile #info.show{transform:none}
 #info-close{position:absolute;top:6px;right:8px;width:30px;height:30px;border-radius:8px;border:1px solid #ffffff33;background:#0d1512;color:var(--txt);font-size:16px;cursor:pointer}
 #info .row{margin:3px 0}#info .k{color:#9fb3a4}
 #zoomctl{right:calc(10px + env(safe-area-inset-right));bottom:64px;display:flex;flex-direction:column;gap:6px;padding:6px;z-index:20}
@@ -328,12 +368,20 @@ html.mobile #info.show{transform:none}
 #hint{left:50%;transform:translateX(-50%);bottom:10px;color:#cfe0cf;font-size:12px}
 @media(max-width:1150px){#searchbox{top:auto;bottom:56px}}
 @media(pointer:coarse){#zoomctl button{width:44px;height:44px;font-size:20px}#layers label{padding:6px 0}#search{padding:11px 12px;font-size:16px}#results div{padding:10px 8px}input[type=checkbox]{width:18px;height:18px;vertical-align:-3px}}
-html.mobile #layers-toggle{display:block}
-html.mobile #layers{width:min(258px,76vw);max-height:54dvh}
-html.mobile #searchbox{left:8px;right:8px;top:calc(54px + env(safe-area-inset-top));width:auto;transform:none;z-index:20}
-html.mobile #zoomctl{top:calc(118px + env(safe-area-inset-top));bottom:auto}
-html.mobile #coords{font-size:12px}
-html.mobile #hint{display:none}
+@media(max-width:760px){
+ #layers-toggle{display:block}
+ #layers{width:min(258px,76vw);max-height:54dvh}
+ #searchbox{left:8px;right:8px;top:calc(54px + env(safe-area-inset-top));bottom:auto;width:auto;transform:none;z-index:20}
+ #zoomctl{top:calc(118px + env(safe-area-inset-top));bottom:auto}
+ #coords{font-size:12px}
+ #hint{display:none}
+ #info{left:8px;right:8px;top:auto;bottom:calc(8px + env(safe-area-inset-bottom));width:auto;max-height:38dvh;transform:translateY(135%);transition:transform .25s ease}
+ #info.show{transform:none}
+}
+@media(max-height:500px){
+ #layers{max-height:calc(100dvh - 70px)}
+ #info{max-height:72dvh}
+}
 </style>
 </head>
 <body>
@@ -385,10 +433,10 @@ function prep(arr,keyPts){for(const f of arr){f._b=bbox(keyPts(f));}return arr;}
 prep(D.lotes,f=>f.p);prep(D.ruas,f=>f.p);prep(D.bairros,f=>[[f.r[0],f.r[1]],[f.r[2],f.r[3]]]);
 prep(D.ramal.estruturas,f=>f.p); if(D.ramal.faixa.length)D.ramal._fb=bbox(D.ramal.faixa);
 prep(D.selvagem.estruturas,f=>f.p);prep(D.selvagem.trilhas,f=>f.p);
-const CORES_SELV={usina_barragem:'#5f7396',usina_casa_forca:'#5f7396',usina_patio:'#5f7396',usina_vila:'#5f7396',usina_acesso:'#5f7396',bunker:'#737855',cabana_caca:'#9b6e4b',camping:'#78cdaa'};
+const CORES_SELV={usina_barragem:'#3e6b8c',usina_casa_forca:'#3e6b8c',usina_patio:'#3e6b8c',usina_vila:'#3e6b8c',usina_acesso:'#3e6b8c',bunker:'#7a8450',cabana_caca:'#8a5a33',camping:'#7fd1ae'};
 for(const nv of D.niveis){prep(nv.cam,f=>f.p);}
-const CORES_RUA={avenida_comum:'#8f8f8f',avenida_especial:'#e032aa',rua_interna:'#18c964',faixa_fileira:'#9fe000',perimetro:'#ff7800'};
-const CORES_LOTE={residencial_denso:'#c8b9eb',residencial:'#f5aac3',comercial:'#f04b37',publico_grandes:'#6e82be',unico:'#00b9af',equipamento:'#aa32c8',ferroviario:'#5a5a66'};
+const CORES_RUA={avenida_comum:'#6e6e6e',avenida_especial:'#cc79a7',rua_interna:'#009e73',faixa_fileira:'#f0e442',perimetro:'#e67800'};
+const CORES_LOTE={residencial_denso:'#c3b2e0',residencial:'#f2b8c6',comercial:'#d64533',publico_grandes:'#7fa3c8',unico:'#c48b3c',equipamento:'#7e4fa3',ferroviario:'#4a4a52'};
 const PALETA_SUB=['#ff5a3c','#ff9628','#ffc83c','#78dc78','#00dcd2','#509cff','#a06eff','#dc5ac8','#ff5aa0','#c8c8c8','#ff7878','#ffb45a','#aaaaaa'];
 const EL=id=>document.getElementById(id);const L=id=>EL(id).checked;
 // lotes de Path2D por camada (UPD-388: desenho vetorial por ponto em JS a
@@ -448,14 +496,29 @@ function drawNow(){
  }
  if(L('L-sub'))drawSubsolo();
  ctx.restore();
- // rotulos em espaco de tela (sem shadowBlur: era o gargalo)
- if(L('L-bairros')&&view.s>0.16){ctx.font='600 13px system-ui';for(const b of D.bairros){if(!vis(b._b))continue;const a=X(b.ct[0])-ctx.measureText(b.n).width/2;ctx.strokeStyle='rgba(0,0,0,.65)';ctx.lineWidth=3;ctx.strokeText(b.n,a,Y(b.ct[1]));ctx.fillStyle='#fff';ctx.fillText(b.n,a,Y(b.ct[1]));}}
- if(L('L-ramal')&&view.s>0.5){ctx.font='11px system-ui';for(const e of D.ramal.estruturas){if(!vis(e._b))continue;ctx.fillStyle='#ffd7f2';ctx.fillText(e.n,X(e.ct[0])+4,Y(e.ct[1]));}}
- if(L('L-selvagem')&&view.s>0.5){ctx.font='11px system-ui';for(const e of D.selvagem.estruturas){if(!vis(e._b))continue;const a=X(e.ct[0]),b=Y(e.ct[1]);if(a<-20||a>W||b<0||b>H)continue;ctx.fillStyle='#ffe9a8';ctx.fillText(e.n,a+4,b-3);}for(const t of D.selvagem.trilhas){if(!vis(t._b))continue;const m=t.p[t.p.length>>1];ctx.fillStyle='#f5d76e';ctx.fillText(t.n,X(m[0])+4,Y(m[1])-4);}}
- if(L('L-sub')&&view.s>0.3){ctx.font='600 12px system-ui';for(const i of niveisVisiveis()){const nv=D.niveis[i];ctx.fillStyle=PALETA_SUB[i%PALETA_SUB.length];ctx.fillText(nv.nome+' (z='+nv.z+')',X(nv.area[0])+6,Y(nv.area[3])-8);}}
- if(L('L-pois')&&view.s>0.22){for(const p of D.pois){const a=X(p.x),b=Y(p.y);if(a<-10||a>W+10||b<-10||b>H+10)continue;ctx.fillStyle='#ff00c8';ctx.beginPath();ctx.arc(a,b,4,0,7);ctx.fill();if(view.s>0.9){ctx.font='11px system-ui';ctx.fillStyle='#ff9ae6';ctx.fillText(p.n.slice(0,34),a+6,b-4);}}}
- if(L('L-ruas')&&view.s>0.55){ctx.font='11px system-ui';let nrot=0;for(const r of D.ruas){if(nrot>=140)break;if(!vis(r._b))continue;const a=X(r.pm[0]),b=Y(r.pm[1]);if(a<-20||a>W||b<0||b>H)continue;ctx.strokeStyle='rgba(0,0,0,.6)';ctx.lineWidth=3;ctx.strokeText(r.n,a+3,b-3);ctx.fillStyle='#fff';ctx.fillText(r.n,a+3,b-3);nrot++;}}
- if(L('L-lotes')&&view.s>1.4){ctx.font='10px system-ui';for(const l of D.lotes){if(!vis(l._b)||l.num==null)continue;ctx.fillStyle='#111';ctx.fillText(l.num,X(l.ct[0])-5,Y(l.ct[1])+3);}}
+ // ROTULOS com declutter (UPD-391): prioridade bairro > estruturas >
+ // POI > rua > numero; cada rotulo so entra se o retangulo de tela nao
+ // colide com os ja postos (nomes nao competem mais com os pontos)
+ const labelRects=[];
+ function tryLabel(txt,x,y,cor,fonte,halo){
+   ctx.font=fonte;
+   const w=ctx.measureText(txt).width,h=13;
+   const r={x1:x-2,y1:y-h-2,x2:x+w+2,y2:y+3};
+   for(const o of labelRects){if(!(r.x2<o.x1||r.x1>o.x2||r.y2<o.y1||r.y1>o.y2))return false;}
+   labelRects.push(r);
+   ctx.strokeStyle=halo||'rgba(0,0,0,.65)';ctx.lineWidth=3;ctx.strokeText(txt,x,y);
+   ctx.fillStyle=cor;ctx.fillText(txt,x,y);
+   return true;
+ }
+ if(L('L-bairros')&&view.s>0.16){ctx.font='600 13px system-ui';for(const b of D.bairros){if(!vis(b._b))continue;const w=ctx.measureText(b.n).width;tryLabel(b.n,X(b.ct[0])-w/2,Y(b.ct[1]),'#fff','600 13px system-ui');}}
+ let nEstr=0;
+ if(L('L-ramal')&&view.s>0.5){for(const e of D.ramal.estruturas){if(nEstr>=18)break;if(!vis(e._b))continue;if(tryLabel(e.n,X(e.ct[0])+4,Y(e.ct[1]),'#ffd7f2','11px system-ui'))nEstr++;}}
+ if(L('L-selvagem')&&view.s>0.5){for(const e of D.selvagem.estruturas){if(nEstr>=18)break;if(!vis(e._b))continue;const a=X(e.ct[0]),b=Y(e.ct[1]);if(a<-20||a>W||b<0||b>H)continue;if(tryLabel(e.n,a+4,b-3,'#ffe9a8','11px system-ui'))nEstr++;}for(const t of D.selvagem.trilhas){if(!vis(t._b))continue;const m=t.p[t.p.length>>1];tryLabel(t.n,X(m[0])+4,Y(m[1])-4,'#f5d76e','11px system-ui');}}
+ if(L('L-sub')&&view.s>0.3){for(const i of niveisVisiveis()){const nv=D.niveis[i];tryLabel(nv.nome+' (z='+nv.z+')',X(nv.area[0])+6,Y(nv.area[3])-8,PALETA_SUB[i%PALETA_SUB.length],'600 12px system-ui');}}
+ if(L('L-pois')&&view.s>0.22){for(const p of D.pois){const a=X(p.x),b=Y(p.y);if(a<-10||a>W+10||b<-10||b>H+10)continue;ctx.fillStyle='#ff00c8';ctx.beginPath();ctx.arc(a,b,3.5,0,7);ctx.fill();}
+   if(view.s>1.15){const cand=D.pois.filter(p=>{const a=X(p.x),b=Y(p.y);return a>=-10&&a<=W+10&&b>=-10&&b<=H+10;}).sort((a2,b2)=>Math.hypot(a2.x-view.cx,a2.y-view.cy)-Math.hypot(b2.x-view.cx,b2.y-view.cy));let np2=0;for(const p of cand){if(np2>=12)break;if(tryLabel(p.n.slice(0,34),X(p.x)+6,Y(p.y)-4,'#ff9ae6','11px system-ui'))np2++;}}}
+ if(L('L-ruas')&&view.s>0.55){const prio={avenida_especial:0,avenida_comum:1,rua_interna:2,faixa_fileira:3,perimetro:4};const cand=D.ruas.filter(r=>vis(r._b)).sort((a2,b2)=>(prio[a2.c]??9)-(prio[b2.c]??9));let nrot=0;for(const r of cand){if(nrot>=28)break;const a=X(r.pm[0]),b=Y(r.pm[1]);if(a<-20||a>W||b<0||b>H)continue;if(tryLabel(r.n,a+3,b-3,'#fff','11px system-ui'))nrot++;}}
+ if(L('L-lotes')&&view.s>2.2){let nnum=0;for(const l of D.lotes){if(nnum>=220)break;if(!vis(l._b)||l.num==null)continue;if(tryLabel(String(l.num),X(l.ct[0])-5,Y(l.ct[1])+3,'#111','10px system-ui','rgba(255,255,255,.75)'))nnum++;}}
  const alvo=140/view.s;const cand=[5000,2000,1000,500,200,100,50,20,10,5,2,1];let m=cand.find(c=>c<=alvo)||1;
  EL('scalebar').style.width=(m*view.s)+'px';EL('scalelab').textContent=m>=1000?(m/1000)+' km':m+' m';
 }
@@ -572,7 +635,7 @@ function inspecionar(px,py){
  mostrar('<div class="row"><span class="k">Ponto:</span> x='+Math.round(x)+' m · y='+Math.round(y)+' m</div><div class="row">Sem feicao clicavel aqui nesta escala/camada.</div>');
 }
 resize();enquadrar();
-if(document.documentElement.classList.contains('mobile'))EL('layers').classList.add('collapsed');
+if(window.matchMedia('(max-width:760px)').matches)EL('layers').classList.add('collapsed');
 imgs.padrao.onload=draw;hill.onload=draw;
 </script>
 </body>
