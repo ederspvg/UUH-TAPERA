@@ -42,9 +42,9 @@ def b64_png(img):
 # escurece mantendo a separacao de matiz.
 PADRAO_PALETTE = {
     "fora_da_zona_urbana": (38, 51, 42), "agua": (0, 114, 178),
-    "vazio_urbano": (157, 179, 138), "avenida_comum": (110, 110, 110),
-    "avenida_especial": (176, 58, 122), "rua_interna": (53, 160, 111),
-    "faixa_fileira": (240, 228, 66), "perimetro": (230, 120, 0),
+    "vazio_urbano": (157, 179, 138),
+    # UPD-395: rua e UM elemento so (asfalto), sem cor por origem/formiga
+    "rua": (110, 110, 110),
     "lote_residencial_denso": (195, 178, 224),
     "lote_residencial": (245, 203, 167), "lote_comercial": (214, 69, 51),
     "lote_publico_grandes": (127, 163, 200), "lote_unico": (196, 139, 60),
@@ -54,8 +54,7 @@ PADRAO_PALETTE = {
     "trilha": (245, 197, 66), "camping": (127, 209, 174),
     "cabana_caca": (138, 90, 51),
 }
-_LINHAS = {"avenida_comum", "avenida_especial", "rua_interna",
-           "faixa_fileira", "perimetro", "via_ferrea", "trilha"}
+_LINHAS = {"rua", "via_ferrea", "trilha"}
 
 
 def _hls(cor, dl=None, lmin=None, lmax=None):
@@ -470,7 +469,7 @@ prep(D.ramal.estruturas,f=>f.p); if(D.ramal.faixa.length)D.ramal._fb=bbox(D.rama
 prep(D.selvagem.estruturas,f=>f.p);prep(D.selvagem.trilhas,f=>f.p);
 const CORES_SELV={usina_barragem:'#3e6b8c',usina_casa_forca:'#3e6b8c',usina_patio:'#3e6b8c',usina_vila:'#3e6b8c',usina_acesso:'#3e6b8c',bunker:'#7a8450',cabana_caca:'#8a5a33',camping:'#7fd1ae'};
 for(const nv of D.niveis){prep(nv.cam,f=>f.p);}
-const CORES_RUA={avenida_comum:'#6e6e6e',avenida_especial:'#b03a7a',rua_interna:'#35a06f',faixa_fileira:'#f0e442',perimetro:'#e67800'};
+const CORES_RUA={avenida_comum:'#6e6e6e',avenida_especial:'#6e6e6e',rua_interna:'#6e6e6e',faixa_fileira:'#6e6e6e',perimetro:'#6e6e6e'}; // UPD-395: um elemento so — asfalto unico, sem cor por origem
 const CORES_LOTE={residencial_denso:'#c3b2e0',residencial:'#f5cba7',comercial:'#d64533',publico_grandes:'#7fa3c8',unico:'#c48b3c',equipamento:'#7e4fa3',ferroviario:'#4a4a52'};
 const PALETA_SUB=['#ff5a3c','#ff9628','#ffc83c','#78dc78','#00dcd2','#509cff','#a06eff','#dc5ac8','#ff5aa0','#c8c8c8','#ff7878','#ffb45a','#aaaaaa'];
 const EL=id=>document.getElementById(id);const L=id=>EL(id).checked;

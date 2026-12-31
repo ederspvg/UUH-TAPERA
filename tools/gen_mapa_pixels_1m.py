@@ -35,25 +35,25 @@ CLASSES = [
     (0, "fora_da_zona_urbana", (38, 51, 42)),
     (1, "agua", (0, 114, 178)),
     (2, "vazio_urbano", (157, 179, 138)),
-    (3, "avenida_comum", (110, 110, 110)),
-    (4, "avenida_especial", (176, 58, 122)),
-    (5, "rua_interna", (53, 160, 111)),
-    (6, "faixa_fileira", (240, 228, 66)),
-    (7, "perimetro", (230, 120, 0)),
-    (8, "lote_residencial_denso", (195, 178, 224)),
-    (9, "lote_residencial", (245, 203, 167)),
-    (10, "lote_comercial", (214, 69, 51)),
-    (11, "lote_publico_grandes", (127, 163, 200)),
-    (12, "lote_unico", (196, 139, 60)),
-    (13, "lote_equipamento", (126, 79, 163)),
-    (14, "lote_abandonado", (107, 79, 58)),
-    (15, "via_ferrea", (176, 125, 43)),
-    (16, "lote_ferroviario", (74, 74, 82)),
-    (17, "area_usina", (62, 107, 140)),
-    (18, "bunker_superficie", (122, 132, 80)),
-    (19, "trilha", (245, 197, 66)),
-    (20, "camping", (127, 209, 174)),
-    (21, "cabana_caca", (138, 90, 51)),
+    # UPD-395 (ordem do Mestre): rua e UM elemento so no mapa de pixels —
+    # avenida comum/especial, rua interna, faixa de fileira e perimetro sao
+    # todos RUA (asfalto). A origem (formiga comum/especial/recorte) segue
+    # apenas como metadado vetorial das etapas 9/9.5, nao como classe pintada.
+    (3, "rua", (110, 110, 110)),
+    (4, "lote_residencial_denso", (195, 178, 224)),
+    (5, "lote_residencial", (245, 203, 167)),
+    (6, "lote_comercial", (214, 69, 51)),
+    (7, "lote_publico_grandes", (127, 163, 200)),
+    (8, "lote_unico", (196, 139, 60)),
+    (9, "lote_equipamento", (126, 79, 163)),
+    (10, "lote_abandonado", (107, 79, 58)),
+    (11, "via_ferrea", (176, 125, 43)),
+    (12, "lote_ferroviario", (74, 74, 82)),
+    (13, "area_usina", (62, 107, 140)),
+    (14, "bunker_superficie", (122, 132, 80)),
+    (15, "trilha", (245, 197, 66)),
+    (16, "camping", (127, 209, 174)),
+    (17, "cabana_caca", (138, 90, 51)),
 ]
 CID = {nome: cid for cid, nome, _c in CLASSES}
 
@@ -190,8 +190,9 @@ def main():
     rasterize(cm, agua_rings, CID["agua"], first_cls, confusao)
     log(f"agua: {len(agua_rings)} contornos")
 
-    # ruas por classe (ordem de prioridade de pintura: faixa < interna <
-    # avenida comum < especial; perimetro por ultimo, sobre os lotes)
+    # ruas: TODOS os trechos-fonte pintam na unica classe "rua" (UPD-395);
+    # a ordem entre classes-fonte vira irrelevante (mesmo elemento). A lista
+    # segue so para agrupar/log e para a identidade trecho_id abaixo.
     trechos = streets.get("trechos_fonte", [])
     por_classe = {}
     for t in trechos:
@@ -201,10 +202,8 @@ def main():
     for classe in ordem_ruas:
         lst = por_classe.get(classe, [])
         if lst:
-            rasterize(cm, lst, CID[classe], first_cls, confusao)
-            log(f"rua {classe}: {len(lst)} trechos")
-    mask_ruas = np.isin(cm, [CID["avenida_comum"], CID["avenida_especial"],
-                             CID["rua_interna"], CID["faixa_fileira"]])
+            rasterize(cm, lst, CID["rua"], first_cls, confusao)
+            log(f"rua (fonte {classe}): {len(lst)} trechos")
 
     # ramal (etapa 9.6): faixa antes dos lotes; estruturas entram ao fim
     # da lista de lotes (indices de lote_id existentes preservados)
@@ -288,8 +287,9 @@ def main():
         rings_anel = [[[ [x, y] for x, y in ring.coords] ]
                       for ring in [anel.exterior] + list(anel.interiors)]
         rasterize(cm, [[rings_anel[0][0], rings_anel[1][0]]],
-                  CID["perimetro"], first_cls, confusao)
+                  CID["rua"], first_cls, confusao)
 
+    mask_ruas = cm == CID["rua"]
     cont_por_classe = {nome: int((cm == cid).sum()) for cid, nome, _c in CLASSES}
 
     # ---------- rasters de identidade (1 px = no maximo 1 lote / 1 trecho) ----------
@@ -335,8 +335,7 @@ def main():
     cent_ok = 0
     front_ok = 0
     front_tot = 0
-    ruas_cls = {CID["rua_interna"], CID["faixa_fileira"], CID["avenida_comum"],
-                CID["avenida_especial"], CID["perimetro"], CID["via_ferrea"]}
+    ruas_cls = {CID["rua"], CID["via_ferrea"]}
     for l in lots:
         poly = Polygon(l["pts"])
         c = poly.centroid
