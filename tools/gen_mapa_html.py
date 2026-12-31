@@ -152,6 +152,8 @@ def main():
         ROOT, "data", "rerun2", "pixel_map_1m", "legenda.json"))
     ap.add_argument("--selvagem", default=os.path.join(
         ROOT, "data", "rerun2", "selvagem", "selvagem.json"))
+    ap.add_argument("--ponte-pixel", default=os.path.join(
+        ROOT, "data", "rerun2", "pixel_map_1m", "ponte_restrita.json"))
     ap.add_argument("--altura", default=os.path.join(
         ROOT, "data", "rerun2", "terrain_tapera_altura.npy"))
     ap.add_argument("--agua", default=os.path.join(
@@ -251,10 +253,22 @@ def main():
                 aneis.append(ipts(ring.coords))
         if aneis:
             ruas_poly.setdefault(t["classe"], []).append(aneis)
-    # UPD-401: pontes sao decks sobre a agua (etapa 9): aqui so subtraem
-    # lotes; a agua NAO subtrai (ponte existe sobre ela, por desenho).
+    # UPD-408: ponte desenhada = poligonos da classe ponte do PIXEL
+    # (decisao topologica da etapa 10, alinhada a agua desenhada);
+    # sem o arquivo, cai para os decks vetoriais da etapa 9.
     pontes_poly = []
-    for p in streets.get("pontes", []):
+    _ponte_pixel = []
+    if os.path.exists(args.ponte_pixel):
+        try:
+            _ponte_pixel = json.load(
+                open(args.ponte_pixel, encoding="utf-8")).get("poligonos", [])
+        except Exception:
+            _ponte_pixel = []
+    if _ponte_pixel:
+        for _ring in _ponte_pixel:
+            if len(_ring) >= 3:
+                pontes_poly.append([ipts([(float(x), float(y)) for x, y in _ring])])
+    for p in ([] if _ponte_pixel else streets.get("pontes", [])):
         aneis_p = []
         for poly in p["poligono"]:
             try:

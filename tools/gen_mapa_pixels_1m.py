@@ -212,12 +212,16 @@ def main():
         if lst:
             rasterize(cm, lst, CID["rua"], first_cls, confusao)
             log(f"rua (fonte {classe}): {len(lst)} trechos")
-    # UPD-401: pontes (deck sobre a agua) — classe propria, apos as ruas
+    # UPD-408: decks da etapa 9 NAO pintam mais direto (o contorno
+    # deles, de outra reconstrucao da agua, nascia deslocado e pintava
+    # marrom em terra); viram mascara-criterio para o teste topologico
+    # de componentes, apos os lotes (abaixo).
     _pontes_px = streets.get("pontes", [])
+    _deck_mask = np.zeros((N, N), np.uint8)
     if _pontes_px:
-        rasterize(cm, [_poly for p in _pontes_px for _poly in p["poligono"]],
-                  CID["ponte"], first_cls, confusao)
-        log(f"pontes: {len(_pontes_px)} trechos")
+        rasterize(_deck_mask,
+                  [_poly for p in _pontes_px for _poly in p["poligono"]], 1)
+        log(f"pontes etapa9 (criterio): {len(_pontes_px)} trechos")
 
     # ramal (etapa 9.6): faixa antes dos lotes; estruturas entram ao fim
     # da lista de lotes (indices de lote_id existentes preservados)
@@ -306,21 +310,88 @@ def main():
         if camps:
             rasterize(cm, camps, CID["camping"], first_cls, confusao)
 
-    # UPD-405 (prints do Mestre): ponte SO em travessia transversal. A
-    # repintura rua∩agua e limitada a vizinhanca (15 m) dos decks da
-    # etapa 9 (travessias do eixo com terra dos dois lados) — lasca
-    # longitudinal ao longo de margem/lagoa segue RUA (margem do
-    # corredor sobre o contorno suavizado), nao ponte.
-    _deck_mask = np.zeros((N, N), np.uint8)
-    if _pontes_px:
-        rasterize(_deck_mask,
-                  [_poly for p in _pontes_px for _poly in p["poligono"]], 1)
-    _deck_dil = cv2.dilate(_deck_mask, cv2.getStructuringElement(
-        cv2.MORPH_ELLIPSE, (31, 31))) > 0
-    _mask_ponte_repintura = (cm == CID["rua"]) & _agua_snapshot & _deck_dil
-    _n_ponte_repintura = int(_mask_ponte_repintura.sum())
-    cm[_mask_ponte_repintura] = CID["ponte"]
-    log(f"ponte (repintura travessias): {_n_ponte_repintura} px")
+    # UPD-408 (prints recorrentes do Mestre): ponte decidida por
+    # COMPONENTE topologico no raster — cada componente de
+    # rua-sobre-agua vira ponte se (a) toca duas massas de rua em terra
+    # desconectadas numa janela local de 60 m (travessia), ou
+    # (b) intersecta deck verificado pelo eixo da etapa 9, ou
+    # (c) avanca >=18 m sobre a agua longe da terra (terminal/pier).
+    # Cunhas de curva/margem tocam 1 massa so e ficam a <18 m da terra:
+    # seguem RUA. Nada de deck deslocado: pinta so pixel de agua.
+    _mask_rua_agua = (cm == CID["rua"]) & _agua_snapshot
+    _n_ponte_repintura = 0
+    _ponte_crit = {"topologico": 0, "deck_eixo": 0, "terminal": 0}
+    _ncomp, _lab, _cstats, _cen = cv2.connectedComponentsWithStats(
+        _mask_rua_agua.astype(np.uint8), 8)
+    _land_global = (cm == CID["rua"]) & ~_agua_snapshot
+    _kern3 = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))
+    for _ci in range(1, _ncomp):
+        if _cstats[_ci, cv2.CC_STAT_AREA] < 15:
+            continue
+        _comp = (_lab == _ci)
+        _bx, _by, _bw, _bh = (int(_cstats[_ci, cv2.CC_STAT_LEFT]),
+                              int(_cstats[_ci, cv2.CC_STAT_TOP]),
+                              int(_cstats[_ci, cv2.CC_STAT_WIDTH]),
+                              int(_cstats[_ci, cv2.CC_STAT_HEIGHT]))
+        _x0, _y0 = max(0, _bx - 60), max(0, _by - 60)
+        _x1, _y1 = min(N, _bx + _bw + 60), min(N, _by + _bh + 60)
+        _land_win = _land_global[_y0:_y1, _x0:_x1]
+        _nl, _llab = cv2.connectedComponents(
+            _land_win.astype(np.uint8), 8)
+        _comp_win = _comp[_y0:_y1, _x0:_x1]
+        _dil = cv2.dilate(_comp_win.astype(np.uint8), _kern3) > 0
+        _tocadas = {int(v) for v in np.unique(_llab[_dil & _land_win])} - {0}
+        _crit = None
+        if len(_tocadas) >= 2:
+            _crit = "topologico"
+        elif _deck_mask is not None and _deck_mask[_comp].any():
+            _crit = "deck_eixo"
+        else:
+            _dist = cv2.distanceTransform(
+                (~_land_win).astype(np.uint8), cv2.DIST_L2, 5)
+            _far = float(_dist[_comp_win].max()) if _comp_win.any() else 0.0
+            if _far >= 18.0:
+                _crit = "terminal"
+        if _crit:
+            # UPD-408b: componente pode fundir travessia + trecho ao
+            # longo da margem; so o NUCLEO espesso (abertura 9x9 =
+            # largura de rua) e o entorno de 18 m pintam ponte — a
+            # faixa longitudinal fina some na abertura.
+            _core = np.zeros_like(_comp, dtype=np.uint8)
+            for _k in (17, 9):
+                _core = cv2.morphologyEx(
+                    _comp.astype(np.uint8), cv2.MORPH_OPEN,
+                    cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (_k, _k)))
+                if _core.any():
+                    break
+            if _core.any():
+                _pinta = _comp & (cv2.dilate(
+                    _core, cv2.getStructuringElement(
+                        cv2.MORPH_ELLIPSE, (37, 37))) > 0)
+            else:
+                _pinta = _comp
+            cm[_pinta] = CID["ponte"]
+            _n_ponte_repintura += int(_pinta.sum())
+            _ponte_crit[_crit] += 1
+    log(f"ponte (componentes topologicos): {_n_ponte_repintura} px {_ponte_crit}")
+    # poligonos do resultado p/ o HTML desenhar exatamente este marrom
+    _ponte_mask_final = (cm == CID["ponte"]).astype(np.uint8)
+    _cnts, _ = cv2.findContours(_ponte_mask_final, cv2.RETR_EXTERNAL,
+                                cv2.CHAIN_APPROX_SIMPLE)
+    _ponte_rings = []
+    for _c in _cnts:
+        if cv2.contourArea(_c) < 15:
+            continue
+        _ring = [[int(p[0][0]), int(N - p[0][1])] for p in _c]
+        if len(_ring) >= 3:
+            _ponte_rings.append(_ring)
+    with open(os.path.join(args.out, "ponte_restrita.json"), "w",
+              encoding="utf-8") as _f:
+        json.dump({"descricao": "contornos da classe ponte do pixel "
+                                "(decisao topologica UPD-408); coordenadas "
+                                "canonicas [x leste, y norte do sul] em m",
+                   "poligonos": _ponte_rings}, _f, ensure_ascii=False)
+    log(f"ponte: {len(_ponte_rings)} poligonos exportados p/ HTML")
 
     mask_ruas = cm == CID["rua"]
     cont_por_classe = {nome: int((cm == cid).sum()) for cid, nome, _c in CLASSES}
@@ -527,6 +598,7 @@ def main():
             "rua_px_sobre_agua_desenhada": int(
                 ((cm == CID["rua"]) & _agua_snapshot).sum()),
             "ponte_px_repintura_rua_x_agua": _n_ponte_repintura,
+            "ponte_componentes_por_criterio": _ponte_crit,
             "pontes_deck_etapa9": len(_pontes_px),
         },
         "fidelidade_vetor_x_pixel": fidelidade,
