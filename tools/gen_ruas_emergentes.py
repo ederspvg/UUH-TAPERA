@@ -323,14 +323,40 @@ def main():
         ("rua_interna", polys_from_fontes(fontes.get("ruas_internas", []))),
         ("faixa_fileira", polys_from_fontes(fontes.get("faixas_fileira", []))),
     ]
-    # Ruas NUNCA cruzam lotes por construcao: toda fonte e clipada ao
-    # complemento da uniao dos lotes (a rua so existe no vao entre lotes).
+    # Ruas NUNCA cruzam lotes nem agua por construcao (UPD-397, ordem do
+    # Mestre: elemento nao cruza elemento): toda fonte e clipada ao
+    # complemento da uniao dos lotes E da agua (a rua so existe no vao
+    # entre lotes, em terra). Travessia de rio vira encontro nas margens;
+    # o deck de ponte, quando existir, e construcao sobre a agua, nao
+    # geometria de rua. Agua = poligonos da mascara 10 m com folga de 7 m.
     pols = [Polygon(l["pts"]) for l in lots_raw]
     _union_lotes = unary_union(pols)
+    _union_agua = Polygon()
+    try:
+        import cv2 as _cv2_9
+        _agua9 = (np.load(args.agua) > 0).astype(np.uint8)
+        _cts, _ = _cv2_9.findContours(_agua9, _cv2_9.RETR_EXTERNAL,
+                                       _cv2_9.CHAIN_APPROX_SIMPLE)
+        _wpolys = []
+        for _c in _cts:
+            _pts = [(float(p[0][0]) * CELL, MAP_M - float(p[0][1]) * CELL)
+                    for p in _c]
+            if len(_pts) >= 4:
+                _gp = Polygon(_pts)
+                if not _gp.is_valid:
+                    _gp = _gp.buffer(0)
+                if not _gp.is_empty:
+                    _wpolys.append(_gp)
+        if _wpolys:
+            _union_agua = unary_union(_wpolys).buffer(10.0)
+    except Exception as _ex9:
+        print(f"[RUAS9] AVISO agua nao carregada ({_ex9}); clip so de lotes")
     def _clip_fora_lotes(polys):
         out = []
         for p in polys:
             g = p.difference(_union_lotes)
+            if not _union_agua.is_empty:
+                g = g.difference(_union_agua)
             if g.is_empty:
                 continue
             out.extend([g] if isinstance(g, Polygon) else list(g.geoms))
@@ -358,6 +384,10 @@ def main():
     if args.perimetro and args.perimetro_largura_m > 0:
         perimetro_poly = urban_poly.difference(
             urban_poly.buffer(-args.perimetro_largura_m))
+        # UPD-397: o anel-fonte tambem so existe nos vaos (nao-lote, nao-agua)
+        perimetro_poly = perimetro_poly.difference(_union_lotes)
+        if not _union_agua.is_empty:
+            perimetro_poly = perimetro_poly.difference(_union_agua)
         ruas.append({"id": "perimetro:0", "classe": "perimetro",
                      "largura_m": args.perimetro_largura_m,
                      "polys": [perimetro_poly], "lotes": []})
@@ -645,8 +675,11 @@ def main():
 
     # --- saidas ---
     ruas_out = []
+    _fontes_todas = []
     for r in ruas:
         u = unary_union(r["polys"]) if r["polys"] else None
+        if u is not None and not u.is_empty:
+            _fontes_todas.append(u)
         ruas_out.append({
             "id": r["id"], "classe": r["classe"],
             "largura_m": round(float(r["largura_m"]), 1),
@@ -674,6 +707,14 @@ def main():
             "nos": len(nos_out),
             "arestas": len(arestas_out),
             "componentes_grafo": None,
+            # UPD-397: auditoria elemento x elemento das fontes (meta: 0)
+            "fontes_sobre_lotes_m2": round(float(
+                unary_union(_fontes_todas).intersection(
+                    _union_lotes).area), 2) if _fontes_todas else 0.0,
+            "fontes_sobre_agua_m2": round(float(
+                unary_union(_fontes_todas).intersection(
+                    _union_agua).area), 2) if (
+                _fontes_todas and not _union_agua.is_empty) else 0.0,
         },
         "ruas": ruas_chains,
         "trechos_fonte": ruas_out,

@@ -198,6 +198,28 @@ def main():
     # os poligonos reais so ocupam os vaos entre lotes, por construcao.
     _lot_polys = [Polygon(l["pts"]) for l in lots]
     _lot_tree = STRtree(_lot_polys)
+    # UPD-397: ruas tambem subtraem a agua (elemento nao cruza elemento);
+    # a etapa 9 ja clipa as fontes, isto e a garantia no desenho.
+    _union_agua_html = Polygon()
+    try:
+        _ag_h = (np.load(args.agua) > 0).astype(np.uint8)
+        _cts_h, _ = cv2.findContours(_ag_h, cv2.RETR_EXTERNAL,
+                                     cv2.CHAIN_APPROX_SIMPLE)
+        _wp_h = []
+        for _c in _cts_h:
+            _pts_h = [(float(p[0][0]) * 10 + 5, MAP_M - float(p[0][1]) * 10 - 5)
+                      for p in _c]
+            if len(_pts_h) >= 4:
+                _gp_h = Polygon(_pts_h)
+                if not _gp_h.is_valid:
+                    _gp_h = _gp_h.buffer(0)
+                if not _gp_h.is_empty:
+                    _wp_h.append(_gp_h)
+        if _wp_h:
+            from shapely.ops import unary_union as _uu_h
+            _union_agua_html = _uu_h(_wp_h).buffer(10.0)
+    except Exception:
+        _union_agua_html = Polygon()
     ruas_poly = {}
     for t in streets.get("trechos_fonte", []):
         partes = []
@@ -212,6 +234,8 @@ def main():
             for idx in _lot_tree.query(g):
                 if not g.is_empty:
                     g = g.difference(_lot_polys[idx])
+            if not g.is_empty and not _union_agua_html.is_empty:
+                g = g.difference(_union_agua_html)
             if g.is_empty:
                 continue
             if isinstance(g, MultiPolygon):

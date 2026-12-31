@@ -189,6 +189,12 @@ def main():
             agua_rings.append([[ [x, y] for x, y in flat ]])
     rasterize(cm, agua_rings, CID["agua"], first_cls, confusao)
     log(f"agua: {len(agua_rings)} contornos")
+    _agua_snapshot = cm == CID["agua"]  # UPD-397: rua nunca cobre a agua
+    try:
+        _agua10_up = np.repeat(np.repeat(
+            np.load(args.agua) > 0, 10, axis=0), 10, axis=1)
+    except Exception:
+        _agua10_up = _agua_snapshot
 
     # ruas: TODOS os trechos-fonte pintam na unica classe "rua" (UPD-395);
     # a ordem entre classes-fonte vira irrelevante (mesmo elemento). A lista
@@ -266,6 +272,19 @@ def main():
         nome = ("lote_abandonado" if l.get("disposicao") == "abandonado"
                 else schema_cls.get(l["schema"], "lote_unico"))
         por_schema.setdefault(nome, []).append([l["pts"]])
+    # UPD-397: anel do perimetro antes dos lotes (lote sobrescreve o anel)
+    # e agua reposta sobre a classe rua (rua x agua = 0 por construcao)
+    if args.perimetro:
+        w = int(round(args.perimetro_largura_m))
+        anel = Polygon([(ux0, uy0), (ux1, uy0), (ux1, uy1), (ux0, uy1)]).difference(
+            Polygon([(ux0 + w, uy0 + w), (ux1 - w, uy0 + w),
+                     (ux1 - w, uy1 - w), (ux0 + w, uy1 - w)]))
+        rings_anel = [[[ [x, y] for x, y in ring.coords] ]
+                      for ring in [anel.exterior] + list(anel.interiors)]
+        rasterize(cm, [[rings_anel[0][0], rings_anel[1][0]]],
+                  CID["rua"], None, None)
+        cm[_agua_snapshot & (cm == CID["rua"])] = CID["agua"]
+        cm[_agua10_up & (cm == CID["rua"])] = CID["agua"]
     for nome, lst in por_schema.items():
         rasterize(cm, lst, CID[nome], first_cls, confusao)
     log(f"lotes pintados: {len(lots)}")
@@ -279,18 +298,16 @@ def main():
         if camps:
             rasterize(cm, camps, CID["camping"], first_cls, confusao)
 
-    if args.perimetro:
-        w = int(round(args.perimetro_largura_m))
-        anel = Polygon([(ux0, uy0), (ux1, uy0), (ux1, uy1), (ux0, uy1)]).difference(
-            Polygon([(ux0 + w, uy0 + w), (ux1 - w, uy0 + w),
-                     (ux1 - w, uy1 - w), (ux0 + w, uy1 - w)]))
-        rings_anel = [[[ [x, y] for x, y in ring.coords] ]
-                      for ring in [anel.exterior] + list(anel.interiors)]
-        rasterize(cm, [[rings_anel[0][0], rings_anel[1][0]]],
-                  CID["rua"], first_cls, confusao)
-
     mask_ruas = cm == CID["rua"]
     cont_por_classe = {nome: int((cm == cid).sum()) for cid, nome, _c in CLASSES}
+    # UPD-397: auditoria rua x agua (meta 0; mascara 10 m de referencia)
+    _rua_x_agua = 0
+    try:
+        _ag10 = np.load(args.agua) > 0
+        _ag_up = np.repeat(np.repeat(_ag10, 10, axis=0), 10, axis=1)
+        _rua_x_agua = int(((cm == CID["rua"]) & _ag_up).sum())
+    except Exception:
+        pass
 
     # ---------- rasters de identidade (1 px = no maximo 1 lote / 1 trecho) ----------
     lote_id = np.zeros((N, N), np.uint16)
@@ -482,6 +499,7 @@ def main():
             "altura_min_m": round(hmin, 2),
             "altura_max_m": round(hmax, 2),
             "altura_media_m": round(float(h1.mean()), 2),
+            "rua_px_sobre_agua10m": _rua_x_agua,
         },
         "fidelidade_vetor_x_pixel": fidelidade,
         "tempo_total_s": round(time.time() - t0, 1),
