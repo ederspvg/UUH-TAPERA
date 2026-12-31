@@ -20,7 +20,7 @@ import time
 
 import cv2
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 from shapely.geometry import Polygon
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -299,22 +299,48 @@ def main():
         json.dump(stats, f, ensure_ascii=False, indent=1)
     log(f"classes={cont_por_classe}")
 
-    # ---------- previews ----------
+    # ---------- previews (classes + contorno/frontes por lote) ----------
     pal = np.zeros((256, 3), np.uint8)
     for cid, _nome, cor in CLASSES:
         pal[cid] = cor
     rgb = pal[cm]
-    prev = Image.fromarray(rgb).resize((1500, 1500), Image.NEAREST)
-    prev.save(os.path.join(args.preview_dir, "preview_pixel_1m.png"))
-    def recorte(x0, y0m, lado_m, nome):
-        # janela em metros (x oeste, y sul) -> pixels
+    def preview_janela(x0, y0m, lado_m, w_px, nome):
+        # base: recorte do mapa de classes (NEAREST, sem borrar)
         r0 = N - (y0m + lado_m)
-        r1 = N - y0m
-        crop = Image.fromarray(rgb[r0:r1, x0:x0 + lado_m])
-        crop = crop.resize((1080, 1080), Image.NEAREST)
-        crop.save(os.path.join(args.preview_dir, nome))
-    recorte(235, 3065, 900, "preview_pixel_zoom.png")
-    recorte(1350, 2950, 700, "preview_pixel_leste.png")
+        base = Image.fromarray(rgb[r0:r0 + lado_m, x0:x0 + lado_m])
+        base = base.resize((w_px, w_px), Image.NEAREST).convert("RGBA")
+        scale = w_px / float(lado_m)
+        def T(x, y):
+            return ((x - x0) * scale, (y0m + lado_m - y) * scale)
+        # alterna tom por lote (par/impar) p/ separar vizinhos da mesma classe
+        ov = Image.new("RGBA", (w_px, w_px), (0, 0, 0, 0))
+        dov = ImageDraw.Draw(ov)
+        for k, l in enumerate(lots):
+            if k % 2 == 0:
+                continue
+            dov.polygon([T(float(x), float(y)) for x, y in l["pts"]],
+                        fill=(0, 0, 0, 30))
+        base.alpha_composite(ov)
+        d = ImageDraw.Draw(base)
+        lw = 2 if w_px >= 1000 else 1
+        for l in lots:
+            pts = [T(float(x), float(y)) for x, y in l["pts"]]
+            pts.append(pts[0])
+            fora = all(not (-10 <= px <= w_px + 10 and -10 <= py <= w_px + 10)
+                       for px, py in pts)
+            if not fora:
+                d.line(pts, fill=(20, 20, 20, 255), width=lw)
+        for l in lots:
+            if l.get("frente_pts"):
+                (fx1, fy1), (fx2, fy2) = l["frente_pts"]
+                p1, p2 = T(float(fx1), float(fy1)), T(float(fx2), float(fy2))
+                if (-10 <= p1[0] <= w_px + 10 and -10 <= p1[1] <= w_px + 10):
+                    d.line([p1, p2], fill=(255, 255, 0, 255),
+                           width=max(1, lw - 1) if lw > 1 else 1)
+        base.convert("RGB").save(os.path.join(args.preview_dir, nome))
+    preview_janela(0, 0, N, 1500, "preview_pixel_1m.png")
+    preview_janela(235, 3065, 900, 1080, "preview_pixel_zoom.png")
+    preview_janela(1350, 2950, 700, 1080, "preview_pixel_leste.png")
     log(f"previews em {args.preview_dir} tempo={time.time() - t0:.0f}s")
 
 
