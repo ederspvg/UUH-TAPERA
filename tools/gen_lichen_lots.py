@@ -552,6 +552,8 @@ def main():
                     help="chance por bolso de virar lote unico gigante (equipamento)")
     ap.add_argument("--equipamento-min-m2", type=float, default=20000.0,
                     help="area minima do bolso p/ valer o sorteio de equipamento")
+    ap.add_argument("--equipamento-max-m2", type=float, default=50000.0,
+                    help="area maxima do bolso p/ valer o sorteio de equipamento (UPD-400: sem teto, bolso fundido virou lote unico de 278 mil m2)")
     ap.add_argument("--miter-limite", type=float, default=2.5,
                     help="razao maxima (distancia do vertice / meia-largura) do encontro miter nas quinas")
     ap.add_argument("--miter-angulo-min-graus", type=float, default=10.0,
@@ -1064,9 +1066,13 @@ def main():
             candidatos_pocket = []
             faixas_fileira_rot = []
             # equipamento: 1% por bolso vira lote unico gigante se qualificar
-            if pocket.area >= args.equipamento_min_m2 and not list(pocket.interiors):
+            # (UPD-400: elegivel so na faixa min..max — bolso acima do teto
+            # volta ao recorte normal em quarteiroes)
+            if (args.equipamento_min_m2 <= pocket.area <= args.equipamento_max_m2
+                    and not list(pocket.interiors)):
                 rstats["equipamento_elegiveis"] = rstats.get("equipamento_elegiveis", 0) + 1
-            if (pocket.area >= args.equipamento_min_m2 and not list(pocket.interiors)
+            if (args.equipamento_min_m2 <= pocket.area <= args.equipamento_max_m2
+                    and not list(pocket.interiors)
                     and rng.random() < args.equipamento_chance):
                 cen_eq = pocket.centroid
                 if slope_at(slope, cen_eq.x, cen_eq.y) <= args.declive_max_lote:
@@ -1587,7 +1593,7 @@ def main():
             "declive_livre", "k_declive", "k_semeadura", "formas", "prob_retangulo", "bloqueio_limiar_congela", "tentativas_reproducao",
             "modo_lichen", "ciclos_validacao_min", "ciclos_validacao_max", "ciclos_mutacao", "tentativas_schema_max",
             "profundidade_quarteirao_m", "comprimento_quarteirao_m", "largura_rua_interna_m", "lote_profundidade_frente_ratio", "declive_max_lote",
-            "equipamento_chance", "equipamento_min_m2",
+            "equipamento_chance", "equipamento_min_m2", "equipamento_max_m2",
             "miter_limite", "miter_angulo_min_graus"]},
         "sementes_iniciais": len(seeds) if seeds else stats.get("jardineiro", {}).get("sementes_iniciais", 0),
         "jardineiro": stats.get("jardineiro"),

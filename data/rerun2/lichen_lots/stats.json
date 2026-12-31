@@ -49,6 +49,7 @@
   "declive_max_lote": 0.6,
   "equipamento_chance": 0.01,
   "equipamento_min_m2": 20000.0,
+  "equipamento_max_m2": 50000.0,
   "miter_limite": 2.5,
   "miter_angulo_min_graus": 10.0
  },
@@ -58,26 +59,24 @@
   "bolsos": 156,
   "quarteiroes": 542,
   "ruas_internas": 211,
-  "descartados_declive": 129,
-  "descartados_pequenos": 28,
+  "descartados_declive": 165,
+  "descartados_pequenos": 24,
   "lotes_por_schema": {
-   "residencial": 1064,
-   "residencial_denso": 2655,
-   "comercial": 295,
-   "publico_grandes": 58,
-   "unico": 33,
-   "equipamento": 1
+   "residencial": 1318,
+   "residencial_denso": 2859,
+   "comercial": 281,
+   "publico_grandes": 66,
+   "unico": 48
   },
   "selecao_schema": {
-   "residencial": 144,
-   "residencial_denso": 182,
-   "comercial": 108,
-   "publico_grandes": 59
+   "residencial": 173,
+   "residencial_denso": 195,
+   "comercial": 109,
+   "publico_grandes": 65
   },
-  "frentes_sem_rua": 269,
-  "equipamento_elegiveis": 25,
-  "equipamento_bolsos": 1,
+  "frentes_sem_rua": 294,
   "borda_sem_rua_absorvidos": 68,
+  "equipamento_elegiveis": 15,
   "borda_sem_rua_descartados": 1
  },
  "miter_patches": 1678,
@@ -87,22 +86,22 @@
  "rejeitadas_zona_urbana": 0,
  "mortos": {},
  "por_geracao": [],
- "lotes": 4106,
- "area_total_m2": 2258051.0,
+ "lotes": 4572,
+ "area_total_m2": 2183474.2,
  "histograma_areas": {
-  "<125": 121,
-  "125-250": 942,
-  "250-500": 2024,
-  "500-1000": 728,
-  "1000-2500": 229,
-  ">=2500": 62
+  "<125": 137,
+  "125-250": 1030,
+  "250-500": 2190,
+  "500-1000": 935,
+  "1000-2500": 220,
+  ">=2500": 60
  },
  "metricas_forma": {
-  "retangularidade_mediana": 0.998,
+  "retangularidade_mediana": 1.0,
   "convexidade_mediana": 1.0,
   "vertices_mediano": 4.0,
-  "pct_alinhado_ate_15graus": 40.6,
-  "alinhamento_mediano_graus": 38.9,
+  "pct_alinhado_ate_15graus": 37.6,
+  "alinhamento_mediano_graus": 45.0,
   "arestas_congeladas_total_eventos": 0,
   "lotes_com_aresta_congelada": 0
  },
@@ -116,5 +115,5 @@
   "lotes_sem_frente": 0,
   "area_corredores_via_aprox_m2": 1047198.0
  },
- "tempo_total_s": 8.6
+ "tempo_total_s": 9.2
 }
