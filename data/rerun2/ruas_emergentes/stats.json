@@ -10,27 +10,29 @@
   "preview_largura_escala": 0.5
  },
  "resumo": {
-  "lotes_total": 4572,
-  "com_rua": 4346,
-  "perimetro_atribuidos": 7,
-  "abandonados": 101,
-  "absorvidos": 118,
+  "lotes_total": 4623,
+  "com_rua": 4452,
+  "perimetro_atribuidos": 10,
+  "abandonados": 69,
+  "absorvidos": 92,
   "residuais_impossiveis": 0,
-  "ruas": 634,
-  "trechos_fonte": 147,
-  "nos": 1123,
-  "arestas": 1341,
-  "componentes_grafo": 144,
+  "ruas": 472,
+  "trechos_fonte": 160,
+  "nos": 1161,
+  "arestas": 1218,
+  "componentes_grafo": 152,
   "fontes_sobre_lotes_m2": 0.0,
-  "fontes_sobre_agua_m2": 0.0
+  "fontes_sobre_agua_m2": 0.0,
+  "pontes": 38,
+  "pontes_sobre_lotes_m2": 0.0
  },
  "por_classe_frentes": {
-  "avenida_comum": 1194,
+  "avenida_comum": 1347,
   "avenida_especial": 0,
-  "rua_interna": 3152,
+  "rua_interna": 3105,
   "faixa_fileira": 0,
-  "perimetro": 7,
-  "null": 219
+  "perimetro": 10,
+  "null": 161
  },
  "validacao": {
   "disposicoes_coincidem_total": true,
@@ -39,5 +41,5 @@
   "area_sobreposicao_perimetro_x_lotes_m2": 0.0,
   "nos_grau0": 0
  },
- "tempo_total_s": 9.4
+ "tempo_total_s": 5.8
 }

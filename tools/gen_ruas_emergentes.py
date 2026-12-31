@@ -332,6 +332,7 @@ def main():
     pols = [Polygon(l["pts"]) for l in lots_raw]
     _union_lotes = unary_union(pols)
     _union_agua = Polygon()
+    _union_agua_raw = Polygon()
     try:
         import cv2 as _cv2_9
         _agua9 = (np.load(args.agua) > 0).astype(np.uint8)
@@ -348,7 +349,8 @@ def main():
                 if not _gp.is_empty:
                     _wpolys.append(_gp)
         if _wpolys:
-            _union_agua = unary_union(_wpolys).buffer(10.0)
+            _union_agua_raw = unary_union(_wpolys)
+            _union_agua = _union_agua_raw.buffer(10.0)
     except Exception as _ex9:
         print(f"[RUAS9] AVISO agua nao carregada ({_ex9}); clip so de lotes")
     def _clip_fora_lotes(polys):
@@ -565,6 +567,14 @@ def main():
                                 centros[i][0] - centros[(i + 1) % 4][0],
                                 centros[i][1] - centros[(i + 1) % 4][1]),
                             "largura": args.perimetro_largura_m, "lotes": []})
+    # UPD-401: descarta arestas degeneradas (<1 m, ex. segmento de extracao
+    # colapsado num ponto dentro do lago) — sem frente, sem geometria,
+    # so poluindo o grafo e os rotulos
+    arestas = [e for e in arestas if float(e.get("compr", 0.0)) >= 1.0]
+    pts_nos = []
+    for _e in arestas:
+        pts_nos.append(_e["de_pt"])
+        pts_nos.append(_e["no_pt"])
     nos_xy, ids_pts = nodes_cluster(pts_nos)
     arestas_out = []
     grau = [0] * len(nos_xy)
@@ -673,6 +683,53 @@ def main():
         if d["disposicao"] == "com_rua" and d.get("aresta") is not None:
             d["rua"] = ruas_chains[aresta_rua[d["aresta"]]]["id"]
 
+    # --- pontes (UPD-401): deck ao longo do eixo onde ele cruza a agua
+    # com margem dos dois lados (travessia transversal <=200 m). A rua
+    # NAO e cortada: o trecho sobre a agua vira ponte (classe propria
+    # no pixel/HTML), com a largura da via, recortado aos lotes.
+    pontes_out = []
+    _pontes_geoms = []
+    if not _union_agua_raw.is_empty:
+        def _pecas_linha(g):
+            if isinstance(g, LineString):
+                return [g]
+            if hasattr(g, "geoms"):
+                _out = []
+                for _sub in g.geoms:
+                    _out.extend(_pecas_linha(_sub))
+                return _out
+            return []
+        for _e in arestas_out:
+            _pts_e = _e.get("pts") or []
+            if len(_pts_e) < 2:
+                continue
+            _line = LineString([(float(x), float(y)) for x, y in _pts_e])
+            if _line.length < 10.0:
+                continue
+            for _pc in _pecas_linha(_line.intersection(_union_agua_raw)):
+                if _pc.length < 5.0 or _pc.length > 200.0:
+                    continue
+                _d0 = _line.project(_pc.interpolate(0.0))
+                _d1 = _line.project(_pc.interpolate(_pc.length))
+                _antes = _line.interpolate(max(0.0, _d0 - 2.0))
+                _depois = _line.interpolate(min(_line.length, _d1 + 2.0))
+                if (_union_agua_raw.contains(_antes)
+                        or _union_agua_raw.contains(_depois)):
+                    continue  # corrida ao longo da margem, nao travessia
+                _deck = _pc.buffer(float(_e["largura_m"]) / 2.0,
+                                   cap_style=2).intersection(
+                                       _union_agua).difference(_union_lotes)
+                if _deck.is_empty or _deck.area < 20.0:
+                    continue
+                _pontes_geoms.append(_deck)
+                pontes_out.append({
+                    "aresta": _e["id"], "classe": _e["classe"],
+                    "comprimento_m": round(float(_pc.length), 1),
+                    "largura_m": round(float(_e["largura_m"]), 1),
+                    "area_m2": round(float(_deck.area), 1),
+                    "poligono": rings_of(_deck),
+                })
+
     # --- saidas ---
     ruas_out = []
     _fontes_todas = []
@@ -715,9 +772,14 @@ def main():
                 unary_union(_fontes_todas).intersection(
                     _union_agua).area), 2) if (
                 _fontes_todas and not _union_agua.is_empty) else 0.0,
+            "pontes": len(pontes_out),
+            "pontes_sobre_lotes_m2": round(float(
+                unary_union(_pontes_geoms).intersection(
+                    _union_lotes).area), 2) if _pontes_geoms else 0.0,
         },
         "ruas": ruas_chains,
         "trechos_fonte": ruas_out,
+        "pontes": pontes_out,
         "grafo": {"nos": nos_out, "arestas": arestas_out},
         "lotes": [{
             "id": d["id"], "disposicao": d["disposicao"],

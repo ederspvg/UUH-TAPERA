@@ -1,7 +1,7 @@
 {
  "passo": "enxame de avenidas (deterministico, reutilizavel entre projetos)",
  "seed": 20261228,
- "ciclos": 5,
+ "ciclos": 7,
  "agentes": 30,
  "pois_alvo": 720,
  "alvos_por_agente": 15,
@@ -59,10 +59,10 @@
   "nota": "largura=(2*EDT-1)*10m; 1 celula de raster = canalizavel (regra UPD-334 a 1m e passo 3)"
  },
  "destinos": {
-  "alcancados": 1113,
-  "atribuidos": 1136,
-  "teto": 23,
-  "pct_alcancados": 98.0
+  "alcancados": 1568,
+  "atribuidos": 1593,
+  "teto": 25,
+  "pct_alcancados": 98.4
  },
  "ciclos_detalhe": [
   {
@@ -109,53 +109,71 @@
    "atribuidos": 231,
    "teto": 3,
    "nao_atribuidos": 1
+  },
+  {
+   "ciclo": 5,
+   "pois": 121,
+   "passos": 46889,
+   "alcancados": 238,
+   "atribuidos": 238,
+   "teto": 0,
+   "nao_atribuidos": 0
+  },
+  {
+   "ciclo": 6,
+   "pois": 121,
+   "passos": 47023,
+   "alcancados": 217,
+   "atribuidos": 219,
+   "teto": 2,
+   "nao_atribuidos": 0
   }
  ],
- "feromonio_max": 525.08,
+ "feromonio_max": 598.25,
  "limiar_primario": 0.7,
  "extracao_primaria": {
-  "km": 57.7,
-  "segmentos": 706,
-  "componentes": 9,
-  "maior_componente_km": 55.28,
-  "share_maior_pct": 95.81
+  "km": 61.34,
+  "segmentos": 772,
+  "componentes": 8,
+  "maior_componente_km": 59.15,
+  "share_maior_pct": 96.44
  },
  "varredura_limiares": {
   "0.4": {
-   "km": 75.1,
-   "segmentos": 930,
-   "componentes": 5,
-   "maior_componente_km": 73.31,
-   "share_maior_pct": 97.62
+   "km": 78.08,
+   "segmentos": 935,
+   "componentes": 4,
+   "maior_componente_km": 76.99,
+   "share_maior_pct": 98.6
   },
   "0.7": {
-   "km": 57.7,
-   "segmentos": 706,
-   "componentes": 9,
-   "maior_componente_km": 55.28,
-   "share_maior_pct": 95.81
+   "km": 61.34,
+   "segmentos": 772,
+   "componentes": 8,
+   "maior_componente_km": 59.15,
+   "share_maior_pct": 96.44
   },
   "1.0": {
-   "km": 45.72,
-   "segmentos": 588,
-   "componentes": 9,
-   "maior_componente_km": 43.44,
-   "share_maior_pct": 95.02
+   "km": 51.34,
+   "segmentos": 631,
+   "componentes": 7,
+   "maior_componente_km": 49.38,
+   "share_maior_pct": 96.17
   },
   "1.5": {
-   "km": 32.53,
-   "segmentos": 404,
-   "componentes": 18,
-   "maior_componente_km": 15.78,
-   "share_maior_pct": 48.51
+   "km": 39.37,
+   "segmentos": 443,
+   "componentes": 6,
+   "maior_componente_km": 37.95,
+   "share_maior_pct": 96.41
   },
   "2.0": {
-   "km": 25.77,
-   "segmentos": 273,
-   "componentes": 16,
-   "maior_componente_km": 13.6,
-   "share_maior_pct": 52.79
+   "km": 28.86,
+   "segmentos": 360,
+   "componentes": 14,
+   "maior_componente_km": 22.91,
+   "share_maior_pct": 79.39
   }
  },
- "tempo_total_s": 11.7
+ "tempo_total_s": 13.5
 }

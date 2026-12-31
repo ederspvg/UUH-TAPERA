@@ -179,6 +179,8 @@ def main():
         ROOT, "GDD-UUH-TAPERA", "mapa-level-design-tapera.json"),
                     help="JSON canonico externo (adaptador); vazio desliga")
     ap.add_argument("--poi-raio-m", type=float, default=600.0)
+    ap.add_argument("--agua", default=os.path.join(
+        ROOT, "data", "rerun2", "terrain_tapera_agua.npy"))
     ap.add_argument("--altura", default=os.path.join(
         ROOT, "data", "rerun2", "terrain_tapera_altura.npy"),
                     help="DEM 10 m (preferencia de aclive p/ POI MORRO)")
@@ -196,6 +198,7 @@ def main():
 
     streets = json.load(open(args.streets, encoding="utf-8"))
     lots = json.load(open(args.lots_pos, encoding="utf-8"))
+    _agua_rot = (np.load(args.agua) > 0) if os.path.exists(args.agua) else None
     urban = np.load(args.mapa_urbano) > 0
     rows = np.where(urban.any(axis=1))[0]
     cols = np.where(urban.any(axis=0))[0]
@@ -236,8 +239,10 @@ def main():
             gy += 500.0
         gx += 500.0
     bairro_por_id = {b["id"]: b for b in bairros}
-    # UPD-399: Morro Velho = celula (com >=20 lotes) de maior mediana de
-    # elevacao dos lotes (centroide no DEM); desempate pela ordem da celula.
+    # UPD-399/401: Morro Velho = celula POPULADA (>=100 lotes) de maior
+    # mediana de elevacao dos lotes (centroide no DEM); desempate pela
+    # ordem da celula. (sem o piso de lotes, uma celula de serra quase
+    # vazia vencia — bairro de verdade tem gente)
     bid_morro_velho = None
     _dem_mv = None
     if os.path.exists(args.altura):
@@ -250,7 +255,7 @@ def main():
     if _dem_mv is not None:
         _melhor_med = None
         for _b_mv in bairros:
-            if len(_b_mv["lotes"]) < 20:
+            if len(_b_mv["lotes"]) < 100:
                 continue
             _med_mv = float(np.median(
                 [_elev_mv(cen[_lid_mv].x, cen[_lid_mv].y)
@@ -292,6 +297,20 @@ def main():
             pts.extend(pts_aresta(e))
         mid = (sum(p[0] for p in pts) / len(pts),
                sum(p[1] for p in pts) / len(pts)) if pts else (0.0, 0.0)
+        # UPD-401: rotulo nunca no meio do rio — se o ponto medio cair na
+        # agua, usa o ponto das pts mais proximo dele que esteja em terra
+        if pts and _agua_rot is not None:
+            def _em_agua_rot(x, y):
+                return bool(_agua_rot[min(499, max(0, int((MAP_M - y) // 10.0))),
+                                       min(499, max(0, int(x // 10.0)))])
+            if _em_agua_rot(mid[0], mid[1]):
+                _terra = [p for p in pts if not _em_agua_rot(p[0], p[1])]
+                if _terra:
+                    mid = min(_terra, key=lambda p: (p[0] - mid[0]) ** 2
+                              + (p[1] - mid[1]) ** 2)
+                elif r["lotes_frente"]:
+                    _cl = cen[r["lotes_frente"][0]]
+                    mid = (_cl.x, _cl.y)
         ruas_nomeadas.append({
             "id": r["id"], "classe": r["classe"], "nome": nome,
             "comprimento_m": r["comprimento_m"], "largura_m": r["largura_m"],
@@ -498,12 +517,10 @@ def main():
             # Velho alarga a faixa antes de sair dela; vizinhas so com a
             # faixa certa ou alargada; o mapa todo e o ultimo recurso.
             _ordem_cas = [
-                (_escopos_cas[0], 1.0),
-                (_escopos_cas[1], 1.0),
-                (_escopos_cas[0], 1.5), (_escopos_cas[0], 2.5),
-                (_escopos_cas[0], 4.0),
-                (_escopos_cas[1], 1.5), (_escopos_cas[1], 2.5),
-                (_escopos_cas[1], 4.0),
+                (_escopos_cas[0], 1.0), (_escopos_cas[0], 1.5),
+                (_escopos_cas[0], 2.5), (_escopos_cas[0], 4.0),
+                (_escopos_cas[1], 1.0), (_escopos_cas[1], 1.5),
+                (_escopos_cas[1], 2.5), (_escopos_cas[1], 4.0),
                 (_escopos_cas[2], 1.0), (_escopos_cas[2], 1.5),
                 (_escopos_cas[2], 2.5), (_escopos_cas[2], 4.0),
             ]

@@ -44,7 +44,7 @@ PADRAO_PALETTE = {
     "fora_da_zona_urbana": (38, 51, 42), "agua": (0, 114, 178),
     "vazio_urbano": (157, 179, 138),
     # UPD-395: rua e UM elemento so (asfalto), sem cor por origem/formiga
-    "rua": (110, 110, 110),
+    "rua": (110, 110, 110), "ponte": (150, 105, 55),
     "lote_residencial_denso": (195, 178, 224),
     "lote_residencial": (245, 203, 167), "lote_comercial": (214, 69, 51),
     "lote_publico_grandes": (127, 163, 200), "lote_unico": (196, 139, 60),
@@ -54,7 +54,7 @@ PADRAO_PALETTE = {
     "trilha": (245, 197, 66), "camping": (127, 209, 174),
     "cabana_caca": (138, 90, 51),
 }
-_LINHAS = {"rua", "via_ferrea", "trilha"}
+_LINHAS = {"rua", "ponte", "via_ferrea", "trilha"}
 
 
 def _hls(cor, dl=None, lmin=None, lmax=None):
@@ -249,6 +249,31 @@ def main():
                 aneis.append(ipts(ring.coords))
         if aneis:
             ruas_poly.setdefault(t["classe"], []).append(aneis)
+    # UPD-401: pontes sao decks sobre a agua (etapa 9): aqui so subtraem
+    # lotes; a agua NAO subtrai (ponte existe sobre ela, por desenho).
+    pontes_poly = []
+    for p in streets.get("pontes", []):
+        aneis_p = []
+        for poly in p["poligono"]:
+            try:
+                g = Polygon(poly[0], [r for r in poly[1:] if len(r) >= 4])
+            except Exception:
+                continue
+            if not g.is_valid:
+                g = g.buffer(0)
+            for idx in _lot_tree.query(g):
+                if not g.is_empty:
+                    g = g.difference(_lot_polys[idx])
+            if g.is_empty:
+                continue
+            _partes_p = list(g.geoms) if isinstance(g, MultiPolygon) \
+                else [g]
+            for _gp in _partes_p:
+                aneis_p.append(ipts(_gp.exterior.coords))
+                for _ring_p in _gp.interiors:
+                    aneis_p.append(ipts(_ring_p.coords))
+        if aneis_p:
+            pontes_poly.append(aneis_p)
     # lotes
     lotes_out = []
     for l in lots:
@@ -355,7 +380,8 @@ def main():
             hidro.append(pts_i)
     dem = np.load(args.altura)
 
-    dados = {"ruas": ruas, "ruas_poly": ruas_poly, "lotes": lotes_out,
+    dados = {"ruas": ruas, "ruas_poly": ruas_poly, "pontes_poly": pontes_poly,
+             "lotes": lotes_out,
              "pois": pois,
              "bairros": bairros, "ramal": ramal_out,
              "selvagem": selvagem_out,
@@ -509,6 +535,7 @@ for(const l of D.lotes){const k=l.disp==='abandonado'?'aband':l.s;if(!lotesBatch
 // os lotes nas curvas/pontas e parecia rua cortando lote
 const ruasPolyBatch={};
 for(const c in D.ruas_poly){const pa=new Path2D();for(const aneis of D.ruas_poly[c])for(const ring of aneis){if(ring.length<3)continue;pa.moveTo(ring[0][0],ring[0][1]);for(let i=1;i<ring.length;i++)pa.lineTo(ring[i][0],ring[i][1]);pa.closePath();}ruasPolyBatch[c]=pa;}
+const pontesPath=new Path2D();for(const aneis of (D.pontes_poly||[]))for(const ring of aneis){if(ring.length<3)continue;pontesPath.moveTo(ring[0][0],ring[0][1]);for(let i=1;i<ring.length;i++)pontesPath.lineTo(ring[i][0],ring[i][1]);pontesPath.closePath();}
 const hidroPath=mkMulti(D.hidro,true);
 const ramalFaixaPath=D.ramal.faixa.length?mkPath(D.ramal.faixa,true):null;
 const ramalEixoPath=D.ramal.eixo.length?mkPath(D.ramal.eixo.map(e=>[e[0],e[1]]),false):null;
@@ -543,7 +570,7 @@ function drawNow(){
  // vetor de 4.331 poligonos e a maior economia de frame no celular
  if(L('L-lotes')&&view.s>=0.35){ctx.globalAlpha=.55;for(const k in lotesBatch){ctx.fillStyle=lotesBatch[k].fill;ctx.fill(lotesBatch[k].path);}ctx.globalAlpha=1;}
  if(L('L-lotes')&&view.s>=0.35){ctx.strokeStyle='rgba(15,15,15,.28)';ctx.lineWidth=Math.max(0.7/view.s,1.2);for(const k in lotesBatch)ctx.stroke(lotesBatch[k].path);}
- if(L('L-ruas')){for(const c in ruasPolyBatch){ctx.fillStyle=CORES_RUA[c]||'#888';ctx.fill(ruasPolyBatch[c],'evenodd');}}
+ if(L('L-ruas')){for(const c in ruasPolyBatch){ctx.fillStyle=CORES_RUA[c]||'#888';ctx.fill(ruasPolyBatch[c],'evenodd');}ctx.fillStyle='#96693c';ctx.fill(pontesPath,'evenodd');}
  if(L('L-bairros')){ctx.strokeStyle='#ffe600aa';ctx.lineWidth=Math.max(1.5/view.s,3);for(const b of D.bairros){if(!vis(b._b))continue;ctx.beginPath();ctx.rect(b.r[0],b.r[3],b.r[2]-b.r[0],-(b.r[3]-b.r[1]));ctx.stroke();}}
  if(L('L-ramal')){
    if(ramalFaixaPath){ctx.fillStyle='#d7a03c99';ctx.fill(ramalFaixaPath);ctx.strokeStyle='#d7a03c';ctx.lineWidth=Math.max(2/view.s,2);ctx.stroke(ramalFaixaPath);}

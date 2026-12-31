@@ -455,16 +455,26 @@ def main():
                 px, py = co["ponto"]
                 d = np.hypot(arr_t[:, 0] - px, arr_t[:, 1] - py)
                 j = int(d.argmin())
-                if d[j] <= 75.0:
-                    ex, ey = float(arr_t[j, 0]), float(arr_t[j, 1])
-                    if any(math.hypot(ex - e2["x"], ey - e2["y"]) < 30.0
-                           for e2 in entradas):
+                # UPD-401: boca de lobo fica NO NO do grafo (sobre a rua);
+                # puxar p/ o tunel mais proximo jogava a entrada p/ dentro
+                # de lote (o tunel passa sob os lotes). POI/ramal seguem
+                # snapados ao tunel (acesso dentro do lote do lugar).
+                if co["tipo"] == "bueiro":
+                    if d[j] > 150.0:
                         continue
-                    entradas.append({
-                        "x": round(ex, 1), "y": round(ey, 1),
-                        "origem_tipo": co["tipo"], "origem_ref": co["ref"],
-                        "origem_nome": co["nome"],
-                        "distancia_ancora_m": round(float(d[j]), 1)})
+                    ex, ey = float(px), float(py)
+                elif d[j] <= 75.0:
+                    ex, ey = float(arr_t[j, 0]), float(arr_t[j, 1])
+                else:
+                    continue
+                if any(math.hypot(ex - e2["x"], ey - e2["y"]) < 30.0
+                       for e2 in entradas):
+                    continue
+                entradas.append({
+                    "x": round(ex, 1), "y": round(ey, 1),
+                    "origem_tipo": co["tipo"], "origem_ref": co["ref"],
+                    "origem_nome": co["nome"],
+                    "distancia_ancora_m": round(float(d[j]), 1)})
         compr = round(sum(t["comprimento_m"] for t in tuneis), 1)
         niveis_out.append({
             "sistema": cfg["sistema"], "nome": cfg["nome"],

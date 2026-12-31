@@ -40,20 +40,22 @@ CLASSES = [
     # todos RUA (asfalto). A origem (formiga comum/especial/recorte) segue
     # apenas como metadado vetorial das etapas 9/9.5, nao como classe pintada.
     (3, "rua", (110, 110, 110)),
-    (4, "lote_residencial_denso", (195, 178, 224)),
-    (5, "lote_residencial", (245, 203, 167)),
-    (6, "lote_comercial", (214, 69, 51)),
-    (7, "lote_publico_grandes", (127, 163, 200)),
-    (8, "lote_unico", (196, 139, 60)),
-    (9, "lote_equipamento", (126, 79, 163)),
-    (10, "lote_abandonado", (107, 79, 58)),
-    (11, "via_ferrea", (176, 125, 43)),
-    (12, "lote_ferroviario", (74, 74, 82)),
-    (13, "area_usina", (62, 107, 140)),
-    (14, "bunker_superficie", (122, 132, 80)),
-    (15, "trilha", (245, 197, 66)),
-    (16, "camping", (127, 209, 174)),
-    (17, "cabana_caca", (138, 90, 51)),
+    # UPD-401: travessia sobre a agua e PONTE (deck), nao rua cortada
+    (4, "ponte", (150, 105, 55)),
+    (5, "lote_residencial_denso", (195, 178, 224)),
+    (6, "lote_residencial", (245, 203, 167)),
+    (7, "lote_comercial", (214, 69, 51)),
+    (8, "lote_publico_grandes", (127, 163, 200)),
+    (9, "lote_unico", (196, 139, 60)),
+    (10, "lote_equipamento", (126, 79, 163)),
+    (11, "lote_abandonado", (107, 79, 58)),
+    (12, "via_ferrea", (176, 125, 43)),
+    (13, "lote_ferroviario", (74, 74, 82)),
+    (14, "area_usina", (62, 107, 140)),
+    (15, "bunker_superficie", (122, 132, 80)),
+    (16, "trilha", (245, 197, 66)),
+    (17, "camping", (127, 209, 174)),
+    (18, "cabana_caca", (138, 90, 51)),
 ]
 CID = {nome: cid for cid, nome, _c in CLASSES}
 
@@ -210,6 +212,12 @@ def main():
         if lst:
             rasterize(cm, lst, CID["rua"], first_cls, confusao)
             log(f"rua (fonte {classe}): {len(lst)} trechos")
+    # UPD-401: pontes (deck sobre a agua) — classe propria, apos as ruas
+    _pontes_px = streets.get("pontes", [])
+    if _pontes_px:
+        rasterize(cm, [_poly for p in _pontes_px for _poly in p["poligono"]],
+                  CID["ponte"], first_cls, confusao)
+        log(f"pontes: {len(_pontes_px)} trechos")
 
     # ramal (etapa 9.6): faixa antes dos lotes; estruturas entram ao fim
     # da lista de lotes (indices de lote_id existentes preservados)
