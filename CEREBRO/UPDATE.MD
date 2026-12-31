@@ -158,6 +158,7 @@
 | [UPD-378] | 2026-12-30 | CityGenMapPlan etapa 10: mapa de pixels 5000×5000 (classes + altura 16 bits na mesma grade, guia Godot) | gen_mapa_pixels_1m (novo) | Push dos UPD-372..377 executado antes; classes somam 25.000.000 px (lotes raster 2.074.985 vs vetor 2.048.445 m², +1,3% de borda); altura −126,84…398,17 m (DEM 10 m subido + detalhe seed + plataforma básica por lote); previews completo+zoom+leste conferidos |
 | [UPD-379] | 2026-12-30 | Etapa 10: paleta categórica nova (sem rampa amarela; cada classe com cor própria) | gen_mapa_pixels_1m (paleta) | Avenida especial magenta (era dourada = confundia com lote residencial); lotes: lavanda/rosa/vermelho/ardósia/teal/roxo/marrom-abandonado; só cores — contagens idênticas; previews conferidos |
 | [UPD-380] | 2026-12-30 | Etapa 10 preview refeito: contorno por lote + alternância de tom + frentes desenhadas (mapa de classes puro fundia vizinhos da mesma classe) | gen_mapa_pixels_1m (preview) | Só representação nos previews (PNGs de dados inalterados); lotes individuais e frentes amarelas legíveis no zoom; previews completo+zoom conferidos |
+| [UPD-381] | 2026-12-31 | Etapa 10: preview completo limpo (enriquecimento contorno/tom/frentes só nos zooms) | gen_mapa_pixels_1m (preview) | Em escala 0,3 px/m o contorno por lote virava borrão preto (áreas circuladas pelo Mestre); completo volta ao mapa de classes puro, zooms mantêm o enriquecimento do [UPD-380]; dados inalterados |
 
 ### [UPD-001] Seção 0 Caso A não se confirmou — CEREBRO/ nunca foi commitado; bootstrap refeito como Caso B
 * **Data:** 2026-12-14 | **Tarefa:** Seção 0 (AMBIENTE-GAME-DEV.MD)
@@ -905,6 +906,13 @@
 * **Ajuste Aplicado (Arquivos):** `tools/gen_terrain_grid.py`: escavação e acumulação final roteadas no **DEM preenchido** (priority-flood — todo caminho desce contínuo até lago/sangria/borda); escavação (acc−10, teto 4,5 m, fator 0,7) em 3 ciclos sobre esses caminhos; máscara de rio por classe de vazão (núcleo acc>60; dilata 1 em >300; dilata 2 em >1000) gravada em `_agua.npy` e no preview como máscara cheia.
 * **Validação Pós-Ajuste:** acc máx nas células L: 1019 → **16649** (drenagem contínua de fato); eixo de rio ≈ **79 km** (7892 células-núcleo a 10 m, contra 790 cel./~8 km antes); água total 3,48 km² em rede conectada (maior componente 2,5 km² = rios ligando lagos/lagoas, esperado). Hillshade conferido: rede dendríticaNow das nascentes nos maciços M, pelos vales A, até os 5 lagos L e pelas sangrias ao rim. Resíduo declarado: trechos longos e retos em áreas planas (o preenchimento com épsilon gera escoamento em linha reta sobre plateau — a vetorização da pintura a 1 m suaviza na derivação dos polígonos de água).
 * **Impacto no Projeto Original / Regra Preventiva:** Rio é caminho de fluxo no DEM preenchido, nunca linha desenhada à mão — nascente só em M, caminho contínuo garantido pelo preenchimento. Próximo exato segue o passo 2 (formigas c/ feromônio de travessia — a rede de água vira custo/obstáculo ponderado, não parede) após conferência do Mestre. Push aguarda aprovação explícita do Mestre Éder.
+
+### [UPD-381] Etapa 10: preview completo limpo — enriquecimento (contorno/tom/frentes) só nos zooms
+
+* **Data:** 2026-12-31 | **Tarefa:** crítica do Mestre ao preview completo do [UPD-380] (áreas circuladas virando borrão preto ilegível), com o zoom aprovado.
+* **Causa:** em escala 0,3 px/m, contorno preto + alternância de tom em lotes de poucos pixels dominam a imagem e afogam as classes.
+* **Ajuste:** `preview_janela(..., enriquecer=False)` no completo — volta o mapa de classes puro e legível; zooms mantêm contorno/tom/frentes do [UPD-380] (lá a escala ≥1,08 px/m comporta o detalhe). Só representação; dados inalterados.
+* **Validação:** preview **completo** regenerado e conferido (sem os borrões pretos das áreas circuladas).
 
 ### [UPD-380] Etapa 10: preview com lotes individuais e frentes visíveis (contorno + alternância de tom)
 

@@ -304,7 +304,7 @@ def main():
     for cid, _nome, cor in CLASSES:
         pal[cid] = cor
     rgb = pal[cm]
-    def preview_janela(x0, y0m, lado_m, w_px, nome):
+    def preview_janela(x0, y0m, lado_m, w_px, nome, enriquecer=True):
         # base: recorte do mapa de classes (NEAREST, sem borrar)
         r0 = N - (y0m + lado_m)
         base = Image.fromarray(rgb[r0:r0 + lado_m, x0:x0 + lado_m])
@@ -312,6 +312,9 @@ def main():
         scale = w_px / float(lado_m)
         def T(x, y):
             return ((x - x0) * scale, (y0m + lado_m - y) * scale)
+        if not enriquecer:
+            base.convert("RGB").save(os.path.join(args.preview_dir, nome))
+            return
         # alterna tom por lote (par/impar) p/ separar vizinhos da mesma classe
         ov = Image.new("RGBA", (w_px, w_px), (0, 0, 0, 0))
         dov = ImageDraw.Draw(ov)
@@ -338,7 +341,9 @@ def main():
                     d.line([p1, p2], fill=(255, 255, 0, 255),
                            width=max(1, lw - 1) if lw > 1 else 1)
         base.convert("RGB").save(os.path.join(args.preview_dir, nome))
-    preview_janela(0, 0, N, 1500, "preview_pixel_1m.png")
+    # completo limpo (so classes): contorno/tom/frente por lote viram borrao
+    # preto em escala 0,3 px/m — enriquecimento so nos zooms
+    preview_janela(0, 0, N, 1500, "preview_pixel_1m.png", enriquecer=False)
     preview_janela(235, 3065, 900, 1080, "preview_pixel_zoom.png")
     preview_janela(1350, 2950, 700, 1080, "preview_pixel_leste.png")
     log(f"previews em {args.preview_dir} tempo={time.time() - t0:.0f}s")
