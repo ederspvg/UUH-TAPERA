@@ -1,0 +1,48 @@
+{
+ "largura": 300,
+ "altura": 300,
+ "origem_tile": [
+  1500,
+  1500
+ ],
+ "margem_m": 25.0,
+ "x0_canonico": 1475,
+ "y_topo_canonico": 1775,
+ "linha0": "norte (row 0 = y_topo_canonico-1..y_topo_canonico)",
+ "classes": {
+  "0": "fora_da_zona_urbana",
+  "1": "agua",
+  "2": "vazio_urbano",
+  "3": "rua",
+  "4": "ponte",
+  "5": "lote_residencial_denso",
+  "6": "lote_residencial",
+  "7": "lote_comercial",
+  "8": "lote_publico_grandes",
+  "9": "lote_unico",
+  "10": "lote_equipamento",
+  "11": "lote_abandonado",
+  "12": "via_ferrea",
+  "13": "lote_ferroviario",
+  "14": "area_usina",
+  "15": "bunker_superficie",
+  "16": "trilha",
+  "17": "camping",
+  "18": "cabana_caca"
+ },
+ "contagem_px": {
+  "vazio_urbano": 11091,
+  "rua": 32253,
+  "lote_residencial_denso": 25813,
+  "lote_residencial": 10318,
+  "lote_comercial": 9315,
+  "lote_unico": 368,
+  "lote_abandonado": 842
+ },
+ "arquivos": {
+  "classes": "classes_u8.bin",
+  "altura_m": "height_f32.bin",
+  "lote_id": "lote_u16.bin",
+  "trecho_id": "trecho_u16.bin"
+ }
+}

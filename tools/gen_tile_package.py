@@ -42,6 +42,46 @@ TIPO_LOTE = {"residencial": "casa", "residencial_denso": "casa",
              "comercial": "comercio_pequeno"}
 
 
+def slice_pixels(ox, oy, size, mg, out_root):
+    """Fatia o mapa de pixels 1 m (etapa 10) do quadrante expandido:
+    classes (u8), altura em metros (f32), lote_id/trecho_id (u16) crus +
+    meta.json — a autoridade de ocupacao do populator pixel-primeiro."""
+    from PIL import Image
+    pxdir = os.path.join(ROOT, "data", "mapa_city", "pixel_map_1m")
+    legenda = json.load(open(os.path.join(pxdir, "legenda.json"), encoding="utf-8"))
+    w = int(round(size + 2 * mg))
+    x0 = int(round(ox - mg))
+    ytop = int(round(oy + size + mg))          # y canonico do topo (norte)
+    row0 = 5000 - ytop                          # linha 0 = norte
+    box = (x0, row0, x0 + w, row0 + w)
+    classes = np.array(Image.open(os.path.join(pxdir, "mapa_classes_1m.png")).crop(box))
+    alt16 = np.array(Image.open(os.path.join(pxdir, "mapa_altura_1m_16bit.png")).crop(box))
+    height = alt16.astype(np.float32) / 100.0 + float(legenda["altura_min_m"])
+    lote = np.array(Image.open(os.path.join(pxdir, "lote_id_1m_16bit.png")).crop(box))
+    trecho = np.array(Image.open(os.path.join(pxdir, "trecho_id_1m_16bit.png")).crop(box))
+    odir = os.path.join(out_root, "pixel")
+    os.makedirs(odir, exist_ok=True)
+    classes.astype(np.uint8).tofile(os.path.join(odir, "classes_u8.bin"))
+    height.astype("<f4").tofile(os.path.join(odir, "height_f32.bin"))
+    lote.astype("<u2").tofile(os.path.join(odir, "lote_u16.bin"))
+    trecho.astype("<u2").tofile(os.path.join(odir, "trecho_u16.bin"))
+    counts = {}
+    names = {int(k): v["nome"] for k, v in legenda["classes"].items()}
+    for cid, n in zip(*np.unique(classes, return_counts=True)):
+        counts[names.get(int(cid), str(cid))] = int(n)
+    meta = {"largura": w, "altura": w, "origem_tile": [ox, oy], "margem_m": mg,
+            "x0_canonico": x0, "y_topo_canonico": ytop,
+            "linha0": "norte (row 0 = y_topo_canonico-1..y_topo_canonico)",
+            "classes": {str(k): v for k, v in names.items()},
+            "contagem_px": counts,
+            "arquivos": {"classes": "classes_u8.bin", "altura_m": "height_f32.bin",
+                         "lote_id": "lote_u16.bin", "trecho_id": "trecho_u16.bin"}}
+    with open(os.path.join(odir, "meta.json"), "w", encoding="utf-8") as f:
+        json.dump(meta, f, ensure_ascii=False, indent=1)
+    print(f"pixel slice: {w}x{w} em {odir}; classes: {counts}")
+    return counts
+
+
 def main():
     ap = argparse.ArgumentParser(description="pacote do tile da planta atual (CityGenMapPlan)")
     ap.add_argument("--streets", default=os.path.join(
@@ -207,6 +247,7 @@ def main():
         "spots": [],
     }
     os.makedirs(os.path.dirname(args.out), exist_ok=True)
+    slice_pixels(ox, oy, size, mg, os.path.dirname(args.out))
     with open(args.out, "w", encoding="utf-8") as f:
         json.dump(pkg, f, ensure_ascii=False)
     hs = [dem_at(dem, f["rect"][0] + ox, oy - f["rect"][1]) for f in faces]
