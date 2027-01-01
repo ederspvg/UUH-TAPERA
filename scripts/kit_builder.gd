@@ -111,6 +111,10 @@ func _material_for(mat_id: String) -> Material:
 		mat.albedo_texture = load(_texture_by_name[fname]) as Texture2D
 	elif fname != "":
 		push_warning("[KitBuilder] textura nao resolvida para " + mat_id + ": " + fname)
+	var fname_n: String = str(entry.get("arquivo_normal", ""))
+	if fname_n != "" and _texture_by_name.has(fname_n):
+		mat.normal_enabled = true
+		mat.normal_texture = load(_texture_by_name[fname_n]) as Texture2D
 	var cor_rgb: Array = entry.get("cor_rgb", []) as Array
 	if cor_rgb.size() == 3:
 		mat.albedo_color = Color(float(cor_rgb[0]), float(cor_rgb[1]), float(cor_rgb[2]))

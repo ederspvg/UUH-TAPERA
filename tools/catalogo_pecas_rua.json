@@ -43,7 +43,7 @@
     "mat_tronco": {"nome": "Casca de arvore", "arquivo_textura": "bark_moss_albedo.png", "tile_m": 1.2, "roughness": 1.0, "metalness": 0.0},
     "mat_folhagem": {"nome": "Folhagem de arvore", "arquivo_textura": "mansao_grass_albedo.png", "tile_m": 1.6, "roughness": 1.0, "metalness": 0.0},
     "mat_poste_aco": {"nome": "Aco escuro de poste/mobiliario", "cor_rgb": [0.13, 0.14, 0.15], "tile_m": 1.2, "roughness": 0.55, "metalness": 0.65},
-    "mat_tampa_bueiro": {"nome": "Tampa de bueiro de ferro", "arquivo_textura": "rusted_iron_albedo.png", "tile_m": 0.9, "roughness": 0.8, "metalness": 0.4},
+    "mat_tampa_bueiro": {"nome": "Tampa de bueiro de ferro (desenho circular)", "arquivo_textura": "manhole_iron_albedo.png", "arquivo_normal": "manhole_iron_normal.png", "tile_m": 0.96, "roughness": 0.75, "metalness": 0.35},
     "mat_vaso": {"nome": "Vaso de ceramica", "arquivo_textura": "roof_terracotta_albedo.png", "tile_m": 0.8, "roughness": 0.95, "metalness": 0.0},
     "mat_flor": {"nome": "Flor de canteiro/vaso", "cor_rgb": [0.65, 0.16, 0.20], "tile_m": 0.8, "roughness": 0.9, "metalness": 0.0},
     "mat_luz_poste": {"nome": "Lampada de poste acesa", "cor_rgb": [1.0, 0.87, 0.58], "emissivo_rgb": [1.0, 0.82, 0.48], "energia_emissiva": 1.6, "tile_m": 0.8, "roughness": 0.4, "metalness": 0.0}
@@ -162,15 +162,15 @@
     },
     {
       "id": "tampa_bueiro", "nome": "Tampa de bueiro flush no eixo da pista", "familia": "mobiliario",
-      "geometria": {"tipo": "composicao_modular", "modulos": ["tampa_ferro_0_95_m_flush"], "nota": "flush no asfalto (dz +0,05 sobre o datum), so no nucleo asfalto (EDT >= sw+0,75) a cada ~30 m do eixo; item flush sem colisao propria (regra 1.13)"},
-      "parametros": {"largura_m": 0.95, "espessura_m": 0.06, "espacamento_m": 30.0},
+      "geometria": {"tipo": "composicao_modular", "modulos": ["disco_0_96_m_textura_manhole_iron"], "nota": "disco circular flush (dz +0,055) com UV planar 0..1 da textura manhole_iron dedicada (UPD-425: caixa com ferro generico esticava a textura); so no nucleo asfalto (EDT >= sw+0,75) a cada ~30 m; flush sem colisao (regra 1.13)"},
+      "parametros": {"diametro_m": 0.96, "espacamento_m": 30.0},
       "colisao": {"regra": "flush_sem_caixa"},
       "orcamento_tris": {"max_peca": 24},
       "estilos": ["todos"], "modos": ["cenario"]
     },
     {
       "id": "arvore_calcada", "nome": "Arvore de calcada (grade na base + tronco + copa)", "familia": "mobiliario",
-      "geometria": {"tipo": "composicao_modular", "modulos": ["grade_base", "tronco", "copa_folhagem"], "nota": "faixa de calcada perto do meio-fio (alvo EDT ~sw-0,55), espacamento ~38 m, afastada de portas (frentes dos lotes) e de postes"},
+      "geometria": {"tipo": "composicao_modular", "modulos": ["grade_base", "glb_detalhado_existente"], "nota": "UPD-425: APARELHO GLB detalhado ja criado p/ o jogo (abacateiro 188p/abacateiro adulto 237p/paineira florida 232p do Goblin Scene 3D) escalado a 3,9-5,3 m e rotacionado por hash; faixa de calcada perto do meio-fio (alvo EDT ~sw-0,55), ~38 m, longe de portas e postes"},
       "parametros": {"altura_total_m": {"min": 3.2, "max": 4.6}, "espacamento_m": 38.0},
       "colisao": {"regra": "caixa_tronco"},
       "orcamento_tris": {"max_peca": 60},
@@ -178,7 +178,7 @@
     },
     {
       "id": "vaso_flores", "nome": "Vaso de flores de calcada (frente comercial)", "familia": "mobiliario",
-      "geometria": {"tipo": "composicao_modular", "modulos": ["vaso_ceramica", "folhagem", "flor"], "nota": "plantado na calcada defronte as testadas comerciais (1 por comercio), validado na faixa de calcada; escala menor que a arvore p/ nao bloquear vitrine"},
+      "geometria": {"tipo": "composicao_modular", "modulos": ["vaso_ceramica_escalonado", "arbusto_florido_glb"], "nota": "UPD-425: arbusto florido GLB existente (flower_shrub) dentro do vaso escalonado c/ solo — caixa-flor vermelha removida (parecia de mentira); 1 por frente comercial"},
       "parametros": {"altura_m": 0.95, "por_testada": "comercio_only"},
       "colisao": {"regra": "caixa_vaso"},
       "orcamento_tris": {"max_peca": 60},

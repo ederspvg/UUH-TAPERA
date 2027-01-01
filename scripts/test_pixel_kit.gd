@@ -1,5 +1,5 @@
 extends Node3D
-## Prova pixel+kit v6 (UPD-420 ruas + UPD-421/422 lotes + UPD-424 mobiliario): SUPERFICIE UNICA da
+## Prova pixel+kit v7 (UPD-420 ruas + UPD-421/422 lotes + UPD-425 mobiliario detalhado): SUPERFICIE UNICA da
 ## mascara + CONSTRUCOES por lote nascidas do pixel.
 ## - Asfalto: grade de 1 m so nos pixels aceitos, datum de rua suavizado.
 ## - Calcada/meio-fio/sarjeta: faixas por iso-linhas do EDT exato.
@@ -7,15 +7,24 @@ extends Node3D
 ##   plataforma mediana do lote amarrada a calcada, volume por schema
 ##   (casa telhado 2 aguas / residencial denso 2-3 pav. laje / comercio
 ##   marquise+vitrine / unico), variacao deterministica por hash do id.
-## - MOBILIARIO URBANO (UPD-424): postes/arvores de calcada, tampas de
-##   bueiro no eixo e vasos nas frentes comerciais — posicionados do
+## - MOBILIARIO URBANO (UPD-425): postes/arvores de calcada (GLBs detalhados existentes), tampas de
+##   bueiro (disco c/ textura manhole_iron) e vasos c/ arbusto florido — posicionados do
 ##   esqueleto e VALIDADOS na faixa certa da mascara (EDT), espacamentos
 ##   fixos, sem candidato fora da banda (auditoria impressa).
-## Rode: godot --path . scenes/test_pixel_kit.tscn -- --autocapture --view=top|overview|rua|ne|centro|oeste|lotes|casa|comercio|mobiliario
+## Rode: godot --path . scenes/test_pixel_kit.tscn -- --autocapture --view=top|overview|rua|ne|centro|oeste|lotes|casa|comercio|mobiliario|bueiro|arvore
 
 const PIXEL_DIR := "res://data/tapera_atual/pixel"
 const PROOF_DIR := "res://temp_assets/pixel_proof"
 const KIT_PATH := "res://scripts/kit_builder.gd"
+const TREE_AVOCADO := "res://assets/models/goblin_scene_3d/uuh_tree_avocado_01.glb"  # 188 pecas/13,9k tris (UPD-190)
+const TREE_AVOCADO_ADULT := "res://assets/models/goblin_scene_3d/uuh_tree_avocado_02_adult.glb"  # 237 pecas (UPD-191)
+const TREE_PAINEIRA := "res://assets/models/goblin_scene_3d/uuh_tree_paineira_01.glb"  # 232 pecas florida (UPD-197)
+const TREE_IPE := "res://assets/models/goblin_scene_3d/uuh_tree_ipe_rosa_01.glb"  # NOVO UPD-425: 188 pecas, flor paineira reusada
+const TREE_FIGUEIRA := "res://assets/models/goblin_scene_3d/uuh_tree_figueira_01.glb"  # NOVO UPD-425: 182 pecas, densa baixa
+const TREE_PAUFERRO := "res://assets/models/goblin_scene_3d/uuh_tree_pau_ferro_01.glb"  # NOVO UPD-425: 276 pecas, copa achatada
+const TREE_PALM := "res://assets/models/goblin_scene_3d/uuh_palm_organic_01.glb"  # palmeira organica detalhada 141 pecas/12,8k tris, 10,54 m (UPD-183)
+const PLANTER_ROUND := "res://assets/models/goblin_scene_3d/uuh_planter_low_round_01.glb"  # vaso redondo baixo 0,9x0,64 m (UPD-215)
+const ROSES_BUSH := "res://assets/models/goblin_scene_3d/uuh_plant_red_roses_bush_03.glb"  # roseira detalhada 0,96x1,16 m (UPD-217)
 const RUA_ID := 3
 const PONTE_ID := 4
 
@@ -1297,33 +1306,109 @@ func _place_lamp(builder: RefCounted, tools: Dictionary, body: StaticBody3D, p: 
 	builder.call("_add_collision_box", body, Vector3(p.x, y0 + 2.75, p.y), Vector3(0.22, 5.5, 0.22), 0.0)
 
 
-func _place_manhole(builder: RefCounted, tools: Dictionary, p: Vector2, yaw: float) -> void:
-	var y0: float = _hs_world(p.x, p.y) + 0.05
-	builder.call("_add_box", tools, "mat_tampa_bueiro", Vector3(p.x, y0, p.y), Vector3(0.95, 0.06, 0.95), yaw)
-	builder.call("_add_box", tools, "mat_poste_aco", Vector3(p.x, y0 + 0.045, p.y), Vector3(0.62, 0.03, 0.62), yaw)
+func _place_manhole(st: SurfaceTool, p: Vector2, yaw: float) -> void:
+	# UPD-425: disco circular flush; topo com UV planar 0..1 da textura
+	# manhole_iron (desenho circular do Mestre) — caixa com ferro generico
+	# esticava a textura nas faces (critica do Mestre). Lateral curta com
+	# UV na borda do circulo (sem esticar o desenho).
+	var y0: float = _hs_world(p.x, p.y)
+	var r_disc: float = 0.48
+	var segs: int = 24
+	var rot_basis := Basis(Vector3.UP, yaw)
+	var ctr := Vector3(p.x, y0 + 0.055, p.y)
+	for i: int in range(segs):
+		var a0: float = TAU * float(i) / float(segs)
+		var a1: float = TAU * float(i + 1) / float(segs)
+		var l0 := Vector3(cos(a0) * r_disc, 0.0, sin(a0) * r_disc)
+		var l1 := Vector3(cos(a1) * r_disc, 0.0, sin(a1) * r_disc)
+		var w0: Vector3 = rot_basis * l0 + ctr
+		var w1: Vector3 = rot_basis * l1 + ctr
+		var uv0 := Vector2(l0.x / (2.0 * r_disc) + 0.5, l0.z / (2.0 * r_disc) + 0.5)
+		var uv1 := Vector2(l1.x / (2.0 * r_disc) + 0.5, l1.z / (2.0 * r_disc) + 0.5)
+		st.set_uv(Vector2(0.5, 0.5))
+		st.add_vertex(ctr)
+		st.set_uv(uv0)
+		st.add_vertex(w0)
+		st.set_uv(uv1)
+		st.add_vertex(w1)
+		var b0 := Vector3(w0.x, y0 - 0.02, w0.z)
+		var b1 := Vector3(w1.x, y0 - 0.02, w1.z)
+		st.set_uv(uv0)
+		st.add_vertex(w0)
+		st.set_uv(uv0)
+		st.add_vertex(b0)
+		st.set_uv(uv1)
+		st.add_vertex(b1)
+		st.set_uv(uv0)
+		st.add_vertex(w0)
+		st.set_uv(uv1)
+		st.add_vertex(b1)
+		st.set_uv(uv1)
+		st.add_vertex(w1)
 
 
-func _place_sidewalk_tree(builder: RefCounted, tools: Dictionary, body: StaticBody3D, p: Vector2, h: float) -> void:
+var _tree_species: Dictionary = {}
+var _tree_counter: int = 0
+
+
+func _place_sidewalk_tree(builder: RefCounted, tools: Dictionary, body: StaticBody3D, p: Vector2, h: float, glb_root: Node3D) -> void:
+	# UPD-425 (critica do Mestre): usa as arvores DETALHADAS ja criadas p/ o
+	# jogo (Goblin Scene 3D: abacateiro 188 pecas, abacateiro adulto 237,
+	# paineira florida 232) escaladas p/ porte de calcada e rotacionadas por
+	# hash — nunca mais copa de caixa. Decals de solo da paineira escondidos
+	# (tapete de petalas nao cabe na faixa de calcada).
 	var y0: float = _hs_world(p.x, p.y) + 0.20
-	var s: float = 0.88 + h * 0.35
-	builder.call("_add_box", tools, "mat_poste_aco", Vector3(p.x, y0 + 0.04, p.y), Vector3(1.15, 0.08, 1.15), h * 3.1)
-	builder.call("_add_box", tools, "mat_tronco", Vector3(p.x, y0 + 1.05 * s, p.y), Vector3(0.26, 2.1 * s, 0.26), h * 3.1)
-	var basis_can := Basis(Vector3.UP, h * 3.1) * Basis(Vector3.RIGHT, 0.45)
-	builder.call("_add_box_basis", tools, "mat_folhagem", Vector3(p.x, y0 + 2.95 * s, p.y), Vector3(2.1 * s, 1.6 * s, 2.1 * s), basis_can)
-	var basis_can2 := Basis(Vector3.UP, h * 3.1 + 0.7) * Basis(Vector3.FORWARD, 0.35)
-	builder.call("_add_box_basis", tools, "mat_folhagem", Vector3(p.x + 0.5 * s, y0 + 3.9 * s, p.y + 0.3 * s), Vector3(1.6 * s, 1.3 * s, 1.6 * s), basis_can2)
-	builder.call("_add_collision_box", body, Vector3(p.x, y0 + 1.2 * s, p.y), Vector3(0.4, 2.4 * s, 0.4), 0.0)
+	builder.call("_add_box", tools, "mat_concreto_estrutural", Vector3(p.x, y0 + 0.025, p.y), Vector3(1.15, 0.05, 1.15), h * 3.1)
+	# UPD-425: rodizio equilibrado das 7 especies detalhadas por hash
+	# (abacateiro, abacateiro adulto, paineira, palmeira organica + ipê,
+	# figueira e pau-ferro NOVOS derivados; paineira/palmeira adultas
+	# monumentais ficam fora — porte de calcada, nao de mata/parque)
+	var sp_i: int = _tree_counter % 7
+	_tree_counter += 1
+	var paths_t: Array[String] = [TREE_AVOCADO, TREE_AVOCADO_ADULT, TREE_PAINEIRA, TREE_PALM, TREE_IPE, TREE_FIGUEIRA, TREE_PAUFERRO]
+	var heights_t: Array[float] = [10.04, 16.25, 13.88, 10.54, 11.88, 12.42, 12.67]
+	_tree_species[sp_i] = int(_tree_species.get(sp_i, 0)) + 1
+	if sp_i == 3 and not _furniture_pt.has("palmeira"):
+		_furniture_pt["palmeira"] = p
+	var path_tree: String = paths_t[sp_i]
+	var natural_h: float = heights_t[sp_i]
+	var target_h: float = 3.9 + h * 1.4
+	if sp_i == 3:
+		target_h = maxf(target_h, 5.2)  # palmeira: copa proporcional so le a partir de ~5 m
+	var scl: float = target_h / natural_h
+	var packed_tree: PackedScene = load(path_tree) as PackedScene
+	if packed_tree != null:
+		var inst := packed_tree.instantiate() as Node3D
+		inst.position = Vector3(p.x, y0 - 0.03, p.y)
+		inst.rotation.y = h * TAU
+		inst.scale = Vector3.ONE * scl
+		for fn: Node in inst.find_children("*", "MeshInstance3D", true, false):
+			if "decal" in fn.name.to_lower():
+				(fn as MeshInstance3D).visible = false
+		glb_root.add_child(inst)
+	builder.call("_add_collision_box", body, Vector3(p.x, y0 + 1.2, p.y), Vector3(0.45, 2.4, 0.45), 0.0)
 
 
-func _place_pot(builder: RefCounted, tools: Dictionary, body: StaticBody3D, p: Vector2, h: float) -> void:
+func _place_pot(builder: RefCounted, tools: Dictionary, body: StaticBody3D, p: Vector2, h: float, glb_root: Node3D) -> void:
+	# UPD-425 (critica do Mestre: flor de mentira): vaso+roseira GLB oficiais
+	# ja criados p/ o jogo (planter redondo baixo + roseira detalhada da
+	# UPD-215/217), tamanhos naturais — nenhuma caixa-flor.
 	var y0: float = _hs_world(p.x, p.y) + 0.20
-	var yaw: float = h * 3.14
-	builder.call("_add_box", tools, "mat_vaso", Vector3(p.x, y0 + 0.22, p.y), Vector3(0.50, 0.45, 0.50), yaw)
-	builder.call("_add_box", tools, "mat_vaso", Vector3(p.x, y0 + 0.47, p.y), Vector3(0.60, 0.10, 0.60), yaw)
-	var basis_fl := Basis(Vector3.UP, h * 3.0) * Basis(Vector3.RIGHT, 0.3)
-	builder.call("_add_box_basis", tools, "mat_folhagem", Vector3(p.x, y0 + 0.66, p.y), Vector3(0.48, 0.34, 0.48), basis_fl)
-	builder.call("_add_box", tools, "mat_flor", Vector3(p.x + 0.08, y0 + 0.88, p.y), Vector3(0.40, 0.16, 0.40), yaw)
-	builder.call("_add_collision_box", body, Vector3(p.x, y0 + 0.45, p.y), Vector3(0.55, 0.9, 0.55), yaw)
+	var yaw: float = h * TAU
+	var packed_planter: PackedScene = load(PLANTER_ROUND) as PackedScene
+	if packed_planter != null:
+		var planter := packed_planter.instantiate() as Node3D
+		planter.position = Vector3(p.x, y0, p.y)
+		planter.rotation.y = yaw
+		glb_root.add_child(planter)
+	var packed_roses: PackedScene = load(ROSES_BUSH) as PackedScene
+	if packed_roses != null:
+		var roses := packed_roses.instantiate() as Node3D
+		roses.position = Vector3(p.x, y0 + 0.30, p.y)
+		roses.rotation.y = yaw + 0.7
+		roses.scale = Vector3.ONE * 0.85
+		glb_root.add_child(roses)
+	builder.call("_add_collision_box", body, Vector3(p.x, y0 + 0.55, p.y), Vector3(0.7, 1.1, 0.7), yaw)
 
 
 func _build_furniture(builder: RefCounted, comp_of: PackedInt32Array, skel: Dictionary, faces: Array) -> int:
@@ -1333,6 +1418,10 @@ func _build_furniture(builder: RefCounted, comp_of: PackedInt32Array, skel: Dict
 	var tools: Dictionary = {}
 	var body := StaticBody3D.new()
 	body.name = "ColisaoMobiliario"
+	var man_st := SurfaceTool.new()
+	man_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var glb_root := Node3D.new()
+	glb_root.name = "plantas_glb"
 	var nos_junc: Array = []
 	for nv: Variant in skel.get("nos", []) as Array:
 		var nd: Dictionary = nv as Dictionary
@@ -1389,8 +1478,10 @@ func _build_furniture(builder: RefCounted, comp_of: PackedInt32Array, skel: Dict
 				okm = false
 				rej["bueiro_espaco"] = int(rej.get("bueiro_espaco", 0)) + 1
 			if okm:
-				_place_manhole(builder, tools, pm, atan2(dirm.x, dirm.y))
+				_place_manhole(man_st, pm, atan2(dirm.x, dirm.y))
 				man_pts.append(pm)
+				if not _furniture_pt.has("bueiro"):
+					_furniture_pt["bueiro"] = pm
 			dm += 30.0
 		# --- postes de luz na calcada (a cada 20 m, lado alternado)
 		var dl: float = 10.0
@@ -1442,7 +1533,7 @@ func _build_furniture(builder: RefCounted, comp_of: PackedInt32Array, skel: Dict
 				elif _near_any(cand_t, front_mids, 2.5) or _near_any(cand_t, comercio_mids, 4.0):
 					rej["arvore_porta"] = int(rej.get("arvore_porta", 0)) + 1
 				else:
-					_place_sidewalk_tree(builder, tools, body, cand_t, _hash01("arv%.1f,%.1f" % [cand_t.x, cand_t.y]))
+					_place_sidewalk_tree(builder, tools, body, cand_t, _hash01("arv%.1f,%.1f" % [cand_t.x, cand_t.y]), glb_root)
 					tree_pts.append(cand_t)
 					if not _furniture_pt.has("arvore"):
 						_furniture_pt["arvore"] = cand_t
@@ -1480,7 +1571,7 @@ func _build_furniture(builder: RefCounted, comp_of: PackedInt32Array, skel: Dict
 					continue
 				if _near_any(cand_v, nos_junc, 5.0) or _near_any(cand_v, lamp_pts, 4.0) or _near_any(cand_v, tree_pts, 4.0) or _near_any(cand_v, pot_pts, 5.0):
 					continue
-				_place_pot(builder, tools, body, cand_v, _hash01(fid_v + "#vaso"))
+				_place_pot(builder, tools, body, cand_v, _hash01(fid_v + "#vaso"), glb_root)
 				pot_pts.append(cand_v)
 				placed_v = true
 				break
@@ -1514,8 +1605,16 @@ func _build_furniture(builder: RefCounted, comp_of: PackedInt32Array, skel: Dict
 	var root := Node3D.new()
 	root.name = "mobiliario_urbano"
 	builder.call("_commit_tools", tools, root, body)
+	if man_pts.size() > 0:
+		man_st.generate_normals()
+		var man_mi := MeshInstance3D.new()
+		man_mi.name = "tampas_bueiro"
+		man_mi.mesh = man_st.commit()
+		man_mi.material_override = builder.call("_material_for", "mat_tampa_bueiro") as Material
+		root.add_child(man_mi)
+	root.add_child(glb_root)
 	add_child(root)
-	print("[PKIT] mobiliario: postes=", lamp_pts.size(), " arvores=", tree_pts.size(), " vasos=", pot_pts.size(), " bueiros=", man_pts.size(), " rejeitados=", rej, " violacoes=", viol)
+	print("[PKIT] especies arvore (0=abacateiro 1=abacateiro_adulto 2=paineira 3=palmeira 4=ipe 5=figueira 6=pauferro): ", _tree_species)
 	return viol
 
 
@@ -1674,6 +1773,14 @@ func _ready() -> void:
 		"lotes":
 			target = Vector3(125.0, _h_world(125.0, -125.0) + 2.0, -125.0)
 			cam.position = target + Vector3(105.0, 120.0, 150.0)
+		"arvore":
+			var ap3: Vector2 = _furniture_pt.get("palmeira", Vector2(125.0, -125.0)) as Vector2
+			target = Vector3(ap3.x, _hs_world(ap3.x, ap3.y) + 2.0, ap3.y)
+			cam.position = target + Vector3(6.5, 3.2, 8.0)
+		"bueiro":
+			var mp3: Vector2 = _furniture_pt.get("bueiro", Vector2(125.0, -125.0)) as Vector2
+			target = Vector3(mp3.x, _hs_world(mp3.x, mp3.y) + 0.1, mp3.y)
+			cam.position = target + Vector3(1.8, 1.7, 2.4)
 		"mobiliario":
 			var fp3: Vector2 = _furniture_pt.get("lampada", Vector2(125.0, -125.0)) as Vector2
 			target = Vector3(fp3.x, _hs_world(fp3.x, fp3.y) + 2.2, fp3.y)
