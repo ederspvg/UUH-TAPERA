@@ -788,9 +788,9 @@ func _compute_lot_data(faces: Array) -> void:
 				(_site_grid[key_b] as Array).append(ridx_b)
 
 
-func _tri_slope(tools: Dictionary, mat_id: String, a: Vector3, b: Vector3, c: Vector3, outward: Vector3, c3: Vector3, u3: Vector3, n3: Vector3, tile: float) -> void:
-	# triangulo de telhado com UV nas coordenadas da agua (u ao longo da
-	# cumeeira, v na direcao da inclinacao) — sem moire do UV planar mundial
+func _tri_slope(tools: Dictionary, mat_id: String, a: Vector3, b: Vector3, c: Vector3, outward: Vector3, c3: Vector3, u3: Vector3, n3: Vector3, tile: float, hd_ov: float = 0.0, top_y: float = 0.0) -> void:
+	# triangulo de telhado com UV nas coordenadas da agua: u ao longo da
+	# cumeeira, v = distancia REAL ao longo da inclinacao desde o beiral
 	var bb: Vector3 = b
 	var cc: Vector3 = c
 	if (b - a).cross(c - a).dot(outward) > 0.0:
@@ -799,7 +799,23 @@ func _tri_slope(tools: Dictionary, mat_id: String, a: Vector3, b: Vector3, c: Ve
 	var st: SurfaceTool = _tool_for(tools, mat_id)
 	for pv: Vector3 in [a, bb, cc]:
 		var relp: Vector3 = pv - c3
-		st.set_uv(Vector2(relp.dot(u3), relp.dot(n3)) / tile)
+		var dn: float = relp.dot(n3)
+		var vv: float = sqrt(pow(absf(dn) - hd_ov, 2.0) + pow(pv.y - top_y, 2.0)) if hd_ov > 0.0 else absf(dn)
+		st.set_uv(Vector2(relp.dot(u3), vv) / tile)
+		st.add_vertex(pv)
+
+
+func _tri_gable(tools: Dictionary, mat_id: String, a: Vector3, b: Vector3, c: Vector3, outward: Vector3, c3: Vector3, n3: Vector3, tile: float) -> void:
+	# testeira vertical: UV (profundidade, altura) — sem esticar o planar do chao
+	var bb: Vector3 = b
+	var cc: Vector3 = c
+	if (b - a).cross(c - a).dot(outward) > 0.0:
+		bb = c
+		cc = b
+	var st: SurfaceTool = _tool_for(tools, mat_id)
+	for pv: Vector3 in [a, bb, cc]:
+		var relp: Vector3 = pv - c3
+		st.set_uv(Vector2(relp.dot(n3), pv.y) / tile)
 		st.add_vertex(pv)
 
 
@@ -977,10 +993,10 @@ func _build_lots(builder: RefCounted) -> void:
 			var ebr: Vector3 = c3 + u3 * (hw + ov) + n3 * (hd + ov) + Vector3(0.0, top_y + 0.04, 0.0)
 			var out_f: Vector3 = (Vector3.UP - n3 * 0.65).normalized()
 			var out_b: Vector3 = (Vector3.UP + n3 * 0.65).normalized()
-			_tri_slope(tools, roof_mat, efl, rl, rrr, out_f, c3, u3, n3, tile_r2)
-			_tri_slope(tools, roof_mat, efl, rrr, efr, out_f, c3, u3, n3, tile_r2)
-			_tri_slope(tools, roof_mat, ebr, rrr, rl, out_b, c3, u3, n3, tile_r2)
-			_tri_slope(tools, roof_mat, ebr, rl, ebl, out_b, c3, u3, n3, tile_r2)
+			_tri_slope(tools, roof_mat, efl, rl, rrr, out_f, c3, u3, n3, tile_r2, hd + ov, top_y)
+			_tri_slope(tools, roof_mat, efl, rrr, efr, out_f, c3, u3, n3, tile_r2, hd + ov, top_y)
+			_tri_slope(tools, roof_mat, ebr, rrr, rl, out_b, c3, u3, n3, tile_r2, hd + ov, top_y)
+			_tri_slope(tools, roof_mat, ebr, rl, ebl, out_b, c3, u3, n3, tile_r2, hd + ov, top_y)
 			# cumeeira + fascia nos beirais
 			builder.call("_add_box_basis", tools, roof_mat, Vector3(c3.x, top_y + rh + 0.03, c3.z), Vector3(2.0 * (hw + ov), 0.16, 0.34), basis)
 			for sgnf: float in [1.0, -1.0]:
@@ -989,11 +1005,11 @@ func _build_lots(builder: RefCounted) -> void:
 			var gl_a: Vector3 = c3 - u3 * hw - n3 * hd + Vector3(0.0, top_y, 0.0)
 			var gl_b: Vector3 = c3 - u3 * hw + n3 * hd + Vector3(0.0, top_y, 0.0)
 			var gl_c: Vector3 = c3 - u3 * hw + Vector3(0.0, top_y + rh, 0.0)
-			_tri_out(tools, wall_mat, gl_a, gl_b, gl_c, -u3, tile_r2)
+			_tri_gable(tools, wall_mat, gl_a, gl_b, gl_c, -u3, c3, n3, tile_r2)
 			var gr_a: Vector3 = c3 + u3 * hw + n3 * hd + Vector3(0.0, top_y, 0.0)
 			var gr_b: Vector3 = c3 + u3 * hw - n3 * hd + Vector3(0.0, top_y, 0.0)
 			var gr_c: Vector3 = c3 + u3 * hw + Vector3(0.0, top_y + rh, 0.0)
-			_tri_out(tools, wall_mat, gr_a, gr_b, gr_c, u3, tile_r2)
+			_tri_gable(tools, wall_mat, gr_a, gr_b, gr_c, u3, c3, n3, tile_r2)
 			# respiros nas testeiras
 			for sgnv: float in [-1.0, 1.0]:
 				var gv_c: Vector3 = c3 + u3 * (sgnv * (hw + 0.03)) + Vector3(0.0, top_y + rh * 0.45, 0.0)

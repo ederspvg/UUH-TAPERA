@@ -42,9 +42,11 @@ def main() -> int:
     # Materiais: arquivo real no repo + tile_m sao
     for mid, mat in cat.get("materiais", {}).items():
         fname = mat.get("arquivo_textura", "")
-        if not fname:
-            err(f"material {mid}: arquivo_textura vazio (fallback branco proibido)")
-        elif fname not in textures:
+        cor = mat.get("cor_rgb")
+        cor_ok = isinstance(cor, list) and len(cor) == 3 and all(isinstance(c, (int, float)) and 0.0 <= c <= 1.0 for c in cor)
+        if not fname and not cor_ok:
+            err(f"material {mid}: arquivo_textura vazio e sem cor_rgb valido (fallback branco proibido)")
+        elif fname and fname not in textures:
             err(f"material {mid}: textura nao encontrada em assets/textures: {fname}")
         if not (isinstance(mat.get("tile_m"), (int, float)) and mat["tile_m"] > 0):
             err(f"material {mid}: tile_m invalido")

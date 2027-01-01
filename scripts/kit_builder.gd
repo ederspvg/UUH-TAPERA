@@ -109,8 +109,11 @@ func _material_for(mat_id: String) -> Material:
 	var fname: String = str(entry.get("arquivo_textura", ""))
 	if fname != "" and _texture_by_name.has(fname):
 		mat.albedo_texture = load(_texture_by_name[fname]) as Texture2D
-	else:
+	elif fname != "":
 		push_warning("[KitBuilder] textura nao resolvida para " + mat_id + ": " + fname)
+	var cor_rgb: Array = entry.get("cor_rgb", []) as Array
+	if cor_rgb.size() == 3:
+		mat.albedo_color = Color(float(cor_rgb[0]), float(cor_rgb[1]), float(cor_rgb[2]))
 	mat.texture_repeat = 1 # TEXTURE_REPEAT_ENABLED (enum sem tipo exposto no GDScript 4.8)
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	mat.roughness = float(entry.get("roughness", 0.9))
@@ -505,10 +508,12 @@ func _add_box_basis(tools: Dictionary, mat_id: String, center: Vector3, size: Ve
 		[Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)],
 		[Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)],
 	]
+	# escala por face na direcao de cada aresta do quad (u = aresta 0->1):
+	# topo (z,x) | fundo (x,z) | frente (x,y) | tras (y,x) | lados (y,z)
 	var scales: Array = [
-		Vector2(size.x, size.z), Vector2(size.x, size.z),
-		Vector2(size.x, size.y), Vector2(size.x, size.y),
-		Vector2(size.z, size.y), Vector2(size.z, size.y),
+		Vector2(size.z, size.x), Vector2(size.x, size.z),
+		Vector2(size.x, size.y), Vector2(size.y, size.x),
+		Vector2(size.y, size.z), Vector2(size.y, size.z),
 	]
 	for f: int in range(faces.size()):
 		var quad: Array = faces[f] as Array
