@@ -197,6 +197,19 @@ def main():
     # mascara de territorios p/ o populator (suprimir fita e anelar a juncao
     # no formato real do territorio, nao num disco ao redor do no)
     territory.astype("<u2").tofile(os.path.join(PIX, "territory_u16.bin"))
+    # campo de distancia exato da mascara (faixas de calcada por iso-linhas)
+    ndimage.distance_transform_edt(mask).astype("<f4").tofile(
+        os.path.join(PIX, "edt_f32.bin"))
+    # datum de rua suavizado: blur gaussiano SO dentro da mascara (o mapa de
+    # altura cru tem fractal de +-0,35 m em 1 m que facetava o asfalto)
+    hf = height.astype(np.float64)
+    num = ndimage.gaussian_filter(hf * mask, sigma=4.0)
+    den = ndimage.gaussian_filter(mask.astype(np.float64), sigma=4.0)
+    street_h = np.where(mask, num / np.maximum(den, 1e-6), hf)
+    street_h.astype("<f4").tofile(os.path.join(PIX, "height_street_f32.bin"))
+    # campo suave p/ MALHA VISUAL do terreno da prova (colisao usa o cru)
+    ndimage.gaussian_filter(hf, sigma=2.5).astype("<f4").tofile(
+        os.path.join(PIX, "height_soft_f32.bin"))
 
     # arestas = componentes do esqueleto fora dos territorios
     rest = skel & (territory == 0)
