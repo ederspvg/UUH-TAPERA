@@ -36,9 +36,12 @@
     "mat_parede_tijolo": {"nome": "Parede de tijolo aparente", "arquivo_textura": "brick_red_wall_albedo.png", "tile_m": 1.6, "roughness": 0.9, "metalness": 0.0},
     "mat_parede_reboco": {"nome": "Parede rebocada", "arquivo_textura": "mansao_ext_plaster_albedo.png", "tile_m": 2.4, "roughness": 0.95, "metalness": 0.0},
     "mat_parede_concreto": {"nome": "Parede de concreto", "arquivo_textura": "concrete_mold_albedo.png", "tile_m": 3.2, "roughness": 0.9, "metalness": 0.0},
-    "mat_telhado_barro": {"nome": "Telhado de barro", "arquivo_textura": "roof_terracotta_albedo.png", "tile_m": 2.0, "roughness": 0.95, "metalness": 0.0},
-    "mat_telhado_fibro": {"nome": "Telhado de fibrocimento", "arquivo_textura": "roof_fibrocement_albedo.png", "tile_m": 2.0, "roughness": 0.85, "metalness": 0.0},
-    "mat_vidro": {"nome": "Vidro escuro (janela/porta)", "arquivo_textura": "vehicle_glass_albedo.png", "tile_m": 1.6, "roughness": 0.25, "metalness": 0.4}
+    "mat_telhado_barro": {"nome": "Telhado de barro", "arquivo_textura": "roof_terracotta_albedo.png", "tile_m": 3.0, "roughness": 0.95, "metalness": 0.0},
+    "mat_telhado_fibro": {"nome": "Telhado de fibrocimento", "arquivo_textura": "roof_fibrocement_albedo.png", "tile_m": 3.2, "roughness": 0.85, "metalness": 0.0},
+    "mat_vidro": {"nome": "Vidro escuro (janela/porta)", "arquivo_textura": "vehicle_glass_albedo.png", "tile_m": 3.2, "roughness": 0.25, "metalness": 0.4},
+    "mat_porta_madeira": {"nome": "Porta de madeira escura", "arquivo_textura": "mansao_darkwood_albedo.png", "tile_m": 1.6, "roughness": 0.9, "metalness": 0.0},
+    "mat_tronco": {"nome": "Casca de arvore", "arquivo_textura": "bark_moss_albedo.png", "tile_m": 1.2, "roughness": 1.0, "metalness": 0.0},
+    "mat_folhagem": {"nome": "Folhagem de arvore", "arquivo_textura": "mansao_grass_albedo.png", "tile_m": 1.6, "roughness": 1.0, "metalness": 0.0}
   },
   "perfis_classe": {
     "Avenida": {"total_m": 21.7, "bandas_meia_secao": [
