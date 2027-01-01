@@ -32,7 +32,13 @@
     "mat_concreto_estrutural": {"nome": "Concreto estrutural (muro/plataforma)", "arquivo_textura": "mansao_board_concrete_seamless_albedo.png", "tile_m": 3.2, "roughness": 0.9, "metalness": 0.0},
     "mat_pedra_sapata": {"nome": "Pedra de sapata/encontro", "arquivo_textura": "mansao_basalt_albedo.png", "tile_m": 1.6, "roughness": 0.95, "metalness": 0.0},
     "mat_terra_saia": {"nome": "Concreto aparente da saia (plataforma)", "arquivo_textura": "mansao_board_concrete_seamless_albedo.png", "tile_m": 3.2, "roughness": 0.95, "metalness": 0.0},
-    "mat_aco_ponte": {"nome": "Aco estrutural de ponte", "arquivo_textura": "rusted_iron_albedo.png", "tile_m": 1.2, "roughness": 0.55, "metalness": 0.7}
+    "mat_aco_ponte": {"nome": "Aco estrutural de ponte", "arquivo_textura": "rusted_iron_albedo.png", "tile_m": 1.2, "roughness": 0.55, "metalness": 0.7},
+    "mat_parede_tijolo": {"nome": "Parede de tijolo aparente", "arquivo_textura": "brick_red_wall_albedo.png", "tile_m": 1.6, "roughness": 0.9, "metalness": 0.0},
+    "mat_parede_reboco": {"nome": "Parede rebocada", "arquivo_textura": "mansao_ext_plaster_albedo.png", "tile_m": 2.4, "roughness": 0.95, "metalness": 0.0},
+    "mat_parede_concreto": {"nome": "Parede de concreto", "arquivo_textura": "concrete_mold_albedo.png", "tile_m": 3.2, "roughness": 0.9, "metalness": 0.0},
+    "mat_telhado_barro": {"nome": "Telhado de barro", "arquivo_textura": "roof_terracotta_albedo.png", "tile_m": 2.0, "roughness": 0.95, "metalness": 0.0},
+    "mat_telhado_fibro": {"nome": "Telhado de fibrocimento", "arquivo_textura": "roof_fibrocement_albedo.png", "tile_m": 2.0, "roughness": 0.85, "metalness": 0.0},
+    "mat_vidro": {"nome": "Vidro escuro (janela/porta)", "arquivo_textura": "vehicle_glass_albedo.png", "tile_m": 1.6, "roughness": 0.25, "metalness": 0.4}
   },
   "perfis_classe": {
     "Avenida": {"total_m": 21.7, "bandas_meia_secao": [

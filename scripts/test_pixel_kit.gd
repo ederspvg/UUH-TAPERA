@@ -1,11 +1,13 @@
 extends Node3D
-## Prova pixel+kit v4 (UPD-420): SUPERFICIE UNICA nascida da mascara.
-## - Asfalto: grade de 1 m so nos pixels aceitos, altura bilinear do mapa.
-## - Calcada/meio-fio/sarjeta: faixas entre iso-linhas do campo de distancia
-##   exato (marching squares por celula), mesma funcao de altura + dz.
-## - Saia externa na divisa; terreno 1 m com vao sob a mascara (sem dentes).
-## - Colisao: heightfield do mesmo datum com degrau das faixas.
-## Rode: godot --path . scenes/test_pixel_kit.tscn -- --autocapture --view=top|overview|rua|ne|centro|oeste
+## Prova pixel+kit v5 (UPD-420 ruas + UPD-421 lotes): SUPERFICIE UNICA da
+## mascara + CONSTRUCOES por lote nascidas do pixel.
+## - Asfalto: grade de 1 m so nos pixels aceitos, datum de rua suavizado.
+## - Calcada/meio-fio/sarjeta: faixas por iso-linhas do EDT exato.
+## - Lotes (package.json): pegada so dentro dos pixels do lote (lote_u16),
+##   plataforma mediana do lote amarrada a calcada, volume por schema
+##   (casa telhado 2 aguas / residencial denso 2-3 pav. laje / comercio
+##   marquise+vitrine / unico), variacao deterministica por hash do id.
+## Rode: godot --path . scenes/test_pixel_kit.tscn -- --autocapture --view=top|overview|rua|ne|centro|oeste|lotes|casa|comercio
 
 const PIXEL_DIR := "res://data/tapera_atual/pixel"
 const PROOF_DIR := "res://temp_assets/pixel_proof"
@@ -23,6 +25,11 @@ var _margin: float = 25.0
 var _size: float = 250.0
 var _comp: PackedInt32Array = PackedInt32Array()
 var _comp_sw: Dictionary = {}
+var _lote_id: PackedInt32Array = PackedInt32Array()
+var _cam_points: Dictionary = {}
+var _lot_face_info: Dictionary = {}
+var _lot_plat_by_value: Dictionary = {}
+var _lot_px_by_value: Dictionary = {}
 
 
 func _load_bytes(path: String) -> PackedByteArray:
@@ -86,10 +93,15 @@ func _nrm_at(wx: float, wz: float) -> Vector3:
 	return Vector3(-dx, 1.0, -dz).normalized()
 
 
+func _terrain_h_at(colf: float, rowf: float) -> float:
+	# terreno visual da prova: campo suavizado (lotes tem patio proprio)
+	return _hsoft_at(colf, rowf)
+
+
 func _nrm_soft_at(wx: float, wz: float) -> Vector3:
 	var e: float = 1.5
-	var dx: float = (_hsoft_at(wx + _margin + e, wz + _size + _margin) - _hsoft_at(wx + _margin - e, wz + _size + _margin)) / (2.0 * e)
-	var dz: float = (_hsoft_at(wx + _margin, wz + _size + _margin + e) - _hsoft_at(wx + _margin, wz + _size + _margin - e)) / (2.0 * e)
+	var dx: float = (_terrain_h_at(wx + _margin + e, wz + _size + _margin) - _terrain_h_at(wx + _margin - e, wz + _size + _margin)) / (2.0 * e)
+	var dz: float = (_terrain_h_at(wx + _margin, wz + _size + _margin + e) - _terrain_h_at(wx + _margin, wz + _size + _margin - e)) / (2.0 * e)
 	return Vector3(-dx, 1.0, -dz).normalized()
 
 
@@ -118,6 +130,28 @@ func _band_dz(edt_v: float, sw: float) -> float:
 	return 0.0
 
 
+func _lot_blend_w(cc: int, rr: int, lv: int) -> float:
+	# peso da plataforma no vertice: 1 no miolo do lote, 0 fora — transicao
+	# em ~2 m (rampa de terraplenagem, sem penhasco triangular na divisa)
+	if lv <= 0 or _lote_id.is_empty():
+		return 0.0
+	var same: int = 0
+	var tot: int = 0
+	for dr2: int in range(-2, 3):
+		for dc2: int in range(-2, 3):
+			var nc: int = cc + dc2
+			var nr: int = rr + dr2
+			if nc < 0 or nr < 0 or nc >= _w or nr >= _w:
+				continue
+			tot += 1
+			if _lote_id[_idx(nc, nr)] == lv:
+				same += 1
+	if tot == 0:
+		return 0.0
+	var t: float = clampf((float(same) / float(tot) - 0.25) / 0.55, 0.0, 1.0)
+	return t * t * (3.0 - 2.0 * t)
+
+
 func _build_terrain() -> void:
 	# malha 1 m (alinhada ao pixel: vao sob a rua sem dentes); colisao no
 	# mesmo datum com o degrau das faixas somado nos pixels de rua
@@ -137,16 +171,17 @@ func _build_terrain() -> void:
 			for corner: Array in corners_e:
 				var cf: float = float(c + int(corner[0]))
 				var rf: float = float(r + int(corner[1]))
-				var vy: float = _hsoft_at(cf, rf)
+				var cc2: int = clampi(c + int(corner[0]), 0, _w - 1)
+				var rr2: int = clampi(r + int(corner[1]), 0, _w - 1)
+				var vy: float = _terrain_h_at(cf, rf)
 				min_y = minf(min_y, vy)
 				max_y = maxf(max_y, vy)
 				pts.append(Vector3(_local_x(cf), vy, _local_z(rf)))
-				var cc2: int = clampi(c + int(corner[0]), 0, _w - 1)
-				var rr2: int = clampi(r + int(corner[1]), 0, _w - 1)
 				cols.append(_class_color(int(_classes[_idx(cc2, rr2)])))
 			if cid == RUA_ID or cid == PONTE_ID:
 				continue
-			for oi: int in [0, 1, 2, 0, 2, 3]:
+			# cantos do terreno sao [NW,NE,SW,SE]: diagonal unica = [0,1,3, 0,3,2]
+			for oi: int in [0, 1, 3, 0, 3, 2]:
 				tst.set_color(cols[oi])
 				tst.set_uv(Vector2(pts[oi].x, pts[oi].z) * 0.25)
 				tst.set_normal(_nrm_soft_at(pts[oi].x, pts[oi].z))
@@ -176,7 +211,10 @@ func _build_terrain() -> void:
 			var ri2: int = clampi(j2, 0, _w - 1)
 			var ii2: int = _idx(ci2, ri2)
 			var cid2: int = int(_classes[ii2])
-			if cid2 == RUA_ID or cid2 == PONTE_ID:
+			var lv1: int = _lote_id[ii2] if not _lote_id.is_empty() else 0
+			if lv1 > 0 and _lot_plat_by_value.has(lv1):
+				yv = float(_lot_plat_by_value[lv1])
+			elif cid2 == RUA_ID or cid2 == PONTE_ID:
 				var sw_c: float = float(_comp_sw.get(_comp[ii2], 2.0))
 				yv = _hs_at(cf2, rf2) + _band_dz(_edt[ii2], sw_c)
 			data[j2 * gn + i2] = yv
@@ -402,6 +440,457 @@ func _build_street_surface(builder: RefCounted, comp_of: PackedInt32Array) -> vo
 	print("[PKIT] faixas: celulas com banda=", band_px)
 
 
+func _hash01(id: String) -> float:
+	return float(absi(id.hash()) % 1000) / 1000.0
+
+
+func _poly_centroid(poly: Array) -> Vector2:
+	var acc := Vector2.ZERO
+	var cross_sum: float = 0.0
+	var nn: int = poly.size()
+	for i: int in range(nn):
+		var pa: Array = poly[i] as Array
+		var pb: Array = poly[(i + 1) % nn] as Array
+		var xa: float = float(pa[0])
+		var za: float = float(pa[1])
+		var xb: float = float(pb[0])
+		var zb: float = float(pb[1])
+		var cr: float = xa * zb - xb * za
+		cross_sum += cr
+		acc += Vector2(xa + xb, za + zb) * cr
+	if absf(cross_sum) < 1e-6:
+		var s2 := Vector2.ZERO
+		for pv: Variant in poly:
+			var pp: Array = pv as Array
+			s2 += Vector2(float(pp[0]), float(pp[1]))
+		return s2 / float(maxi(nn, 1))
+	return acc / (3.0 * cross_sum)
+
+
+func _tri_out(tools: Dictionary, mat_id: String, a: Vector3, b: Vector3, c: Vector3, outward: Vector3, tile: float) -> void:
+	# winding do Godot e horario visto de fora: cross matematico p/ dentro
+	var bb: Vector3 = b
+	var cc: Vector3 = c
+	if (b - a).cross(c - a).dot(outward) > 0.0:
+		bb = c
+		cc = b
+	var st: SurfaceTool = _tool_for(tools, mat_id)
+	for pv: Vector3 in [a, bb, cc]:
+		st.set_uv(Vector2(pv.x, pv.z) / tile)
+		st.add_vertex(pv)
+
+
+func _point_in_poly(p: Vector2, poly: Array) -> bool:
+	var inside: bool = false
+	var nn: int = poly.size()
+	for i: int in range(nn):
+		var pa: Array = poly[i] as Array
+		var pb: Array = poly[(i + 1) % nn] as Array
+		var ax: float = float(pa[0])
+		var az: float = float(pa[1])
+		var bx: float = float(pb[0])
+		var bz: float = float(pb[1])
+		if (az > p.y) != (bz > p.y):
+			var xint: float = ax + (p.y - az) * (bx - ax) / (bz - az)
+			if p.x < xint:
+				inside = not inside
+	return inside
+
+
+func _lot_kind(face: Dictionary) -> String:
+	var schema: String = str(face.get("schema", ""))
+	var tipo: String = str(face.get("tipo", ""))
+	if schema == "comercial" or tipo == "comercio_pequeno":
+		return "comercio"
+	if schema == "unico" or tipo == "unico":
+		return "unico"
+	if schema == "residencial_denso" or schema == "residencial" or tipo == "casa":
+		return "casa"
+	return ""
+
+
+func _compute_lot_data(faces: Array) -> void:
+	# fonte unica: atribuicao face->componente de pixels + plataforma por lote
+	# (mediana das alturas cruas, amarrada a calcada da frente). Usada pelo
+	# terreno (achata o lote), pelos predios e pela colisao.
+	_lot_face_info.clear()
+	_lot_plat_by_value.clear()
+	_lot_px_by_value.clear()
+	if _lote_id.is_empty():
+		return
+	var n: int = _w * _w
+	var comp_cen_w: Dictionary = {}
+	var comp_cnt: Dictionary = {}
+	var comp_h: Dictionary = {}
+	for i: int in range(n):
+		var v: int = _lote_id[i]
+		if v <= 0:
+			continue
+		var cc: int = i % _w
+		var rr: int = i / _w
+		comp_cen_w[v] = (comp_cen_w.get(v, Vector2.ZERO) as Vector2) + Vector2(_local_x(float(cc) + 0.5), _local_z(float(rr) + 0.5))
+		comp_cnt[v] = int(comp_cnt.get(v, 0)) + 1
+		if not comp_h.has(v):
+			comp_h[v] = []
+			_lot_px_by_value[v] = PackedInt32Array()
+		(comp_h[v] as Array).append(_heights[i])
+		(_lot_px_by_value[v] as PackedInt32Array).append(i)
+	var comp_med: Dictionary = {}
+	for vk: Variant in comp_h.keys():
+		var arr: Array[float] = []
+		for hv: Variant in comp_h[vk] as Array:
+			arr.append(float(hv))
+		arr.sort()
+		comp_med[int(vk)] = arr[arr.size() / 2] if arr.size() > 0 else 0.0
+	for vk2: Variant in comp_cen_w.keys():
+		comp_cen_w[vk2] = (comp_cen_w[vk2] as Vector2) / float(maxi(int(comp_cnt[vk2]), 1))
+	for fv: Variant in faces:
+		var face: Dictionary = fv as Dictionary
+		if _lot_kind(face) == "":
+			continue
+		var poly: Array = face.get("poly", []) as Array
+		var front: Array = face.get("front", []) as Array
+		if poly.size() < 3 or front.size() < 2:
+			continue
+		var cen: Vector2 = _poly_centroid(poly)
+		var best_v: int = -1
+		var best_d: float = 1e18
+		for vk3: Variant in comp_cen_w.keys():
+			var dd: float = (comp_cen_w[vk3] as Vector2).distance_squared_to(cen)
+			if dd < best_d:
+				best_d = dd
+				best_v = int(vk3)
+		if best_v < 0 or best_d > 36.0:
+			best_v = -1
+			for vk4: Variant in comp_cen_w.keys():
+				if _point_in_poly(comp_cen_w[vk4] as Vector2, poly):
+					best_v = int(vk4)
+					break
+			if best_v < 0:
+				continue
+		var f0a: Array = front[0] as Array
+		var f1a: Array = front[1] as Array
+		var midf: Vector2 = (Vector2(float(f0a[0]), float(f0a[1])) + Vector2(float(f1a[0]), float(f1a[1]))) * 0.5
+		var plat: float = float(comp_med.get(best_v, _h_world(cen.x, cen.y)))
+		var front_h: float = _hs_world(midf.x, midf.y) + 0.15
+		plat = clampf(plat, front_h - 0.3, front_h + 2.0)
+		_lot_face_info[str(face.get("id", ""))] = {"v": best_v, "plat": plat, "cen": cen, "comp_cen": comp_cen_w.get(best_v, cen)}
+		_lot_plat_by_value[best_v] = plat
+
+
+func _build_lots(builder: RefCounted) -> void:
+	var pkg_text: String = FileAccess.get_file_as_string("res://data/tapera_atual/package.json")
+	if pkg_text.is_empty():
+		print("[PKIT] lotes: package.json ausente, pulando")
+		return
+	var pkg: Dictionary = JSON.parse_string(pkg_text) as Dictionary
+	var faces: Array = pkg.get("faces", []) as Array
+	# atribuicao/plataforma vem de _compute_lot_data (fonte unica)
+	var tools: Dictionary = {}
+	var body := StaticBody3D.new()
+	body.name = "ColisaoLotes"
+	var counts: Dictionary = {}
+	var skipped: int = 0
+	var skip_reasons: Dictionary = {}
+	var skip_ids: Array[String] = []
+	var inside_px_total: int = 0
+
+	for fv: Variant in faces:
+		var face: Dictionary = fv as Dictionary
+		var schema: String = str(face.get("schema", ""))
+		var tipo: String = str(face.get("tipo", ""))
+		var kind: String = ""
+		if schema == "comercial" or tipo == "comercio_pequeno":
+			kind = "comercio"
+		elif schema == "unico" or tipo == "unico":
+			kind = "unico"
+		elif schema == "residencial_denso" or schema == "residencial" or tipo == "casa":
+			kind = "casa"
+		else:
+			continue
+		var poly: Array = face.get("poly", []) as Array
+		var front: Array = face.get("front", []) as Array
+		if poly.size() < 3 or front.size() < 2:
+			skipped += 1
+			skip_reasons["geometria"] = int(skip_reasons.get("geometria", 0)) + 1
+			continue
+		var fid: String = str(face.get("id", ""))
+		var info: Dictionary = _lot_face_info.get(fid, {}) as Dictionary
+		if info.is_empty():
+			skipped += 1
+			skip_reasons["sem_componente"] = int(skip_reasons.get("sem_componente", 0)) + 1
+			skip_ids.append(fid + ":semcomp")
+			continue
+		var best_v: int = int(info.get("v", -1))
+		var cen: Vector2 = info.get("cen", _poly_centroid(poly)) as Vector2
+		var comp_cen: Vector2 = info.get("comp_cen", cen) as Vector2
+		var f0a: Array = front[0] as Array
+		var f1a: Array = front[1] as Array
+		var f0 := Vector2(float(f0a[0]), float(f0a[1]))
+		var f1 := Vector2(float(f1a[0]), float(f1a[1]))
+		var u: Vector2 = f1 - f0
+		if u.length() < 0.1:
+			skipped += 1
+			continue
+		u = u.normalized()
+		var midf: Vector2 = (f0 + f1) * 0.5
+		var nrm2: Vector2 = Vector2(-u.y, u.x)
+		if (cen - midf).dot(nrm2) < 0.0:
+			nrm2 = -nrm2
+		var tmin: float = 1e9
+		var tmax: float = -1e9
+		var smin: float = 1e9
+		var smax: float = -1e9
+		for pv: Variant in poly:
+			var pp: Array = pv as Array
+			var rel: Vector2 = Vector2(float(pp[0]), float(pp[1])) - midf
+			tmin = minf(tmin, rel.dot(u))
+			tmax = maxf(tmax, rel.dot(u))
+			smin = minf(smin, rel.dot(nrm2))
+			smax = maxf(smax, rel.dot(nrm2))
+		var width_total: float = tmax - tmin
+		var depth_total: float = smax - maxf(smin, 0.0)
+		if width_total < 5.0 or depth_total < 6.0:
+			skipped += 1
+			skip_reasons["lote_pequeno"] = int(skip_reasons.get("lote_pequeno", 0)) + 1
+			continue
+		var h1: float = _hash01(fid)
+		var h2: float = _hash01(fid + "#b")
+		var floors: int = 1
+		var body_h: float = 3.0
+		var coverage: float = 0.66
+		var setback_f: float = 3.0
+		var bdepth: float = 8.0
+		var wall_mat: String = "mat_parede_tijolo"
+		var roof_flat: bool = false
+		if kind == "casa":
+			if schema == "residencial_denso":
+				floors = 3 if h1 < 0.3 else 2
+				coverage = 0.8
+				roof_flat = true
+				wall_mat = "mat_parede_reboco" if h2 < 0.55 else "mat_concreto_estrutural"
+			else:
+				floors = 2 if h1 < 0.18 else 1
+				wall_mat = "mat_parede_tijolo" if h2 < 0.5 else "mat_parede_reboco"
+			body_h = float(floors) * 3.0
+			bdepth = clampf(depth_total * 0.62, 5.0, depth_total - setback_f - 1.5)
+		elif kind == "comercio":
+			floors = 2
+			body_h = 6.8
+			coverage = 0.88
+			setback_f = 2.0
+			bdepth = clampf(depth_total * 0.68, 6.0, depth_total - setback_f - 1.5)
+			roof_flat = true
+		else:
+			floors = 2
+			body_h = 6.0
+			coverage = 0.55
+			bdepth = clampf(depth_total * 0.6, 5.0, depth_total - setback_f - 1.5)
+			wall_mat = "mat_parede_reboco"
+		if bdepth < 4.0:
+			skipped += 1
+			skip_reasons["profundidade"] = int(skip_reasons.get("profundidade", 0)) + 1
+			continue
+		var bwidth: float = clampf(width_total * coverage, 5.0, width_total - 2.4)
+		# centro inicial = centroide dos PIXELS do lote (dentro da fatia e do
+		# lote por construcao); recuo da frente vira clamp por tentativa
+		var ct_raw: float = (comp_cen - midf).dot(u)
+		var cs_raw: float = (comp_cen - midf).dot(nrm2)
+		var center_t: float = ct_raw
+		var center_s: float = cs_raw
+		# pegada SO dentro dos pixels do lote (shrink ate caber)
+		var fits: bool = false
+		var in_px: int = 0
+		var c2 := Vector2.ZERO
+		var corners2: Array[Vector2] = []
+		for _attempt: int in range(8):
+			var hw_t: float = bwidth * 0.5
+			var hd_t: float = bdepth * 0.5
+			center_t = clampf(ct_raw, tmin + hw_t, tmax - hw_t) if tmax - tmin > 2.0 * hw_t else (tmin + tmax) * 0.5
+			center_s = clampf(cs_raw, setback_f + hd_t, smax - hd_t) if smax - hd_t > setback_f + hd_t else setback_f + hd_t
+			c2 = midf + u * center_t + nrm2 * center_s
+			corners2.clear()
+			for sg: Array in [[-1.0, -1.0], [1.0, -1.0], [1.0, 1.0], [-1.0, 1.0]]:
+				corners2.append(c2 + u * (hw_t * float(sg[0])) + nrm2 * (hd_t * float(sg[1])))
+			var minx: float = 1e9
+			var maxx: float = -1e9
+			var minz: float = 1e9
+			var maxz: float = -1e9
+			for cp2: Vector2 in corners2:
+				minx = minf(minx, cp2.x)
+				maxx = maxf(maxx, cp2.x)
+				minz = minf(minz, cp2.y)
+				maxz = maxf(maxz, cp2.y)
+			var col0: int = clampi(int(floor(minx + _margin)), 0, _w - 1)
+			var col1: int = clampi(int(floor(maxx + _margin)), 0, _w - 1)
+			var row0: int = clampi(int(floor(minz + _size + _margin)), 0, _w - 1)
+			var row1: int = clampi(int(floor(maxz + _size + _margin)), 0, _w - 1)
+			var out_px: int = 0
+			in_px = 0
+			for rr5: int in range(row0, row1 + 1):
+				for cc5: int in range(col0, col1 + 1):
+					var ii5: int = _idx(cc5, rr5)
+					var wp := Vector2(_local_x(float(cc5) + 0.5), _local_z(float(rr5) + 0.5))
+					var rel5: Vector2 = wp - midf
+					if absf(rel5.dot(u) - center_t) <= hw_t and absf(rel5.dot(nrm2) - center_s) <= hd_t:
+						in_px += 1
+						if _lote_id[ii5] != best_v:
+							out_px += 1
+			if in_px > 20 and out_px == 0:
+				fits = true
+				break
+			bwidth *= 0.85
+			bdepth *= 0.85
+			if bwidth < 3.0 or bdepth < 2.5:
+				break
+		if not fits:
+			skipped += 1
+			skip_reasons["nao_coube"] = int(skip_reasons.get("nao_coube", 0)) + 1
+			skip_ids.append(fid + ":fit")
+			continue
+		inside_px_total += in_px
+		var hw: float = bwidth * 0.5
+		var hd: float = bdepth * 0.5
+		# plataforma: fonte unica em _compute_lot_data (mesma do terreno)
+		var plat: float = float(info.get("plat", _h_world(cen.x, cen.y)))
+		var terr_min: float = 1e9
+		for cp3: Vector2 in corners2:
+			terr_min = minf(terr_min, _h_world(cp3.x, cp3.y))
+		var y_low: float = minf(plat - 1.5, terr_min - 0.6)
+		# base ortonormal direita: z = x × cima alinhado ao interior (nrm2)
+		var u3 := Vector3(u.x, 0.0, u.y)
+		var zax2 := Vector2(-u.y, u.x)
+		if zax2.dot(nrm2) < 0.0:
+			u = -u
+			u3 = -u3
+			zax2 = -zax2
+		var n3 := Vector3(zax2.x, 0.0, zax2.y)
+		var basis := Basis(u3, Vector3.UP, n3)
+		var c3 := Vector3(c2.x, 0.0, c2.y)
+		# laje/plataforma (saia ate o terreno mais baixo dos cantos)
+		var slab_top: float = plat + 0.12
+		builder.call("_add_box_basis", tools, "mat_concreto_estrutural", Vector3(c3.x, (y_low + slab_top) * 0.5, c3.z), Vector3(bwidth + 0.4, slab_top - y_low, bdepth + 0.4), basis)
+		# volume principal
+		builder.call("_add_box_basis", tools, wall_mat, Vector3(c3.x, plat + body_h * 0.5, c3.z), Vector3(bwidth, body_h, bdepth), basis)
+		var top_y: float = plat + body_h
+		if roof_flat:
+			var tile_r: float = float(builder.call("_tile_m", "mat_telhado_fibro"))
+			builder.call("_add_box_basis", tools, "mat_telhado_fibro", Vector3(c3.x, top_y + 0.15, c3.z), Vector3(bwidth + 0.5, 0.3, bdepth + 0.5), basis)
+			if h2 < 0.65:
+				var off3: Vector3 = u3 * (hw * 0.35) + n3 * (hd * 0.25)
+				builder.call("_add_box_basis", tools, wall_mat, Vector3(c3.x + off3.x, top_y + 0.9, c3.z + off3.z), Vector3(bwidth * 0.34, 1.2, bdepth * 0.32), basis)
+			if kind == "comercio":
+				# marquise sobre a frente + faixa de letreiro
+				var mq_c: Vector3 = c3 - n3 * (hd + 0.85) + Vector3(0.0, plat + 3.15, 0.0)
+				builder.call("_add_box_basis", tools, "mat_concreto_estrutural", mq_c, Vector3(bwidth * 0.82, 0.22, 1.9), basis)
+				var sg_c: Vector3 = c3 - n3 * (hd + 0.10) + Vector3(0.0, plat + 3.75, 0.0)
+				builder.call("_add_box_basis", tools, "mat_vidro", sg_c, Vector3(bwidth * 0.7, 0.95, 0.2), basis)
+		else:
+			var roof_mat: String = "mat_telhado_barro" if h2 < 0.65 else "mat_telhado_fibro"
+			var tile_r2: float = float(builder.call("_tile_m", roof_mat))
+			var rh: float = 1.5 + h1 * 0.8
+			var ov: float = 0.45
+			var rl: Vector3 = c3 - u3 * (hw + ov) + Vector3(0.0, top_y + rh, 0.0)
+			var rrr: Vector3 = c3 + u3 * (hw + ov) + Vector3(0.0, top_y + rh, 0.0)
+			var efl: Vector3 = c3 - u3 * (hw + ov) - n3 * (hd + ov) + Vector3(0.0, top_y + 0.04, 0.0)
+			var efr: Vector3 = c3 + u3 * (hw + ov) - n3 * (hd + ov) + Vector3(0.0, top_y + 0.04, 0.0)
+			var ebl: Vector3 = c3 - u3 * (hw + ov) + n3 * (hd + ov) + Vector3(0.0, top_y + 0.04, 0.0)
+			var ebr: Vector3 = c3 + u3 * (hw + ov) + n3 * (hd + ov) + Vector3(0.0, top_y + 0.04, 0.0)
+			var out_f: Vector3 = (Vector3.UP - n3 * 0.65).normalized()
+			var out_b: Vector3 = (Vector3.UP + n3 * 0.65).normalized()
+			_tri_out(tools, roof_mat, efl, rl, rrr, out_f, tile_r2)
+			_tri_out(tools, roof_mat, efl, rrr, efr, out_f, tile_r2)
+			_tri_out(tools, roof_mat, ebr, rrr, rl, out_b, tile_r2)
+			_tri_out(tools, roof_mat, ebr, rl, ebl, out_b, tile_r2)
+			var gl_a: Vector3 = c3 - u3 * hw - n3 * hd + Vector3(0.0, top_y, 0.0)
+			var gl_b: Vector3 = c3 - u3 * hw + n3 * hd + Vector3(0.0, top_y, 0.0)
+			var gl_c: Vector3 = c3 - u3 * hw + Vector3(0.0, top_y + rh, 0.0)
+			_tri_out(tools, wall_mat, gl_a, gl_b, gl_c, -u3, tile_r2)
+			var gr_a: Vector3 = c3 + u3 * hw + n3 * hd + Vector3(0.0, top_y, 0.0)
+			var gr_b: Vector3 = c3 + u3 * hw - n3 * hd + Vector3(0.0, top_y, 0.0)
+			var gr_c: Vector3 = c3 + u3 * hw + Vector3(0.0, top_y + rh, 0.0)
+			_tri_out(tools, wall_mat, gr_a, gr_b, gr_c, u3, tile_r2)
+		# porta + janelas na frente (-z local = calcada)
+		var door_x: float = clampf((h2 - 0.5) * bwidth * 0.5, -hw + 1.2, hw - 1.2)
+		var door_c: Vector3 = c3 + u3 * door_x - n3 * (hd + 0.04) + Vector3(0.0, plat + 1.15, 0.0)
+		builder.call("_add_box_basis", tools, "mat_vidro", door_c, Vector3(1.15, 2.3, 0.14), basis)
+		for fl: int in range(floors):
+			var wy: float = plat + 1.85 + float(fl) * 3.0
+			if kind == "comercio" and fl == 0:
+				wy = plat + 1.75
+			var wx2: float = -hw + 1.3
+			while wx2 <= hw - 0.9:
+				if not (fl == 0 and absf(wx2 - door_x) < 1.3):
+					var wc: Vector3 = c3 + u3 * wx2 - n3 * (hd + 0.04) + Vector3(0.0, wy, 0.0)
+					var wsz: float = 2.6 if (kind == "comercio" and fl == 0) else 1.35
+					builder.call("_add_box_basis", tools, "mat_vidro", wc, Vector3(minf(wsz, bwidth * 0.32), 2.1 if kind == "comercio" and fl == 0 else 1.25, 0.14), basis)
+				wx2 += 2.4 if kind == "comercio" and fl == 0 else 2.3
+		if h2 < 0.7 and floors >= 2:
+			for sgn2: float in [1.0, -1.0]:
+				var sc2: Vector3 = c3 + u3 * (sgn2 * (hw + 0.04)) + Vector3(0.0, plat + body_h - 1.6, 0.0)
+				builder.call("_add_box_basis", tools, "mat_vidro", sc2, Vector3(0.14, 1.25, 1.4), basis)
+		# patio plano do lote sobre os pixels dele + saia ate o terreno vizinho
+		var tile_pad: float = float(builder.call("_tile_m", "mat_terra_saia"))
+		var st_pad: SurfaceTool = _tool_for(tools, "mat_terra_saia")
+		var pad_y: float = plat + 0.02
+		var px_list: PackedInt32Array = _lot_px_by_value.get(best_v, PackedInt32Array()) as PackedInt32Array
+		for ii6: int in px_list:
+			var cc6: int = ii6 % _w
+			var rr6: int = ii6 / _w
+			var x0p: float = _local_x(float(cc6))
+			var x1p: float = _local_x(float(cc6 + 1))
+			var z0p: float = _local_z(float(rr6))
+			var z1p: float = _local_z(float(rr6 + 1))
+			var pad_corners: Array[Vector3] = [
+				Vector3(x0p, pad_y, z0p),
+				Vector3(x1p, pad_y, z0p),
+				Vector3(x1p, pad_y, z1p),
+				Vector3(x0p, pad_y, z1p),
+			]
+			for oi6: int in [0, 1, 2, 0, 2, 3]:
+				st_pad.set_uv(Vector2(pad_corners[oi6].x, pad_corners[oi6].z) / tile_pad)
+				st_pad.add_vertex(pad_corners[oi6])
+			var dirs6: Array = [
+				[-1, 0, x0p, x0p, z0p, z1p, float(cc6), float(rr6) + 0.5],
+				[1, 0, x1p, x1p, z0p, z1p, float(cc6 + 1), float(rr6) + 0.5],
+				[0, -1, x0p, x1p, z0p, z0p, float(cc6) + 0.5, float(rr6)],
+				[0, 1, x0p, x1p, z1p, z1p, float(cc6) + 0.5, float(rr6 + 1)],
+			]
+			for dr6: Array in dirs6:
+				var nc6: int = cc6 + int(dr6[0])
+				var nr6: int = rr6 + int(dr6[1])
+				var nv6: int = _lote_id[_idx(clampi(nc6, 0, _w - 1), clampi(nr6, 0, _w - 1))] if nc6 >= 0 and nr6 >= 0 and nc6 < _w and nr6 < _w else -1
+				if nv6 == best_v:
+					continue
+				var y_edge: float = _hsoft_at(float(dr6[6]), float(dr6[7]))
+				var out6 := Vector3(float(dr6[0]), 0.0, float(dr6[1]))
+				var sa := Vector3(float(dr6[2]), pad_y, float(dr6[4]))
+				var sb := Vector3(float(dr6[3]), pad_y, float(dr6[5]))
+				var sc2p := Vector3(float(dr6[3]), y_edge, float(dr6[5]))
+				var sd2p := Vector3(float(dr6[2]), y_edge, float(dr6[4]))
+				if absf(y_edge - pad_y) > 0.05:
+					_tri_out(tools, "mat_terra_saia", sa, sb, sc2p, out6, tile_pad)
+					_tri_out(tools, "mat_terra_saia", sa, sc2p, sd2p, out6, tile_pad)
+		# colisao do volume
+		builder.call("_add_collision_box", body, Vector3(c3.x, plat + body_h * 0.5, c3.z), Vector3(bwidth, body_h, bdepth), atan2(n3.x, n3.z))
+		counts[kind] = int(counts.get(kind, 0)) + 1
+		# pontos de camera p/ conferência das vistas casa/comercio
+		var area_f: float = float(face.get("area_m2", 0.0))
+		if kind == "casa" and schema == "residencial" and area_f > 450.0 and not _cam_points.has("casa"):
+			var tg: Vector3 = Vector3(c3.x, plat + 1.8, c3.z)
+			_cam_points["casa"] = [tg, tg - n3 * 20.0 + u3 * 8.0 + Vector3(0.0, 7.0, 0.0)]
+		if kind == "comercio" and (fid == "LIQ02469" or not _cam_points.has("comercio")):
+			var tg2: Vector3 = Vector3(c3.x, plat + 2.2, c3.z)
+			_cam_points["comercio"] = [tg2, tg2 - n3 * 24.0 + u3 * 7.0 + Vector3(0.0, 8.0, 0.0)]
+
+	var root := Node3D.new()
+	root.name = "lotes"
+	builder.call("_commit_tools", tools, root, body)
+	add_child(root)
+	print("[PKIT] lotes: ", counts, " pulados=", skipped, " motivos=", skip_reasons, " px_pegada=", inside_px_total)
+	print("[PKIT] pulados ids: ", skip_ids.slice(0, 16))
+
+
 func _probe(label: String, wx: float, wz: float, expect_y: float) -> void:
 	var query := PhysicsRayQueryParameters3D.create(Vector3(wx, expect_y + 40.0, wz), Vector3(wx, expect_y - 40.0, wz))
 	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
@@ -453,6 +942,15 @@ func _ready() -> void:
 	_edt.resize(n)
 	for i3: int in range(n):
 		_edt[i3] = sp3.get_float()
+	var loteb: PackedByteArray = _load_bytes(PIXEL_DIR + "/lote_u16.bin")
+	if loteb.size() == n * 2:
+		var sp6 := StreamPeerBuffer.new()
+		sp6.set_data_array(loteb)
+		_lote_id.resize(n)
+		for i6: int in range(n):
+			_lote_id[i6] = int(sp6.get_u16())
+	else:
+		push_warning("[PKIT] lote_u16.bin ausente: lotes nao serao construidos")
 	var kit_script: GDScript = load(KIT_PATH) as GDScript
 	if kit_script == null or not kit_script.can_instantiate():
 		push_error("[PKIT] kit_builder nao carregou")
@@ -465,8 +963,13 @@ func _ready() -> void:
 		fail.append("sem arestas no esqueleto")
 
 	var comp_of: PackedInt32Array = _accepted(edges)
+	var pkg_text_r: String = FileAccess.get_file_as_string("res://data/tapera_atual/package.json")
+	if not pkg_text_r.is_empty():
+		var pkg_r: Dictionary = JSON.parse_string(pkg_text_r) as Dictionary
+		_compute_lot_data(pkg_r.get("faces", []) as Array)
 	_build_terrain()
 	_build_street_surface(builder, comp_of)
+	_build_lots(builder)
 
 	# sonda: primeiro pixel de rua aceito varrendo do centro
 	var probe_pt := Vector3.ZERO
@@ -535,6 +1038,16 @@ func _ready() -> void:
 		"rua":
 			target = mask_center
 			cam.position = target + Vector3(34.0, 26.0, 34.0)
+		"lotes":
+			target = Vector3(125.0, _h_world(125.0, -125.0) + 2.0, -125.0)
+			cam.position = target + Vector3(105.0, 120.0, 150.0)
+		"casa", "comercio":
+			var cp: Array = _cam_points.get(view, []) as Array
+			if cp.size() == 2:
+				target = cp[0] as Vector3
+				cam.position = cp[1] as Vector3
+			else:
+				cam.position = Vector3(125.0, mid_y + 120.0, 40.0)
 		"ne", "centro", "oeste":
 			target = zoom_targets[view] as Vector3
 			target.y = _h_world(target.x, target.z)

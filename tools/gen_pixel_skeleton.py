@@ -207,8 +207,9 @@ def main():
     den = ndimage.gaussian_filter(mask.astype(np.float64), sigma=4.0)
     street_h = np.where(mask, num / np.maximum(den, 1e-6), hf)
     street_h.astype("<f4").tofile(os.path.join(PIX, "height_street_f32.bin"))
-    # campo suave p/ MALHA VISUAL do terreno da prova (colisao usa o cru)
-    ndimage.gaussian_filter(hf, sigma=2.5).astype("<f4").tofile(
+    # campo suave p/ MALHA VISUAL do terreno da prova (colisao usa o cru);
+    # sigma 6 mata o fractal de 1 m que facetava a malha (UPD-421)
+    ndimage.gaussian_filter(hf, sigma=6.0).astype("<f4").tofile(
         os.path.join(PIX, "height_soft_f32.bin"))
 
     # arestas = componentes do esqueleto fora dos territorios
