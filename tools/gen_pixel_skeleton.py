@@ -156,10 +156,9 @@ def main():
     height = np.fromfile(os.path.join(PIX, "height_f32.bin"), dtype="<f4").reshape(w, w)
     trecho = np.fromfile(os.path.join(PIX, "trecho_u16.bin"), dtype="<u2").reshape(w, w)
     mask = (classes == 3) | (classes == 4)
-    smooth = ndimage.binary_closing(
-        ndimage.binary_opening(mask, structure=np.ones((3, 3))),
-        structure=np.ones((3, 3)))
-    skel = prune_spurs(zhang_suen(smooth))
+    # EIXO FIEL (UPD-419): sem abertura/fechamento — suavizar a mascara
+    # deslocava o centro da rua nas curvas (defeito 3 da lista do Mestre).
+    skel = prune_spurs(zhang_suen(mask))
     edt = ndimage.distance_transform_edt(mask)
     kern = np.ones((3, 3), dtype=int)
     kern[1, 1] = 0
@@ -194,6 +193,10 @@ def main():
         territory[r, c] = nid + 1
         nodes.append({"id": nid, "tipo": "ponta", "col": float(c), "row": float(r),
                       "raio_px": 0.0, "local": to_local(r, c)})
+
+    # mascara de territorios p/ o populator (suprimir fita e anelar a juncao
+    # no formato real do territorio, nao num disco ao redor do no)
+    territory.astype("<u2").tofile(os.path.join(PIX, "territory_u16.bin"))
 
     # arestas = componentes do esqueleto fora dos territorios
     rest = skel & (territory == 0)
