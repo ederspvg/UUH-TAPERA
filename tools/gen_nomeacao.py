@@ -7,7 +7,7 @@ lotes ao longo de cada rua (impar/par por lado). Adaptador opcional e
 separavel: liga POIs canonicos de um jogo externo (JSON com id/nome/
 coordenada) aos lotes por tipo/distancia, exclusivo, sem travar lugar —
 sem o arquivo, a etapa roda so com a nomeacao generica.
-Saidas em data/rerun2/nomeacao/: nomeacao.json, lotes_nomeados.json,
+Saidas em data/mapa_city/nomeacao/: nomeacao.json, lotes_nomeados.json,
 stats.json + previews completo/zoom.
 """
 import argparse
@@ -170,27 +170,27 @@ def main():
     ap = argparse.ArgumentParser(description="CityGenMapPlan etapa 9.5: nomeacao")
     ap.add_argument("--seed", type=int, default=20261228)
     ap.add_argument("--streets", default=os.path.join(
-        ROOT, "data", "rerun2", "ruas_emergentes", "streets.json"))
+        ROOT, "data", "mapa_city", "ruas_emergentes", "streets.json"))
     ap.add_argument("--lots-pos", default=os.path.join(
-        ROOT, "data", "rerun2", "ruas_emergentes", "lotes_pos_ruas.json"))
+        ROOT, "data", "mapa_city", "ruas_emergentes", "lotes_pos_ruas.json"))
     ap.add_argument("--mapa-urbano", default=os.path.join(
-        ROOT, "data", "rerun2", "mapa_urbano", "mapa_urbano.npy"))
+        ROOT, "data", "mapa_city", "mapa_urbano", "mapa_urbano.npy"))
     ap.add_argument("--pois-canonicos", default=os.path.join(
         ROOT, "GDD-UUH-TAPERA", "mapa-level-design-tapera.json"),
                     help="JSON canonico externo (adaptador); vazio desliga")
     ap.add_argument("--poi-raio-m", type=float, default=600.0)
     ap.add_argument("--agua", default=os.path.join(
-        ROOT, "data", "rerun2", "terrain_tapera_agua.npy"))
+        ROOT, "data", "mapa_city", "terrain_tapera_agua.npy"))
     ap.add_argument("--altura", default=os.path.join(
-        ROOT, "data", "rerun2", "terrain_tapera_altura.npy"),
+        ROOT, "data", "mapa_city", "terrain_tapera_altura.npy"),
                     help="DEM 10 m (preferencia de aclive p/ POI MORRO)")
     ap.add_argument("--subsolo", default=os.path.join(
-        ROOT, "data", "rerun2", "subsolo", "subsolo.json"),
+        ROOT, "data", "mapa_city", "subsolo", "subsolo.json"),
                     help="ancora da Usina (margem do lago, etapa 11)")
     ap.add_argument("--out", default=os.path.join(
-        ROOT, "data", "rerun2", "nomeacao"))
+        ROOT, "data", "mapa_city", "nomeacao"))
     ap.add_argument("--preview-dir", default=os.path.join(
-        ROOT, "evidencias", "rerun2", "nomeacao"))
+        ROOT, "evidencias", "mapa_city", "nomeacao"))
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
     os.makedirs(args.preview_dir, exist_ok=True)

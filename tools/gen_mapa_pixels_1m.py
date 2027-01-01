@@ -8,7 +8,7 @@ perimetro experimental, lotes por schema/abandonado, vazio urbano,
 fora da zona) + mapa de altura 16 bits NA MESMA GRADE (DEM de 10 m
 subido com detalhe procedural deterministico; plataforma basica por
 lote = mediana do DEM com transicao de --transicao-plataforma-m ate a
-borda). Saidas em data/rerun2/pixel_map_1m/: mapa_classes_1m.png,
+borda). Saidas em data/mapa_city/pixel_map_1m/: mapa_classes_1m.png,
 mapa_altura_1m_16bit.png, legenda.json, stats.json + previews.
 O vetor continua sendo a fonte da verdade; o pixel e derivado.
 """
@@ -127,30 +127,30 @@ def main():
     ap = argparse.ArgumentParser(description="CityGenMapPlan etapa 10: mapa de pixels 1 m")
     ap.add_argument("--seed", type=int, default=20261228)
     ap.add_argument("--lotes-pos", default=os.path.join(
-        ROOT, "data", "rerun2", "ruas_emergentes", "lotes_pos_ruas.json"))
+        ROOT, "data", "mapa_city", "ruas_emergentes", "lotes_pos_ruas.json"))
     ap.add_argument("--streets", default=os.path.join(
-        ROOT, "data", "rerun2", "ruas_emergentes", "streets.json"))
+        ROOT, "data", "mapa_city", "ruas_emergentes", "streets.json"))
     ap.add_argument("--altura", default=os.path.join(
-        ROOT, "data", "rerun2", "terrain_tapera_altura.npy"))
+        ROOT, "data", "mapa_city", "terrain_tapera_altura.npy"))
     ap.add_argument("--agua", default=os.path.join(
-        ROOT, "data", "rerun2", "terrain_tapera_agua.npy"))
+        ROOT, "data", "mapa_city", "terrain_tapera_agua.npy"))
     ap.add_argument("--mapa-urbano", default=os.path.join(
-        ROOT, "data", "rerun2", "mapa_urbano", "mapa_urbano.npy"))
+        ROOT, "data", "mapa_city", "mapa_urbano", "mapa_urbano.npy"))
     ap.add_argument("--out", default=os.path.join(
-        ROOT, "data", "rerun2", "pixel_map_1m"))
+        ROOT, "data", "mapa_city", "pixel_map_1m"))
     ap.add_argument("--preview-dir", default=os.path.join(
-        ROOT, "evidencias", "rerun2", "pixel_map_1m"))
+        ROOT, "evidencias", "mapa_city", "pixel_map_1m"))
     ap.add_argument("--detalhe-amplitude-m", type=float, default=0.35)
     ap.add_argument("--transicao-plataforma-m", type=float, default=15.0)
     ap.add_argument("--perimetro", action=argparse.BooleanOptionalAction,
                     default=False)
     ap.add_argument("--perimetro-largura-m", type=float, default=12.0)
     ap.add_argument("--ramal", default=os.path.join(
-        ROOT, "data", "rerun2", "ramal", "ramal.json"))
+        ROOT, "data", "mapa_city", "ramal", "ramal.json"))
     ap.add_argument("--no-ramal", action="store_true",
                     help="desliga a camada do Ramal (etapa 9.6) no pixel")
     ap.add_argument("--selvagem", default=os.path.join(
-        ROOT, "data", "rerun2", "selvagem", "selvagem.json"))
+        ROOT, "data", "mapa_city", "selvagem", "selvagem.json"))
     ap.add_argument("--no-selvagem", action="store_true",
                     help="desliga as areas selvagens (etapa 9.7) no pixel")
     args = ap.parse_args()

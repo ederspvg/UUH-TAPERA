@@ -482,15 +482,15 @@ def main():
     ap = argparse.ArgumentParser(description="Lotes-liquen do CityGenMapPlan (etapa 8)")
     ap.add_argument("--ativo", action=argparse.BooleanOptionalAction, default=True)
     ap.add_argument("--seed", type=int, default=20261228)
-    ap.add_argument("--altura", default=os.path.join(ROOT, "data", "rerun2", "terrain_tapera_altura.npy"))
-    ap.add_argument("--agua", default=os.path.join(ROOT, "data", "rerun2", "terrain_tapera_agua.npy"))
-    ap.add_argument("--avenues-comuns", default=os.path.join(ROOT, "data", "rerun2", "swarm_comum", "avenues.json"))
-    ap.add_argument("--special-avenues", default=os.path.join(ROOT, "data", "rerun2", "swarm_especial", "special_avenues.json"))
-    ap.add_argument("--pois-especiais", default=os.path.join(ROOT, "data", "rerun2", "poi_network", "pois_especiais.json"))
-    ap.add_argument("--mapa-urbano", default=os.path.join(ROOT, "data", "rerun2", "mapa_urbano", "mapa_urbano.npy"),
+    ap.add_argument("--altura", default=os.path.join(ROOT, "data", "mapa_city", "terrain_tapera_altura.npy"))
+    ap.add_argument("--agua", default=os.path.join(ROOT, "data", "mapa_city", "terrain_tapera_agua.npy"))
+    ap.add_argument("--avenues-comuns", default=os.path.join(ROOT, "data", "mapa_city", "swarm_comum", "avenues.json"))
+    ap.add_argument("--special-avenues", default=os.path.join(ROOT, "data", "mapa_city", "swarm_especial", "special_avenues.json"))
+    ap.add_argument("--pois-especiais", default=os.path.join(ROOT, "data", "mapa_city", "poi_network", "pois_especiais.json"))
+    ap.add_argument("--mapa-urbano", default=os.path.join(ROOT, "data", "mapa_city", "mapa_urbano", "mapa_urbano.npy"),
                     help="matriz da zona urbana (etapa 2): liquenes so semeiam/crescem dentro dela")
-    ap.add_argument("--out", default=os.path.join(ROOT, "data", "rerun2", "lichen_lots"))
-    ap.add_argument("--preview-dir", default=os.path.join(ROOT, "evidencias", "rerun2", "lichen_lots"))
+    ap.add_argument("--out", default=os.path.join(ROOT, "data", "mapa_city", "lichen_lots"))
+    ap.add_argument("--preview-dir", default=os.path.join(ROOT, "evidencias", "mapa_city", "lichen_lots"))
     ap.add_argument("--largura-via-formiga-comum-m", type=float, default=20.0)
     ap.add_argument("--largura-via-formiga-especial-m", type=float, default=20.0)
     ap.add_argument("--recuo-frente-via-m", type=float, default=0.0,

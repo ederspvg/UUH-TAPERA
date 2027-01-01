@@ -91,12 +91,12 @@ def _ponto_img(dr, x, y, size_m, S, cor, r=5):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--altura", default=os.path.join(ROOT, "data", "rerun2", "terrain_tapera_altura.npy"))
-    ap.add_argument("--agua", default=os.path.join(ROOT, "data", "rerun2", "terrain_tapera_agua.npy"))
-    ap.add_argument("--mapa-urbano", default=os.path.join(ROOT, "data", "rerun2", "mapa_urbano", "mapa_urbano.npy"),
+    ap.add_argument("--altura", default=os.path.join(ROOT, "data", "mapa_city", "terrain_tapera_altura.npy"))
+    ap.add_argument("--agua", default=os.path.join(ROOT, "data", "mapa_city", "terrain_tapera_agua.npy"))
+    ap.add_argument("--mapa-urbano", default=os.path.join(ROOT, "data", "mapa_city", "mapa_urbano", "mapa_urbano.npy"),
                     help="mascara .npy da etapa 2 (so filtra onde POIs sao sorteados)")
-    ap.add_argument("--out", default=os.path.join(ROOT, "data", "rerun2", "poi_network"))
-    ap.add_argument("--preview-dir", default=os.path.join(ROOT, "evidencias", "rerun2", "poi_network"))
+    ap.add_argument("--out", default=os.path.join(ROOT, "data", "mapa_city", "poi_network"))
+    ap.add_argument("--preview-dir", default=os.path.join(ROOT, "evidencias", "mapa_city", "poi_network"))
     ap.add_argument("--ativo", action=argparse.BooleanOptionalAction, default=True,
                     help="etapas POI do FLUXO_RERUN2; --no-ativo pula sem escrever nada")
     ap.add_argument("--pois-comuns-ativo", action=argparse.BooleanOptionalAction, default=True)

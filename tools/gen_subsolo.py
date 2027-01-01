@@ -15,7 +15,7 @@ desvio e registrado no stats. Cada nivel tem area propria (nao se
 limita a malha urbana), estilo de caminhada das formigas (ortogonal/
 reto/natural), tuneis, camaras por tipo, entradas de superficie e
 conexoes verticais entre niveis proximos.
-Saidas em data/rerun2/subsolo/: subsolo.json, stats.json + previews.
+Saidas em data/mapa_city/subsolo/: subsolo.json, stats.json + previews.
 """
 import argparse
 import json
@@ -265,23 +265,23 @@ def main():
     ap.add_argument("--ativo", action=argparse.BooleanOptionalAction,
                     default=True)
     ap.add_argument("--nomeacao", default=os.path.join(
-        ROOT, "data", "rerun2", "nomeacao", "nomeacao.json"))
+        ROOT, "data", "mapa_city", "nomeacao", "nomeacao.json"))
     ap.add_argument("--lotes-nomeados", default=os.path.join(
-        ROOT, "data", "rerun2", "nomeacao", "lotes_nomeados.json"))
+        ROOT, "data", "mapa_city", "nomeacao", "lotes_nomeados.json"))
     ap.add_argument("--lots-pos", default=os.path.join(
-        ROOT, "data", "rerun2", "ruas_emergentes", "lotes_pos_ruas.json"))
+        ROOT, "data", "mapa_city", "ruas_emergentes", "lotes_pos_ruas.json"))
     ap.add_argument("--streets", default=os.path.join(
-        ROOT, "data", "rerun2", "ruas_emergentes", "streets.json"))
+        ROOT, "data", "mapa_city", "ruas_emergentes", "streets.json"))
     ap.add_argument("--ramal", default=os.path.join(
-        ROOT, "data", "rerun2", "ramal", "ramal.json"))
+        ROOT, "data", "mapa_city", "ramal", "ramal.json"))
     ap.add_argument("--classes-png", default=os.path.join(
-        ROOT, "data", "rerun2", "pixel_map_1m", "mapa_classes_1m.png"))
+        ROOT, "data", "mapa_city", "pixel_map_1m", "mapa_classes_1m.png"))
     ap.add_argument("--agua", default=os.path.join(
-        ROOT, "data", "rerun2", "terrain_tapera_agua.npy"))
+        ROOT, "data", "mapa_city", "terrain_tapera_agua.npy"))
     ap.add_argument("--out", default=os.path.join(
-        ROOT, "data", "rerun2", "subsolo"))
+        ROOT, "data", "mapa_city", "subsolo"))
     ap.add_argument("--preview-dir", default=os.path.join(
-        ROOT, "evidencias", "rerun2", "subsolo"))
+        ROOT, "evidencias", "mapa_city", "subsolo"))
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
     os.makedirs(args.preview_dir, exist_ok=True)

@@ -13,7 +13,7 @@ Posicionamento por amostragem com rejeicao (nunca em agua, fora da
 zona urbana e do corredor do Ramal, declive compativel, espacamento
 minimo por tipo) + trilhas autoradas suavizadas com waypoints
 empurrados p/ terra. Deterministica (seed), 1 comando.
-Saidas em data/rerun2/selvagem/: selvagem.json, stats.json + previews.
+Saidas em data/mapa_city/selvagem/: selvagem.json, stats.json + previews.
 """
 import argparse
 import json
@@ -74,18 +74,18 @@ def main():
     ap.add_argument("--campings-ne", type=int, default=5)
     ap.add_argument("--campings-se", type=int, default=5)
     ap.add_argument("--classes-png", default=os.path.join(
-        ROOT, "data", "rerun2", "pixel_map_1m", "mapa_classes_1m.png"))
+        ROOT, "data", "mapa_city", "pixel_map_1m", "mapa_classes_1m.png"))
     ap.add_argument("--altura", default=os.path.join(
-        ROOT, "data", "rerun2", "terrain_tapera_altura.npy"))
+        ROOT, "data", "mapa_city", "terrain_tapera_altura.npy"))
     ap.add_argument("--agua", default=os.path.join(
-        ROOT, "data", "rerun2", "terrain_tapera_agua.npy"))
+        ROOT, "data", "mapa_city", "terrain_tapera_agua.npy"))
     ap.add_argument("--mapa-urbano", default=os.path.join(
-        ROOT, "data", "rerun2", "mapa_urbano", "mapa_urbano.npy"))
+        ROOT, "data", "mapa_city", "mapa_urbano", "mapa_urbano.npy"))
     ap.add_argument("--ramal", default=os.path.join(
-        ROOT, "data", "rerun2", "ramal", "ramal.json"))
-    ap.add_argument("--out", default=os.path.join(ROOT, "data", "rerun2", "selvagem"))
+        ROOT, "data", "mapa_city", "ramal", "ramal.json"))
+    ap.add_argument("--out", default=os.path.join(ROOT, "data", "mapa_city", "selvagem"))
     ap.add_argument("--preview-dir", default=os.path.join(
-        ROOT, "evidencias", "rerun2", "selvagem"))
+        ROOT, "evidencias", "mapa_city", "selvagem"))
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
     os.makedirs(args.preview_dir, exist_ok=True)
@@ -761,7 +761,7 @@ def main():
     # ---------- previews ----------
     from PIL import Image, ImageDraw
     lots_pos = []
-    p_lots = os.path.join(ROOT, "data", "rerun2", "ruas_emergentes",
+    p_lots = os.path.join(ROOT, "data", "mapa_city", "ruas_emergentes",
                           "lotes_pos_ruas.json")
     if os.path.exists(p_lots):
         lots_pos = json.load(open(p_lots, encoding="utf-8"))

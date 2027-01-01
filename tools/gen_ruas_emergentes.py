@@ -268,23 +268,23 @@ def main():
     ap = argparse.ArgumentParser(description="CityGenMapPlan etapa 9: ruas emergentes")
     ap.add_argument("--seed", type=int, default=20261228)
     ap.add_argument("--lots", default=os.path.join(
-        ROOT, "data", "rerun2", "lichen_lots", "lots.json"))
+        ROOT, "data", "mapa_city", "lichen_lots", "lots.json"))
     ap.add_argument("--fontes", default=os.path.join(
-        ROOT, "data", "rerun2", "lichen_lots", "fontes_ruas.json"))
+        ROOT, "data", "mapa_city", "lichen_lots", "fontes_ruas.json"))
     ap.add_argument("--stats-etapa8", default=os.path.join(
-        ROOT, "data", "rerun2", "lichen_lots", "stats.json"))
+        ROOT, "data", "mapa_city", "lichen_lots", "stats.json"))
     ap.add_argument("--avenues-comuns", default=os.path.join(
-        ROOT, "data", "rerun2", "swarm_comum", "avenues.json"))
+        ROOT, "data", "mapa_city", "swarm_comum", "avenues.json"))
     ap.add_argument("--special-avenues", default=os.path.join(
-        ROOT, "data", "rerun2", "swarm_especial", "special_avenues.json"))
+        ROOT, "data", "mapa_city", "swarm_especial", "special_avenues.json"))
     ap.add_argument("--mapa-urbano", default=os.path.join(
-        ROOT, "data", "rerun2", "mapa_urbano", "mapa_urbano.npy"))
+        ROOT, "data", "mapa_city", "mapa_urbano", "mapa_urbano.npy"))
     ap.add_argument("--agua", default=os.path.join(
-        ROOT, "data", "rerun2", "terrain_tapera_agua.npy"))
+        ROOT, "data", "mapa_city", "terrain_tapera_agua.npy"))
     ap.add_argument("--out", default=os.path.join(
-        ROOT, "data", "rerun2", "ruas_emergentes"))
+        ROOT, "data", "mapa_city", "ruas_emergentes"))
     ap.add_argument("--preview-dir", default=os.path.join(
-        ROOT, "evidencias", "rerun2", "ruas_emergentes"))
+        ROOT, "evidencias", "mapa_city", "ruas_emergentes"))
     ap.add_argument("--frente-minima-m", type=float, default=5.0)
     ap.add_argument("--perimetro-largura-m", type=float, default=12.0)
     ap.add_argument("--perimetro", action=argparse.BooleanOptionalAction,

@@ -34,13 +34,13 @@ def _ang_diff(a, b):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--avenues", default=os.path.join(ROOT, "data", "rerun2", "swarm_comum", "avenues.json"))
-    ap.add_argument("--pois-comuns", default=os.path.join(ROOT, "data", "rerun2", "poi_network", "pois_comuns.json"))
-    ap.add_argument("--pois-especiais", default=os.path.join(ROOT, "data", "rerun2", "poi_network", "pois_especiais.json"))
-    ap.add_argument("--altura", default=os.path.join(ROOT, "data", "rerun2", "terrain_tapera_altura.npy"))
-    ap.add_argument("--agua", default=os.path.join(ROOT, "data", "rerun2", "terrain_tapera_agua.npy"))
-    ap.add_argument("--out", default=os.path.join(ROOT, "data", "rerun2", "swarm_especial"))
-    ap.add_argument("--preview-dir", default=os.path.join(ROOT, "evidencias", "rerun2", "swarm_especial"))
+    ap.add_argument("--avenues", default=os.path.join(ROOT, "data", "mapa_city", "swarm_comum", "avenues.json"))
+    ap.add_argument("--pois-comuns", default=os.path.join(ROOT, "data", "mapa_city", "poi_network", "pois_comuns.json"))
+    ap.add_argument("--pois-especiais", default=os.path.join(ROOT, "data", "mapa_city", "poi_network", "pois_especiais.json"))
+    ap.add_argument("--altura", default=os.path.join(ROOT, "data", "mapa_city", "terrain_tapera_altura.npy"))
+    ap.add_argument("--agua", default=os.path.join(ROOT, "data", "mapa_city", "terrain_tapera_agua.npy"))
+    ap.add_argument("--out", default=os.path.join(ROOT, "data", "mapa_city", "swarm_especial"))
+    ap.add_argument("--preview-dir", default=os.path.join(ROOT, "evidencias", "mapa_city", "swarm_especial"))
     ap.add_argument("--ativo", action=argparse.BooleanOptionalAction, default=True,
                     help="etapa Formigas Especiais do FLUXO_RERUN2; --no-ativo pula sem escrever nada")
     ap.add_argument("--seed", type=int, default=20261228)

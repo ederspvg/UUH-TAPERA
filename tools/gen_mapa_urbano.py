@@ -22,7 +22,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out", default=os.path.join(ROOT, "data", "rerun2", "mapa_urbano"))
+    ap.add_argument("--out", default=os.path.join(ROOT, "data", "mapa_city", "mapa_urbano"))
     ap.add_argument("--ativo", action=argparse.BooleanOptionalAction, default=True,
                     help="etapa Mapa Urbano do FLUXO_RERUN2; --no-ativo pula sem escrever nada")
     ap.add_argument("--divisoes", type=int, default=10, help="quadrantes por lado (NxN)")
@@ -32,7 +32,7 @@ def main():
     ap.add_argument("--coluna-ini", type=int, default=2, help="primeira coluna urbana (1-based)")
     ap.add_argument("--linha-fim", type=int, default=9, help="ultima linha urbana (1-based, inclusiva)")
     ap.add_argument("--coluna-fim", type=int, default=4, help="ultima coluna urbana (1-based, inclusiva)")
-    ap.add_argument("--preview-dir", default=os.path.join(ROOT, "evidencias", "rerun2", "mapa_urbano"))
+    ap.add_argument("--preview-dir", default=os.path.join(ROOT, "evidencias", "mapa_city", "mapa_urbano"))
     args = ap.parse_args()
     if not args.ativo:
         print("[URBANO] etapa DESATIVADA (--no-ativo): nada gerado", flush=True)

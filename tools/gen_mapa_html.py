@@ -7,7 +7,7 @@ relevo sombreado, hidrografia, lotes, ruas, bairros, POIs, enderecos,
 Ramal, subsolo por nivel com tuneis/camaras/entradas/conexoes), busca
 sem acentos por endereco/rua/bairro/POI e clique para inspecionar.
 Consome: nomeacao (9.5), pixel (10), ramal (9.6), subsolo (11), DEM.
-Saida: data/rerun2/mapa_html/mapa-interativo-tapera.html + stats.json.
+Saida: data/mapa_city/mapa_html/mapa-interativo-tapera.html + stats.json.
 """
 import argparse
 import base64
@@ -137,29 +137,29 @@ def main():
     ap = argparse.ArgumentParser(description="CityGenMapPlan etapa 12: HTML")
     ap.add_argument("--seed", type=int, default=20261228)
     ap.add_argument("--nomeacao", default=os.path.join(
-        ROOT, "data", "rerun2", "nomeacao", "nomeacao.json"))
+        ROOT, "data", "mapa_city", "nomeacao", "nomeacao.json"))
     ap.add_argument("--lotes-nomeados", default=os.path.join(
-        ROOT, "data", "rerun2", "nomeacao", "lotes_nomeados.json"))
+        ROOT, "data", "mapa_city", "nomeacao", "lotes_nomeados.json"))
     ap.add_argument("--streets", default=os.path.join(
-        ROOT, "data", "rerun2", "ruas_emergentes", "streets.json"))
+        ROOT, "data", "mapa_city", "ruas_emergentes", "streets.json"))
     ap.add_argument("--ramal", default=os.path.join(
-        ROOT, "data", "rerun2", "ramal", "ramal.json"))
+        ROOT, "data", "mapa_city", "ramal", "ramal.json"))
     ap.add_argument("--subsolo", default=os.path.join(
-        ROOT, "data", "rerun2", "subsolo", "subsolo.json"))
+        ROOT, "data", "mapa_city", "subsolo", "subsolo.json"))
     ap.add_argument("--classes-png", default=os.path.join(
-        ROOT, "data", "rerun2", "pixel_map_1m", "mapa_classes_1m.png"))
+        ROOT, "data", "mapa_city", "pixel_map_1m", "mapa_classes_1m.png"))
     ap.add_argument("--legenda", default=os.path.join(
-        ROOT, "data", "rerun2", "pixel_map_1m", "legenda.json"))
+        ROOT, "data", "mapa_city", "pixel_map_1m", "legenda.json"))
     ap.add_argument("--selvagem", default=os.path.join(
-        ROOT, "data", "rerun2", "selvagem", "selvagem.json"))
+        ROOT, "data", "mapa_city", "selvagem", "selvagem.json"))
     ap.add_argument("--ponte-pixel", default=os.path.join(
-        ROOT, "data", "rerun2", "pixel_map_1m", "ponte_restrita.json"))
+        ROOT, "data", "mapa_city", "pixel_map_1m", "ponte_restrita.json"))
     ap.add_argument("--altura", default=os.path.join(
-        ROOT, "data", "rerun2", "terrain_tapera_altura.npy"))
+        ROOT, "data", "mapa_city", "terrain_tapera_altura.npy"))
     ap.add_argument("--agua", default=os.path.join(
-        ROOT, "data", "rerun2", "terrain_tapera_agua.npy"))
+        ROOT, "data", "mapa_city", "terrain_tapera_agua.npy"))
     ap.add_argument("--out", default=os.path.join(
-        ROOT, "data", "rerun2", "mapa_html"))
+        ROOT, "data", "mapa_city", "mapa_html"))
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
 

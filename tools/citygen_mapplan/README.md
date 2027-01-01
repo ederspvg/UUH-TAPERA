@@ -19,7 +19,7 @@ data/citygen/<slug-da-cidade>/
 └── previews/<etapa>/           PNGs de conferência por etapa
 ```
 
-`data/rerun2/` segue sendo apenas a rodada histórica/experimental de
+`data/mapa_city/` segue sendo apenas a rodada histórica/experimental de
 Tapera (não é mais destino de ferramenta nova).
 
 ## Interface web (abas)

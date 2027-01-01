@@ -71,6 +71,6 @@ do jogo — ativar só quando for usar):
 
 - Determinístico por config (seed única; mesma config = mesma cidade).
 - Não escreve fora de `data/citygen/<slug>/` (exceto leitura dos
-  geradores em `tools/`); não toca em `data/rerun2/` (histórico de
+  geradores em `tools/`); não toca em `data/mapa_city/` (histórico de
   Tapera) nem em nada do jogo Godot.
 - Falha de etapa aborta a cadeia com o nome da etapa no erro/log.

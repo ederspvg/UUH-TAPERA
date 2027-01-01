@@ -11,7 +11,7 @@ cada estrutura e realocada ao longo do corredor (desvio registrado).
 A emenda e lateral: lotes urbanos nao sao tocados (sobreposicao
 medida e exigida ~0); nomeacao/pixel da cidade seguem validos e o
 pixel consome este artefato como camada adicional.
-Saidas em data/rerun2/ramal/: ramal.json, lotes_ferroviarios.json,
+Saidas em data/mapa_city/ramal/: ramal.json, lotes_ferroviarios.json,
 stats.json + previews completo/leste/estacao.
 """
 import argparse
@@ -117,17 +117,17 @@ def main():
     ap.add_argument("--ativo", action=argparse.BooleanOptionalAction,
                     default=True)
     ap.add_argument("--lots-pos", default=os.path.join(
-        ROOT, "data", "rerun2", "ruas_emergentes", "lotes_pos_ruas.json"))
+        ROOT, "data", "mapa_city", "ruas_emergentes", "lotes_pos_ruas.json"))
     ap.add_argument("--mapa-urbano", default=os.path.join(
-        ROOT, "data", "rerun2", "mapa_urbano", "mapa_urbano.npy"))
+        ROOT, "data", "mapa_city", "mapa_urbano", "mapa_urbano.npy"))
     ap.add_argument("--altura", default=os.path.join(
-        ROOT, "data", "rerun2", "terrain_tapera_altura.npy"))
+        ROOT, "data", "mapa_city", "terrain_tapera_altura.npy"))
     ap.add_argument("--agua", default=os.path.join(
-        ROOT, "data", "rerun2", "terrain_tapera_agua.npy"))
+        ROOT, "data", "mapa_city", "terrain_tapera_agua.npy"))
     ap.add_argument("--largura-faixa-m", type=float, default=24.0)
-    ap.add_argument("--out", default=os.path.join(ROOT, "data", "rerun2", "ramal"))
+    ap.add_argument("--out", default=os.path.join(ROOT, "data", "mapa_city", "ramal"))
     ap.add_argument("--preview-dir", default=os.path.join(
-        ROOT, "evidencias", "rerun2", "ramal"))
+        ROOT, "evidencias", "mapa_city", "ramal"))
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
     os.makedirs(args.preview_dir, exist_ok=True)

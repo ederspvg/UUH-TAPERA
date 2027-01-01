@@ -1,7 +1,7 @@
 """Orquestrador agnostico do CityGenMapPlan.
 
 Encadeia os geradores existentes (tools/gen_*.py) com caminhos
-explicitos por cidade — nenhum default aponta para data/rerun2.
+explicitos por cidade — nenhum default aponta para data/mapa_city.
 Saida padrao oficial: data/citygen/<slug>/ (config, banco de dados
 JSON da cidade, artefatos por etapa e mapa interativo nomeado).
 """

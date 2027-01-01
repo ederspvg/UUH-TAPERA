@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fatias a planta ATUAL de Tapera (CityGenMapPlan, data/rerun2) num pacote
+"""Fatias a planta ATUAL de Tapera (CityGenMapPlan, data/mapa_city) num pacote
 unico para o tile_populator.gd (1R.4/UPD-413): grafo de ruas da etapa 9
 (arestas com pts fieis, divididas nos vertices), lotes nomeados da etapa
 9.5 (poligono recortado, frente real gravada), grade DEM 5 m do relevo
@@ -45,11 +45,11 @@ TIPO_LOTE = {"residencial": "casa", "residencial_denso": "casa",
 def main():
     ap = argparse.ArgumentParser(description="pacote do tile da planta atual (CityGenMapPlan)")
     ap.add_argument("--streets", default=os.path.join(
-        ROOT, "data", "rerun2", "ruas_emergentes", "streets.json"))
+        ROOT, "data", "mapa_city", "ruas_emergentes", "streets.json"))
     ap.add_argument("--lots", default=os.path.join(
-        ROOT, "data", "rerun2", "nomeacao", "lotes_nomeados.json"))
+        ROOT, "data", "mapa_city", "nomeacao", "lotes_nomeados.json"))
     ap.add_argument("--dem", default=os.path.join(
-        ROOT, "data", "rerun2", "terrain_tapera_altura.npy"))
+        ROOT, "data", "mapa_city", "terrain_tapera_altura.npy"))
     ap.add_argument("--origin", nargs=2, type=float, default=[1500, 1500])
     ap.add_argument("--size", type=float, default=250.0)
     ap.add_argument("--margin", type=float, default=25.0)
@@ -199,7 +199,7 @@ def main():
                  for nid, (x, y) in nodes.items()}
     pkg = {
         "tile": {"origem": [ox, oy], "tamanho": size, "margem": mg,
-                 "fonte": "CityGenMapPlan atual (data/rerun2: streets.json etapa 9 + lotes_nomeados etapa 9.5 + DEM rerun2)",
+                 "fonte": "CityGenMapPlan atual (data/mapa_city: streets.json etapa 9 + lotes_nomeados etapa 9.5 + DEM atual)",
                  "seed": streets.get("seed")},
         "nodes": nodes_out, "edges": edges, "faces": faces,
         "water": [], "water_half_width_m": 6.0,

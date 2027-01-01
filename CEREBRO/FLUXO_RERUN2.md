@@ -341,7 +341,7 @@ sobre a linha da borda — se o preview reprovar, desliga-se só este item.
 **Lotes sem testada** (frente sem fonte): sorteio com `--seed` entre
 **abandonado** (porte por faixa de tamanho) e **absorvido pelo menor vizinho
 com testada** (menor área inicial com divisa comum; sem vizinho → abandonado).
-Saídas em `data/rerun2/ruas_emergentes/`: `streets.json` (ruas + grafo +
+Saídas em `data/mapa_city/ruas_emergentes/`: `streets.json` (ruas + grafo +
 disposição por lote), `lotes_pos_ruas.json` (geometria pós-tratamentos),
 `stats.json`; previews com **tudo visível** (lotes por baixo, ruas por classe
 por cima, nós brancos, abandonados em magenta, absorvidos tracejados):
@@ -481,7 +481,7 @@ os geradores existentes em `tools/gen_*.py`, chamados com caminhos
 explícitos por cidade). **Saída padrão de artefatos:**
 `data/citygen/<slug>/` — config, `<slug>_database.json` (manifesto +
 stats de todas as etapas), artefatos por etapa, previews e
-`mapa_html/mapa-interativo-<slug>.html`. `data/rerun2/` fica como
+`mapa_html/mapa-interativo-<slug>.html`. `data/mapa_city/` fica como
 histórico experimental de Tapera. A fonte única de parâmetros é
 `tools/citygen_mapplan/schema.py` (abas = seções da interface):
 **web** (`python -m tools.citygen_mapplan serve`) com abas por
