@@ -13,7 +13,9 @@ extends Node3D
 
 const KitBuilderScript := "res://scripts/kit_builder.gd"
 const SettlementScript := "res://scripts/terrain_settlement.gd"
-const DEFAULT_PACKAGE := "res://temp_assets/novo_level_1r4/tile_1450_4100/package.json"
+## Pasta oficial da planta baixa (UPD-412): data/tapera_atual/ — fica
+## ZERADA ate o Mestre ordenar a geracao a partir do CityGenMapPlan atual.
+const DEFAULT_PACKAGE := "res://data/tapera_atual/package.json"
 const PROOF_DIR := "res://temp_assets/novo_level_1r4/proof"
 
 var _plan: Dictionary = {}

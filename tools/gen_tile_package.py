@@ -33,16 +33,25 @@ def dem_at(dem, x, y, size=5000.0, cell=10.0):
 
 def main():
     ap = argparse.ArgumentParser(description="pacote do tile da planta oficial (1R.4)")
-    ap.add_argument("--malha", default=os.path.join(ROOT, "data", "citygen_spike", "mapa-city.json"))
-    ap.add_argument("--dem", default=os.path.join(ROOT, "data", "terrain_tapera_altura.npy"))
+    # UPD-412: a fonte antiga (citygen_spike, mapa-city.json) foi APAGADA a
+    # pedido do Mestre — o adaptador p/ o CityGenMapPlan atual (data/rerun2)
+    # e trabalho futuro, sob nova ordem. Sem --malha explicito o gerador
+    # para com mensagem clara em vez de ler mapa velho por acidente.
+    ap.add_argument("--malha", default="")
+    ap.add_argument("--dem", default=os.path.join(ROOT, "data", "rerun2", "terrain_tapera_altura.npy"))
     ap.add_argument("--origin", nargs=2, type=float, default=[1450, 4100])
     ap.add_argument("--size", type=float, default=250.0)
     ap.add_argument("--margin", type=float, default=25.0)
     ap.add_argument("--spots", default=os.path.join(
-        ROOT, "temp_assets", "novo_level_spots", "tile_1450_4100", "spots_tile.json"))
+        ROOT, "data", "tapera_atual", "spots_tile.json"))
     ap.add_argument("--out", default=os.path.join(
-        ROOT, "temp_assets", "novo_level_1r4", "tile_1450_4100", "package.json"))
+        ROOT, "data", "tapera_atual", "package.json"))
     args = ap.parse_args()
+    if not args.malha or not os.path.exists(args.malha):
+        raise SystemExit(
+            "ERRO: --malha nao encontrado (" + (args.malha or "vazio") + "). "
+            "Os mapas antigos foram apagados (UPD-412); falta o adaptador "
+            "para a planta do CityGenMapPlan atual — aguardando ordem do Mestre.")
     ox, oy = args.origin
     size, mg = args.size, args.margin
     rect = Polygon([(ox - mg, oy - mg), (ox + size + mg, oy - mg),
