@@ -114,6 +114,11 @@ func _material_for(mat_id: String) -> Material:
 	var cor_rgb: Array = entry.get("cor_rgb", []) as Array
 	if cor_rgb.size() == 3:
 		mat.albedo_color = Color(float(cor_rgb[0]), float(cor_rgb[1]), float(cor_rgb[2]))
+	var em_rgb: Array = entry.get("emissivo_rgb", []) as Array
+	if em_rgb.size() == 3:
+		mat.emission_enabled = true
+		mat.emission = Color(float(em_rgb[0]), float(em_rgb[1]), float(em_rgb[2]))
+		mat.emission_energy_multiplier = float(entry.get("energia_emissiva", 1.0))
 	mat.texture_repeat = 1 # TEXTURE_REPEAT_ENABLED (enum sem tipo exposto no GDScript 4.8)
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	mat.roughness = float(entry.get("roughness", 0.9))

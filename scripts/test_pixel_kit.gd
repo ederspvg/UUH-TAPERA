@@ -1,5 +1,5 @@
 extends Node3D
-## Prova pixel+kit v5 (UPD-420 ruas + UPD-421 lotes): SUPERFICIE UNICA da
+## Prova pixel+kit v6 (UPD-420 ruas + UPD-421/422 lotes + UPD-424 mobiliario): SUPERFICIE UNICA da
 ## mascara + CONSTRUCOES por lote nascidas do pixel.
 ## - Asfalto: grade de 1 m so nos pixels aceitos, datum de rua suavizado.
 ## - Calcada/meio-fio/sarjeta: faixas por iso-linhas do EDT exato.
@@ -7,7 +7,11 @@ extends Node3D
 ##   plataforma mediana do lote amarrada a calcada, volume por schema
 ##   (casa telhado 2 aguas / residencial denso 2-3 pav. laje / comercio
 ##   marquise+vitrine / unico), variacao deterministica por hash do id.
-## Rode: godot --path . scenes/test_pixel_kit.tscn -- --autocapture --view=top|overview|rua|ne|centro|oeste|lotes|casa|comercio
+## - MOBILIARIO URBANO (UPD-424): postes/arvores de calcada, tampas de
+##   bueiro no eixo e vasos nas frentes comerciais — posicionados do
+##   esqueleto e VALIDADOS na faixa certa da mascara (EDT), espacamentos
+##   fixos, sem candidato fora da banda (auditoria impressa).
+## Rode: godot --path . scenes/test_pixel_kit.tscn -- --autocapture --view=top|overview|rua|ne|centro|oeste|lotes|casa|comercio|mobiliario
 
 const PIXEL_DIR := "res://data/tapera_atual/pixel"
 const PROOF_DIR := "res://temp_assets/pixel_proof"
@@ -32,6 +36,7 @@ var _lot_plat_by_value: Dictionary = {}
 var _lot_px_by_value: Dictionary = {}
 var _site_grid: Dictionary = {}
 var _site_rects: Array = []
+var _furniture_pt: Dictionary = {}
 
 
 func _load_bytes(path: String) -> PackedByteArray:
@@ -1213,6 +1218,307 @@ func _build_lots(builder: RefCounted) -> void:
 	print("[PKIT] pulados ids: ", skip_ids.slice(0, 16))
 
 
+
+func _px_of(wx: float, wz: float) -> Vector2i:
+	return Vector2i(int(floor(wx + _margin)), int(floor(wz + _size + _margin)))
+
+
+func _near_any(p: Vector2, pts: Array, min_d: float) -> bool:
+	for pv: Variant in pts:
+		if p.distance_to(pv as Vector2) < min_d:
+			return true
+	return false
+
+
+func _polyline_len(pts: Array) -> float:
+	var total: float = 0.0
+	var prev := Vector2.ZERO
+	var started: bool = false
+	for pv: Variant in pts:
+		var pa: Array = pv as Array
+		var cur := Vector2(float(pa[0]), float(pa[2]))
+		if started:
+			total += prev.distance_to(cur)
+		prev = cur
+		started = true
+	return total
+
+
+func _sample_polyline(pts: Array, dist: float) -> Dictionary:
+	var acc: float = 0.0
+	var prev := Vector2.ZERO
+	var started: bool = false
+	for pv: Variant in pts:
+		var pa: Array = pv as Array
+		var cur := Vector2(float(pa[0]), float(pa[2]))
+		if not started:
+			prev = cur
+			started = true
+			continue
+		var seg_len: float = prev.distance_to(cur)
+		if seg_len > 0.001 and dist <= acc + seg_len:
+			var t: float = (dist - acc) / seg_len
+			return {"p": prev.lerp(cur, t), "dir": (cur - prev).normalized()}
+		acc += seg_len
+		prev = cur
+	var last_pa: Array = pts[pts.size() - 1] as Array
+	var lp := Vector2(float(last_pa[0]), float(last_pa[2]))
+	return {"p": lp, "dir": Vector2.RIGHT}
+
+
+func _sidewalk_search(axis: Vector2, normal: Vector2, side: float, comp_of: PackedInt32Array, sw: float, target_edt: float) -> Vector2:
+	# desloca do eixo ate a faixa de calcada (EDT perto do alvo); sentinela longe se nao achar
+	var best := Vector2(99999.0, 99999.0)
+	var best_score: float = 1e9
+	var d: float = 0.5
+	while d <= 14.0:
+		var cand: Vector2 = axis + normal * side * d
+		var pc: Vector2i = _px_of(cand.x, cand.y)
+		if pc.x >= 1 and pc.y >= 1 and pc.x < _w - 1 and pc.y < _w - 1 and comp_of[_idx(pc.x, pc.y)] >= 0:
+			var ev: float = _edt[_idx(pc.x, pc.y)]
+			if ev >= 0.55 and ev <= sw - 0.15:
+				var sc: float = absf(ev - target_edt)
+				if sc < best_score:
+					best_score = sc
+					best = cand
+		d += 0.25
+	return best
+
+
+func _place_lamp(builder: RefCounted, tools: Dictionary, body: StaticBody3D, p: Vector2, to_street: Vector2) -> void:
+	var y0: float = _hs_world(p.x, p.y) + 0.20
+	var yaw: float = atan2(to_street.x, to_street.y)
+	builder.call("_add_box", tools, "mat_concreto_estrutural", Vector3(p.x, y0 + 0.25, p.y), Vector3(0.55, 0.5, 0.55), yaw)
+	builder.call("_add_box", tools, "mat_poste_aco", Vector3(p.x, y0 + 2.95, p.y), Vector3(0.14, 5.5, 0.14), yaw)
+	var arm_c: Vector2 = p + to_street * 1.0
+	builder.call("_add_box", tools, "mat_poste_aco", Vector3(arm_c.x, y0 + 5.62, arm_c.y), Vector3(0.12, 0.12, 2.2), yaw)
+	var head_c: Vector2 = p + to_street * 2.05
+	builder.call("_add_box", tools, "mat_luz_poste", Vector3(head_c.x, y0 + 5.50, head_c.y), Vector3(0.34, 0.16, 0.72), yaw)
+	builder.call("_add_collision_box", body, Vector3(p.x, y0 + 2.75, p.y), Vector3(0.22, 5.5, 0.22), 0.0)
+
+
+func _place_manhole(builder: RefCounted, tools: Dictionary, p: Vector2, yaw: float) -> void:
+	var y0: float = _hs_world(p.x, p.y) + 0.05
+	builder.call("_add_box", tools, "mat_tampa_bueiro", Vector3(p.x, y0, p.y), Vector3(0.95, 0.06, 0.95), yaw)
+	builder.call("_add_box", tools, "mat_poste_aco", Vector3(p.x, y0 + 0.045, p.y), Vector3(0.62, 0.03, 0.62), yaw)
+
+
+func _place_sidewalk_tree(builder: RefCounted, tools: Dictionary, body: StaticBody3D, p: Vector2, h: float) -> void:
+	var y0: float = _hs_world(p.x, p.y) + 0.20
+	var s: float = 0.88 + h * 0.35
+	builder.call("_add_box", tools, "mat_poste_aco", Vector3(p.x, y0 + 0.04, p.y), Vector3(1.15, 0.08, 1.15), h * 3.1)
+	builder.call("_add_box", tools, "mat_tronco", Vector3(p.x, y0 + 1.05 * s, p.y), Vector3(0.26, 2.1 * s, 0.26), h * 3.1)
+	var basis_can := Basis(Vector3.UP, h * 3.1) * Basis(Vector3.RIGHT, 0.45)
+	builder.call("_add_box_basis", tools, "mat_folhagem", Vector3(p.x, y0 + 2.95 * s, p.y), Vector3(2.1 * s, 1.6 * s, 2.1 * s), basis_can)
+	var basis_can2 := Basis(Vector3.UP, h * 3.1 + 0.7) * Basis(Vector3.FORWARD, 0.35)
+	builder.call("_add_box_basis", tools, "mat_folhagem", Vector3(p.x + 0.5 * s, y0 + 3.9 * s, p.y + 0.3 * s), Vector3(1.6 * s, 1.3 * s, 1.6 * s), basis_can2)
+	builder.call("_add_collision_box", body, Vector3(p.x, y0 + 1.2 * s, p.y), Vector3(0.4, 2.4 * s, 0.4), 0.0)
+
+
+func _place_pot(builder: RefCounted, tools: Dictionary, body: StaticBody3D, p: Vector2, h: float) -> void:
+	var y0: float = _hs_world(p.x, p.y) + 0.20
+	var yaw: float = h * 3.14
+	builder.call("_add_box", tools, "mat_vaso", Vector3(p.x, y0 + 0.22, p.y), Vector3(0.50, 0.45, 0.50), yaw)
+	builder.call("_add_box", tools, "mat_vaso", Vector3(p.x, y0 + 0.47, p.y), Vector3(0.60, 0.10, 0.60), yaw)
+	var basis_fl := Basis(Vector3.UP, h * 3.0) * Basis(Vector3.RIGHT, 0.3)
+	builder.call("_add_box_basis", tools, "mat_folhagem", Vector3(p.x, y0 + 0.66, p.y), Vector3(0.48, 0.34, 0.48), basis_fl)
+	builder.call("_add_box", tools, "mat_flor", Vector3(p.x + 0.08, y0 + 0.88, p.y), Vector3(0.40, 0.16, 0.40), yaw)
+	builder.call("_add_collision_box", body, Vector3(p.x, y0 + 0.45, p.y), Vector3(0.55, 0.9, 0.55), yaw)
+
+
+func _build_furniture(builder: RefCounted, comp_of: PackedInt32Array, skel: Dictionary, faces: Array) -> int:
+	# MOBILIARIO URBANO (UPD-424): candidatos nascem do esqueleto (eixo) e so
+	# sao aceitos se o pixel cair na faixa certa da mascara aceita:
+	# calcada = EDT em [0.55, sw-0.15]; bueiro = nucleo asfalto (EDT >= sw+0.75).
+	var tools: Dictionary = {}
+	var body := StaticBody3D.new()
+	body.name = "ColisaoMobiliario"
+	var nos_junc: Array = []
+	for nv: Variant in skel.get("nos", []) as Array:
+		var nd: Dictionary = nv as Dictionary
+		if str(nd.get("tipo", "")) == "juncao":
+			var loc: Array = nd.get("local", []) as Array
+			if loc.size() >= 3:
+				nos_junc.append(Vector2(float(loc[0]), float(loc[2])))
+	var front_mids: Array = []
+	var comercio_mids: Array = []
+	for fv: Variant in faces:
+		var face_f: Dictionary = fv as Dictionary
+		var fr: Array = face_f.get("front", []) as Array
+		if fr.size() < 2:
+			continue
+		var f0a: Array = fr[0] as Array
+		var f1a: Array = fr[1] as Array
+		var fm := Vector2((float(f0a[0]) + float(f1a[0])) * 0.5, (float(f0a[1]) + float(f1a[1])) * 0.5)
+		front_mids.append(fm)
+		if _lot_kind(face_f) == "comercio":
+			comercio_mids.append(fm)
+	var lamp_pts: Array = []
+	var tree_pts: Array = []
+	var pot_pts: Array = []
+	var man_pts: Array = []
+	var rej: Dictionary = {}
+	var edges: Array = (skel.get("arestas", []) as Array).duplicate()
+	edges.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a.get("de", 0)) * 1000 + int(a.get("para", 0)) < int(b.get("de", 0)) * 1000 + int(b.get("para", 0)))
+	for ev: Variant in edges:
+		var ed: Dictionary = ev as Dictionary
+		var pts_e: Array = ed.get("pts", []) as Array
+		if pts_e.size() < 2:
+			continue
+		var total_e: float = _polyline_len(pts_e)
+		if total_e < 8.0:
+			continue
+		var ekey: String = "%d-%d" % [int(ed.get("de", 0)), int(ed.get("para", 0))]
+		# --- tampas de bueiro no eixo (a cada 30 m, nucleo asfalto)
+		var dm: float = 15.0
+		while dm < total_e - 3.0:
+			var sm: Dictionary = _sample_polyline(pts_e, dm)
+			var pm: Vector2 = sm.get("p", Vector2.ZERO) as Vector2
+			var dirm: Vector2 = sm.get("dir", Vector2.RIGHT) as Vector2
+			var pcm: Vector2i = _px_of(pm.x, pm.y)
+			var okm: bool = pcm.x >= 0 and pcm.y >= 0 and pcm.x < _w and pcm.y < _w and comp_of[_idx(pcm.x, pcm.y)] >= 0
+			if okm:
+				var swm: float = float(_comp_sw.get(comp_of[_idx(pcm.x, pcm.y)], 2.0))
+				if _edt[_idx(pcm.x, pcm.y)] < swm + 0.75:
+					okm = false
+					rej["bueiro_fora_nucleo"] = int(rej.get("bueiro_fora_nucleo", 0)) + 1
+			if okm and _near_any(pm, nos_junc, 8.0):
+				okm = false
+				rej["bueiro_juncao"] = int(rej.get("bueiro_juncao", 0)) + 1
+			if okm and _near_any(pm, man_pts, 15.0):
+				okm = false
+				rej["bueiro_espaco"] = int(rej.get("bueiro_espaco", 0)) + 1
+			if okm:
+				_place_manhole(builder, tools, pm, atan2(dirm.x, dirm.y))
+				man_pts.append(pm)
+			dm += 30.0
+		# --- postes de luz na calcada (a cada 20 m, lado alternado)
+		var dl: float = 10.0
+		var idx_l: int = 0
+		while dl < total_e - 4.0:
+			var sl: Dictionary = _sample_polyline(pts_e, dl)
+			var pa_l: Vector2 = sl.get("p", Vector2.ZERO) as Vector2
+			var dir_l: Vector2 = sl.get("dir", Vector2.RIGHT) as Vector2
+			var nrm_l := Vector2(-dir_l.y, dir_l.x)
+			var pca_l: Vector2i = _px_of(pa_l.x, pa_l.y)
+			var side_l: float = 1.0 if (idx_l + int(ed.get("de", 0))) % 2 == 0 else -1.0
+			if pca_l.x >= 0 and pca_l.y >= 0 and pca_l.x < _w and pca_l.y < _w and comp_of[_idx(pca_l.x, pca_l.y)] >= 0:
+				var swl: float = float(_comp_sw.get(comp_of[_idx(pca_l.x, pca_l.y)], 2.0))
+				var cand_l: Vector2 = _sidewalk_search(pa_l, nrm_l, side_l, comp_of, swl, 0.5 + swl * 0.45)
+				if cand_l.x > 9000.0:
+					rej["poste_sem_banda"] = int(rej.get("poste_sem_banda", 0)) + 1
+				elif _near_any(cand_l, nos_junc, 6.0):
+					rej["poste_juncao"] = int(rej.get("poste_juncao", 0)) + 1
+				elif _near_any(cand_l, lamp_pts, 14.0):
+					rej["poste_espaco"] = int(rej.get("poste_espaco", 0)) + 1
+				else:
+					_place_lamp(builder, tools, body, cand_l, -nrm_l * side_l)
+					lamp_pts.append(cand_l)
+					if not _furniture_pt.has("lampada"):
+						_furniture_pt["lampada"] = cand_l
+			else:
+				rej["poste_sem_eixo"] = int(rej.get("poste_sem_eixo", 0)) + 1
+			idx_l += 1
+			dl += 20.0
+		# --- arvores de calcada (a cada ~38 m, lado por hash, longe de portas)
+		var ht: float = _hash01(ekey + "#arv")
+		var dt2: float = 10.0 + ht * 12.0
+		while dt2 < total_e - 4.0:
+			var st2: Dictionary = _sample_polyline(pts_e, dt2)
+			var pa_t: Vector2 = st2.get("p", Vector2.ZERO) as Vector2
+			var dir_t: Vector2 = st2.get("dir", Vector2.RIGHT) as Vector2
+			var nrm_t := Vector2(-dir_t.y, dir_t.x)
+			var pca_t: Vector2i = _px_of(pa_t.x, pa_t.y)
+			var side_t: float = 1.0 if ht < 0.5 else -1.0
+			if pca_t.x >= 0 and pca_t.y >= 0 and pca_t.x < _w and pca_t.y < _w and comp_of[_idx(pca_t.x, pca_t.y)] >= 0:
+				var swt: float = float(_comp_sw.get(comp_of[_idx(pca_t.x, pca_t.y)], 2.0))
+				var cand_t: Vector2 = _sidewalk_search(pa_t, nrm_t, side_t, comp_of, swt, maxf(0.75, swt - 0.55))
+				if cand_t.x > 9000.0:
+					rej["arvore_sem_banda"] = int(rej.get("arvore_sem_banda", 0)) + 1
+				elif _near_any(cand_t, nos_junc, 6.0):
+					rej["arvore_juncao"] = int(rej.get("arvore_juncao", 0)) + 1
+				elif _near_any(cand_t, tree_pts, 18.0) or _near_any(cand_t, lamp_pts, 6.0):
+					rej["arvore_espaco"] = int(rej.get("arvore_espaco", 0)) + 1
+				elif _near_any(cand_t, front_mids, 2.5) or _near_any(cand_t, comercio_mids, 4.0):
+					rej["arvore_porta"] = int(rej.get("arvore_porta", 0)) + 1
+				else:
+					_place_sidewalk_tree(builder, tools, body, cand_t, _hash01("arv%.1f,%.1f" % [cand_t.x, cand_t.y]))
+					tree_pts.append(cand_t)
+					if not _furniture_pt.has("arvore"):
+						_furniture_pt["arvore"] = cand_t
+			else:
+				rej["arvore_sem_eixo"] = int(rej.get("arvore_sem_eixo", 0)) + 1
+			dt2 += 38.0
+	# --- vasos nas frentes comerciais (1 por comercio, na calcada)
+	for fv2: Variant in faces:
+		var face_v: Dictionary = fv2 as Dictionary
+		if _lot_kind(face_v) != "comercio":
+			continue
+		var fid_v: String = str(face_v.get("id", ""))
+		var info_v: Dictionary = _lot_face_info.get(fid_v, {}) as Dictionary
+		if info_v.is_empty():
+			continue
+		var n_in_v: Vector2 = info_v.get("n", Vector2.DOWN) as Vector2
+		var u_v: Vector2 = info_v.get("u", Vector2.RIGHT) as Vector2
+		var mid_v: Vector2 = info_v.get("midf", Vector2.ZERO) as Vector2
+		var fw_v: float = float(info_v.get("tmax", 0.0)) - float(info_v.get("tmin", 0.0))
+		var placed_v: bool = false
+		for frac_v: float in [0.0, -0.28, 0.28, -0.45, 0.45]:
+			if placed_v:
+				break
+			for off_n_v: float in [1.2, 1.7, 2.2, 2.7]:
+				var cand_v: Vector2 = mid_v + u_v * (frac_v * fw_v) - n_in_v * off_n_v
+				var pc_v: Vector2i = _px_of(cand_v.x, cand_v.y)
+				if pc_v.x < 1 or pc_v.y < 1 or pc_v.x >= _w - 1 or pc_v.y >= _w - 1:
+					continue
+				var comp_v: int = comp_of[_idx(pc_v.x, pc_v.y)]
+				if comp_v < 0:
+					continue
+				var sw_v: float = float(_comp_sw.get(comp_v, 2.0))
+				var edt_v: float = _edt[_idx(pc_v.x, pc_v.y)]
+				if edt_v < 0.55 or edt_v > sw_v - 0.15:
+					continue
+				if _near_any(cand_v, nos_junc, 5.0) or _near_any(cand_v, lamp_pts, 4.0) or _near_any(cand_v, tree_pts, 4.0) or _near_any(cand_v, pot_pts, 5.0):
+					continue
+				_place_pot(builder, tools, body, cand_v, _hash01(fid_v + "#vaso"))
+				pot_pts.append(cand_v)
+				placed_v = true
+				break
+		if not placed_v:
+			rej["vaso_sem_banda"] = int(rej.get("vaso_sem_banda", 0)) + 1
+	# auditoria final: todo item recolocado na faixa certa da mascara?
+	var viol: int = 0
+	for pv3: Variant in lamp_pts + tree_pts + pot_pts:
+		var pp3: Vector2 = pv3 as Vector2
+		var pc3: Vector2i = _px_of(pp3.x, pp3.y)
+		if pc3.x < 0 or pc3.y < 0 or pc3.x >= _w or pc3.y >= _w:
+			viol += 1
+			continue
+		var comp3: int = comp_of[_idx(pc3.x, pc3.y)]
+		if comp3 < 0:
+			viol += 1
+			continue
+		var sw3: float = float(_comp_sw.get(comp3, 2.0))
+		var edt3: float = _edt[_idx(pc3.x, pc3.y)]
+		if edt3 < 0.55 or edt3 > sw3:
+			viol += 1
+	for pv4: Variant in man_pts:
+		var pp4: Vector2 = pv4 as Vector2
+		var pc4: Vector2i = _px_of(pp4.x, pp4.y)
+		if pc4.x < 0 or pc4.y < 0 or pc4.x >= _w or pc4.y >= _w:
+			viol += 1
+			continue
+		var comp4: int = comp_of[_idx(pc4.x, pc4.y)]
+		if comp4 < 0 or _edt[_idx(pc4.x, pc4.y)] < float(_comp_sw.get(comp4, 2.0)) + 0.75:
+			viol += 1
+	var root := Node3D.new()
+	root.name = "mobiliario_urbano"
+	builder.call("_commit_tools", tools, root, body)
+	add_child(root)
+	print("[PKIT] mobiliario: postes=", lamp_pts.size(), " arvores=", tree_pts.size(), " vasos=", pot_pts.size(), " bueiros=", man_pts.size(), " rejeitados=", rej, " violacoes=", viol)
+	return viol
+
+
 func _probe(label: String, wx: float, wz: float, expect_y: float) -> void:
 	var query := PhysicsRayQueryParameters3D.create(Vector3(wx, expect_y + 40.0, wz), Vector3(wx, expect_y - 40.0, wz))
 	var hit: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
@@ -1286,12 +1592,17 @@ func _ready() -> void:
 
 	var comp_of: PackedInt32Array = _accepted(edges)
 	var pkg_text_r: String = FileAccess.get_file_as_string("res://data/tapera_atual/package.json")
+	var faces_r: Array = []
 	if not pkg_text_r.is_empty():
 		var pkg_r: Dictionary = JSON.parse_string(pkg_text_r) as Dictionary
-		_compute_lot_data(pkg_r.get("faces", []) as Array)
+		faces_r = pkg_r.get("faces", []) as Array
+		_compute_lot_data(faces_r)
 	_build_terrain()
 	_build_street_surface(builder, comp_of)
 	_build_lots(builder)
+	var mob_viol: int = _build_furniture(builder, comp_of, skel, faces_r)
+	if mob_viol > 0:
+		fail.append("mobiliario: %d violacoes de faixa" % mob_viol)
 
 	# sonda: primeiro pixel de rua aceito varrendo do centro
 	var probe_pt := Vector3.ZERO
@@ -1363,6 +1674,10 @@ func _ready() -> void:
 		"lotes":
 			target = Vector3(125.0, _h_world(125.0, -125.0) + 2.0, -125.0)
 			cam.position = target + Vector3(105.0, 120.0, 150.0)
+		"mobiliario":
+			var fp3: Vector2 = _furniture_pt.get("lampada", Vector2(125.0, -125.0)) as Vector2
+			target = Vector3(fp3.x, _hs_world(fp3.x, fp3.y) + 2.2, fp3.y)
+			cam.position = target + Vector3(11.0, 4.0, 13.0)
 		"casa", "comercio":
 			var cp: Array = _cam_points.get(view, []) as Array
 			if cp.size() == 2:

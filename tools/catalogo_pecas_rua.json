@@ -41,7 +41,12 @@
     "mat_vidro": {"nome": "Vidro escuro (janela/porta)", "cor_rgb": [0.10, 0.16, 0.22], "tile_m": 3.2, "roughness": 0.25, "metalness": 0.4},
     "mat_porta_madeira": {"nome": "Porta de madeira escura", "arquivo_textura": "mansao_darkwood_albedo.png", "tile_m": 1.6, "roughness": 0.9, "metalness": 0.0},
     "mat_tronco": {"nome": "Casca de arvore", "arquivo_textura": "bark_moss_albedo.png", "tile_m": 1.2, "roughness": 1.0, "metalness": 0.0},
-    "mat_folhagem": {"nome": "Folhagem de arvore", "arquivo_textura": "mansao_grass_albedo.png", "tile_m": 1.6, "roughness": 1.0, "metalness": 0.0}
+    "mat_folhagem": {"nome": "Folhagem de arvore", "arquivo_textura": "mansao_grass_albedo.png", "tile_m": 1.6, "roughness": 1.0, "metalness": 0.0},
+    "mat_poste_aco": {"nome": "Aco escuro de poste/mobiliario", "cor_rgb": [0.13, 0.14, 0.15], "tile_m": 1.2, "roughness": 0.55, "metalness": 0.65},
+    "mat_tampa_bueiro": {"nome": "Tampa de bueiro de ferro", "arquivo_textura": "rusted_iron_albedo.png", "tile_m": 0.9, "roughness": 0.8, "metalness": 0.4},
+    "mat_vaso": {"nome": "Vaso de ceramica", "arquivo_textura": "roof_terracotta_albedo.png", "tile_m": 0.8, "roughness": 0.95, "metalness": 0.0},
+    "mat_flor": {"nome": "Flor de canteiro/vaso", "cor_rgb": [0.65, 0.16, 0.20], "tile_m": 0.8, "roughness": 0.9, "metalness": 0.0},
+    "mat_luz_poste": {"nome": "Lampada de poste acesa", "cor_rgb": [1.0, 0.87, 0.58], "emissivo_rgb": [1.0, 0.82, 0.48], "energia_emissiva": 1.6, "tile_m": 0.8, "roughness": 0.4, "metalness": 0.0}
   },
   "perfis_classe": {
     "Avenida": {"total_m": 21.7, "bandas_meia_secao": [
@@ -145,6 +150,38 @@
       "parametros": {"altura_face": "funcao_global_face_para_altura (campo 1.3 como dado; tile vizinho concorda)", "laje_espessura_m": 0.3, "transicao_m": {"min": 15.0, "max": 60.0}, "saia_enterra_m": 0.3},
       "colisao": {"regra": "laje_e_superficie", "detalhe": "topo da laje e o chao transitavel; saia sem colisao propria"},
       "orcamento_tris": {"max_por_m2": 12},
+      "estilos": ["todos"], "modos": ["cenario"]
+    },
+    {
+      "id": "poste_luz", "nome": "Poste de luz de calcada (base + fuste + braco sobre a pista + lampada)", "familia": "mobiliario",
+      "geometria": {"tipo": "composicao_modular", "modulos": ["base_concreto", "fuste_aco_5_m", "braco_2_m", "lampada_emissiva"], "nota": "nasce da mascara de rua: candidato no eixo do esqueleto deslocado ate a faixa de calcada (EDT entre 0,55 e sw-0,15), espacamento ~20 m alternando lado"},
+      "parametros": {"altura_m": 5.5, "avanco_braco_m": 2.0, "espacamento_m": 20.0},
+      "colisao": {"regra": "caixa_fuste", "detalhe": "caixa 0,2x5,5 m no fuste; braco/lampada sem caixa propria"},
+      "orcamento_tris": {"max_peca": 120},
+      "estilos": ["todos"], "modos": ["cenario"]
+    },
+    {
+      "id": "tampa_bueiro", "nome": "Tampa de bueiro flush no eixo da pista", "familia": "mobiliario",
+      "geometria": {"tipo": "composicao_modular", "modulos": ["tampa_ferro_0_95_m_flush"], "nota": "flush no asfalto (dz +0,05 sobre o datum), so no nucleo asfalto (EDT >= sw+0,75) a cada ~30 m do eixo; item flush sem colisao propria (regra 1.13)"},
+      "parametros": {"largura_m": 0.95, "espessura_m": 0.06, "espacamento_m": 30.0},
+      "colisao": {"regra": "flush_sem_caixa"},
+      "orcamento_tris": {"max_peca": 24},
+      "estilos": ["todos"], "modos": ["cenario"]
+    },
+    {
+      "id": "arvore_calcada", "nome": "Arvore de calcada (grade na base + tronco + copa)", "familia": "mobiliario",
+      "geometria": {"tipo": "composicao_modular", "modulos": ["grade_base", "tronco", "copa_folhagem"], "nota": "faixa de calcada perto do meio-fio (alvo EDT ~sw-0,55), espacamento ~38 m, afastada de portas (frentes dos lotes) e de postes"},
+      "parametros": {"altura_total_m": {"min": 3.2, "max": 4.6}, "espacamento_m": 38.0},
+      "colisao": {"regra": "caixa_tronco"},
+      "orcamento_tris": {"max_peca": 60},
+      "estilos": ["todos"], "modos": ["cenario"]
+    },
+    {
+      "id": "vaso_flores", "nome": "Vaso de flores de calcada (frente comercial)", "familia": "mobiliario",
+      "geometria": {"tipo": "composicao_modular", "modulos": ["vaso_ceramica", "folhagem", "flor"], "nota": "plantado na calcada defronte as testadas comerciais (1 por comercio), validado na faixa de calcada; escala menor que a arvore p/ nao bloquear vitrine"},
+      "parametros": {"altura_m": 0.95, "por_testada": "comercio_only"},
+      "colisao": {"regra": "caixa_vaso"},
+      "orcamento_tris": {"max_peca": 60},
       "estilos": ["todos"], "modos": ["cenario"]
     },
     {
