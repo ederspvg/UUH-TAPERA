@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Fatias a planta oficial de Tapera (canonico promovido, UPD-298) num
-pacote unico para o tile_populator.gd (1R.4): nos/arestas do grafo
-viario nodeado, faces=lotes com amostras de DEM, frentes de lote,
-corpos de agua, grade DEM 5 m e spots — tudo em coordenadas locais
-do tile (Godot: X leste, Z = oy - y, ou seja, norte = -Z).
+"""Fatias a planta ATUAL de Tapera (CityGenMapPlan, data/rerun2) num pacote
+unico para o tile_populator.gd (1R.4/UPD-413): grafo de ruas da etapa 9
+(arestas com pts fieis, divididas nos vertices), lotes nomeados da etapa
+9.5 (poligono recortado, frente real gravada), grade DEM 5 m do relevo
+atual. Coordenadas locais do tile (Godot: X leste, Z = oy - y).
 
-Uso: python tools/gen_tile_package.py [--origin 1450 4100] [--size 250]
+Fonte antiga (citygen_spike) foi apagada na UPD-412 — este gerador le
+somente o formato novo. Uso:
+  python tools/gen_tile_package.py [--origin 1500 1500] [--size 250]
 """
 import argparse
 import json
@@ -14,7 +16,7 @@ import os
 import statistics
 
 import numpy as np
-from shapely.geometry import LineString, Polygon, Point
+from shapely.geometry import LineString, Polygon
 from shapely.strtree import STRtree
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -31,59 +33,65 @@ def dem_at(dem, x, y, size=5000.0, cell=10.0):
     return float(v)
 
 
+CLASSE_VIA = {
+    "avenida_comum": "Avenida", "avenida_especial": "Avenida",
+    "rua_interna": "Rua", "faixa_fileira": "Rua", "perimetro": "Rua",
+    "travessa": "Travessa",
+}
+TIPO_LOTE = {"residencial": "casa", "residencial_denso": "casa",
+             "comercial": "comercio_pequeno"}
+
+
 def main():
-    ap = argparse.ArgumentParser(description="pacote do tile da planta oficial (1R.4)")
-    # UPD-412: a fonte antiga (citygen_spike, mapa-city.json) foi APAGADA a
-    # pedido do Mestre — o adaptador p/ o CityGenMapPlan atual (data/rerun2)
-    # e trabalho futuro, sob nova ordem. Sem --malha explicito o gerador
-    # para com mensagem clara em vez de ler mapa velho por acidente.
-    ap.add_argument("--malha", default="")
-    ap.add_argument("--dem", default=os.path.join(ROOT, "data", "rerun2", "terrain_tapera_altura.npy"))
-    ap.add_argument("--origin", nargs=2, type=float, default=[1450, 4100])
+    ap = argparse.ArgumentParser(description="pacote do tile da planta atual (CityGenMapPlan)")
+    ap.add_argument("--streets", default=os.path.join(
+        ROOT, "data", "rerun2", "ruas_emergentes", "streets.json"))
+    ap.add_argument("--lots", default=os.path.join(
+        ROOT, "data", "rerun2", "nomeacao", "lotes_nomeados.json"))
+    ap.add_argument("--dem", default=os.path.join(
+        ROOT, "data", "rerun2", "terrain_tapera_altura.npy"))
+    ap.add_argument("--origin", nargs=2, type=float, default=[1500, 1500])
     ap.add_argument("--size", type=float, default=250.0)
     ap.add_argument("--margin", type=float, default=25.0)
-    ap.add_argument("--spots", default=os.path.join(
-        ROOT, "data", "tapera_atual", "spots_tile.json"))
     ap.add_argument("--out", default=os.path.join(
         ROOT, "data", "tapera_atual", "package.json"))
     args = ap.parse_args()
-    if not args.malha or not os.path.exists(args.malha):
-        raise SystemExit(
-            "ERRO: --malha nao encontrado (" + (args.malha or "vazio") + "). "
-            "Os mapas antigos foram apagados (UPD-412); falta o adaptador "
-            "para a planta do CityGenMapPlan atual — aguardando ordem do Mestre.")
     ox, oy = args.origin
     size, mg = args.size, args.margin
     rect = Polygon([(ox - mg, oy - mg), (ox + size + mg, oy - mg),
                     (ox + size + mg, oy + size + mg), (ox - mg, oy + size + mg)])
     dem = np.load(args.dem).astype(np.float32)
-    malha = json.load(open(args.malha, encoding="utf-8"))
+    streets = json.load(open(args.streets, encoding="utf-8"))
+    lots_named = json.load(open(args.lots, encoding="utf-8"))
+    grafo = streets["grafo"]
 
     def G(x, y):
         return [round(float(x - ox), 2), round(float(oy - y), 2)]
 
-    # ---- lotes/faces ----
-    lots_all = []
-    lots_poly = []
-    for lot in malha.get("lotes", []):
-        poly = Polygon(lot["poligono"])
+    # ---- lotes nomeados (etapa 9.5) recortados ao tile expandido ----
+    lots_all, lots_poly = [], []
+    rua_nome_lote = {}
+    for lot in lots_named:
+        poly = Polygon([(float(p[0]), float(p[1])) for p in lot["pts"]])
         if not poly.is_valid:
             poly = poly.buffer(0)
         if isinstance(poly, Polygon) and not poly.is_empty and poly.intersects(rect):
             lots_all.append(lot)
             lots_poly.append(poly)
+            if lot.get("rua_nome"):
+                rua_nome_lote[lot["id"]] = lot["rua_nome"]
     tree = STRtree(lots_poly) if lots_poly else None
 
-    def class_via(nome):
-        n = (nome or "").lower()
-        if n.startswith("avenida"):
-            return "Avenida"
-        if "travessa" in n or "viela" in n or "beco" in n:
-            return "Travessa"
-        return "Rua"
+    # nome da via por aresta (primeiro lote de frente nomeado)
+    edge_nome = {}
+    for e in grafo["arestas"]:
+        for lid in e.get("lotes_frente", []):
+            if lid in rua_nome_lote:
+                edge_nome[e["id"]] = rua_nome_lote[lid]
+                break
 
-    # ---- nos/arestas (cluster de pontas <=2 m) ----
-    nodes = {}          # id -> (x, y) canonico
+    # ---- nos/arestas: arestas divididas nos pts fiéis (curvas viram cadeias) ----
+    nodes = {}
     cellmap = {}
 
     def node_id(x, y):
@@ -99,49 +107,35 @@ def main():
         cellmap.setdefault(key, []).append(nid)
         return nid
 
-    # noding: uniao das linhas quebra nos cruzamentos no meio do segmento
-    from shapely.ops import unary_union as _uu
-    _raw_lines = []
-    _line_cls = []
-    for rua in malha.get("ruas", []):
-        for trecho in rua.get("trechos", []):
-            pts = [(float(p[0]), float(p[1])) for p in trecho]
-            if len(pts) >= 2:
-                _raw_lines.append(LineString(pts))
-                _line_cls.append(class_via(rua.get("nome", "")))
-    _noded = _uu(_raw_lines).intersection(rect.buffer(30.0))
-    _subs = [g for g in getattr(_noded, "geoms", []) if isinstance(g, LineString)] \
-        if not isinstance(_noded, LineString) else [_noded]
     edges = []
     seen_seg = set()
-    for sub in _subs:
-        if sub.length < 2.0:
+    for e in grafo["arestas"]:
+        line = LineString([(float(p[0]), float(p[1])) for p in e["pts"]])
+        if not line.intersects(rect):
             continue
-        coords = list(sub.coords)
-        classe = "Rua"
-        _mid = sub.interpolate(0.5)
-        _best = (1e18, "Rua")
-        for _rl, _cl in zip(_raw_lines, _line_cls):
-            _d = _rl.distance(_mid)
-            if _d < _best[0]:
-                _best = (_d, _cl)
-        classe = _best[1] if _best[0] < 25.0 else "Rua"
-        for (x1, y1), (x2, y2) in zip(coords, coords[1:]):
-            if math.hypot(x2 - x1, y2 - y1) < 2.0:
-                continue
-            na, nb = node_id(x1, y1), node_id(x2, y2)
-            if na == nb:
-                continue
-            key = tuple(sorted((na, nb)))
-            if key in seen_seg:
-                continue
-            seen_seg.add(key)
-            edges.append({"id": f"e{len(edges)}", "a": na, "b": nb,
-                          "class_via": classe, "nome": "",
-                          "face_left": "", "face_right": "",
-                          "urban_a": True, "urban_b": True})
+        clipped = line.intersection(rect)
+        subs = [clipped] if isinstance(clipped, LineString) else \
+            [g for g in getattr(clipped, "geoms", []) if isinstance(g, LineString)]
+        classe = CLASSE_VIA.get(e.get("classe", ""), "Rua")
+        for sub in subs:
+            coords = list(sub.coords)
+            for (x1, y1), (x2, y2) in zip(coords, coords[1:]):
+                if math.hypot(x2 - x1, y2 - y1) < 2.0:
+                    continue
+                na, nb = node_id(x1, y1), node_id(x2, y2)
+                if na == nb:
+                    continue
+                key = tuple(sorted((na, nb)))
+                if key in seen_seg:
+                    continue
+                seen_seg.add(key)
+                edges.append({"id": f"e{len(edges)}", "a": na, "b": nb,
+                              "class_via": classe,
+                              "nome": edge_nome.get(e["id"], ""),
+                              "face_left": "", "face_right": "",
+                              "urban_a": True, "urban_b": True})
 
-    # faces laterais por aresta (lote a <=2.5 m, lado pelo sinal do produto vetorial)
+    # faces laterais por sub-aresta (lote a <=3 m, lado pelo sinal do produto vetorial)
     if tree is not None:
         for e in edges:
             ax, ay = nodes[e["a"]]
@@ -149,145 +143,79 @@ def main():
             dx, dy = bx - ax, by - ay
             seg = LineString([(ax, ay), (bx, by)])
             best = {"left": (1e18, ""), "right": (1e18, "")}
-            for idx in tree.query(seg.buffer(2.5)):
+            for idx in tree.query(seg.buffer(3.0)):
                 lot = lots_all[int(idx)]
                 poly = lots_poly[int(idx)]
                 cx, cy = poly.centroid.x, poly.centroid.y
-                cross = dx * (cy - ay) - dy * (cx - ax)
-                side = "left" if cross > 0 else "right"
+                side = "left" if dx * (cy - ay) - dy * (cx - ax) > 0 else "right"
                 d = float(poly.distance(seg))
                 if d < best[side][0]:
                     best[side] = (d, str(lot["id"]))
             e["face_left"], e["face_right"] = best["left"][1], best["right"][1]
 
-    # frente do lote: aresta mais longa do poligono a <=3 m de algum segmento de rua
-    segs_all = []
-    for rua in malha.get("ruas", []):
-        for trecho in rua.get("trechos", []):
-            pts = [(float(p[0]), float(p[1])) for p in trecho]
-            for a, b in zip(pts, pts[1:]):
-                segs_all.append(LineString([a, b]))
-    seg_tree = STRtree(segs_all) if segs_all else None
-
+    # ---- faces = lotes (poligono recortado + frente gravada da etapa 9.5) ----
     faces = []
     for lot, poly in zip(lots_all, lots_poly):
-        minx, miny, maxx, maxy = poly.bounds
+        clipped = poly.intersection(rect)
+        cpolys = [clipped] if isinstance(clipped, Polygon) else \
+            [g for g in getattr(clipped, "geoms", []) if isinstance(g, Polygon)]
+        cp = max(cpolys, key=lambda g: g.area) if cpolys else poly
+        cminx, cminy, cmaxx, cmaxy = cp.bounds
         samples = [dem_at(dem, poly.centroid.x, poly.centroid.y)]
-        for fx, fy in ((minx, miny), (maxx, miny), (minx, maxy), (maxx, maxy)):
+        for fx, fy in ((cminx, cminy), (cmaxx, cminy), (cminx, cmaxy), (cmaxx, cmaxy)):
             samples.append(dem_at(dem, fx, fy))
         coords = list(poly.exterior.coords)
         for i in range(0, len(coords) - 1, 4):
             samples.append(dem_at(dem, coords[i][0], coords[i][1]))
         front = None
-        if seg_tree is not None:
-            best = (-1.0, None)
-            cl = list(poly.exterior.coords)
-            for i in range(len(cl) - 1):
-                a, b = cl[i], cl[i + 1]
-                el = LineString([a, b])
-                if el.length <= 0:
-                    continue
-                mid = el.interpolate(0.5)
-                near = False
-                for si in seg_tree.query(mid.buffer(3.0)):
-                    if segs_all[int(si)].distance(mid) <= 3.0:
-                        near = True
-                        break
-                if near and el.length > best[0]:
-                    best = (el.length, (a, b))
-            if best[1] is not None:
-                front = [G(best[1][0][0], best[1][0][1]), G(best[1][1][0], best[1][1][1])]
-        # poligono recortado ao tile expandido: rect/poligono gigantes de
-        # lote parcial viram slab do tamanho do tile no populator
-        clipped = poly.intersection(rect)
-        cpolys = [clipped] if isinstance(clipped, Polygon) else \
-            [g for g in getattr(clipped, "geoms", []) if isinstance(g, Polygon)]
-        if cpolys:
-            cp = max(cpolys, key=lambda g: g.area)
-            cminx, cminy, cmaxx, cmaxy = cp.bounds
-            poly_local = [G(px, py) for px, py in cp.exterior.coords]
-        else:
-            cminx, cminy, cmaxx, cmaxy = minx, miny, maxx, maxy
-            poly_local = []
+        fp = lot.get("frente_pts") or []
+        if len(fp) >= 2:
+            front = [G(fp[0][0], fp[0][1]), G(fp[-1][0], fp[-1][1])]
         faces.append({
             "id": str(lot["id"]),
             "rect": [round(cminx - ox, 2), round(oy - cmaxy, 2),
                      round(cmaxx - ox, 2), round(oy - cminy, 2)],
-            "poly": poly_local,
+            "poly": [G(px, py) for px, py in cp.exterior.coords],
             "samples_y": [round(float(s), 2) for s in samples],
-            "tipo": lot.get("tipo_lote", ""),
+            "tipo": TIPO_LOTE.get(lot.get("schema", ""), lot.get("schema", "")),
+            "schema": lot.get("schema", ""),
             "area_m2": lot.get("area_m2"),
             "numero": lot.get("numero"),
+            "endereco": lot.get("endereco"),
+            "bairro": lot.get("bairro_nome"),
             "front": front,
         })
 
-    # ---- agua (cursos + lagos) recortada ao tile expandido ----
-    water = []
-    ca = malha.get("corpos_agua", {}) or {}
-    for curso in ca.get("cursos", []) or []:
-        line = LineString([(float(p[0]), float(p[1])) for p in curso])
-        inter = line.intersection(rect)
-        subs = [inter] if isinstance(inter, LineString) else \
-            [g for g in getattr(inter, "geoms", []) if isinstance(g, LineString)]
-        for sub in subs:
-            pts = list(sub.coords)
-            for a, b in zip(pts, pts[1:]):
-                water.append([G(a[0], a[1]) + [0.0], G(b[0], b[1]) + [0.0]])
-    for lago in ca.get("lagos", []) or []:
-        poly = Polygon([(float(p[0]), float(p[1])) for p in lago])
-        if not poly.is_valid:
-            poly = poly.buffer(0)
-        inter = poly.intersection(rect)
-        polys = [inter] if isinstance(inter, Polygon) else \
-            [g for g in getattr(inter, "geoms", []) if isinstance(g, Polygon)]
-        for pp in polys:
-            ring = list(pp.exterior.coords)
-            for a, b in zip(ring, ring[1:]):
-                water.append([G(a[0], a[1]) + [0.0], G(b[0], b[1]) + [0.0]])
-
     # ---- grade DEM 5 m sobre o tile expandido ----
     step = 5.0
-    gx0, gy1 = ox - mg, oy + size + mg
+    gy1 = oy + size + mg
     nx = int(round((size + 2 * mg) / step)) + 1
     grid = []
     for j in range(nx):
         gy = gy1 - j * step
-        row = [round(dem_at(dem, ox - mg + i * step, gy), 2) for i in range(nx)]
-        grid.append(row)
+        grid.append([round(dem_at(dem, ox - mg + i * step, gy), 2) for i in range(nx)])
 
-    # ---- spots (reusa o inventario 1.8 quando existe) ----
-    spots = []
-    if os.path.exists(args.spots):
-        try:
-            sd = json.load(open(args.spots, encoding="utf-8"))
-            for s in sd.get("spots", []):
-                x, y = float(s["xy"][0]), float(s["xy"][1])
-                if ox - mg <= x <= ox + size + mg and oy - mg <= y <= oy + size + mg:
-                    spots.append({"tipo": s.get("tipo", ""), "x": round(x - ox, 2),
-                                  "z": round(oy - y, 2), "yaw_deg": float(s.get("yaw_deg", 0.0))})
-        except Exception as e:
-            print(f"spots ignorados: {e}")
-
-    nodes_out = {}
-    for nid, (x, y) in nodes.items():
-        nodes_out[nid] = [round(x - ox, 2), round(dem_at(dem, x, y), 2), round(oy - y, 2)]
+    nodes_out = {nid: [round(x - ox, 2), round(dem_at(dem, x, y), 2), round(oy - y, 2)]
+                 for nid, (x, y) in nodes.items()}
     pkg = {
         "tile": {"origem": [ox, oy], "tamanho": size, "margem": mg,
-                 "fonte": os.path.relpath(args.malha, ROOT)},
+                 "fonte": "CityGenMapPlan atual (data/rerun2: streets.json etapa 9 + lotes_nomeados etapa 9.5 + DEM rerun2)",
+                 "seed": streets.get("seed")},
         "nodes": nodes_out, "edges": edges, "faces": faces,
-        "water": water, "water_half_width_m": 6.0,
-        # linha 0 da grade = margem NORTE (z=-(size+mg)); coluna 0 = x=-mg
+        "water": [], "water_half_width_m": 6.0,
         "dem_grid": {"step": step, "nx": nx, "x0": -mg, "z0": -(size + mg), "values": grid},
-        "spots": spots,
+        "spots": [],
     }
     os.makedirs(os.path.dirname(args.out), exist_ok=True)
     with open(args.out, "w", encoding="utf-8") as f:
         json.dump(pkg, f, ensure_ascii=False)
-    hs = [dem_at(dem, f["rect"][0] + ox, oy - f["rect"][1]) for f in faces[:5]]
+    hs = [dem_at(dem, f["rect"][0] + ox, oy - f["rect"][1]) for f in faces]
     print(f"pacote: nos={len(nodes_out)} arestas={len(edges)} faces={len(faces)} "
-          f"agua_seg={len(water)} spots={len(spots)} grid={nx}x{nx}")
+          f"spots=0 grid={nx}x{nx}")
     print(f"saida: {args.out} ({os.path.getsize(args.out)} bytes)")
-    print(f"amostras DEM (5 primeiras faces, canto NO): {[round(h,1) for h in hs]}")
+    if hs:
+        print(f"DEM spans faces: {min(hs):.1f}..{max(hs):.1f} m; mediana amostras "
+              f"{statistics.median([s for f in faces for s in f['samples_y']]):.1f} m")
 
 
 if __name__ == "__main__":

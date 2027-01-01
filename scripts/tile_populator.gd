@@ -516,7 +516,9 @@ func _ready() -> void:
 	cam.look_at(target, Vector3.UP)
 	cam.make_current()
 	if view == "overview" or view == "top":
-		_label(self, "TILE 1450,4100", Vector3(125.0, mid_y + 26.0, -125.0))
+		var org: Array = (_pkg.get("tile", {}) as Dictionary).get("origem", []) as Array
+		var org_txt: String = "%d,%d" % [int(float(org[0])) if org.size() > 0 else 0, int(float(org[1])) if org.size() > 1 else 0]
+		_label(self, "TILE " + org_txt, Vector3(125.0, mid_y + 26.0, -125.0))
 
 	var autocapture: bool = OS.get_cmdline_user_args().has("--autocapture")
 	if autocapture:
